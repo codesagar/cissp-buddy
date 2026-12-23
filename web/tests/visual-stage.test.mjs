@@ -129,3 +129,12 @@ test('feedback pictures never reveal an unanswered changed case', () => {
   assert.equal(pictureIsSafe(position, model, changed), false, 'transfer still open');
   assert.equal(pictureIsSafe(position, model, 'missing-state'), false);
 });
+
+test('styles for the moving dashes never reach the arrows themselves', () => {
+  const css = readFileSync(new URL('../components/visual.css', import.meta.url), 'utf8');
+  const kinds = new Set(cases.flatMap(({ model }) => model.edges.map((e) => e.kind || 'flow')));
+  // Arrow groups are named edge-<kind>; a bare rule on that name would restyle or hide the arrow.
+  for (const kind of kinds)
+    assert.doesNotMatch(css, new RegExp(`\\.edge-${kind}\\s*[,{]`), `.edge-${kind} is styled directly`);
+  assert.match(css, /\.edge-pulse\s*\{ display: none; \}/);
+});

@@ -325,7 +325,7 @@ export function VisualStage({
                   <line className="chip-leader" x1={near.x} y1={near.y} x2={route.middle.x} y2={route.middle.y} />
                 )}
                 <path className="edge-line" d={route.path} />
-                {visible.has(i) && flows && <path className="edge-flow" d={route.path} />}
+                {visible.has(i) && flows && <path className="edge-pulse" d={route.path} />}
                 <path
                   className="edge-head"
                   d={blocked ? 'M0 -11V11' : 'M-10 -6L1 0L-10 6Z'}
