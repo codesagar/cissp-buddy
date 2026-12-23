@@ -6,12 +6,14 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
   ChevronRight,
   Home,
   Menu,
   Network,
   Pause,
   Play,
+  RotateCcw,
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
@@ -58,6 +60,11 @@ import {
   loadConnection,
   loadConnectionsIndex,
 } from '@/lib/course/static-loader';
+import { Clamped } from './clamped';
+import { docked, phone, useMedia } from './use-media';
+import { revealStep } from '../lib/course/reveal';
+import { ThemeToggle, useTheme } from './theme-toggle';
+import './theme.css';
 import './course.css';
 import { CoursePractice } from './course-practice';
 import { CourseToday } from './course-today';
@@ -109,6 +116,12 @@ export default function CourseApp() {
   const learning = useLearner();
   const account = useAccount();
   const { state, setState, ready, issue } = learning;
+  const [theme, setDeviceTheme] = useTheme(ready ? state.preferences.theme : null);
+  const changeTheme = (next: 'light' | 'dark') => {
+    setDeviceTheme(next);
+    if (ready)
+      setState((s) => ({ ...s, preferences: { ...s.preferences, theme: next } }));
+  };
   const [manifest, setManifest] = useState<CourseManifest | null>(null);
   const [error, setError] = useState('');
   const [route, setRoute] = useState('today');
@@ -185,7 +198,7 @@ export default function CourseApp() {
   ];
   return (
     <div
-      className={`course-app ${state.preferences.theme === 'dark' ? 'course-dark' : ''} ${state.preferences.reducedMotion ? 'course-reduced-motion' : ''}`}
+      className={`course-app ${theme === 'dark' ? 'course-dark' : ''} ${state.preferences.reducedMotion ? 'course-reduced-motion' : ''}`}
     >
       <a
         href="#course-main"
@@ -243,7 +256,7 @@ export default function CourseApp() {
         <div className="course-sidebar-bottom">
           <a href="#/backup" onClick={closeNavigation}>
             <SettingsIcon size={18} aria-hidden="true" />
-            Settings
+            Settings & account
           </a>
           {/* oxlint-disable-next-line next/no-html-link-for-pages -- Intentional full-document transition avoids Vinext beta's broken RSC prefetch shim. */}
           <a
@@ -278,6 +291,7 @@ export default function CourseApp() {
             </button>
           </div>
           <ConceptFinder manifest={ready ? manifest : null} />
+          <ThemeToggle theme={theme} onChange={changeTheme} />
           {page !== 'backup' && (
             <LearnerAccountPanel learning={learning} variant="toolbar" />
           )}
@@ -448,6 +462,10 @@ function Curriculum({
   now: number;
 }) {
   const statuses = unitStatuses(state, manifest, now);
+  // Ninety units is a long way to scroll with a thumb, so phones fold the other domains.
+  const folds = useMedia(phone) && !domain;
+  const openDomain =
+    manifest.units.find((u) => u.id === state.lastUnitId)?.domainId || 1;
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const selected = manifest.domains.find((d) => d.id === domain);
@@ -533,30 +551,48 @@ function Curriculum({
       )}
       {manifest.domains
         .filter((d) => units.some((u) => u.domainId === d.id))
-        .map((d) => (
-          <section className={`curriculum-domain line-${d.id}`} key={d.id}>
-            {!domain && (
-              <h2>
-                <a href={`#/domain/${d.id}`}>
-                  <span className="line-bullet">{d.id}</span>
-                  {d.name}
-                </a>
-              </h2>
-            )}
+        .map((d) => {
+          const own = units.filter((u) => u.domainId === d.id);
+          const cards = (
             <div className="unit-cards">
-              {units
-                .filter((u) => u.domainId === d.id)
-                .map((u) => (
-                  <UnitCard
-                    key={u.id}
-                    unit={u}
-                    status={statuses.get(u.id) || 'new'}
-                    query={query}
-                  />
-                ))}
+              {own.map((u) => (
+                <UnitCard
+                  key={u.id}
+                  unit={u}
+                  status={statuses.get(u.id) || 'new'}
+                  query={query}
+                />
+              ))}
             </div>
-          </section>
-        ))}
+          );
+          const searching = !!query || filter !== 'all';
+          return folds ? (
+            <details
+              className={`curriculum-domain line-${d.id}`}
+              key={`${d.id}-${searching}`}
+              open={searching || d.id === openDomain}
+            >
+              <summary>
+                <span className="line-bullet">{d.id}</span>
+                <h2>{d.name}</h2>
+                <small>{own.length}</small>
+              </summary>
+              {cards}
+            </details>
+          ) : (
+            <section className={`curriculum-domain line-${d.id}`} key={d.id}>
+              {!domain && (
+                <h2>
+                  <a href={`#/domain/${d.id}`}>
+                    <span className="line-bullet">{d.id}</span>
+                    {d.name}
+                  </a>
+                </h2>
+              )}
+              {cards}
+            </section>
+          );
+        })}
     </>
   );
 }
@@ -978,12 +1014,15 @@ function Understanding({
   const [playing, setPlaying] = useState(false),
     [complete, setComplete] = useState(false),
     [concept, setConcept] = useState(''),
-    // On a phone the diagram should follow closely after the caption.
-    [showChanges, setShowChanges] = useState(
-      () => typeof window === 'undefined' || window.innerWidth > 760,
-    ),
     [systemReduced, setSystemReduced] = useState(false);
   const reduced = preferences.reducedMotion || systemReduced;
+  // On small screens the guide docks at the edge and card details open inside it.
+  const compact = useMedia(docked),
+    narrow = useMedia(phone);
+  const [detailSlot, setDetailSlot] = useState<HTMLElement | null>(null);
+  const lesson = useRef<HTMLDivElement>(null),
+    guide = useRef<HTMLElement>(null),
+    follow = useRef(false);
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const changed = () => {
@@ -1011,6 +1050,7 @@ function Understanding({
     if (step >= states.length - 1) return;
     const timer = setTimeout(
       () => {
+        follow.current = true;
         update({ step: step + 1 });
         if (step + 1 >= states.length - 1) setPlaying(false);
       },
@@ -1018,8 +1058,16 @@ function Understanding({
     );
     return () => clearTimeout(timer);
   }, [playing, reduced, step, states.length, preferences.pace, update]);
+  // After the learner moves, keep the part that changed in sight. Opening a page never scrolls.
+  const shown = `${variant?.id}/${step}/${checkpoint}`;
+  useEffect(() => {
+    if (!follow.current || !lesson.current || !shown) return;
+    follow.current = false;
+    revealStep(lesson.current, guide.current, reduced);
+  }, [shown, reduced]);
   const move = (n: number) => {
     setPlaying(false);
+    follow.current = true;
     update({ step: Math.max(0, Math.min(states.length - 1, n)) });
   };
   useEffect(() => {
@@ -1042,6 +1090,7 @@ function Understanding({
       if (next < 0 || next >= states.length) return;
       event.preventDefault();
       setPlaying(false);
+      follow.current = true;
       update({ step: next });
     };
     window.addEventListener('keydown', travel);
@@ -1059,6 +1108,33 @@ function Understanding({
       {predictionAnswered ? 'See your prediction' : 'Make a prediction'}
       <ArrowRight size={18} />
     </button>
+  );
+  // On a phone the diagram comes first and its variations follow it.
+  const variants = !checkpoint && !!model.variants?.length && (
+      <fieldset className="variant-switch">
+        <legend>Change one fact</legend>
+        {[{ id: 'base', label: 'Worked case' }, ...model.variants].map(
+          (v) => (
+            <button
+              type="button"
+              key={v.id}
+              aria-pressed={v.id === variantId}
+              onClick={() => {
+                setPlaying(false);
+                follow.current = true;
+                update({ variant: v.id, step: 0 });
+              }}
+            >
+              {v.label}
+            </button>
+          ),
+        )}
+        {variant && (
+          <p>
+            <strong>Changed fact.</strong> {variant.changedFact}
+          </p>
+        )}
+      </fieldset>
   );
   return (
     <div className="worked-learning">
@@ -1104,34 +1180,10 @@ function Understanding({
       ) : (
         <>
           <div className="case-introduction">
-            <p>{model.scenario}</p>
+            {checkpoint ? <p>{model.scenario}</p> : <Clamped text={model.scenario} lines={2} />}
           </div>
-          {!checkpoint && !!model.variants?.length && (
-            <fieldset className="variant-switch">
-              <legend>Change one fact</legend>
-              {[{ id: 'base', label: 'Worked case' }, ...model.variants].map(
-                (v) => (
-                  <button
-                    type="button"
-                    key={v.id}
-                    aria-pressed={v.id === variantId}
-                    onClick={() => {
-                      setPlaying(false);
-                      update({ variant: v.id, step: 0 });
-                    }}
-                  >
-                    {v.label}
-                  </button>
-                ),
-              )}
-              {variant && (
-                <p>
-                  <strong>Changed fact.</strong> {variant.changedFact}
-                </p>
-              )}
-            </fieldset>
-          )}
-          <div className="lesson-grid">
+          {!narrow && variants}
+          <div className="lesson-grid" ref={lesson}>
             <div className="lesson-stage">
               <CourseFigure
                 model={effectiveModel}
@@ -1139,6 +1191,7 @@ function Understanding({
                 complete={complete}
                 beforePrediction={checkpoint}
                 highlight={concept}
+                detailSlot={compact ? detailSlot : null}
               />
             </div>
             {checkpoint ? (
@@ -1162,7 +1215,8 @@ function Understanding({
                 </small>
               </aside>
             ) : (
-              <aside className="lesson-guide" aria-label="Guided explanation">
+              <aside className="lesson-guide" aria-label="Guided explanation" ref={guide}>
+                <div className="dock-detail" ref={setDetailSlot} aria-live="polite" />
                 <div
                   className="guided-caption"
                   aria-live="polite"
@@ -1175,16 +1229,10 @@ function Understanding({
                     {lab ? 'Worked case: ' : ''}
                     {current.title}
                   </h3>
-                  <p>{current.caption}</p>
+                  <Clamped key={current.id} text={current.caption} lines={3} />
                 </div>
-                {statuses.length > 0 && (
-                  <details
-                    className="step-changes"
-                    open={showChanges}
-                    onToggle={(event) =>
-                      setShowChanges(event.currentTarget.open)
-                    }
-                  >
+                {statuses.length > 0 && !compact && (
+                  <details className="step-changes" open>
                     <summary>In this step</summary>
                     <dl>
                     {statuses.map(([id, status]) => (
@@ -1206,28 +1254,34 @@ function Understanding({
                   </button>
                   {!reduced && (
                     <button
+                      aria-label={playing ? 'Pause' : 'Play'}
                       onClick={() => {
                         if (lastStep) update({ step: 0 });
                         setPlaying(!playing);
                       }}
                     >
                       {playing ? <Pause size={17} /> : <Play size={17} />}
-                      {playing ? 'Pause' : 'Play'}
+                      <span className="wide-label">{playing ? 'Pause' : 'Play'}</span>
                     </button>
                   )}
-                  <button
-                    className={lastStep ? undefined : 'course-primary'}
-                    onClick={() => move(step + 1)}
-                    disabled={lastStep}
-                  >
-                    Next
-                    <ArrowRight size={18} />
-                  </button>
+                  {compact && lastStep ? (
+                    predictButton
+                  ) : (
+                    <button
+                      className={lastStep ? undefined : 'course-primary'}
+                      onClick={() => move(step + 1)}
+                      disabled={lastStep}
+                    >
+                      Next
+                      <ArrowRight size={18} />
+                    </button>
+                  )}
                 </div>
-                <div className="guide-predict">{predictButton}</div>
+                {!compact && <div className="guide-predict">{predictButton}</div>}
               </aside>
             )}
           </div>
+          {narrow && variants}
           {!checkpoint && (
             <>
               <ol className="filmstrip" aria-label="Explanation steps">
@@ -1381,7 +1435,7 @@ function Assessment({
         </span>
         <h2 id={`check-${check.id}`}>{displayedCheck.prompt}</h2>
         {kind === 'prediction' && (
-          <p className="assessment-context">{unit.teaching?.scenario}</p>
+          <Clamped text={unit.teaching?.scenario || ''} lines={2} />
         )}
         <p>Choose the response best supported by the stated facts.</p>
         {draft.outcomeViewed && !attempt && (
@@ -1458,6 +1512,9 @@ function Assessment({
           className={`assessment-feedback ${attempt.correct ? 'is-correct' : 'needs-repair'}`}
         >
           <h3>
+            <span className="feedback-mark" aria-hidden="true">
+              {attempt.correct ? <Check size={20} /> : <RotateCcw size={18} />}
+            </span>
             {attempt.correct
               ? 'That decision is supported.'
               : 'Revisit the controlling relationship.'}
@@ -1482,19 +1539,6 @@ function Assessment({
               {'. This unit remains ready for review.'}
             </p>
           )}
-          <div className="feedback-actions">
-            <button onClick={() => onRepair(chosen?.repairStateId || '')}>
-              Inspect the relevant explanation
-            </button>
-            {onNext && (
-              <button className="course-primary" onClick={onNext}>
-                {kind === 'prediction'
-                  ? 'Try the changed case'
-                  : 'Review your evidence'}
-                <ArrowRight size={18} />
-              </button>
-            )}
-          </div>
         </output>
       )}
       {attempt && (
@@ -1503,6 +1547,21 @@ function Assessment({
           repairStateId={chosen?.repairStateId}
           state={state}
         />
+      )}
+      {attempt && (
+        <div className="feedback-actions">
+        <button onClick={() => onRepair(chosen?.repairStateId || '')}>
+          Inspect the relevant explanation
+        </button>
+        {onNext && (
+          <button className="course-primary" onClick={onNext}>
+            {kind === 'prediction'
+              ? 'Try the changed case'
+              : 'Review your evidence'}
+            <ArrowRight size={18} />
+          </button>
+        )}
+      </div>
       )}
       <details className="assessment-scope">
         <summary>What this question checks</summary>

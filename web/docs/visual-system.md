@@ -13,6 +13,9 @@ The course is drawn as a transit map. Each of the eight domains is a coloured, n
 | Concept highlighting and search | `components/concept-lens.tsx`, `components/concept-finder.tsx` |
 | Thirty-day review timeline | `components/review-horizon.tsx` |
 | Pictograms chosen from entity names | `lib/course/node-icon.ts` |
+| All course colours, light and dark | `components/theme.css` |
+| Light and dark switch | `components/theme-toggle.tsx` |
+| Keeping the active step in view | `lib/course/reveal.ts` |
 | Shared base, course and pilot styles | `app/base.css`, `components/course.css` + `components/visual.css`, `app/pilot.css` |
 
 ## Rules
@@ -21,6 +24,33 @@ The course is drawn as a transit map. Each of the eight domains is a coloured, n
 - `lib/data/course-topology.json` holds diagram shapes only, with no labels or answers, so thumbnails load without downloading every lesson. Regenerate it with `npm run course:topology`; `content:validate` fails when it is stale.
 - Before the opening prediction, the lesson shows only the case facts. After an answer, a feedback picture appears only when it cannot reveal another unanswered check (`pictureIsSafe`).
 - Colour never carries meaning alone. Lines have numbers, station states have distinct marks, blocked relations end in a bar, and every diagram has a text version.
-- Yellow is reserved for review that is due and for the selected concept.
+- Gold is reserved for review that is due and for the selected concept.
 - Station marks describe saved visits and answers. They do not claim mastery or exam readiness.
 - `tests/visual-stage.test.mjs` checks every diagram, variant and step at phone, tablet and desktop widths for overlapping cards, crossed cards, hidden labels and blocked arrows.
+
+## Colour
+
+The course looks like ink on beige paper; dark mode is the same inks, lightened, on near-black. Every colour is a token in `components/theme.css`, and the other stylesheets contain none.
+
+Each domain has three colours, each with one job:
+
+| Token | Use |
+| --- | --- |
+| `--line-N` | Thin marks: tracks, numbers, icons, card outlines. Text on it uses `--on-line`. |
+| `--wash-N` | Large pale areas, always with ordinary ink text. |
+| `--deep-N` | Small coloured text on the wash. |
+
+- Do not fill a large area with a line colour. That is what made the earlier version loud.
+- Nothing large is red. A wrong answer is a small mark with an icon and a thin, faded outline.
+- Only the main button is solid. Selected tabs and chips are tinted.
+- `tests/theme.test.mjs` checks text contrast (4.5:1), mark contrast (3:1) and a ceiling on saturation in both themes.
+
+The switch saves the choice in the learner's preferences. A copy in the browser only prevents a flash of the wrong theme while the page loads.
+
+## Small screens
+
+- Below 1,180px the lesson guide docks at the bottom of an upright screen, or beside the diagram when the screen is on its side. Moving to a step scrolls its active parts into the space the dock leaves free; opening a page never scrolls.
+- Details of a tapped card or arrow open inside the dock, next to the controls.
+- On phones the curriculum folds into its eight domains, and the variations of a case follow its diagram.
+- Where the course map is too narrow to draw links, Connections leads with the cases.
+- Touch targets are at least 44px.

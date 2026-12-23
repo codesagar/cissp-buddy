@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { MousePointerClick } from 'lucide-react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { MousePointerClick, X } from 'lucide-react';
 import { gridLayout, routeEdges } from '../lib/course/stage-layout';
 import type { Box } from '../lib/course/stage-layout';
 import { wrapLabel } from '../lib/course/wrap-label';
@@ -49,7 +50,7 @@ export function stageGeometry(
   );
   const chipW = narrow ? 144 : Math.max(132, Math.min(176, colW - 10));
   const chipH = (label: string) =>
-    wrapLabel(label, Math.floor((chipW - 22) / 7.2)).length * 17 + 16;
+    wrapLabel(label, Math.floor((chipW - 24) / 7.9)).length * 17 + 18;
   const tallest = Math.max(40, ...model.edges.map((e) => chipH(e.label)));
   const gapY = Math.min(narrow ? 150 : 128, tallest + 34) + extraGap;
   const laneHead =
@@ -131,7 +132,9 @@ export function placeChips(
             if (r && !shown.includes(j))
               s += overlap(box, { x: r.middle.x - 14, y: r.middle.y - 14, w: 28, h: 28 });
           });
-          for (const [j, other] of placed) if (j !== i) s += overlap(box, other) * 6;
+          for (const [j, other] of placed)
+            if (j !== i)
+              s += overlap(box, { x: other.x - 5, y: other.y - 5, w: w + 10, h: other.h + 10 }) * 6;
           if (s < score) {
             score = s;
             best = box;
@@ -167,7 +170,7 @@ export function roomyGeometry(
   shown: number[] = [],
 ) {
   let geometry = stageGeometry(model, width, statuses);
-  for (let extra = 24; extra <= 96; extra += 24) {
+  for (let extra = 24; extra <= 168; extra += 24) {
     if (!crowded(placeChips(geometry, model.edges, shown, width), geometry.boxes.values())) break;
     geometry = stageGeometry(model, width, statuses, extra);
   }
@@ -181,12 +184,15 @@ export function VisualStage({
   complete = false,
   highlight,
   initialWidth = 900,
+  detailSlot,
 }: {
   model: TeachingModel;
   state: TeachingState;
   complete?: boolean;
   highlight?: string;
   initialWidth?: number;
+  /** On small screens the details of a tapped card open here, beside the controls. */
+  detailSlot?: HTMLElement | null;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialWidth);
@@ -204,16 +210,18 @@ export function VisualStage({
           ? null
           : next,
     });
-  useEffect(() => {
+  // Measure before the first paint so the diagram never appears at the wrong width.
+  useLayoutEffect(() => {
     const element = host.current;
     if (!element) return;
+    setWidth(Math.round(element.clientWidth) || initialWidth);
     const observer = new ResizeObserver(([entry]) => {
       const next = Math.round(entry.contentRect.width);
       if (next) setWidth(next);
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [initialWidth]);
   const statuses = state.statuses;
   const guided = useMemo(
     () => (complete ? model.edges.map((_, i) => i) : state.activeEdgeIndexes || []),
@@ -248,6 +256,24 @@ export function VisualStage({
       : new Set([...activeNodes, ...labelled.flatMap((i) => [model.edges[i].from, model.edges[i].to])]);
   const names = new Map(model.nodes.map((n) => [n.id, n.label]));
   const edge = model.edges[pickedEdge];
+  const detail = pickedNode ? (
+    <>
+      <strong>{pickedNode.label}</strong>
+      <span>{pickedNode.detail}</span>
+      {statuses?.[pickedNode.id] && (
+        <span>
+          <b>In this step:</b> {statuses[pickedNode.id]}
+        </span>
+      )}
+    </>
+  ) : edge ? (
+    <>
+      <strong>{kindNames[edge.kind || 'flow']}</strong>
+      <span>
+        {names.get(edge.from)} <b>{edge.label}</b> {names.get(edge.to)}
+      </span>
+    </>
+  ) : null;
   return (
     <div className="stage-shell">
       <div
@@ -354,31 +380,26 @@ export function VisualStage({
           );
         })}
       </div>
-      <output className="stage-inspector">
-        {pickedNode ? (
-          <>
-            <strong>{pickedNode.label}</strong>
-            <span>{pickedNode.detail}</span>
-            {statuses?.[pickedNode.id] && (
-              <span>
-                <b>In this step:</b> {statuses[pickedNode.id]}
-              </span>
-            )}
-          </>
-        ) : edge ? (
-          <>
-            <strong>{kindNames[edge.kind || 'flow']}</strong>
-            <span>
-              {names.get(edge.from)} <b>{edge.label}</b> {names.get(edge.to)}
+      {detailSlot ? (
+        detail && createPortal(
+          <div className="stage-detail">
+            {detail}
+            <button type="button" aria-label="Close details" onClick={() => setPicked({ step: '', selection: null })}>
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>,
+          detailSlot,
+        )
+      ) : (
+        <output className="stage-inspector">
+          {detail || (
+            <span className="stage-hint">
+              <MousePointerClick size={18} aria-hidden="true" /> Select any card or
+              numbered arrow to look closer.
             </span>
-          </>
-        ) : (
-          <span className="stage-hint">
-            <MousePointerClick size={18} aria-hidden="true" /> Select any card or
-            numbered arrow to look closer.
-          </span>
-        )}
-      </output>
+          )}
+        </output>
+      )}
     </div>
   );
 }

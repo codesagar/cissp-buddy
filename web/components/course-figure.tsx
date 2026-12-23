@@ -25,6 +25,7 @@ type Props = {
   beforePrediction?: boolean;
   /** Concept to light wherever the diagram uses it. */
   highlight?: string;
+  detailSlot?: HTMLElement | null;
 };
 /** Some authored relations use typed arrows ("a --allows--> b"). */
 const readableArrows = (text: string) =>
@@ -273,6 +274,7 @@ export function CourseFigure({
   complete,
   beforePrediction = false,
   highlight,
+  detailSlot,
 }: Props) {
   const [detail, setDetail] = useState(false);
   if (beforePrediction) {
@@ -385,8 +387,10 @@ export function CourseFigure({
           className="text-button"
           onClick={() => setDetail(!detail)}
           aria-expanded={detail}
+          aria-label={`${detail ? 'Hide' : 'Show'} diagram guide`}
         >
-          {detail ? 'Hide' : 'Show'} diagram guide
+          <span className="wide-label">{detail ? 'Hide' : 'Show'} diagram guide</span>
+          <span className="short-label">{detail ? 'Close guide' : 'Guide'}</span>
         </button>
       </div>
       {detail && (
@@ -411,6 +415,7 @@ export function CourseFigure({
           state={state}
           complete={complete}
           highlight={highlight}
+          detailSlot={detailSlot}
         />
       )}
       {model.matrix && <ReasoningMatrix matrix={model.matrix} state={state} />}
