@@ -72,7 +72,7 @@ export function ConceptFinder({ manifest }: { manifest: CourseManifest | null })
               aria-expanded={results.length > 0}
               aria-controls="finder-results"
               aria-activedescendant={results[current] ? `finder-${current}` : undefined}
-              placeholder="Try “least privilege” or “RTO”"
+              placeholder="Try “1.6”, “least privilege” or “RTO”"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);

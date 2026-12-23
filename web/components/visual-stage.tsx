@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MousePointerClick, X } from 'lucide-react';
-import { gridLayout, routeEdges } from '../lib/course/stage-layout';
+import { gridLayout, routeEdges, spreadBadges } from '../lib/course/stage-layout';
 import type { Box } from '../lib/course/stage-layout';
 import { wrapLabel } from '../lib/course/wrap-label';
 import { nodeIcon } from '../lib/course/node-icon';
@@ -10,13 +10,6 @@ import type { TeachingModel, TeachingState } from '../lib/course/types';
 import { NodeIcon } from './node-icon';
 
 type Selection = { kind: 'node' | 'edge'; key: string } | null;
-const kindNames = {
-  flow: 'Leads to',
-  dependency: 'Depends on',
-  evidence: 'Evidence for',
-  blocked: 'Blocked path',
-};
-/** Short states fit on a card; longer ones stay in the step panel and inspector. */
 /** A card has room for a short status only; longer ones appear with the caption. */
 export const cardStatus = (text?: string) => (text && text.length <= 44 ? text : '');
 
@@ -94,12 +87,31 @@ export function stageGeometry(
             h: top(l.to) + cardH + 14 - (top(l.from) - laneHead),
           },
   }));
-  return { narrow, stacked, height, laneHead, boxes, lanes, chipW, chipH, routes: routeEdges(model.edges, boxes) };
+  return { narrow, stacked, height, laneHead, boxes, lanes, chipW, chipH, routes: spreadBadges(routeEdges(model.edges, boxes)) };
 }
 type Geometry = ReturnType<typeof stageGeometry>;
 const overlap = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+const touched = (box: Box, route: Geometry['routes'][number]) =>
+  route
+    ? route.samples.filter(
+        (p) => p.x > box.x && p.x < box.x + box.w && p.y > box.y && p.y < box.y + box.h,
+      ).length
+    : 0;
+/** A label lying on or beside somebody else's arrow would teach the wrong relationship. */
+export const misleads = (chip: Box, i: number, routes: Geometry['routes']) => {
+  const own = touched(chip, routes[i]);
+  const near = { x: chip.x - 8, y: chip.y - 8, w: chip.w + 16, h: chip.h + 16 };
+  if (routes.some((r, j) => j !== i && touched(own ? chip : near, r) > own)) return true;
+  const middle = routes[i]?.middle;
+  if (own || !middle) return false;
+  const far = Math.hypot(
+    Math.max(chip.x - middle.x, 0, middle.x - chip.x - chip.w),
+    Math.max(chip.y - middle.y, 0, middle.y - chip.y - chip.h),
+  );
+  return far > 62;
+};
 /** Put each visible relation label beside its own arrow, clear of cards and other labels. */
 export function placeChips(
   geometry: Geometry,
@@ -130,6 +142,7 @@ export function placeChips(
           for (const lane of geometry.lanes)
             s += overlap(box, { ...lane.box, h: geometry.laneHead }) * 4;
           geometry.routes.forEach((r, j) => {
+            if (r && j !== i) s += touched(box, r) * 55;
             if (r && !shown.includes(j))
               s += overlap(box, { x: r.middle.x - 14, y: r.middle.y - 14, w: 28, h: 28 });
           });
@@ -145,6 +158,9 @@ export function placeChips(
   };
   // Later passes let earlier labels move aside for the ones placed after them.
   for (let pass = 0; pass < 4; pass++) shown.forEach(place);
+  // With no honest place left, the arrow keeps its number and the key spells the relation out.
+  for (const [i, box] of placed)
+    if (misleads(box, i, geometry.routes)) placed.delete(i);
   return placed;
 }
 
@@ -264,6 +280,7 @@ export function VisualStage({
       ? new Set([model.edges[pickedEdge].from, model.edges[pickedEdge].to])
       : new Set([...activeNodes, ...labelled.flatMap((i) => [model.edges[i].from, model.edges[i].to])]);
   const names = new Map(model.nodes.map((n) => [n.id, n.label]));
+  const unplaced = labelled.filter((i) => geometry.routes[i] && !chips.has(i));
   const edge = model.edges[pickedEdge];
   const detail = pickedNode ? (
     <>
@@ -277,7 +294,9 @@ export function VisualStage({
     </>
   ) : edge ? (
     <>
-      <strong>{kindNames[edge.kind || 'flow']}</strong>
+      <strong>
+        {edge.kind === 'blocked' ? 'This path is blocked' : 'How these two connect'}
+      </strong>
       <span>
         {names.get(edge.from)} <b>{edge.label}</b> {names.get(edge.to)}
       </span>
@@ -379,7 +398,7 @@ export function VisualStage({
             <button
               type="button"
               key={i}
-              className="stage-dot"
+              className={`stage-dot ${visible.has(i) ? 'is-active' : ''}`}
               aria-label={label}
               onClick={() => select({ kind: 'edge', key: String(i) })}
               style={{ left: route.middle.x, top: route.middle.y }}
@@ -389,6 +408,19 @@ export function VisualStage({
           );
         })}
       </div>
+      {unplaced.length > 0 && (
+        <ul className="stage-key" aria-label="Numbered arrows in this step">
+          {unplaced.map((i) => (
+            <li key={i}>
+              <span aria-hidden="true">{i + 1}</span>
+              <p>
+                {names.get(model.edges[i].from)} <b>{model.edges[i].label}</b>{' '}
+                {names.get(model.edges[i].to)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
       {detailSlot ? (
         detail && createPortal(
           <div className="stage-detail">

@@ -1,0 +1,261 @@
+{
+  "id": "d7-o02-logging-monitoring",
+  "idea": "Computers write down what happens on them, and monitoring reads those notes to find anything unusual. When it does, it raises an alert. The cause may be a real attack, or somebody doing a normal job in an unusual way. Working out which one it is depends on having good records.",
+  "picture": {
+    "form": "chain",
+    "caption": "From clocks that agree to a person judging an alert."
+  },
+  "terms": [
+    {
+      "concept": "time-synchronization",
+      "name": "Time synchronization",
+      "means": "Keeping all clocks in agreement, so that events from different systems can be put side by side.",
+      "link": "makes records comparable in"
+    },
+    {
+      "concept": "security-logging",
+      "name": "Security logging",
+      "means": "Recording events that matter: who did what, to what, where, when and whether it worked.",
+      "link": "is one source of"
+    },
+    {
+      "concept": "telemetry",
+      "name": "Telemetry",
+      "means": "The stream of data systems send about themselves, such as sign-ins, device health, network routes and open sessions.",
+      "link": "is watched by"
+    },
+    {
+      "concept": "monitoring",
+      "name": "Monitoring",
+      "means": "Comparing that stream with rules and normal behavior, to notice what needs attention.",
+      "link": "raises alerts for"
+    },
+    {
+      "concept": "alert-triage",
+      "name": "Alert triage",
+      "means": "The first look at an alert: check it, add missing details, judge how serious it is and pass it on. The final decision is called the disposition."
+    }
+  ],
+  "case": {
+    "situation": "The sign-in platform shows two logins for one person, from regions far apart, within minutes. No one can travel that fast. The account belongs to a global administrator, who can change almost anything. This administrator also uses a managed service, which may act on their behalf from somewhere else.",
+    "facts": [
+      {
+        "label": "The alert",
+        "value": "“Impossible travel”: two distant logins within minutes"
+      },
+      {
+        "label": "The account",
+        "value": "A global administrator, among the most powerful there are"
+      },
+      {
+        "label": "A harmless explanation",
+        "value": "The managed service may have made one of the logins"
+      },
+      {
+        "label": "A harmful explanation",
+        "value": "Someone else may be using the administrator’s account"
+      },
+      {
+        "label": "Other records kept",
+        "value": "VPN connections, managed devices, approved maintenance, and tokens, the digital passes given out at sign-in"
+      }
+    ],
+    "task": "What should the person handling this alert do first?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "An odd signal on a powerful account",
+      "text": "The impossible-travel alert has a high score, and the administrator identity behind it is a very powerful one. That makes the alert urgent. It does not make it an attack, so the triage disposition, the final decision about the alert, stays open."
+    },
+    "constraint-applied": {
+      "title": "Ask who, what, where and when",
+      "text": "The administrator identity shows up in both logins, but managed service activity could explain one of them. VPN and device telemetry can tell the two stories apart. It shows the route, the device, the session and the time of each login."
+    },
+    "failure-exposed": {
+      "title": "Two quick answers to avoid",
+      "text": "One quick answer is to call the impossible-travel alert a break-in because of the distance. The other is to silence it because administrators often look strange. Both choose a triage disposition before anything was checked. Piling up more logs without a question does not help either."
+    },
+    "control-enforced": {
+      "title": "See whether the stories match",
+      "text": "Compare the managed service activity with the VPN and device telemetry for the same minutes. The approved change record shows whether maintenance was planned, on which system and at what time. Even then, look at what was done, because an approval covers only its own task. The triage disposition waits for all of this."
+    },
+    "evidence-accepted": {
+      "title": "Decide, and write down why",
+      "text": "If the telemetry and the approved change record agree, the triage disposition is harmless. It is written down, and any tuning of the alert gets an end date. If they do not agree, protect the account and pass the case on to incident response."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "The seven-day provider logs are the cloud provider’s records of who changed the cloud setup. After seven days, the provider deletes them. The company needs a verified investigation window of 90 days, meaning proof that it can look back that far. Right now it can see only the last seven."
+    },
+    "changed-decision": {
+      "title": "Plan your own protected copy",
+      "text": "The ninety-day investigation need sets the plan. Copy the records to a protected customer log store, which the company controls, before the provider deletes them. The retention and privacy control says who may read them, how long they stay and who is responsible. Agree how to show that nothing was altered and what happens if copying fails, and put it in the contract."
+    },
+    "changed-evidence": {
+      "title": "Show that day 90 is still covered",
+      "text": "Look in the protected customer log store for a record that the provider has already deleted. Check that it is complete and unchanged, and that the store really goes back 90 days. Only then does the company have a verified investigation window. Until somebody has checked, it is just a plan."
+    }
+  },
+  "ask": {
+    "transfer": "Control-plane records show who changed the cloud setup. What should the company arrange so that investigators can still use them on day 90?",
+    "retry": "The alert no longer shows which account was affected, and the original record is deleted tonight. What comes first?"
+  },
+  "hints": {
+    "prediction": "There is a harmless story and a harmful one. What could you look at that would be different in each?",
+    "transfer": "Picture an investigation that starts in week six. What would the provider still have, and what would the company need to have done?",
+    "retry": "One of these facts has a deadline. What would you no longer be able to find out tomorrow?"
+  },
+  "why": {
+    "prediction": {
+      "correlate": "Yes. These records can show whether the managed service or a stranger was behind the login. Compare them for the same minutes first, then decide what the alert means.",
+      "suppress": "Administrators and managed services do work across regions, but nobody has checked that this is such a case. Silencing the alert could hide a break-in on one of the most powerful accounts.",
+      "declare": "Distance alone cannot tell a thief from the managed service. Turning off every account now could stop normal work and destroy the clues that would show what really happened."
+    },
+    "transfer": {
+      "surface-signal": "In the travel case the records existed and had to be compared. Here each record is gone after seven days, so a later investigation would have nothing to compare. Keeping them has to be arranged first.",
+      "unbounded-action": "Shutting people out of the cloud does not save one record. The provider would go on deleting after seven days, and the owner who could arrange a copy would be left out.",
+      "evidence-action": "The company needs its own copy, made before the provider deletes the records. It also has to settle who may read them, how long they stay and how to show that nobody altered them."
+    },
+    "retry": {
+      "preserve-enrich": "The original disappears tonight, and it may be the only record that still names the account. Save it, find the missing name and test the program that dropped it. Then judge the alert.",
+      "close-normalized": "An empty field does not mean that no account was touched. The program that reshaped the record may have lost the name, and closing the alert could hide a real attack.",
+      "escalate-breach": "An alert says that something needs a look. Nobody yet knows which account was changed or whether the change was planned, so calling it a breach would be a guess."
+    }
+  },
+  "show": {
+    "prediction": {
+      "declare": "constraint-applied",
+      "correlate": "control-enforced",
+      "suppress": "failure-exposed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "preserve-enrich": null,
+      "close-normalized": null,
+      "escalate-breach": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "compromise",
+        "means": "Somebody else has taken over an account or a system."
+      },
+      {
+        "word": "service identity",
+        "means": "An account that a program uses instead of a person."
+      },
+      {
+        "word": "Correlate",
+        "means": "Compare records from different systems to see whether they fit together."
+      },
+      {
+        "word": "token",
+        "means": "The digital pass that a person or program receives at sign-in."
+      },
+      {
+        "word": "Suppress",
+        "means": "Hide an alert or switch it off."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "export",
+        "means": "Copying the records out to another place."
+      },
+      {
+        "word": "integrity",
+        "means": "Being complete and not altered by anyone."
+      },
+      {
+        "word": "retention",
+        "means": "How long records are kept before they are deleted."
+      },
+      {
+        "word": "control family",
+        "means": "A group of protections of the same kind."
+      },
+      {
+        "word": "normal owner",
+        "means": "The person who is responsible for this and may decide about it."
+      }
+    ],
+    "retry": [
+      {
+        "word": "privileged-change alert",
+        "means": "A warning that somebody changed a powerful account or its rights."
+      },
+      {
+        "word": "normalization",
+        "means": "Reshaping records from many systems into one common format."
+      },
+      {
+        "word": "raw source",
+        "means": "The original record, exactly as the system wrote it."
+      },
+      {
+        "word": "parser",
+        "means": "The program that reads a record and picks out its parts."
+      },
+      {
+        "word": "breach",
+        "means": "Somebody got in without permission."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "starts, but does not settle, the",
+      "2": "is compared with the",
+      "3": "must be checked against",
+      "4": "helps decide the",
+      "5": "supplies the evidence for the"
+    },
+    "changed-case": {
+      "1": "are too short for the",
+      "2": "calls for a",
+      "3": "are copied in time to the",
+      "4": "names who looks after the",
+      "5": "provides the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "scored as very unusual"
+    },
+    "constraint-applied": {
+      "n3": "may explain one of the logins",
+      "n4": "not compared yet"
+    },
+    "failure-exposed": {
+      "n6": "too early to accuse or to silence"
+    },
+    "control-enforced": {
+      "n5": "planned time confirmed",
+      "n6": "what was done is still being checked"
+    },
+    "evidence-accepted": {
+      "n6": "harmless and written down, or passed on"
+    },
+    "changed-fact": {
+      "n1": "deleted after 7 days",
+      "n6": "has to reach back 90 days"
+    },
+    "changed-decision": {
+      "n4": "the company keeps its own copy",
+      "n5": "names who is responsible"
+    },
+    "changed-evidence": {
+      "n6": "shown to cover all 90 days"
+    }
+  },
+  "takeaway": "An alert is a question. Compare records that agree on time, then decide and write down why. Keep those records for as long as you may need to ask.",
+  "concepts": {
+    "log-integrity": "Protecting records from being changed or erased where they are written, on their way and in storage. Otherwise an intruder with administrator rights could remove the traces.",
+    "egress-monitoring": "Watching for unusual movement of data out of the organization, such as a very large transfer to an unknown address. It can reveal data theft."
+  }
+}

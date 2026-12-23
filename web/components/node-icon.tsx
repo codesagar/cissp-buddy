@@ -3,7 +3,7 @@ import {
   CodeXml, Database, DoorOpen, Factory, FileBadge, FileSearch, FileText,
   Fingerprint, Flame, FlaskConical, KeyRound, Landmark, Laptop, MessageSquare,
   Network, Package, RefreshCw, Scale, ScrollText, Server, Shield, Split, Stamp,
-  TriangleAlert, UserRound, VenetianMask,
+  Trash2, TriangleAlert, UserRound, VenetianMask,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { NodeIconName } from '../lib/course/node-icon';
@@ -42,6 +42,7 @@ const icons: Record<NodeIconName, LucideIcon> = {
   approve: Stamp,
   change: RefreshCw,
   control: Shield,
+  bin: Trash2,
   node: CircleDot,
 };
 /** Decorative: the visible label always carries the meaning. */

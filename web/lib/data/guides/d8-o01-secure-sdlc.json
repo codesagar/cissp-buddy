@@ -1,0 +1,247 @@
+{
+  "id": "d8-o01-secure-sdlc",
+  "idea": "Software is planned, built, tested, released, run and one day switched off. Each of those stages can open a security hole or close one. When a team delivers in small, quick pieces, it has to decide which security work belongs to each piece and which can wait.",
+  "picture": {
+    "form": "parts",
+    "caption": "The stages software goes through, two ways of working, and two kinds of security work done along the way."
+  },
+  "terms": [
+    {
+      "concept": "sdlc",
+      "name": "Software development life cycle",
+      "means": "All the stages of software, from first requirements through design, building, testing and release to daily use and retirement. Shortened to SDLC."
+    },
+    {
+      "concept": "agile",
+      "name": "Agile",
+      "means": "Building in short rounds called sprints. Each round delivers a small piece, called an increment, and learns from feedback."
+    },
+    {
+      "concept": "devsecops",
+      "name": "DevSecOps",
+      "means": "Development, security and operations share one workflow. Reliable checks run automatically, while people judge risk, design and exceptions."
+    },
+    {
+      "concept": "security-requirements",
+      "name": "Security requirement",
+      "means": "A testable statement of what the product must do or prevent. Example: “A customer can pay only from their own account.”"
+    },
+    {
+      "concept": "threat-modeling",
+      "name": "Threat modeling",
+      "means": "Looking at a product the way an attacker would: what is valuable, where could I get in, and what would I try?"
+    }
+  ],
+  "case": {
+    "situation": "Your team works in short sprints. This one adds a payment API, the connection other software uses to make payments. It also changes authorization, the rules about who may do what. The release is planned for the end of the sprint.",
+    "facts": [
+      {
+        "label": "This sprint",
+        "value": "New payment API and new authorization rules"
+      },
+      {
+        "label": "Yearly check",
+        "value": "A penetration test, where experts try to break in to the whole system"
+      },
+      {
+        "label": "Way of working",
+        "value": "An approved Agile framework that already mentions security duties"
+      },
+      {
+        "label": "Also involved",
+        "value": "Secrets such as keys and passwords, and telemetry, the records a running service sends back"
+      }
+    ],
+    "task": "Which security work has to be done as part of this sprint?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "The old requirements no longer fit",
+      "text": "The Payment API change alters who may make a payment. Requirements written before it cannot cover that. So the team writes a Refined security requirement: who may do which action, what happens to a repeated request, and what gets recorded."
+    },
+    "constraint-applied": {
+      "title": "Ask what an attacker would now try",
+      "text": "The Payment API change also gives attackers something new to aim at. The Changed-flow threat model lists what they might try, for example sending a genuine payment a second time. Asking today is cheaper than redesigning after the code is written."
+    },
+    "failure-exposed": {
+      "title": "Do not wait for the yearly test",
+      "text": "The Payment API change goes live long before the next yearly test. So Abuse and integration tests must run now, or there is no Release evidence. Working early like this is called shift-left. It does not end security at release: watching and patching continue."
+    },
+    "control-enforced": {
+      "title": "Let each piece guide the next",
+      "text": "The Refined security requirement and the Changed-flow threat model tell the Code and design review what to look for, including how secrets are stored. Then the Abuse and integration tests try what an attacker would try, and any failure becomes a finding to fix."
+    },
+    "evidence-accepted": {
+      "title": "Keep proof for this change",
+      "text": "Release evidence ties it together: what was required, what the Code and design review found, which Abuse and integration tests passed, and who owns any exception. It also names the signal to watch once real payments start."
+    },
+    "changed-fact": {
+      "title": "The step that was skipped",
+      "text": "The team says its approved framework covers security, so nobody looked at threats. Then the Agile payment increment has an incident. Someone copies a valid payment request and sends it again, which is called a replay. A Lightweight threat model could have listed that path."
+    },
+    "changed-decision": {
+      "title": "Make it a small part of each sprint",
+      "text": "Every Agile payment increment now gets a Lightweight threat model. It names the replay, so the Increment security criteria ask for a one-time number and a signature on each request, plus a record. The Design and code review checks that they are there."
+    },
+    "changed-evidence": {
+      "title": "Try the replay yourself",
+      "text": "After the Design and code review, the Replay and abuse tests send one payment twice, and the second is refused. Release and runtime evidence keeps that result and names the person who watches for refused requests in live use."
+    }
+  },
+  "ask": {
+    "transfer": "The team wants to skip threat modeling because its framework is approved. What should happen?",
+    "retry": "A webhook is an address that outside systems can call. This one was added after the security checks were agreed. What now?"
+  },
+  "hints": {
+    "prediction": "The rules about who may pay are changing in this sprint. When would each option first notice a mistake in them?",
+    "transfer": "A framework says how work is organized. Can it know how this particular change might be misused?",
+    "retry": "A webhook is an address that outside systems can call. Did the earlier threat review know it would exist?"
+  },
+  "why": {
+    "prediction": {
+      "annual-test": "The yearly test is useful, but the payment API will be live long before it. It may also never try the new rules about who can pay.",
+      "framework": "The framework tells the team to care about security. It does not say what could go wrong with this payment API, and it has not tested anything.",
+      "change-specific": "The change affects who may pay, so its requirements, threats, code and tests are all looked at in the same sprint. Checking telemetry means misuse can be seen once it is live."
+    },
+    "transfer": {
+      "evidence-action": "Each sprint can open a new way in, so each one needs a short look at threats and a test that misuse is refused. It can be quick, but it cannot be skipped.",
+      "surface-signal": "The framework is the same, but the team now wants to drop a step. A way of organizing work cannot tell you how someone might misuse this sprint’s payment change.",
+      "unbounded-action": "Blocking everything would stop good releases as well as risky ones, and nobody would have looked at the threats. The missing piece is small, so add it to the sprint."
+    },
+    "retry": {
+      "next-quarter": "The webhook lets outsiders call your system from the day it is released. A review next quarter leaves it unchecked for all that time.",
+      "update-increment": "The first review never saw this webhook, so its threats and tests are out of date. Update them now, while the change is still in the team’s hands.",
+      "framework-covers": "The rest of the application passed before the webhook existed. The framework does not decide who may call it, or what happens when a message is faked or sent twice."
+    }
+  },
+  "show": {
+    "prediction": {
+      "annual-test": "failure-exposed",
+      "framework": "constraint-applied",
+      "change-specific": "control-enforced"
+    },
+    "transfer": {
+      "evidence-action": "changed-decision",
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-decision"
+    },
+    "retry": {
+      "next-quarter": null,
+      "update-increment": null,
+      "framework-covers": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "Agile framework",
+        "means": "An agreed way for teams to work in sprints."
+      },
+      {
+        "word": "integrated system",
+        "means": "The whole system with all its parts working together."
+      },
+      {
+        "word": "enforcement",
+        "means": "The place in the program where the rules are really applied."
+      },
+      {
+        "word": "abuse tests",
+        "means": "Tests that try what an attacker would try."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "lightweight",
+        "means": "Short and simple, so that it fits into a sprint."
+      },
+      {
+        "word": "abuse-case acceptance",
+        "means": "Work counts as done only when tests show that misuse is refused."
+      },
+      {
+        "word": "increment workflow",
+        "means": "The steps that each small piece of software goes through."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that affects many people or systems at once."
+      }
+    ],
+    "retry": [
+      {
+        "word": "acceptance criteria",
+        "means": "The list of conditions that the work must meet to count as done."
+      },
+      {
+        "word": "abuse cases",
+        "means": "Descriptions of how somebody might misuse a feature."
+      },
+      {
+        "word": "increment",
+        "means": "The small piece of software that this sprint delivers."
+      },
+      {
+        "word": "quarterly architecture cycle",
+        "means": "A look at the overall design that takes place every three months."
+      },
+      {
+        "word": "web framework",
+        "means": "Ready-made code that websites are built on."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "leads to a",
+      "2": "changes the threats in the",
+      "3": "says what to check in the",
+      "4": "points out risks for the",
+      "5": "passes the code on to",
+      "6": "supply results for the"
+    },
+    "changed-case": {
+      "1": "needs its own",
+      "2": "changes the threats in the",
+      "3": "say what to check in the",
+      "4": "points out risks for the",
+      "5": "passes the code on to",
+      "6": "supply results for the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "changes who may make a payment",
+      "n2": "what this change must do and prevent"
+    },
+    "constraint-applied": {
+      "n3": "what an attacker might try now"
+    },
+    "failure-exposed": {
+      "n6": "the yearly test alone comes too late"
+    },
+    "control-enforced": {
+      "n4": "rules and stored secrets are checked",
+      "n5": "misuse is refused, or gets fixed"
+    },
+    "evidence-accepted": {
+      "n6": "proof about this change is kept"
+    },
+    "changed-fact": {
+      "n1": "one payment request was sent again",
+      "n3": "nobody made one, so nobody saw this"
+    },
+    "changed-decision": {
+      "n2": "one-time number, signature and a record"
+    },
+    "changed-evidence": {
+      "n5": "the second payment is refused",
+      "n6": "a named person watches live refusals"
+    }
+  },
+  "takeaway": "Security work travels with the change. If a sprint alters who can do what, update its requirements, threat model and tests in that same sprint."
+}

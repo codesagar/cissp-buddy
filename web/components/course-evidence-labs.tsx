@@ -2,6 +2,7 @@
 /* eslint-disable jsx-a11y/prefer-tag-over-role -- Editable SVG and count partitions expose complete image semantics with adjacent text equivalents. */
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex -- The wide UTC timeline is keyboard-scrollable and has an equivalent data table. */
 import { useId, useRef, useState } from 'react';
+import { phone, useMedia } from './use-media';
 import type { UnitPosition } from '@/lib/course/learner-state';
 import {
   accountEvidence,
@@ -18,6 +19,8 @@ import type {
 type Props = {
   position: UnitPosition;
   update: (patch: Partial<UnitPosition>) => void;
+  /** Settings that act out the changed case wait until it is answered. */
+  caseOpen?: boolean;
 };
 const resultLabels: Record<EvidenceResult, string> = {
   pass: 'Observed pass',
@@ -277,21 +280,26 @@ export function SamplingLab({ position, update }: Props) {
     </section>
   );
 }
-export function EventTimelineLab({ position, update }: Props) {
+export function EventTimelineLab({ position, update, caseOpen }: Props) {
   const uid = useId().replaceAll(':', ''),
     canvas = useRef<HTMLDivElement>(null),
     [visibleRange, setVisibleRange] = useState('start of timeline'),
     inputs = position.exploration || {},
-    measured = inputs.clockMeasured !== false,
+    measured = !caseOpen || inputs.clockMeasured !== false,
     offset = String(inputs.clockOffset ?? '240'),
     uncertainty = String(inputs.clockUncertainty ?? '2'),
     data = eventTimelineModel(offset, uncertainty, measured);
   const set = (key: string, value: string | boolean) =>
     update({ exploration: { ...inputs, [key]: value } });
+  // Phones draw all three events in one view, because comparing them is the point.
+  const compact = useMedia(phone),
+    plot = compact
+      ? { width: 330, left: 18, span: 294, ticks: 3, edge: 82 }
+      : { width: 880, left: 170, span: 660, ticks: 6, edge: 150 };
   const x = (seconds: number) =>
     data.valid
-      ? 170 + ((seconds - data.min) / (data.max - data.min)) * 660
-      : 170;
+      ? plot.left + ((seconds - data.min) / (data.max - data.min)) * plot.span
+      : plot.left;
   return (
     <section
       className="course-lab event-timeline-lab"
@@ -300,9 +308,9 @@ export function EventTimelineLab({ position, update }: Props) {
       <div className="lab-heading">
         <h3>Correct the clock; keep the uncertainty.</h3>
         <p>
-          All events are synthetic UTC observations. Offset means{' '}
-          <strong>device clock minus reference clock</strong>; corrected time
-          equals raw time minus that signed offset.
+          These events are made up, with times in UTC. The offset is{' '}
+          <strong>how many seconds a device’s clock runs ahead</strong> of the
+          correct time. Corrected time is the recorded time minus the offset.
         </p>
       </div>
       <div className="clock-inputs">
@@ -314,12 +322,14 @@ export function EventTimelineLab({ position, update }: Props) {
               set('clockMeasured', e.target.value === 'measured')
             }
           >
-            <option value="measured">Measured signed offset</option>
-            <option value="unknown">Offset unknown</option>
+            <option value="measured">Offset measured</option>
+            <option value="unknown" disabled={!caseOpen}>
+              {caseOpen ? 'Offset unknown' : 'Offset unknown (opens after the changed case)'}
+            </option>
           </select>
         </label>
         <label>
-          Database offset · signed seconds
+          Database offset · seconds ahead (+) or behind (−)
           <input
             type="number"
             min="-600"
@@ -349,6 +359,7 @@ export function EventTimelineLab({ position, update }: Props) {
         </p>
       ) : (
         <>
+          {!compact && (<>
           <p className="figure-scroll-hint">
             One shared UTC scale. Scroll sideways if needed; exact values follow
             as a table.
@@ -377,6 +388,7 @@ export function EventTimelineLab({ position, update }: Props) {
               </button>
             </div>
           </div>
+          </>)}
           <div
             id={`${uid}-plot`}
             ref={canvas}
@@ -401,8 +413,9 @@ export function EventTimelineLab({ position, update }: Props) {
             }}
           >
             <svg
-              width="880"
-              viewBox="0 0 880 330"
+              width={plot.width}
+              viewBox={`0 0 ${plot.width} 330`}
+              className={compact ? 'is-compact' : undefined}
               role="img"
               aria-labelledby={`${uid}-title ${uid}-desc`}
             >
@@ -418,8 +431,9 @@ export function EventTimelineLab({ position, update }: Props) {
                 A temporal order does not prove causality.
               </desc>
               {Array.from(
-                { length: 6 },
-                (_, i) => data.min + ((data.max - data.min) * i) / 5,
+                { length: plot.ticks },
+                (_, i) =>
+                  data.min + ((data.max - data.min) * i) / (plot.ticks - 1),
               ).map((tick, i) => (
                 <g key={i}>
                   <line
@@ -432,7 +446,9 @@ export function EventTimelineLab({ position, update }: Props) {
                   <text
                     x={x(tick)}
                     y="298"
-                    textAnchor="middle"
+                    textAnchor={
+                      !compact || i === 1 ? 'middle' : i ? 'end' : 'start'
+                    }
                     className="clock-tick"
                   >
                     {utcClock(tick)}
@@ -443,26 +459,26 @@ export function EventTimelineLab({ position, update }: Props) {
                 const y = 62 + i * 84;
                 return (
                   <g key={event.id}>
-                    <text x="12" y={y + 4} className="clock-label">
+                    <text x="12" y={compact ? y - 20 : y + 4} className="clock-label">
                       {event.label}
                     </text>
                     {event.lower === null ? (
                       <>
                         <rect
-                          x="170"
+                          x={plot.left}
                           y={y - 13}
-                          width="660"
+                          width={plot.span}
                           height="26"
                           rx="5"
                           className="clock-unresolved"
                         />
                         <text
-                          x="500"
+                          x={plot.left + plot.span / 2}
                           y={y + 5}
                           textAnchor="middle"
                           className="clock-label"
                         >
-                          ? offset unknown · bounds unresolved ?
+                          {compact ? '? time not known ?' : '? offset unknown · bounds unresolved ?'}
                         </text>
                       </>
                     ) : (
@@ -495,7 +511,10 @@ export function EventTimelineLab({ position, update }: Props) {
                           className="clock-center"
                         />
                         <text
-                          x={Math.max(260, Math.min(730, x(event.corrected!)))}
+                          x={Math.max(
+                            plot.edge + (compact ? 0 : 110),
+                            Math.min(plot.width - plot.edge, x(event.corrected!)),
+                          )}
                           y={y + 30}
                           textAnchor="middle"
                           className="clock-value"
@@ -510,9 +529,10 @@ export function EventTimelineLab({ position, update }: Props) {
             </svg>
           </div>
           <p className="lab-limit">
-            Bars are uncertainty intervals, not durations. The dotted unknown
-            strip is a missing time bound, not a measured interval spanning this
-            axis.
+            Each bar shows when the event could have happened, not how long it
+            lasted.{' '}
+            {!measured &&
+              'The dotted strip means the time is unknown, not that the event lasted that long.'}
           </p>
           <div
             className="clock-table-wrap"
@@ -522,14 +542,14 @@ export function EventTimelineLab({ position, update }: Props) {
           >
             <table>
               <caption>
-                Preserve raw time beside the correction · all times UTC
+                Keep the recorded time beside the corrected one · all times UTC
               </caption>
               <thead>
                 <tr>
                   <th scope="col">Event</th>
-                  <th scope="col">Raw time</th>
-                  <th scope="col">Signed offset</th>
-                  <th scope="col">Corrected interval</th>
+                  <th scope="col">Recorded</th>
+                  <th scope="col">Offset</th>
+                  <th scope="col">Corrected range</th>
                 </tr>
               </thead>
               <tbody>
@@ -553,7 +573,7 @@ export function EventTimelineLab({ position, update }: Props) {
             </table>
           </div>
           <div className="clock-conclusion" role="status">
-            <h4>Supported temporal precedence</h4>
+            <h4>What the times can support</h4>
             {data.precedence.length ? (
               <ul>
                 {data.precedence.map((p) => (
@@ -561,7 +581,7 @@ export function EventTimelineLab({ position, update }: Props) {
                 ))}
               </ul>
             ) : (
-              <p>No pair is strictly ordered by these intervals.</p>
+              <p>These times do not show which event came first in any pair.</p>
             )}
             {!measured ? (
               <p>
@@ -571,14 +591,14 @@ export function EventTimelineLab({ position, update }: Props) {
               </p>
             ) : data.precedence.length < 3 ? (
               <p>
-                Overlapping or touching intervals leave at least one pair
-                unresolved; the corrected center alone does not establish order.
+                At least two events overlap, so either one could have come first.
+                The middle of each bar does not settle it.
               </p>
             ) : null}
             <p>
-              Even nonoverlapping intervals establish only temporal order. They
-              do not prove actor intent, data causality, complete collection, or
-              custody.
+              Times can show only which event came first. They do not show that
+              one caused the other, what anyone intended, or that no records are
+              missing or altered.
             </p>
           </div>
           <details>

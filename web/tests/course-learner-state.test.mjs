@@ -359,7 +359,7 @@ test('recommendations use curriculum order and declared prerequisite exposure wi
   assert.equal(recommendCourseUnit(state, manifest).unit.id, 'next');
   assert.match(
     recommendCourseUnit(state, manifest).reason,
-    /exposure, not mastery/,
+    /opened the lessons it builds on, which is not the same as knowing them/,
   );
   delete state.units.foundation;
   assert.equal(
@@ -549,6 +549,6 @@ test('mixed prerequisite references resolve exact units separately from concepts
   assert.equal(recommendCourseUnit(state, manifest).unit.id, 'next-unit');
   assert.match(
     recommendCourseUnit(state, manifest).reason,
-    /exposure, not mastery/,
+    /opened the lessons it builds on, which is not the same as knowing them/,
   );
 });

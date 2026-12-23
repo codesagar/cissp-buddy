@@ -1,0 +1,245 @@
+{
+  "id": "d5-o01-physical-logical-access",
+  "idea": "Getting through a door and getting into a system are two separate permissions. A badge or escort controls the first. A sign-in and system rules control the second. Having one never gives you the other, so each needs its own approval, its own check and its own record.",
+  "picture": {
+    "form": "parts",
+    "caption": "One person, one protected thing, and two separate boundaries that must each say yes."
+  },
+  "terms": [
+    {
+      "concept": "subject",
+      "name": "Subject",
+      "means": "Whoever or whatever is asking for access: a person, a device or a service."
+    },
+    {
+      "concept": "physical-access",
+      "name": "Physical access",
+      "means": "Permission to enter a place, such as a lab or server room, checked by a badge, lock, guard or escort."
+    },
+    {
+      "concept": "logical-access",
+      "name": "Logical access",
+      "means": "Permission to do something in a system, such as sign in, read a file or change a setting."
+    },
+    {
+      "concept": "access-control-boundary",
+      "name": "Access boundary",
+      "means": "The exact point where a request is checked and allowed or refused, like a door reader or a gateway."
+    },
+    {
+      "concept": "object",
+      "name": "Object",
+      "means": "The thing being protected. Here that is the machine controller inside the lab."
+    }
+  ],
+  "case": {
+    "situation": "An outside technician has to update a machine controller that sits inside a restricted lab. The technician’s account works and can sign in. Nobody has approved them to walk around the lab alone.",
+    "facts": [
+      {
+        "label": "Technician",
+        "value": "Works for a vendor and has a valid account"
+      },
+      {
+        "label": "Lab",
+        "value": "Restricted. Visitors need a sponsor and an escort"
+      },
+      {
+        "label": "Controller",
+        "value": "Inside the lab, and also reachable over the network for maintenance"
+      },
+      {
+        "label": "The job",
+        "value": "One update to this controller, nothing else"
+      }
+    ],
+    "task": "The technician can sign in. What does that allow them to do, and what still needs its own yes?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Start with the lab door",
+      "text": "The vendor technician needs two things: to enter the restricted lab, and to change the controller. Take the lab first. The account is valid, but nobody has approved entry without an escort."
+    },
+    "constraint-applied": {
+      "title": "Now follow the network path",
+      "text": "The maintenance laptop may not reach the industrial controller directly. It has to go through the monitored jump host, a guarded computer in between that checks and records the session. This path has its own check, just as the lab door does."
+    },
+    "failure-exposed": {
+      "title": "Avoid the tempting mistake",
+      "text": "It is easy to think a working sign-in opens everything. It only shows who the technician is. The restricted lab still refuses entry without an escort, because that decision belongs to the named sponsor and not to the account. The way through the monitored jump host is checked separately."
+    },
+    "control-enforced": {
+      "title": "Approve each path for this job only",
+      "text": "Let the technician work through the monitored jump host, during an agreed time, for this one update. If hands-on work is unavoidable, the named sponsor arranges an escort. Nothing else in the lab or network opens up."
+    },
+    "evidence-accepted": {
+      "title": "Keep a record of both",
+      "text": "Afterwards you can show who entered, who sponsored them, what they did during the session and that the update worked. If one of those records is missing, that path was not really controlled."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "The terminated contractor no longer works for the company. Their facility badge is disabled, so it will not open the door. But their VPN certificate is still active. A VPN is a private connection into the company network, and the certificate still lets them use it from outside the building."
+    },
+    "changed-decision": {
+      "title": "Close the path that is still open",
+      "text": "Disabling the badge closed only the physical path. The active VPN certificate is a separate permission, so it must be revoked, which means canceled, as a step of its own. That job goes to the identity lifecycle owner, the person who makes sure all access ends when someone leaves."
+    },
+    "changed-evidence": {
+      "title": "Prove both paths are closed",
+      "text": "Try the disabled badge at the door and the VPN certificate on the network. Both should be refused, and the identity lifecycle owner should record both results. Until then, treat the contractor as still having access."
+    }
+  },
+  "ask": {
+    "transfer": "Is this person’s access really gone, and what should be done?",
+    "retry": "This person changed jobs, but one of the old ways in still works. What should be done about it?"
+  },
+  "hints": {
+    "prediction": "Ask what a sign-in proves. Then ask who decides about the lab door.",
+    "transfer": "List every way this person could still get in. Which one did disabling the badge close?",
+    "retry": "List this person’s ways in, on the network and through doors. Which ones did the update reach?"
+  },
+  "why": {
+    "prediction": {
+      "relation": "Yes. The sign-in shows who the technician is. Entering the lab and changing the controller are different actions, so each one needs its own approval and check.",
+      "misconception": "The sign-in only shows who the technician is. If it opened everything, an outsider could walk into the lab or change other machines without anybody agreeing to it.",
+      "overclaim": "The account works in the computer system. The lab door follows its own rule: visitors need a sponsor and an escort. Nobody has approved this technician to walk in alone."
+    },
+    "transfer": {
+      "surface-signal": "The situation is different now: one path is closed and the other is still open. Until the certificate is canceled, the former contractor can still connect.",
+      "evidence-action": "Right. The badge and the certificate are two separate ways in. The badge is already off, so the certificate has to be canceled as well, by the person responsible for ending access.",
+      "unbounded-action": "Blocking everything forever, without the owner’s decision, would stop people who still need access. The gap is one leftover certificate, so cancel that certificate through the normal leaving process."
+    },
+    "retry": {
+      "app-enough": "Application roles decide what somebody can do inside a program. They have no effect on the lock of the server room, where this person’s badge still opens the door.",
+      "disable-all": "This would lock out everyone who still has work to do in there. Only one person changed jobs, and only one permission is out of date.",
+      "reconcile-paths": "Right. The badge is a way in of its own, so it has to be canceled separately. Trying it at the door shows that it really stopped working, and the record then covers both paths."
+    }
+  },
+  "show": {
+    "prediction": {
+      "relation": "control-enforced",
+      "misconception": "failure-exposed",
+      "overclaim": "case-observed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "evidence-action": "changed-decision",
+      "unbounded-action": "changed-decision"
+    },
+    "retry": {
+      "app-enough": null,
+      "disable-all": null,
+      "reconcile-paths": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "facility-entry",
+        "means": "Going into a building or a room."
+      },
+      {
+        "word": "environment",
+        "means": "Here, the lab and the systems in it."
+      },
+      {
+        "word": "unescorted",
+        "means": "Without somebody from the company walking along."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "VPN certificate",
+        "means": "A digital file that lets a device join the company network from outside."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind."
+      },
+      {
+        "word": "deprovisioning",
+        "means": "Taking away the access that a person was given."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that affects many people or systems at once."
+      },
+      {
+        "word": "enforcement paths",
+        "means": "Places where access is checked, such as a door or a network entry."
+      }
+    ],
+    "retry": [
+      {
+        "word": "mover",
+        "means": "Somebody who changes to another job in the same company."
+      },
+      {
+        "word": "application roles",
+        "means": "Settings that decide what a person may do inside a program."
+      },
+      {
+        "word": "access-review system",
+        "means": "The way a company regularly checks who still needs which access."
+      },
+      {
+        "word": "door denial",
+        "means": "The door reader refusing to open for this badge."
+      },
+      {
+        "word": "reconcile",
+        "means": "Compare records and make them agree."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "needs an escort to enter the",
+      "2": "may connect only to the",
+      "3": "allows one agreed update to the",
+      "4": "approves and records entry to the",
+      "5": "approves and records sessions on the"
+    },
+    "changed-case": {
+      "1": "can no longer get in with the",
+      "2": "can still use the",
+      "3": "still gives access to the",
+      "4": "confirms that nobody can use the",
+      "5": "cancels the"
+    }
+  },
+  "notes": {
+    "constraint-applied": {
+      "n3": "belongs to the vendor",
+      "n4": "open only for an agreed time",
+      "n5": "only the agreed update"
+    },
+    "failure-exposed": {
+      "n1": "a sign-in does not open the door",
+      "n2": "no entry without an escort",
+      "n4": "a separate path with its own check"
+    },
+    "control-enforced": {
+      "n2": "escort needed for hands-on work",
+      "n4": "watched and recorded",
+      "n5": "only the agreed update",
+      "n6": "the sponsor answers for the visit"
+    },
+    "evidence-accepted": {
+      "n5": "update checked"
+    },
+    "changed-decision": {
+      "n4": "must be canceled",
+      "n6": "asked to cancel the certificate"
+    },
+    "changed-evidence": {
+      "n2": "door path closed",
+      "n4": "network path closed",
+      "n6": "both paths checked and recorded"
+    }
+  },
+  "concepts": {
+    "centralized-access-administration": "Managing accounts and permissions for many systems from one place, so that the same rules and the same changes reach all of them.",
+    "need-to-know": "Letting people see only the information that their current task requires, even when their job or clearance would allow more."
+  },
+  "takeaway": "A valid sign-in proves who is asking. Entry to a place and changes to a system each need their own approval, check and record."
+}

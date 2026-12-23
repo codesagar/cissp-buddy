@@ -1,0 +1,254 @@
+{
+  "id": "d8-o02-build-release-supply-chain",
+  "idea": "Between a developer’s code and the software customers run, there is a chain of systems that fetch, build, test and release it. Someone who reaches any link can slip in something harmful. So a team needs several kinds of evidence about each release file, and must know what each kind shows.",
+  "picture": {
+    "form": "parts",
+    "caption": "Five kinds of evidence about one release file. Each answers a different question."
+  },
+  "terms": [
+    {
+      "concept": "artifact-provenance",
+      "name": "Artifact provenance",
+      "means": "The record of where a release file, called an artifact, came from: which code, which build system, which tests and who approved it."
+    },
+    {
+      "concept": "build-integrity",
+      "name": "Build integrity",
+      "means": "Confidence that nobody tampered with the build system, or with what went into it, while the file was being made."
+    },
+    {
+      "concept": "sast",
+      "name": "SAST",
+      "means": "Static application security testing. A tool reads the code without running it and looks for risky patterns."
+    },
+    {
+      "concept": "dast",
+      "name": "DAST",
+      "means": "Dynamic application security testing. A tool probes the application from outside while it is running."
+    },
+    {
+      "concept": "sca",
+      "name": "SCA",
+      "means": "Software composition analysis. A tool lists the outside components inside your software and flags the ones with known flaws."
+    }
+  ],
+  "case": {
+    "situation": "Your pipeline, the automated path from code to live system, deploys any file that lands in one storage area. SAST problems are reported but never stop anything. A new file is waiting there, and you must decide whether to promote it, which means moving it into live use.",
+    "facts": [
+      {
+        "label": "Signature",
+        "value": "Valid. It shows which key signed the file and that the file has not changed since"
+      },
+      {
+        "label": "SAST result",
+        "value": "Clean, with no risky code patterns found"
+      },
+      {
+        "label": "Made by",
+        "value": "A build system that nobody at your company has approved"
+      },
+      {
+        "label": "Link to code",
+        "value": "No record connects the file’s digest, its unique fingerprint, to the code your team reviewed"
+      },
+      {
+        "label": "After release",
+        "value": "The live system can be monitored for problems"
+      }
+    ],
+    "task": "The signature is valid and the scan is clean. Should this file go into live use?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Anything in the folder goes live",
+      "text": "The pipeline never asks where a file came from. So the Production artifact might have nothing to do with the Approved source commit, the version of the code your team reviewed. It might not come from the Isolated build identity either, the build system you trust."
+    },
+    "constraint-applied": {
+      "title": "The builder can change everything",
+      "text": "If someone takes over the Isolated build identity, every file it makes is suspect. That is why it must produce a Signed provenance statement saying what it used and what it made. Security test evidence comes from the same build, and each problem found needs a decision."
+    },
+    "failure-exposed": {
+      "title": "A clean scan is not the whole story",
+      "text": "A clean SAST report is one item of Security test evidence. It cannot say who built the file or how the program behaves when it runs. It also cannot say whether a dependency, an outside component the program uses, was swapped. The Promotion gate, the last check before release, needs more."
+    },
+    "control-enforced": {
+      "title": "Make the links match",
+      "text": "The Promotion gate compares fingerprints. The file must match its Signed provenance statement, and that must point to the Approved source commit and the Isolated build identity. Problems in the Security test evidence must be settled. If one link is missing, the file waits."
+    },
+    "evidence-accepted": {
+      "title": "Release that exact file",
+      "text": "Only the file that passed the Promotion gate becomes the Production artifact, not a copy that looks similar. It is watched after release and the previous version is kept ready. Anyone who asks later can follow it back to the reviewed code."
+    },
+    "changed-fact": {
+      "title": "The signer can no longer be trusted",
+      "text": "The Republished dependency is outside code that your software uses. It has a signature that checks out, but attackers now control the publisher who signs it. That is Compromised publisher trust. Build and dependency records show which of your builds used it."
+    },
+    "changed-decision": {
+      "title": "Stop, then find what is already out",
+      "text": "With Compromised publisher trust, a valid signature proves very little. The Frozen promotion gate holds back every affected release. The Deployed artifact inventory shows which affected versions are already live, so the team knows what to replace."
+    },
+    "changed-evidence": {
+      "title": "Rebuild from something you trust",
+      "text": "Because of the Compromised publisher trust, the team chooses a source it can check and replaces the Republished dependency. Build and dependency records guide a fresh build on a clean system, and exposed keys are changed. The Frozen promotion gate reopens only when the Rebuild and security evidence is complete."
+    }
+  },
+  "ask": {
+    "transfer": "Attackers now control the publisher who signs this outside code. What should your team do about the software that uses it?",
+    "retry": "One tool found a weak component nobody can reach. Another found a serious permission problem in the running application. What should the team do?"
+  },
+  "hints": {
+    "prediction": "Say in your own words what a signature shows and what SAST looks at. Which facts does neither of them cover?",
+    "transfer": "The signer is the problem here. Think about software still waiting to go out, and software already running.",
+    "retry": "Two tools each found something. Which finding could someone use today, and what would it cost you?"
+  },
+  "why": {
+    "prediction": {
+      "block": "Right, hold it back. Nobody can say what code this file contains, and the system that built it was never approved. Once the same fingerprint appears in the code review, build, test and approval records, it can go live.",
+      "signed": "The signature shows that a key signed this file, and SAST shows that no known risky patterns were found. Neither one tells you that it was built from your reviewed code by a system you trust.",
+      "runtime": "Monitoring may show that something is wrong after it has happened. It cannot tell you where the file came from, and by then it is running on your live system."
+    },
+    "transfer": {
+      "surface-signal": "The type of check is the same, but the publisher behind the signature is now in an attacker’s hands. A check that relied on trusting that publisher can no longer give the same answer.",
+      "evidence-action": "Yes. Stopping new releases limits the damage, and the records show where the bad version already went. After that you can rebuild from a trusted source and replace what is live.",
+      "unbounded-action": "Banning everything forever would stop healthy software too, and would not show which live versions contain the bad code. Pause only what is affected and use the records to find it."
+    },
+    "retry": {
+      "repeat-misconception": "SAST only reads code. One of these problems sits in an outside component, and the other shows up when the application runs, so a clean SAST report says little about either.",
+      "accept-without-evidence": "There is no success to accept here. A critical flaw in who may do what is open, and leaving it without an owner leaves it open to attackers.",
+      "scoped-repair": "Yes. The component has a known flaw that nobody can reach here, while the authorization flaw works on the running application. Rank them by what can be reached and what it would cost."
+    }
+  },
+  "show": {
+    "prediction": {
+      "block": "control-enforced",
+      "signed": "failure-exposed",
+      "runtime": "case-observed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "evidence-action": "changed-decision",
+      "unbounded-action": "changed-decision"
+    },
+    "retry": {
+      "repeat-misconception": null,
+      "accept-without-evidence": null,
+      "scoped-repair": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "builder identity",
+        "means": "Which build system made the file, as shown by its own account."
+      },
+      {
+        "word": "source revision",
+        "means": "One exact version of the code."
+      },
+      {
+        "word": "bind",
+        "means": "Link two things so that one cannot be swapped without anyone noticing."
+      },
+      {
+        "word": "signer",
+        "means": "The person or system whose key made the signature."
+      },
+      {
+        "word": "runtime monitoring",
+        "means": "Watching a program while it is running."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "dependency",
+        "means": "Code from outside that your software uses."
+      },
+      {
+        "word": "republished",
+        "means": "Released again by the publisher."
+      },
+      {
+        "word": "compromised",
+        "means": "Taken over by an attacker."
+      },
+      {
+        "word": "publisher identity",
+        "means": "The name and key a publisher uses to sign its work."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind, such as everything that checks a release."
+      }
+    ],
+    "retry": [
+      {
+        "word": "vulnerable component",
+        "means": "A part of the software with a known weakness."
+      },
+      {
+        "word": "reachable exploit path",
+        "means": "A way for an attacker to get to a weakness and use it."
+      },
+      {
+        "word": "authorization flaw",
+        "means": "A mistake that lets people do things they are not allowed to do."
+      },
+      {
+        "word": "visible success signal",
+        "means": "Something that looks like good news, such as a green check mark."
+      },
+      {
+        "word": "defer",
+        "means": "Leave something for later."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is the input for the",
+      "2": "describes its work in the",
+      "3": "makes the file tested for the",
+      "4": "shows the file’s origin to the",
+      "5": "gives test results to the",
+      "6": "releases only the matching"
+    },
+    "changed-case": {
+      "1": "can be traced in the",
+      "2": "reveal the",
+      "3": "guide the",
+      "4": "is stopped by the",
+      "5": "gives clean results to the",
+      "6": "leads the team to the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n6": "any file in the storage area goes live"
+    },
+    "constraint-applied": {
+      "n3": "says who built the file, and from what",
+      "n4": "each problem found needs a decision"
+    },
+    "failure-exposed": {
+      "n5": "a clean scan alone is not enough"
+    },
+    "control-enforced": {
+      "n5": "checks builder, fingerprint and approvals"
+    },
+    "evidence-accepted": {
+      "n6": "the exact file that was checked"
+    },
+    "changed-fact": {
+      "n1": "attackers control its publisher",
+      "n3": "its signature proves little now"
+    },
+    "changed-decision": {
+      "n5": "affected releases are on hold",
+      "n6": "shows which bad versions are live"
+    },
+    "changed-evidence": {
+      "n5": "opens after a clean rebuild and tests"
+    }
+  },
+  "takeaway": "A signature tells you which key signed a file. A scan tells you what one tool saw. Release only what you can trace to reviewed code and a trusted build."
+}

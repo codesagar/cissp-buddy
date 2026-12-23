@@ -34,7 +34,33 @@ const rules = [
   ['change', /\b(change\w*|update\w*|configur\w*|maintenance|migration|remediat\w*|transition|lifecycle|replacement)\b/],
   ['control', /\b(controls?|safeguard|protect\w*|defen[cs]e|security|safe\w*|compensating|treatment|response)\b/],
 ] as const;
-export type NodeIconName = (typeof rules)[number][0] | 'node';
+/** Ideas and acronyms that are not a kind of thing, tried only when nothing above fits. */
+const ideas = [
+  ['bin', /\b(saniti[sz]\w*|destr\w+|dispos\w+|retire\w*|terminat\w+)\b/],
+  ['attacker', /\b(misuse|man in the middle|inject\w*|duress|exhaustion)\b/],
+  ['identity', /\b(regist\w+|identifiers?|oauth|aaa|radius|director\w+|attributes?|authentic\w*|hash)\b/],
+  ['key', /\b(secrets|confidentiality|drm|ssh)\b/],
+  ['certificate', /\b(anchor|integrity|clark.wilson|biba)\b/],
+  ['clock', /\b(availability|concurrency)\b/],
+  ['door', /\b(privileges?|need to know|provisioning|deprovisioning|restricted)\b/],
+  ['wall', /\b(isolation|dlp|contain\w*|zero trust|fail secur\w*|vlan|bell.lapadula)\b/],
+  ['network', /\b(protocols?|planes?|traffic|connectivity|distributed)\b/],
+  ['scale', /\b(interest|diligence|duty|investigations?)\b/],
+  ['person', /\b(joiner|roles?|responsibilit\w+|part(?:y|ies)|duties|staffing|sharing)\b/],
+  ['evidence', /\b(custody|lessons|effectiveness|disclosure|marking)\b/],
+  ['test', /\b(sast|dast|sca|tabletop|walkthrough|corrective)\b/],
+  ['bell', /\b(disaster|emergency|false (?:posi|nega)tive|ueba)\b/],
+  ['restore', /\b(resilience|tolerance|return|workaround)\b/],
+  ['change', /\b(drift|transfer|tuning|devops|devsecops|agile|maturity|follow-up|desired state)\b/],
+  ['database', /\b(archiv\w+|objects?)\b/],
+  ['code', /\b(cots|open source|encoding|error|ide)\b/],
+  ['control', /\b(secure|security)\b/],
+  ['building', /\b(sites|crime)\b/],
+] as const;
+export type NodeIconName =
+  | (typeof rules)[number][0]
+  | (typeof ideas)[number][0]
+  | 'node';
 export function nodeIcon(label: string): NodeIconName {
   const text = label.toLowerCase();
   // English labels put the head noun last, so the latest match names the thing.
@@ -47,5 +73,6 @@ export function nodeIcon(label: string): NodeIconName {
       found = name;
     }
   }
-  return found;
+  if (found !== 'node') return found;
+  return ideas.find(([, pattern]) => pattern.test(text))?.[0] || 'node';
 }

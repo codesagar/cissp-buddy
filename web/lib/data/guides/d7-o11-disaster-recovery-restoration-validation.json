@@ -1,0 +1,254 @@
+{
+  "id": "d7-o11-disaster-recovery-restoration-validation",
+  "idea": "After a disaster, a page that loads feels like success. But restoring and validating are two different jobs. Restoring means building the service again. Validating means proving that its data, its protection and its everyday tasks can be relied on. Somebody then has to decide whether customers may use it.",
+  "picture": {
+    "form": "chain",
+    "caption": "How a rebuilt service earns its way back to customers."
+  },
+  "terms": [
+    {
+      "concept": "restoration",
+      "name": "Restoration",
+      "means": "Rebuilding a service and its data from a clean source, starting with the things everything else relies on, such as network and sign-in.",
+      "link": "has to bring back"
+    },
+    {
+      "concept": "data-integrity",
+      "name": "Data integrity",
+      "means": "Data that is complete, consistent and changed only by people allowed to change it. For example, account balances match the payments made.",
+      "link": "is one thing tested by"
+    },
+    {
+      "concept": "service-validation",
+      "name": "Service validation",
+      "means": "Tests that the restored service does its job: real tasks work, the parts it relies on work, and it is fast enough.",
+      "link": "produces"
+    },
+    {
+      "concept": "recovery-evidence",
+      "name": "Recovery evidence",
+      "means": "Dated records of what was changed and tested, by whom, and with what result, including anything that failed.",
+      "link": "is needed for"
+    },
+    {
+      "concept": "service-acceptance",
+      "name": "Service acceptance",
+      "means": "The business owner’s decision that the recovered service is good enough to use, with its known limits written down."
+    }
+  ],
+  "case": {
+    "situation": "A customer portal was lost in a disaster and has been rebuilt from a clean copy. It starts and responds. However, the sign-in service now uses a different signing key, and the rebuilt portal has not been connected to the monitoring system.",
+    "facts": [
+      {
+        "label": "Portal",
+        "value": "Rebuilt from a clean copy; it starts and responds"
+      },
+      {
+        "label": "Signing key",
+        "value": "Changed. The sign-in service uses this secret to prove that a login is genuine"
+      },
+      {
+        "label": "Monitoring",
+        "value": "Not connected, so faults and attacks raise no alarm"
+      },
+      {
+        "label": "Customer tasks",
+        "value": "Not yet tried in the rebuilt portal"
+      },
+      {
+        "label": "Possible status",
+        "value": "Open to customers, or controlled recovery: running, but closed to them"
+      }
+    ],
+    "task": "The portal responds again. What should its status be now, and which checks (“gates”) decide that?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "It starts, but two things are wrong",
+      "text": "The restored portal image is clean and running. Two things around it are not right. The changed identity signing key means the portal can no longer check that a login is genuine. The missing monitoring enrollment means nobody is watching it."
+    },
+    "constraint-applied": {
+      "title": "Treat it as a candidate",
+      "text": "Things that others rely on usually come back first: network, then sign-in and keys, then data and the application, with monitoring included. Here sign-in and monitoring were missed. So the restored portal image is only a candidate: it runs, but nobody has accepted it. It goes through security validation, which checks logins, permissions, secrets and logging."
+    },
+    "failure-exposed": {
+      "title": "A page that loads proves little",
+      "text": "“It responds, so we are done” is the tempting answer. Security validation says no. With the changed identity signing key, logins cannot be trusted. With the missing monitoring enrollment, misuse would go unnoticed. You would see neither problem by opening the page."
+    },
+    "control-enforced": {
+      "title": "Fix the gaps, then test both sides",
+      "text": "Keep the restored portal image closed to customers. Set up trust with the new signing key, enroll the portal in monitoring and repeat the security validation. Then run the business workflow test: real customer tasks, correct data and enough capacity. Add the missed steps to the recovery plan."
+    },
+    "evidence-accepted": {
+      "title": "Decide together to open",
+      "text": "Security validation shows that the portal is protected. The business workflow test shows that customers can do what they came for. Traffic acceptance is the joint decision by technical, security and business owners to open the portal, with leftover problems written down."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "An alternate service came back quickly. The business workflow and RTO result shows that it met its recovery time objective (RTO), the target for how fast it must return. But security validation found old roles that people should no longer hold. When a recovery administrator changed those roles, no alert appeared. The constrained traffic decision, which is how far to let customers in, is still open."
+    },
+    "changed-decision": {
+      "title": "Fast is not the same as safe",
+      "text": "Keep the service limited. Correct the stale authorization roles, which are permissions that no longer match who is approved today. Repair the missing admin-change alert, so that somebody is told when an administrator changes a role. Then repeat the security validation. Coming back on time does not make the service safe."
+    },
+    "changed-evidence": {
+      "title": "Report two results, not one",
+      "text": "Show that security validation passed the second time. The business workflow and RTO result confirms that customer tasks work and that the time target was met. Record the security delay as a separate result, so that good timing does not hide it. The owner can then look again at the constrained traffic decision."
+    }
+  },
+  "ask": {
+    "transfer": "The service met its time target (RTO). But some people kept old permissions, and changing them raised no alert. What should happen next?",
+    "retry": "A checksum shows that the data is unchanged, but administrators who have left still have access. Should the business accept the service?"
+  },
+  "hints": {
+    "prediction": "Look at the signing key and the monitoring. What could go wrong for customers if they came back this minute?",
+    "transfer": "Meeting the time target answers one question. What questions do the old roles and the missing alert raise?",
+    "retry": "The checksum answers one question. What does it not tell you about the people who can sign in?"
+  },
+  "why": {
+    "prediction": {
+      "relation": "Yes. The portal can run, but logins cannot be trusted yet and nobody is watching. Keeping customers out gives the team time to fix both, test real tasks and get approval.",
+      "overclaim": "A clean copy shows only that the software itself is sound. Logins depend on a key the portal does not trust yet, and no alarm would sound, so customers would return to an unprotected service.",
+      "misconception": "A page that loads shows only that the program runs. It does not show that logins are genuine, that the data is right, or that anyone would notice an attack."
+    },
+    "transfer": {
+      "surface-signal": "The portal had a key problem and no monitoring at all. Here people hold permissions they should have lost, and changes to those permissions go unseen. These gaps need their own fix and their own test.",
+      "unbounded-action": "Locking the service for good, without its owner, turns a short delay into a lasting outage. The faults are known: old roles and a missing alert. Both can be repaired and tested.",
+      "evidence-action": "The service came back on time, but some people hold rights they should have lost, and nobody is told about changes. Limit it, repair both, test again and let the owner decide."
+    },
+    "retry": {
+      "constrain-correct": "The data is fine, so the work is about access. Limit the service, remove the rights of people who have left, test again and let the person who answers for the service decide.",
+      "accept-checksum": "A checksum shows only that the data did not change. People who left the company could still sign in with powerful rights, and correct data does not stop them.",
+      "discard-restore": "Nothing is wrong with the data, so throwing it away only costs time. Repeating the recovery does not touch the real fault, which is who can get in."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "failure-exposed",
+      "relation": "control-enforced",
+      "overclaim": "case-observed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-decision",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "constrain-correct": null,
+      "accept-checksum": null,
+      "discard-restore": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "dependency order",
+        "means": "The order in which parts must come back, because some of them need others."
+      },
+      {
+        "word": "gates",
+        "means": "Checks that must be passed before the next step."
+      },
+      {
+        "word": "traffic",
+        "means": "Customers and programs that use the service."
+      },
+      {
+        "word": "portal image",
+        "means": "A ready-made copy of the portal’s software, used to rebuild it."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "alternate service",
+        "means": "A stand-in that runs while the normal service is down."
+      },
+      {
+        "word": "stale authorization roles",
+        "means": "Permissions that no longer match what people are approved to do."
+      },
+      {
+        "word": "constrained",
+        "means": "Limited, for example to a small number of users."
+      },
+      {
+        "word": "control family",
+        "means": "A group of protections of the same kind."
+      },
+      {
+        "word": "normal owner",
+        "means": "The person who is responsible for this and may decide about it."
+      }
+    ],
+    "retry": [
+      {
+        "word": "inherited access roles",
+        "means": "Permissions that came back together with the restored copy."
+      },
+      {
+        "word": "matching checksums",
+        "means": "The code worked out from the restored data is the same as the original one."
+      },
+      {
+        "word": "Constrain service",
+        "means": "Limit what the service does or who can use it for now."
+      },
+      {
+        "word": "intact",
+        "means": "Complete and not changed or damaged."
+      },
+      {
+        "word": "accountable acceptance",
+        "means": "A decision by the person who answers for the service that it may be used."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "must first pass",
+      "2": "causes login checks to fail in",
+      "3": "causes the monitoring check to fail in",
+      "4": "must also pass the",
+      "5": "gives security results to",
+      "6": "gives business results to"
+    },
+    "changed-case": {
+      "1": "must still pass",
+      "2": "cause a failed check in",
+      "3": "causes another failed check in",
+      "4": "is measured in the",
+      "5": "gives security results to the",
+      "6": "gives business results to the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n3": "nobody is watching it"
+    },
+    "constraint-applied": {
+      "n4": "the portal is not accepted yet"
+    },
+    "failure-exposed": {
+      "n4": "login and monitoring checks failed"
+    },
+    "control-enforced": {
+      "n4": "logins and monitoring repaired",
+      "n5": "customer tasks and data are correct"
+    },
+    "evidence-accepted": {
+      "n6": "open, with leftover problems written down"
+    },
+    "changed-fact": {
+      "n4": "old roles, and no alert on changes",
+      "n5": "back within the time target"
+    },
+    "changed-decision": {
+      "n6": "customers are still limited"
+    },
+    "changed-evidence": {
+      "n4": "roles and alert tested again",
+      "n6": "time and security reported separately"
+    }
+  },
+  "takeaway": "“It responds” is where checking begins. Prove the data, the permissions, the monitoring and real customer tasks, then let the owners open it."
+}

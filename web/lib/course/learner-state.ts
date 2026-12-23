@@ -185,6 +185,10 @@ export function currentCourseEvidence(
 }
 
 /** Curriculum order and declared prerequisite exposure, never an inference of mastery. */
+/** Every kind of question in a lesson has been answered at least once. This says nothing about mastery. */
+export const lessonFinished = (state: LearnerState, id: string) =>
+  new Set(state.attempts.filter((a) => a.unitId === id).map((a) => a.kind))
+    .size === 3;
 export function recommendCourseUnit(
   state: LearnerState,
   manifest: CourseManifest,
@@ -213,17 +217,17 @@ export function recommendCourseUnit(
   if (prerequisite)
     return {
       unit: prerequisite,
-      reason: `This earlier unit explains a declared prerequisite for “${candidate.title}”. A visit records exposure, not understanding; its checks provide separate evidence.`,
+      reason: `This lesson explains an idea you need for “${candidate.title}”. Opening it records a visit; only answers show what you can do.`,
     };
   return {
     unit: candidate,
     reason: state.units[candidate.id]
-      ? 'This is the first unit in curriculum order with an unanswered named check. Your visit and saved position are separate from answers.'
+      ? 'You have opened this lesson, but at least one of its questions is still unanswered.'
       : candidate.prerequisites?.length
         ? missing.length
-          ? 'This is the next unanswered unit in curriculum order. Some declared prerequisite explanations have not been visited; inspect its prerequisites before beginning. Visits record exposure, not mastery.'
-          : 'This is the next unanswered unit in curriculum order. You have visited explanations of its declared prerequisites; that records exposure, not mastery.'
-        : 'This is the first unanswered unit in curriculum order and has no declared prerequisites.',
+          ? 'This is the next lesson you have not answered. It builds on some lessons you have not opened yet. You can still start here.'
+          : 'This is the next lesson you have not answered. You have opened the lessons it builds on, which is not the same as knowing them.'
+        : 'This is the next lesson in order. You do not need another lesson first.',
   };
 }
 
@@ -477,6 +481,35 @@ export function effectiveTeaching(
     evidenceRecord: variant.evidenceRecord || model.evidenceRecord,
     spatialPlan: variant.spatialPlan || model.spatialPlan,
     quantitative: variant.quantitative || model.quantitative,
+  };
+}
+
+/** Only the boxes and arrows that a step is about, so a small screen starts with what matters. */
+export function closeUp(
+  model: TeachingModel,
+  state: TeachingModel['states'][number],
+): { model: TeachingModel; state: TeachingModel['states'][number] } {
+  const lit = new Set(state.activeNodeIds);
+  for (const i of state.activeEdgeIndexes || []) {
+    lit.add(model.edges[i].from);
+    lit.add(model.edges[i].to);
+  }
+  if (lit.size < 2 || lit.size === model.nodes.length) return { model, state };
+  const nodes = model.nodes.filter((node) => lit.has(node.id));
+  const kept = model.edges.flatMap((edge, i) =>
+    lit.has(edge.from) && lit.has(edge.to) ? [i] : [],
+  );
+  return {
+    model: {
+      ...model,
+      nodes,
+      edges: kept.map((i) => model.edges[i]),
+      lanes: model.lanes?.filter((lane) => nodes.some((node) => node.lane === lane.id)),
+    },
+    state: {
+      ...state,
+      activeEdgeIndexes: (state.activeEdgeIndexes || []).map((i) => kept.indexOf(i)),
+    },
   };
 }
 

@@ -1,0 +1,263 @@
+{
+  "id": "d1-o10-threat-modeling",
+  "idea": "It is better to find a weak spot in a drawing than in a running system. Threat modeling means looking at a design and asking how someone could misuse it or how it could fail, while there is still time to change it. The result should be a better design, not just a document.",
+  "picture": {
+    "form": "cycle",
+    "caption": "A loop: study the design, follow the data, find the dangers, and look again after a change."
+  },
+  "terms": [
+    {
+      "concept": "threat-modeling",
+      "name": "Threat modeling",
+      "means": "A planned look at how one particular system could be attacked or could fail, and what to do about it.",
+      "link": "studies each"
+    },
+    {
+      "concept": "data-flow",
+      "name": "Data flow",
+      "means": "The path that data or commands take from one part to another, such as from a web form to a database.",
+      "link": "can cross a"
+    },
+    {
+      "concept": "trust-boundary",
+      "name": "Trust boundary",
+      "means": "A point where control changes hands, such as where a visitor’s request enters your own network.",
+      "link": "can be crossed by a"
+    },
+    {
+      "concept": "threat",
+      "name": "Threat",
+      "means": "Something harmful that could plausibly happen, such as a stranger pretending to be a customer.",
+      "link": "is looked at again in"
+    },
+    {
+      "concept": "design-review",
+      "name": "Design review",
+      "means": "Going back over a design when something important in it changes, such as a new sign-in system.",
+      "link": "leads back to"
+    }
+  ],
+  "case": {
+    "situation": "A partner company will send you documents through an API, an online entry point for other systems. The documents are regulated, which means special rules protect them. Inside your network, a service reads each one and stores the result. The design can still change. A colleague suggests using a ready-made list of common attacks.",
+    "facts": [
+      {
+        "label": "Who sends",
+        "value": "An outside partner, which has to prove who it is"
+      },
+      {
+        "label": "Way in",
+        "value": "An API gateway, the front door that receives each upload"
+      },
+      {
+        "label": "Inside",
+        "value": "A processing service and a protected document store"
+      },
+      {
+        "label": "Worries",
+        "value": "Impostors, harmful files, leaks, overload and misuse of powerful accounts"
+      },
+      {
+        "label": "On the table",
+        "value": "A standard list of attack types, not written for this system"
+      }
+    ],
+    "task": "Impostors, harmful files and leaks could all be a problem here. How should the team find out what matters in this design and what to change?"
+  },
+  "steps": {
+    "case": {
+      "title": "Follow a document from its start",
+      "text": "The Partner Actor is outside your company. It sends a document, along with proof of who it is, to the API gateway. The gateway checks that proof and limits how much can be sent. An impostor or a flood of uploads would show up right here."
+    },
+    "decision": {
+      "title": "Give every danger an address",
+      "text": "Someone posing as the Partner Actor is a threat at the API gateway, where identity is checked. A harmful file is a threat at the Validation Decision, which looks at the content before anything inside opens it. Once a danger has a place, you can choose what to change there."
+    },
+    "consequence": {
+      "title": "Let each danger shape the design",
+      "text": "A document that fails the Validation Decision goes to Rejected Or Quarantined Request, a place away from normal processing. One that passes reaches the Processing Service, which has only the rights it needs, and the result goes to the Document Store. Each choice closes one path and can be tested."
+    },
+    "changed-case": {
+      "title": "The drawing gains a new party",
+      "text": "Once a supplier does the scanning, documents pass through hands you do not control. The drawing needs a boundary around the supplier. Two dangers get new addresses: a harmful file the supplier misses, and a tampered update to its scanner. Your own Validation Decision still accepts or quarantines each document."
+    },
+    "supplier-facts": {
+      "title": "Someone else does the scanning",
+      "text": "Your own upload service used to scan each document. Now the Partner document upload goes to the Supplier scanning service instead. The supplier also controls the scanner’s signatures, the patterns it uses to spot harmful files. That power is shown as the Supplier signature-update authority."
+    },
+    "supplier-result": {
+      "title": "Draw it again, then check the result yourself",
+      "text": "The Supplier scanning service is a new place where a harmful file or a bad update can cause trouble. So the Signed scan result must say which scanner ran, with which signatures, when, and on which document. Your Organization validation gate checks this. If the scan failed, or its result is out of date or cannot be verified, the document is quarantined."
+    }
+  },
+  "ask": {
+    "transfer": "Scanning means checking files for malware, using patterns called signatures. What should the team do with its threat model now?",
+    "retry": "The team wrote down three common attacks and nothing else. What should the reviewer want to see first?"
+  },
+  "hints": {
+    "prediction": "Take one worry, such as a harmful file. What would you need to know before you could say how to stop it here?",
+    "transfer": "Who runs the scanner now, and who can change how it behaves? Look for both in the current drawing.",
+    "retry": "Pick any attack on the team’s list. Could you point to the part of the system it would hit?"
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "If every danger on the list counts the same, nobody knows where to start. The list cannot say where a harmful file could enter this design, or which part to change.",
+      "unit-specific-primary-misconception": "The checklist was not written for your system. It does not know that documents arrive from a partner through a gateway, so it cannot show where a check is missing.",
+      "correct": "Once a danger has a place, you can do something about it. An impostor turns up at the gateway, and a harmful file can be stopped before the processing service opens it."
+    },
+    "transfer": {
+      "recompute": "Documents now travel to a supplier, and the supplier can change how the scanner behaves. Drawing both shows where a harmful file or a tampered update could get in, and where a check belongs.",
+      "single-signal": "Marking every category gives you a long list but hides what moved. Documents now go through a supplier, and that supplier can change the scanner. A standard list knows nothing about either.",
+      "unchanged-rule": "The old drawing is now wrong, and a checklist will not tell you so. It cannot show that files leave your control, or that a supplier’s update could weaken the scanning."
+    },
+    "retry": {
+      "evidence-based": "Phishing needs people to fool, and SQL injection needs a database that accepts hostile input. Until the parts, data paths and trust boundaries are drawn, nobody can say where either would hit or what to fix.",
+      "shortcut": "The team already has a list that is not tied to anything, and this makes it longer. Nobody could say which item matters here or what to change because of it.",
+      "misconception": "Developers know the code, but not all three attacks are about code. Phishing, for example, is aimed at people, and a group of developers may not know who could be fooled."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": "decision",
+      "unit-specific-primary-misconception": "case",
+      "correct": "decision"
+    },
+    "transfer": {
+      "single-signal": "supplier-facts",
+      "unchanged-rule": "supplier-facts",
+      "recompute": "supplier-result"
+    },
+    "retry": {
+      "evidence-based": null,
+      "misconception": null,
+      "shortcut": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "disclosure",
+        "means": "Private information reaching people who should not see it."
+      },
+      {
+        "word": "category",
+        "means": "One type of threat on a list, such as “pretending to be somebody else”."
+      },
+      {
+        "word": "trust assumption",
+        "means": "Something the design takes for granted, such as “the partner’s files are safe”."
+      },
+      {
+        "word": "denial",
+        "means": "Short for denial of service: flooding a service until it stops answering."
+      },
+      {
+        "word": "treatment",
+        "means": "What you decide to do about a threat."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "signature updates",
+        "means": "New patterns that teach the scanner to recognize more harmful files."
+      },
+      {
+        "word": "category",
+        "means": "One type of threat on the list, such as “pretending to be somebody else”."
+      },
+      {
+        "word": "update compromise",
+        "means": "An attacker tampering with an update before it reaches the scanner."
+      },
+      {
+        "word": "control points",
+        "means": "Places in the design where something can be checked or stopped."
+      }
+    ],
+    "retry": [
+      {
+        "word": "ransomware",
+        "means": "Harmful software that locks files so that somebody can demand money."
+      },
+      {
+        "word": "phishing",
+        "means": "Messages that trick people into giving away a password or opening something harmful."
+      },
+      {
+        "word": "SQL injection",
+        "means": "Typing database commands into a form so that the database carries them out."
+      },
+      {
+        "word": "bounded system",
+        "means": "A system with a clear edge: you know what is part of it and what is not."
+      },
+      {
+        "word": "assets",
+        "means": "The things worth protecting, such as data or a service."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sends a document to the",
+      "2": "runs the checks for the",
+      "3": "sends approved uploads across the boundary to the",
+      "4": "sends failed uploads to",
+      "5": "writes the result to the"
+    },
+    "supplier-scanning-boundary": {
+      "1": "crosses a trust boundary to the",
+      "2": "can change what is noticed by the",
+      "3": "reports what it found in a",
+      "4": "must be checked by the",
+      "5": "makes the"
+    }
+  },
+  "notes": {
+    "case": {
+      "partner-actor": "an outside company that sends documents",
+      "gateway": "checks who sends, and how much"
+    },
+    "decision": {
+      "partner-actor": "might be an impostor",
+      "gateway": "checks who is sending",
+      "validation-decision": "looks for harmful content"
+    },
+    "consequence": {
+      "validation-decision": "lets a document in or sets it aside",
+      "rejected-or-quarantined-request": "kept away from normal processing",
+      "processing-service": "opens approved documents only",
+      "document-store": "keeps the approved results"
+    },
+    "changed-case": {
+      "partner-actor": "an outside company that sends documents",
+      "gateway": "checks who sends, and how much",
+      "validation-decision": "still your own decision",
+      "rejected-or-quarantined-request": "kept away from normal processing",
+      "processing-service": "opens approved documents only",
+      "document-store": "keeps the approved results"
+    },
+    "supplier-facts": {
+      "partner": "could contain something harmful",
+      "supplier-service": "now runs outside your company",
+      "update-feed": "decides what the scanner looks for"
+    },
+    "supplier-result": {
+      "supplier-service": "works outside your company",
+      "scan-result": "says what was scanned, how and when",
+      "internal-gate": "your own check of that result",
+      "process-or-quarantine": "no valid result means quarantine"
+    }
+  },
+  "takeaway": "The name of an attack tells you nothing about your own system. Ask where it could get in, what it would reach and which design choice would stop it.",
+  "concepts": {
+    "assets": "The things worth protecting, such as data, a service, a password or key, or a relationship built on trust.",
+    "actors": "Everyone and everything that deals with the system: the people who use it, other services, and attackers too.",
+    "attack-surface": "All the places where someone could try to influence a system, such as its entry points, inputs, accounts and the outside parts it relies on.",
+    "mitigation": "A design change, safeguard or test that makes a threat less likely or less harmful. Each one needs an owner and proof that it works.",
+    "abuse-case": "A short story of how someone could misuse a feature that is there for a good reason, such as getting the same refund approved twice.",
+    "octave": "A method for finding and ranking IT risks across a whole organization. OCTAVE-S is a version for smaller organizations.",
+    "stride": "A checklist of six kinds of attack: pretending to be someone else, changing data, denying an action, leaking information, stopping a service and gaining extra rights.",
+    "threat-modeling-methods": "Ready-made ways to look for threats, such as STRIDE, DREAD, PASTA, OCTAVE and LINDDUN. Each asks its own set of questions.",
+    "risk-prioritization": "Putting the findings in order, with the reasons written down, by how likely each one is and how much harm it would do here."
+  }
+}

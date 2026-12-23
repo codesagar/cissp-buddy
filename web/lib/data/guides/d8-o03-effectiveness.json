@@ -1,0 +1,257 @@
+{
+  "id": "d8-o03-effectiveness",
+  "idea": "A security tool shows a green tick. What did it actually look at? Different tests look in different places, and their results can disagree. To judge whether software is protected, you have to be clear about what you claim, what each result shows and what nobody has checked yet.",
+  "picture": {
+    "form": "cycle",
+    "caption": "Checking software is a loop: ask, test, watch, fix, measure and ask again."
+  },
+  "terms": [
+    {
+      "concept": "software-assessment",
+      "name": "Software assessment",
+      "means": "A structured answer to one question: do the protections in this software really do what we say they do?",
+      "link": "picks the methods for"
+    },
+    {
+      "concept": "appsec-testing",
+      "name": "Application security testing",
+      "means": "Trying the protections in several ways, such as scanning the code or sending requests that ought to be refused.",
+      "link": "is followed after release by"
+    },
+    {
+      "concept": "runtime-monitoring",
+      "name": "Runtime monitoring",
+      "means": "Watching the live software for failures, changes and strange behavior that the tests did not show.",
+      "link": "reports weaknesses to"
+    },
+    {
+      "concept": "vulnerability-management",
+      "name": "Vulnerability management",
+      "means": "Following each weakness until it is fixed and tested again, or until the risk is accepted, which means deciding to live with it.",
+      "link": "is measured by"
+    },
+    {
+      "concept": "security-metrics",
+      "name": "Security metrics",
+      "means": "Numbers used to judge progress, such as how many weaknesses are open, how serious they are and how old.",
+      "link": "feed the next"
+    }
+  ],
+  "case": {
+    "situation": "Your team is preparing to release an API, the door other programs use to reach your system. A scan of its code came back clean. Then testers sent it requests for things the caller had no right to, and some of those requests succeeded.",
+    "facts": [
+      {
+        "label": "What is claimed",
+        "value": "Each caller can do only what they have permission to do, which is called authorization"
+      },
+      {
+        "label": "SAST scan",
+        "value": "Passed. This tool reads the code without running it"
+      },
+      {
+        "label": "Integration test",
+        "value": "Failed. With all the parts running together, forbidden requests got through"
+      },
+      {
+        "label": "Still missing",
+        "value": "Records from live use showing who was allowed and who was refused"
+      }
+    ],
+    "task": "One test passed and one failed. What can you say about how well the API is protected, and what should happen next?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Two results that do not agree",
+      "text": "The Authorization control claim says callers can do only what they have permission for. The SAST result raised no alarm. The Integration abuse test did: it asked for forbidden things and got some of them. Both results are real, so what does each one mean?"
+    },
+    "constraint-applied": {
+      "title": "Match each result to the claim",
+      "text": "Hold each box up against the Authorization control claim. The SAST result is about how the code is written. The Integration abuse test is about how the API behaves. Runtime authorization logs would be about what happens to real callers. Each covers a different part."
+    },
+    "failure-exposed": {
+      "title": "Do not stretch the scan",
+      "text": "The trap is to read the SAST result as proof of the Authorization control claim. The scan never sent a request, so it could not see one being wrongly allowed. A tool that finds nothing may simply have looked somewhere else."
+    },
+    "control-enforced": {
+      "title": "Give the failure an owner",
+      "text": "What the Integration abuse test found goes to the Remediation owner, a named person who fixes the cause and has it tested again. Runtime authorization logs then show whether the Authorization control claim still holds once real callers arrive."
+    },
+    "evidence-accepted": {
+      "title": "Conclude only what you checked",
+      "text": "The Retest conclusion weighs everything together: the SAST result, the repeated Integration abuse test, the Runtime authorization logs and the work of the Remediation owner. It names the requests that were checked and the gaps that remain, instead of just saying “secure”."
+    },
+    "changed-fact": {
+      "title": "A shorter list, by relabeling",
+      "text": "The backlog is the list of open security findings. It got shorter because findings were marked “risk accepted” with no review. No Accountable finding owner had to say why each risk was acceptable. So the lower number does not support a Defensible effectiveness conclusion, one that stands up to questions."
+    },
+    "changed-decision": {
+      "title": "Ask what the number leaves out",
+      "text": "The Security improvement claim is that fewer open findings means better security. Severity, exposure, and age evidence tests that: how serious are they, who can reach them, and how long have they waited? A Defensible effectiveness conclusion needs those answers as well as the count."
+    },
+    "changed-evidence": {
+      "title": "Accept risk in the open",
+      "text": "Each finding goes to a Risk-acceptance review. If the risk is accepted, an Accountable finding owner writes down why and until when. If it is fixed, it is tested again. The Defensible effectiveness conclusion rests on those records, not on the length of the list."
+    }
+  },
+  "ask": {
+    "transfer": "The list of open problems got shorter because some were marked as accepted. Is the software safer, and what should the team show?",
+    "retry": "The average time to close a finding went down, but the clock stops when a risk is accepted. What does the number really tell you?"
+  },
+  "hints": {
+    "prediction": "Think about how each test works. Which one actually asked the API for something it should refuse?",
+    "transfer": "Compare a problem that was repaired with one that was only given a new label. Does an attacker see any difference?",
+    "retry": "The clock stops when a finding is marked accepted. Is the weakness gone at that moment?"
+  },
+  "why": {
+    "prediction": {
+      "relation": "Yes. The clean scan tells you something, but only about code patterns. The failed test shows forbidden requests getting through, so that has to be fixed and tested again before anyone claims it works.",
+      "misconception": "A scan can only find what it knows how to look for. This one passed, and forbidden requests still got through, so passing cannot mean the application is secure.",
+      "overclaim": "The team already has a result that says otherwise: requests that should be refused were allowed. A clean code scan does not cancel a failure seen in the running API."
+    },
+    "transfer": {
+      "surface-signal": "The earlier case had a failed test with an owner and a repeat test. Here problems left the list without either, so the smaller number cannot be read the same way.",
+      "evidence-action": "Yes. Accepting a risk can be a fair decision, but someone must own it, explain it and set an end date. Showing the trend makes it clear whether problems are being fixed or just relabeled.",
+      "unbounded-action": "Banning risk acceptance for good would block fair decisions too, and it skips the people who answer for the risk. What was missing is the review, so bring back the review."
+    },
+    "retry": {
+      "claim-faster": "The average fell because the clock was paused, not because repairs got quicker. A finding can wait just as long as before and still look fast on the screen.",
+      "count-accepted-fixed": "Accepting a risk means choosing to live with it for now. Nothing in the software was repaired, so an attacker could still use the weakness.",
+      "separate-states": "Yes. Once fixed and accepted findings are counted apart, and everyone can see how the clock runs, the number shows whether repairs really got faster."
+    }
+  },
+  "show": {
+    "prediction": {
+      "relation": "control-enforced",
+      "misconception": "failure-exposed",
+      "overclaim": "case-observed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "evidence-action": "changed-evidence",
+      "unbounded-action": "changed-evidence"
+    },
+    "retry": {
+      "claim-faster": null,
+      "count-accepted-fixed": null,
+      "separate-states": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "sufficient",
+        "means": "Enough to support a conclusion."
+      },
+      {
+        "word": "control",
+        "means": "A safeguard built into the software, such as a permission check."
+      },
+      {
+        "word": "evidence stream",
+        "means": "One source of proof among several."
+      },
+      {
+        "word": "authorization failures",
+        "means": "Cases where a caller got something without having permission."
+      },
+      {
+        "word": "effective",
+        "means": "Really working, and not just present."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "backlog",
+        "means": "The list of security problems that are still open."
+      },
+      {
+        "word": "rationale",
+        "means": "The written reason for a decision."
+      },
+      {
+        "word": "expiry",
+        "means": "The date when a decision runs out and must be looked at again."
+      },
+      {
+        "word": "trend reporting",
+        "means": "Showing how the numbers change over time."
+      },
+      {
+        "word": "control family",
+        "means": "A group of related safeguards. Here, those that keep software safe."
+      }
+    ],
+    "retry": [
+      {
+        "word": "Mean time to close",
+        "means": "The average time from opening a finding to closing it."
+      },
+      {
+        "word": "risk accepted",
+        "means": "Marked as a risk that the company has decided to live with for now."
+      },
+      {
+        "word": "remediation",
+        "means": "Repairing the weakness in the software."
+      },
+      {
+        "word": "dashboard",
+        "means": "A screen that shows the main numbers at a glance."
+      },
+      {
+        "word": "clock rules",
+        "means": "When the counting of time starts, pauses and stops."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is partly checked by the",
+      "2": "is put to the test by the",
+      "3": "is followed in live use by the",
+      "4": "sends its failures to the",
+      "5": "provides the fix checked in the",
+      "6": "is one part of the",
+      "7": "add live results to the"
+    },
+    "changed-case": {
+      "1": "is based on the",
+      "2": "must be checked in a",
+      "3": "must be compared with the",
+      "4": "gives each finding to an",
+      "5": "provides records for the",
+      "6": "is only one part of the",
+      "7": "adds the remaining risk to the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n2": "passed: no problem found in the code",
+      "n3": "failed: forbidden requests got through"
+    },
+    "constraint-applied": {
+      "n4": "asked for, not available yet"
+    },
+    "failure-exposed": {
+      "n2": "never sent the API a single request"
+    },
+    "control-enforced": {
+      "n5": "fixes the cause, then has it tested"
+    },
+    "evidence-accepted": {
+      "n6": "says what was checked and what was not"
+    },
+    "changed-fact": {
+      "n5": "nobody had to give a reason",
+      "n6": "not supported by a shorter list alone"
+    },
+    "changed-decision": {
+      "n6": "needs more than a count"
+    },
+    "changed-evidence": {
+      "n5": "explains each risk that is accepted",
+      "n6": "shows seriousness, exposure and age"
+    }
+  },
+  "takeaway": "A passed scan or a smaller number is one clue. Say what you claim, test how the software really behaves, fix what fails and test again."
+}

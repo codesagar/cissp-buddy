@@ -6,21 +6,36 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { gridLayout } from '../lib/course/stage-layout.ts';
 import {
+  closeUp,
   effectiveTeaching,
   newPosition,
   pictureIsSafe,
 } from '../lib/course/learner-state.ts';
-const { VisualStage, roomyGeometry, placeChips } = await import(
+const { VisualStage, roomyGeometry: lay, placeChips } = await import(
   '../components/visual-stage.tsx'
 );
+/** Several tests look at the same layout, so work it out once. */
+const laid = new Map();
+function roomyGeometry(model, width, statuses, guided) {
+  if (!laid.has(model)) laid.set(model, new Map());
+  const known = laid.get(model);
+  const key = JSON.stringify([width, statuses, guided]);
+  if (!known.has(key)) known.set(key, lay(model, width, statuses, guided));
+  return known.get(key);
+}
 const course = new URL('../lib/data/course/', import.meta.url);
 const lessons = ['units', 'connections'].flatMap((folder) =>
   readdirSync(new URL(`${folder}/`, course)).map((file) =>
     JSON.parse(readFileSync(new URL(`${folder}/${file}`, course), 'utf8')),
   ),
 );
-const cases = lessons.flatMap((lesson) => {
-  const model = lesson.teaching || lesson.model;
+// Lay out what the learner sees, with the arrow labels and card notes of the lesson guide.
+const { withGuide } = await import('../lib/course/guide.ts');
+const whole = lessons.flatMap((lesson) => {
+  const guide = JSON.parse(
+    readFileSync(new URL(`../guides/${lesson.id}.json`, course), 'utf8'),
+  );
+  const model = withGuide({ teaching: lesson.teaching || lesson.model }, guide).teaching;
   return [
     { id: lesson.id, model, states: model.states },
     ...(model.variants || []).map((v) => ({
@@ -30,11 +45,22 @@ const cases = lessons.flatMap((lesson) => {
     })),
   ];
 });
+// The picture beside an answer shows only the parts its step is about.
+const close = whole.flatMap(({ id, model, states }) =>
+  states.map((state) => {
+    const near = closeUp(model, state);
+    return { id: `${id}/${state.id} close-up`, model: near.model, states: [near.state] };
+  }),
+);
+const cases = [...whole, ...close];
 const area = (a, b) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 // Phone, tablet, laptop beside the guide panel, and full-width stages.
 const widths = [318, 560, 700, 900];
+/** A close-up only appears below an answer: on a phone, or across the reading column. */
+const widthsOf = (id, more = []) =>
+  id.endsWith('close-up') ? [318, 810] : [...more, ...widths];
 
 test('every authored entity has its own cell, inside its own lane', () => {
   for (const { id, model } of cases)
@@ -54,7 +80,7 @@ test('every authored entity has its own cell, inside its own lane', () => {
 
 test('cards fit the stage without overlapping and arrows avoid unrelated cards', () => {
   for (const { id, model, states } of cases)
-    for (const width of widths)
+    for (const width of widthsOf(id))
       for (const state of states) {
         const g = roomyGeometry(model, width, state.statuses, state.activeEdgeIndexes);
         const boxes = [...g.boxes];
@@ -91,7 +117,7 @@ test('cards fit the stage without overlapping and arrows avoid unrelated cards',
 
 test('relationship labels for every step stay in view and never hide a card', () => {
   for (const { id, model, states } of cases)
-    for (const width of widths)
+    for (const width of widthsOf(id))
       for (const state of states) {
         const g = roomyGeometry(model, width, state.statuses, state.activeEdgeIndexes);
         const chips = placeChips(g, model.edges, state.activeEdgeIndexes || [], width);
@@ -107,6 +133,83 @@ test('relationship labels for every step stay in view and never hide a card', ()
             assert.ok(area(chip, other) <= chip.w * chip.h * 0.12, `${id}/${state.id} labels collide at ${width}px`);
         });
       }
+});
+
+test('a relationship label never sits on or beside another arrow', () => {
+  let placed = 0,
+    numbered = 0;
+  for (const { id, model, states } of cases)
+    for (const width of widthsOf(id))
+      for (const state of states) {
+        const shown = state.activeEdgeIndexes || [];
+        const g = roomyGeometry(model, width, state.statuses, shown);
+        const chips = placeChips(g, model.edges, shown, width);
+        numbered += shown.length - chips.size;
+        for (const [i, chip] of chips) {
+          placed += 1;
+          const inside = (route) =>
+            route.samples.filter(
+              (p) => p.x > chip.x && p.x < chip.x + chip.w && p.y > chip.y && p.y < chip.y + chip.h,
+            ).length;
+          const own = inside(g.routes[i]);
+          g.routes.forEach((route, j) => {
+            if (route && j !== i)
+              assert.ok(inside(route) <= own, `${id}/${state.id} label ${i + 1} lies on arrow ${j + 1} at ${width}px`);
+          });
+        }
+      }
+  assert.ok(placed > numbered, 'most relationships still carry their words');
+});
+
+test('every arrow stays inside the picture, on small phones too', () => {
+  for (const { id, model, states } of cases)
+    for (const width of widthsOf(id, [294, 326, 358])) {
+      const { routes, height } = roomyGeometry(model, width, states[0].statuses, []);
+      routes.forEach((route, i) =>
+        route?.samples.forEach((p) =>
+          assert.ok(
+            p.x >= 2 && p.x <= width - 2 && p.y >= 0 && p.y <= height,
+            `${id} arrow ${i + 1} leaves the picture at ${width}px`,
+          ),
+        ),
+      );
+    }
+});
+
+test('a close-up keeps every part its step lights up', () => {
+  for (const [i, { id, model, states }] of whole.flatMap((one) =>
+    one.states.map((state) => ({ ...one, states: [state] })),
+  ).entries()) {
+    const [near] = close[i].states;
+    assert.deepEqual(near.activeNodeIds, states[0].activeNodeIds, id);
+    const ends = (part, state) =>
+      (state.activeEdgeIndexes || []).map((e) => `${part.edges[e].from}>${part.edges[e].to}`);
+    assert.deepEqual(ends(close[i].model, near), ends(model, states[0]), id);
+  }
+});
+
+test('number badges never stack on top of each other', () => {
+  for (const { id, model, states } of cases)
+    for (const width of widthsOf(id)) {
+      const { routes } = roomyGeometry(model, width, states[0].statuses, []);
+      const spots = routes.filter(Boolean).map((r) => r.middle);
+      spots.forEach((p, i) =>
+        spots.slice(i + 1).forEach((q) =>
+          assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= 20, `${id} badges overlap at ${width}px`),
+        ),
+      );
+    }
+});
+
+test('a relationship without room for its label is spelled out beside its number', () => {
+  const crowdedCase = cases.find((c) => c.id.includes('d1-o06'));
+  const state = crowdedCase.states.find((s) => s.activeEdgeIndexes?.length > 1);
+  const html = renderToStaticMarkup(
+    React.createElement(VisualStage, { model: crowdedCase.model, state, initialWidth: 640 }),
+  );
+  const words = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const i of state.activeEdgeIndexes)
+    assert.ok(words.includes(crowdedCase.model.edges[i].label));
 });
 
 test('the stage names every entity and relationship for assistive technology', () => {

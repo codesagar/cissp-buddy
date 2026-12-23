@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ArrowRight, History } from 'lucide-react';
 import type { ConnectionDetail, CourseManifest } from '../lib/course/types';
 import type { LearnerState } from '../lib/course/learner-state';
-import { dueUnits, recommendCourseUnit } from '../lib/course/learner-state';
+import { dueUnits, lessonFinished, recommendCourseUnit } from '../lib/course/learner-state';
 import { unitStatuses } from '../lib/course/unit-status';
 import { connectionCases } from '../lib/course/connection-cases';
 import { CourseLearningEvidence } from './course-learning-evidence';
@@ -24,12 +24,15 @@ export function CourseToday({
   connectionError?: string;
   retryConnection?: () => void;
 }) {
-  const resumedUnit = manifest.units.find(
-    (unit) => unit.id === state.lastUnitId,
-  );
-  const crossResume = state.lastUnitId?.startsWith('cross-');
+  // A finished lesson hands over to the next one instead of asking to be resumed.
+  const openId =
+    state.lastUnitId && !lessonFinished(state, state.lastUnitId)
+      ? state.lastUnitId
+      : undefined;
+  const resumedUnit = manifest.units.find((unit) => unit.id === openId);
+  const crossResume = openId?.startsWith('cross-');
   const resumedConnection =
-    crossResume && connection?.id === state.lastUnitId ? connection : null;
+    crossResume && connection?.id === openId ? connection : null;
   const recommendation = recommendCourseUnit(state, manifest);
   const next =
     resumedUnit ||
@@ -45,6 +48,7 @@ export function CourseToday({
         ? null
         : recommendation?.unit || manifest.units[0]);
   const resuming = !!(resumedUnit || resumedConnection);
+  const started = state.attempts.length > 0;
   const due = dueUnits(state, now);
   const statuses = useMemo(
     () => unitStatuses(state, manifest, now),
@@ -63,12 +67,15 @@ export function CourseToday({
       {next ? (
         <section
           className={`today-feature line-${next.domainId}`}
-          aria-label={resuming ? 'Resume learning' : 'Start learning'}
+          aria-label={resuming ? 'Resume learning' : started ? 'Next lesson' : 'Start learning'}
         >
           <div className="today-words">
             <span className="course-meta">
               {domain && <span className="line-bullet">{domain.id}</span>}
-              {domain ? domain.short : 'Cross-domain case'} ·{' '}
+              {domain && 'objectiveIds' in next
+                ? `${next.objectiveIds[0]} ${domain.short}`
+                : 'Cross-domain case'}{' '}
+              ·{' '}
               {next.estimatedMinutes} min
             </span>
             <h2>{next.title}</h2>
@@ -79,7 +86,7 @@ export function CourseToday({
               <p className="recommendation-reason">{recommendation.reason}</p>
             )}
             <a className="course-primary" href={`#/unit/${next.id}`}>
-              {resuming ? 'Resume learning' : 'Start learning'}{' '}
+              {resuming ? 'Resume learning' : started ? 'Start next lesson' : 'Start learning'}{' '}
               <ArrowRight size={18} />
             </a>
           </div>

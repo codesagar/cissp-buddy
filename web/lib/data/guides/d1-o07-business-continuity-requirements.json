@@ -1,0 +1,239 @@
+{
+  "id": "d1-o07-business-continuity-requirements",
+  "idea": "When a service stops, a business can lose two things: time without the service, and recent data. A business impact analysis asks how much of each it can bear, and what the service needs in order to run. The answers become targets, and those targets come before anyone picks a backup product.",
+  "picture": {
+    "form": "parts",
+    "caption": "Three separate limits, what the service leans on, and what should come back first."
+  },
+  "terms": [
+    {
+      "concept": "maximum-tolerable-downtime",
+      "name": "Maximum tolerable downtime (MTD)",
+      "means": "The longest outage the business can bear before the harm becomes unacceptable. Also called MAD, maximum allowable downtime."
+    },
+    {
+      "concept": "recovery-time-objective",
+      "name": "Recovery time objective (RTO)",
+      "means": "The planned time to get a service usable again. It must be shorter than the MTD, so there is room for trouble."
+    },
+    {
+      "concept": "recovery-point-objective",
+      "name": "Recovery point objective (RPO)",
+      "means": "How much recent data you can afford to lose, measured in time. With a limit of a day, yesterday’s copy is good enough."
+    },
+    {
+      "concept": "external-dependency",
+      "name": "External dependency",
+      "means": "Something outside your organization that the service needs, such as a network carrier or a supplier’s system."
+    },
+    {
+      "concept": "recovery-priority",
+      "name": "Recovery priority",
+      "means": "The order in which things come back. It follows the harm an outage does, not how popular a system is."
+    }
+  ],
+  "case": {
+    "situation": "A claims service takes in emergency cases, and one day it stops. The business can live with a short wait. It can hardly afford to lose cases that people have already sent in. The main technical parts are running again after three hours, and staff can use the whole service a little later.",
+    "facts": [
+      {
+        "label": "Newest usable copy",
+        "value": "Saved one hour before the service stopped"
+      },
+      {
+        "label": "Data-loss limit (RPO)",
+        "value": "At most fifteen minutes of data"
+      },
+      {
+        "label": "Usable again",
+        "value": "3.5 hours after the service stopped"
+      },
+      {
+        "label": "Time limits",
+        "value": "RTO is four hours and MTD is six hours"
+      },
+      {
+        "label": "The service needs",
+        "value": "Call-center staff and an outside sign-in provider"
+      }
+    ],
+    "task": "Could this service be back on time and still have failed in another way? How should the team judge the recovery?"
+  },
+  "steps": {
+    "case": {
+      "title": "Look back from the moment it stopped",
+      "text": "Stand at Service interruption, hour zero, and look back. The Last usable snapshot, a saved copy of the data, is one hour old. Cases that arrived during that hour are not in it, so they are lost. The clock for getting the service back starts at zero too."
+    },
+    "decision": {
+      "title": "Compare the lost hour with the limit",
+      "text": "The RPO limit is 0.25 hours, which is fifteen minutes. The Last usable snapshot is a full hour older than the Service interruption. That is four times the loss the business agreed to. The RPO is missed, no matter how fast the service returns."
+    },
+    "consequence": {
+      "title": "Now look forward from the same moment",
+      "text": "Technical restore comes at three hours: the main parts run, but that does not prove staff can take claims. Usable acceptance comes at 3.5 hours, when the business has tested the whole service, sign-in included. That time is the one to compare with the limits. It is inside both the RTO of four hours and the MTD of six."
+    },
+    "changed-case": {
+      "title": "Nothing lost, but far too late",
+      "text": "This time the snapshot is current, so no data is lost and the RPO limit is met. But Technical restore takes six hours and Usable acceptance comes at seven. That is past the four-hour RTO and past the six-hour MTD, the point where the harm becomes unacceptable."
+    },
+    "variant-facts": {
+      "title": "A second recovery, with new times",
+      "text": "Here the snapshot is current, so no data is lost. Technical restore happens six hours after the Service interruption. Usable acceptance follows at seven hours. The limits are the same as before: an RTO of four hours and an MTD of six."
+    },
+    "variant-result": {
+      "title": "Three limits, three answers",
+      "text": "With no data lost, the RPO limit is met. Usable acceptance at seven hours is three hours later than the RTO allows, so that target is missed. It is also one hour beyond the MTD. A perfect copy of the data cannot make up for lost time."
+    }
+  },
+  "ask": {
+    "transfer": "Which of the three targets did this recovery meet, and which did it not?",
+    "retry": "Replicas are extra copies of the application, and an identity provider checks sign-ins. What should the review point out?"
+  },
+  "hints": {
+    "prediction": "Put the age of the copy next to one limit, and the waiting time next to the other two. Do they all tell the same story?",
+    "transfer": "Answer the data question first. Then put seven hours next to each of the two time limits.",
+    "retry": "Imagine every copy of the application is healthy, but the sign-in service is down. What can a user do?"
+  },
+  "why": {
+    "prediction": {
+      "correct": "Right. People could use this service again after 3.5 hours, inside both time limits. But the newest copy was an hour old, and the limit was fifteen minutes. Only separate checks show both facts.",
+      "unit-specific-alternative": "In this case data was lost: an hour of cases, four times what the business accepted. A check that looks only at data would also never tell you when staff could take claims again.",
+      "unit-specific-primary-misconception": "A result about data says nothing about the outside sign-in provider or the call-center staff. Each limit asks its own question, so each one needs its own answer."
+    },
+    "transfer": {
+      "recompute": "Right. No data was lost, so the data limit is met. But people waited seven hours. That is three hours past the RTO and one hour past the MTD.",
+      "single-signal": "Losing no data answers only the RPO question. Seven hours is later than the four-hour RTO and later than the six-hour MTD, so the business was without its service for too long.",
+      "unchanged-rule": "Each target measures something different. This option itself says that the service came back after the RTO and the MTD, so those two cannot have been met."
+    },
+    "retry": {
+      "evidence-based": "Right. People reach the application only after the identity provider has checked them. If that one provider is down, every replica can be running while nobody gets in. So its recovery has to be planned and tested too.",
+      "misconception": "Replicas and backups bring back the application and its data. A continuity plan also has to show that people can really do their work again, and this one never checks that.",
+      "shortcut": "Healthy replicas show that the copies are running. They do not show that a single person can use them, so calling the service recoverable is only a guess."
+    }
+  },
+  "show": {
+    "prediction": {
+      "correct": "decision",
+      "unit-specific-alternative": "decision",
+      "unit-specific-primary-misconception": "consequence"
+    },
+    "transfer": {
+      "recompute": "variant-result",
+      "single-signal": "variant-result",
+      "unchanged-rule": "variant-result"
+    },
+    "retry": {
+      "evidence-based": null,
+      "misconception": null,
+      "shortcut": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "constraint",
+        "means": "A limit that has to be respected."
+      },
+      {
+        "word": "usable-data checkpoint",
+        "means": "The moment of the newest saved copy that can still be used."
+      },
+      {
+        "word": "elapsed restoration",
+        "means": "The time that passed before the service was running again."
+      },
+      {
+        "word": "tolerable disruption",
+        "means": "An outage that the business can still bear."
+      },
+      {
+        "word": "zero-loss restore",
+        "means": "Bringing the service back without losing any data."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "disruption",
+        "means": "The event that stopped the service, at hour zero."
+      },
+      {
+        "word": "maximum tolerable disruption",
+        "means": "Another way to say MTD, the longest outage the business can bear."
+      },
+      {
+        "word": "acceptance time",
+        "means": "The moment the business had tested the service and agreed that it was usable."
+      }
+    ],
+    "retry": [
+      {
+        "word": "continuity review",
+        "means": "A check of whether a service can keep going when something fails."
+      },
+      {
+        "word": "end-to-end",
+        "means": "The whole chain, from the user to the finished work."
+      },
+      {
+        "word": "identity recovery",
+        "means": "Getting the sign-in service working again after it fails."
+      },
+      {
+        "word": "replica health",
+        "means": "Whether the extra copies are running without errors."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sets the data loss at",
+      "2": "limits the age of",
+      "3": "starts the clock for",
+      "4": "must be tested before",
+      "5": "is compared with"
+    }
+  },
+  "notes": {
+    "case": {
+      "snapshot": "the last hour of cases is not in it",
+      "interruption": "the clock starts here"
+    },
+    "decision": {
+      "snapshot": "60 minutes old",
+      "interruption": "hour zero",
+      "rpo-limit": "allows only 15 minutes"
+    },
+    "consequence": {
+      "technical-restore": "running, but not yet tested",
+      "acceptance": "staff can really use it",
+      "limits": "3.5 hours is inside both limits"
+    },
+    "changed-case": {
+      "snapshot": "this time: current, nothing lost",
+      "interruption": "hour zero",
+      "rpo-limit": "met this time",
+      "technical-restore": "this time: 6 hours, not 3",
+      "acceptance": "this time: 7 hours, not 3.5",
+      "limits": "both missed: 7 hours is too late"
+    },
+    "variant-facts": {
+      "snapshot": "this time: current, nothing lost",
+      "interruption": "hour zero",
+      "technical-restore": "this time: 6 hours, not 3",
+      "acceptance": "this time: 7 hours, not 3.5",
+      "limits": "same limits as before"
+    },
+    "variant-result": {
+      "rpo-limit": "met: nothing was lost",
+      "snapshot": "this time: current, nothing lost",
+      "technical-restore": "this time: 6 hours, not 3",
+      "acceptance": "this time: 7 hours, not 3.5",
+      "limits": "both missed: 7 hours is too late"
+    }
+  },
+  "takeaway": "RPO looks back at lost data. RTO and MTD look forward at lost time. Check each one separately, and stop the clock only when people can really use the service.",
+  "concepts": {
+    "mtd": "Short for maximum tolerable downtime: the longest outage a business can bear before the harm becomes unacceptable. It is also written as MAD.",
+    "rto": "Short for recovery time objective: how soon after an outage begins a service is planned to be usable again. It must be shorter than the MTD.",
+    "rpo": "Short for recovery point objective: how much recent data a business can afford to lose, counted as time before the outage, such as the last day."
+  }
+}

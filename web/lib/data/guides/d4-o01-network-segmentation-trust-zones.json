@@ -1,0 +1,223 @@
+{
+  "id": "d4-o01-network-segmentation-trust-zones",
+  "idea": "Dividing a network into zones limits how far trouble can spread. On a diagram, each zone has a name and a purpose. A diagram cannot stop traffic, though. Something on the real path has to look at each request, allow or refuse it, and leave a record that somebody can check later.",
+  "picture": {
+    "form": "parts",
+    "caption": "The zone states the intent. The others cover what crosses it and what gets checked."
+  },
+  "terms": [
+    {
+      "concept": "trust-zone",
+      "name": "Trust zone",
+      "means": "A group of systems with one stated purpose, an owner and rules about what may come in. Example: the production zone."
+    },
+    {
+      "concept": "traffic-flows",
+      "name": "Traffic flow",
+      "means": "One specific journey: from which system, to which system, by which route and for what action."
+    },
+    {
+      "concept": "network-segmentation",
+      "name": "Network segmentation",
+      "means": "Splitting a network and checking traffic where it crosses, so a problem in one part cannot move freely into another."
+    },
+    {
+      "concept": "zero-trust",
+      "name": "Zero trust",
+      "means": "Checking who is asking, from what device and for what, on each request. Being on an inside network is not enough."
+    },
+    {
+      "concept": "vlan",
+      "name": "VLAN",
+      "means": "A way to split one physical network into several logical ones. Traffic can still pass between them through a router unless rules stop it."
+    }
+  ],
+  "case": {
+    "situation": "Researchers need to run one analytics job on production data. Their request passes a checkpoint and then a broker, a go-between that runs only that job. Administrators have a broker of their own. The company says production is isolated, with the brokers guarding every way in. Then a route test shows that a backup appliance can reach production directly.",
+    "facts": [
+      {
+        "label": "Research route",
+        "value": "Workstation to checkpoint to broker to production, for one named job"
+      },
+      {
+        "label": "Administrator route",
+        "value": "Through a separate broker that checks and records each timed session"
+      },
+      {
+        "label": "Backup appliance",
+        "value": "Sits in the management subnet, the part of the network administrators use"
+      },
+      {
+        "label": "How it gets through",
+        "value": "An old, broad rule lets it go straight to production, past both brokers"
+      },
+      {
+        "label": "What the company says",
+        "value": "Production is isolated because every way in is guarded"
+      }
+    ],
+    "task": "The backup appliance can reach production without using a broker. What does that tell you about the company’s statement?"
+  },
+  "steps": {
+    "declared-zones": {
+      "title": "Three zones, three purposes",
+      "text": "The research workstation is untrusted. The production dataset is what needs protecting. The administrator path is powerful, so it is kept apart and goes through a broker. These names say what each zone is for. They do not show that anything is being blocked."
+    },
+    "approved-crossing": {
+      "title": "The route that was planned",
+      "text": "The workstation asks for one named analytics job. The research crossing PEP, short for policy enforcement point, allows that job and blocks any direct route to production. The analytics broker then reaches the production dataset with an identity that can do this job and nothing more."
+    },
+    "evidence": {
+      "title": "Every check leaves a trace",
+      "text": "The research crossing PEP records what it allowed and what it refused. The brokered administrator path records each timed session. In the evidence comparison, check each record against its own rules, because they cover different routes. Calling something a VLAN or a VPN describes a design. The records show whether it works."
+    },
+    "bypass": {
+      "title": "The route nobody planned",
+      "text": "The backup appliance goes straight to the production dataset because of an old, broad rule. It never meets the administrator broker, so nothing approves the visit or writes it down. Its place in the management subnet is an address and not a permission. The isolation claim fails here."
+    },
+    "bypass-facts": {
+      "title": "A good address with an open path",
+      "text": "The backup appliance is a member of the management subnet, which sounds trustworthy. But that only says where it sits. The stale firewall rule, an old one that nobody removed, lets it go straight to the production dataset. That is wider access than its backup job needs, and no broker sees what passes."
+    },
+    "bypass-decision": {
+      "title": "Put a check on this path",
+      "text": "Delete the stale rule. If the backup appliance has a real job to do, send that job through the broker or an equivalent PEP, meaning another policy enforcement point. There, someone can set which device may ask, where it may go, what it may do and for how long. The production dataset then accepts only that job."
+    },
+    "bypass-evidence": {
+      "title": "Show that the fix holds",
+      "text": "Try the old direct path again and confirm that it no longer reaches the production dataset. Then read the crossing decision evidence. This is the broker’s record of allowed jobs, refused attempts, expiry dates and reviews. Giving the subnet a new name would produce none of it."
+    }
+  },
+  "ask": {
+    "retry": "“Air-gapped” means that no ordinary network path joins the two sides. Updates still cross on drives, so which description is accurate?",
+    "transfer": "The backup appliance can reach production without passing the broker. What should the network’s designer do about that?"
+  },
+  "hints": {
+    "prediction": "The brokers check the traffic that goes through them. Which traffic does the route test show?",
+    "transfer": "Ask what each option would change on the real path between the appliance and production.",
+    "retry": "Does anything still travel between the two sides? If so, who checks it, and how would you know?"
+  },
+  "why": {
+    "prediction": {
+      "claim-incomplete": "Right. The brokers guard only the routes that use them. The backup appliance has a route of its own, so the company cannot call production isolated while that route has no check and no record.",
+      "approved-route-enough": "The broker controls the research route and does it well. The backup appliance never goes through that broker, so nothing the broker checks applies to it.",
+      "subnet-trust": "The management subnet only tells you where the appliance sits. Nobody checked whether it should open production, and an attacker who took over the appliance would get in the same way."
+    },
+    "transfer": {
+      "rename-zone": "A new name changes the diagram. The old rule would still let the appliance straight into production, with no check and no record.",
+      "trust-subnet": "Being in the management subnet is a location and not a permission. Keeping the route leaves production open to anyone who takes over the appliance, and no broker would see it happen.",
+      "model-restrict": "Right. Once the route is treated as a real way in, it gets a limit, a check and a record like the others. The company can then test its claim that production is isolated."
+    },
+    "retry": {
+      "absolute": "The gap stops network traffic, but the drives still cross it. One infected drive could carry harm straight into production, and nobody could say where it came from.",
+      "media-control": "Right. People still carry updates across the gap, so that route needs rules like any other: who approves it, what is scanned, which way it goes and what is recorded.",
+      "vpn-media": "A VPN is an encrypted tunnel with a known device at each end. A drive travels in somebody’s hand, so the protections of a tunnel say nothing about who had it or what is on it."
+    }
+  },
+  "show": {
+    "prediction": {
+      "claim-incomplete": "bypass",
+      "approved-route-enough": "bypass",
+      "subnet-trust": "bypass"
+    },
+    "transfer": {
+      "rename-zone": "bypass-facts",
+      "trust-subnet": "bypass-facts",
+      "model-restrict": "bypass-decision"
+    },
+    "retry": {
+      "absolute": null,
+      "media-control": null,
+      "vpn-media": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "isolation claim",
+        "means": "The company’s statement that production is closed off and every way in is guarded."
+      },
+      {
+        "word": "alternate route",
+        "means": "Another way in, besides the planned ones."
+      },
+      {
+        "word": "equivalently enforced",
+        "means": "Guarded by a check that is just as strong."
+      },
+      {
+        "word": "scoped identity",
+        "means": "An account that may do one limited job."
+      },
+      {
+        "word": "Management-subnet membership",
+        "means": "Being in the part of the network that administrators use."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "architect",
+        "means": "The person who designs the network."
+      },
+      {
+        "word": "crossing",
+        "means": "A place where traffic passes from one zone into another."
+      },
+      {
+        "word": "exception",
+        "means": "A rule that lets something through that is normally blocked."
+      },
+      {
+        "word": "equivalent logged control",
+        "means": "Another check that is just as strong and keeps records."
+      },
+      {
+        "word": "administrative authority",
+        "means": "The right to act as an administrator."
+      }
+    ],
+    "retry": [
+      {
+        "word": "removable media",
+        "means": "Storage you can carry, such as a USB drive."
+      },
+      {
+        "word": "governed crossing",
+        "means": "A way between two zones that has rules and checks."
+      },
+      {
+        "word": "bidirectional",
+        "means": "Going both ways, in and out."
+      },
+      {
+        "word": "VPN",
+        "means": "An encrypted tunnel between two known points on a network."
+      },
+      {
+        "word": "custody",
+        "means": "Who holds the drive and is responsible for it."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sends its job request to the",
+      "2": "lets only the named job reach the",
+      "3": "uses a limited identity to reach the",
+      "4": "cannot go straight to the",
+      "5": "gives approved, recorded access to the",
+      "6": "uses an old, broad rule to reach the",
+      "7": "sends its own records to the",
+      "8": "sends its session records to the"
+    },
+    "backup-bypass": {
+      "1": "only shows the location of the",
+      "2": "avoids the broker by using the",
+      "3": "opens an unchecked way into the",
+      "4": "should send its job through the",
+      "5": "lets only the backup job reach the",
+      "6": "records every decision in the"
+    }
+  },
+  "takeaway": "A zone name is a statement of intent. Test each route into the zone, old exceptions included, and look for the check and the record on every one."
+}

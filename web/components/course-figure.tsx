@@ -4,8 +4,6 @@
 import { useId, useState } from 'react';
 import { phone, useMedia } from './use-media';
 import { VisualStage } from './visual-stage';
-import { NodeIcon } from './node-icon';
-import { nodeIcon } from '../lib/course/node-icon';
 import { RecoveryTimeline } from './course-recovery-timeline';
 import {
   EvidenceRecord,
@@ -23,15 +21,15 @@ type Props = {
   model: TeachingModel;
   state: TeachingState;
   complete: boolean;
-  beforePrediction?: boolean;
+  /** One sentence to keep, shown under the last step. */
+  takeaway?: string;
   /** Concept to light wherever the diagram uses it. */
   highlight?: string;
+  /** Off while the comparison table would give away a question still to be answered. */
+  showTable?: boolean;
   detailSlot?: HTMLElement | null;
   onInspect?: (part: Element) => void;
 };
-/** Some authored relations use typed arrows ("a --allows--> b"). */
-const readableArrows = (text: string) =>
-  text.replace(/\s*--\s*([^>]*?)\s*-->\s*/g, ' → $1 → ');
 function Node({
   node,
   state,
@@ -82,12 +80,8 @@ function Relationships({ model, state, complete }: Props) {
 }
 function Sequence({ model, state, complete }: Props) {
   const id = useId().replaceAll(':', '');
-  // Phones get narrower columns and shorter label lines, so a message fits on screen.
-  const tight = useMedia(phone);
-  const width = tight
-    ? model.nodes.length * 128
-    : Math.max(640, model.nodes.length * 152);
-  const nameWidth = tight ? 14 : 17;
+  const width = Math.max(640, model.nodes.length * 152);
+  const nameWidth = 17;
   const gap = width / model.nodes.length;
   const names = Object.fromEntries(
     model.nodes.map((n, i) => [n.id, { ...n, x: gap * (i + 0.5) }]),
@@ -111,9 +105,7 @@ function Sequence({ model, state, complete }: Props) {
       to = names[edge.to];
     return wrap(
       edge.label,
-      tight
-        ? 22
-        : Math.max(24, Math.floor(Math.abs((to?.x ?? 0) - (from?.x ?? 0)) / 8)),
+      Math.max(24, Math.floor(Math.abs((to?.x ?? 0) - (from?.x ?? 0)) / 8)),
     );
   });
   const messageY = messageLabels.map(
@@ -127,14 +119,11 @@ function Sequence({ model, state, complete }: Props) {
   const height = (messageY.at(-1) ?? actorHeight + 60) + 46;
   return (
     <>
-      <p className="figure-scroll-hint">
-        Scroll the figure sideways when needed. A complete text version follows.
-      </p>
       <div
         className="sequence-scroll"
         role="region"
         tabIndex={0}
-        aria-label="Sequence diagram. Scroll horizontally if needed; the complete text equivalent follows."
+        aria-label="Sequence diagram. The complete text equivalent follows."
       >
         {/* Inline SVG needs an image role for its accessible title and description. */}
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
@@ -279,113 +268,18 @@ function Sequence({ model, state, complete }: Props) {
   );
 }
 export function CourseFigure({
+  showTable = true,
   model,
   state,
   complete,
-  beforePrediction = false,
+  takeaway,
   highlight,
   detailSlot,
   onInspect,
 }: Props) {
   const [detail, setDetail] = useState(false);
-  if (beforePrediction) {
-    const unresolvedPlaceholder =
-      'Relevant actor, boundary, evidence source, or alternative; its outcome remains unresolved at prediction time.';
-    const visibleFacts =
-      model.openingFacts?.filter(
-        (fact) => fact.value !== unresolvedPlaceholder,
-      ) || [];
-    const unresolvedFacts =
-      model.openingFacts?.filter(
-        (fact) => fact.value === unresolvedPlaceholder,
-      ) || [];
-    const facts: TeachingModel = {
-      ...model,
-      focalRelation:
-        'Case facts. Predict what follows before revealing the remaining explanation.',
-      nodes: model.nodes
-        .filter((n) => state.activeNodeIds.includes(n.id))
-        .map((n) => ({ ...n, detail: '' })),
-      edges: [],
-    };
-    facts.lanes = model.lanes?.filter((l) =>
-      facts.nodes.some((n) => n.lane === l.id),
-    );
-    return (
-      <figure
-        className="course-figure figure-case-facts"
-        data-representation={model.representation}
-        aria-label={`${model.title}: case facts`}
-      >
-        <div className="figure-heading">
-          <h3>Case facts</h3>
-        </div>
-        <ul className="case-cast" aria-label="Visible case entities">
-          {facts.nodes.map((n) => (
-            <li key={n.id}>
-              <NodeIcon name={nodeIcon(n.label)} size={26} />
-              <span>{n.label}</span>
-              {n.lane && facts.lanes && (
-                <small>{facts.lanes.find((l) => l.id === n.lane)?.label}</small>
-              )}
-            </li>
-          ))}
-        </ul>
-        {model.openingFacts?.length ? (
-          visibleFacts.length > 0 && (
-            <div className="opening-fact-grid" aria-label="Neutral case facts">
-              {visibleFacts.map((fact) => (
-                <article key={fact.label}>
-                  <h4>{fact.label}</h4>
-                  <p>{fact.value}</p>
-                </article>
-              ))}
-            </div>
-          )
-        ) : (
-          model.quantitative && (
-            <RecoveryTimeline data={model.quantitative} factual />
-          )
-        )}
-        <details className="figure-equivalent">
-          <summary>Read the case facts as text</summary>
-          {visibleFacts.length > 0 && (
-            <dl>
-              {visibleFacts.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {unresolvedFacts.length > 0 && (
-            <div className="unresolved-case-facts">
-              <p>{unresolvedPlaceholder}</p>
-              <ul>
-                {unresolvedFacts.map((fact) => (
-                  <li key={fact.label}>{fact.label}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <ul>
-            {facts.nodes.map((n) => (
-              <li key={n.id}>
-                <strong>{n.label}</strong>
-              </li>
-            ))}
-          </ul>
-          {facts.edges.map((e, i) => (
-            <p key={i}>
-              {facts.nodes.find((n) => n.id === e.from)?.label}: {e.label}:{' '}
-              {facts.nodes.find((n) => n.id === e.to)?.label}
-            </p>
-          ))}
-        </details>
-      </figure>
-    );
-  }
+  // A wide message chart would hide the names it talks about, so phones get boxes and arrows.
+  const narrow = useMedia(phone);
   return (
     <figure
       className={`course-figure figure-${model.representation}`}
@@ -393,7 +287,7 @@ export function CourseFigure({
       data-representation={model.representation}
     >
       <div className="figure-heading">
-        <h3>{model.title}</h3>
+        <h3>How the pieces connect</h3>
         <button
           className="text-button"
           onClick={() => setDetail(!detail)}
@@ -409,7 +303,7 @@ export function CourseFigure({
           Highlighting directs attention; it does not prove an event occurred.
           Solid arrows lead to the next thing, dashed arrows show evidence or a
           dependency, and a barred arrow is a blocked path.{' '}
-          {model.representation === 'sequence'
+          {model.representation === 'sequence' && !narrow
             ? 'Vertical spacing is reading order, not elapsed time.'
             : ''}
         </p>
@@ -418,7 +312,7 @@ export function CourseFigure({
         <SpatialPlan plan={model.spatialPlan} />
       ) : model.quantitative ? (
         <RecoveryTimeline data={model.quantitative} />
-      ) : model.representation === 'sequence' ? (
+      ) : model.representation === 'sequence' && !narrow ? (
         <Sequence model={model} state={state} complete={complete} />
       ) : (
         <VisualStage
@@ -430,9 +324,9 @@ export function CourseFigure({
           onInspect={onInspect}
         />
       )}
-      {model.matrix && <ReasoningMatrix matrix={model.matrix} state={state} />}
+      {model.matrix && showTable && <ReasoningMatrix matrix={model.matrix} state={state} />}
       {model.evidenceRecord && <EvidenceRecord record={model.evidenceRecord} />}
-      {model.representation !== 'sequence' && (
+      {(model.representation !== 'sequence' || narrow) && (
         <details className="figure-equivalent">
           <summary>Every entity and relationship as text</summary>
           <div className="node-grid">
@@ -443,21 +337,11 @@ export function CourseFigure({
           <Relationships model={model} state={state} complete={complete} />
         </details>
       )}
-      <figcaption>
-        <ChevronRight size={20} aria-hidden="true" />
-        <span>{readableArrows(model.focalRelation)}</span>
-      </figcaption>
-      {detail && model.learningJob && (
-        <div className="learning-job">
-          <p>
-            <strong>Plain explanation.</strong>{' '}
-            {model.learningJob.plainExplanation}
-          </p>
-          <p>
-            <strong>What the visual adds.</strong>{' '}
-            {model.learningJob.visualReasoningGain}
-          </p>
-        </div>
+      {takeaway && (
+        <figcaption>
+          <ChevronRight size={20} aria-hidden="true" />
+          <span>{takeaway}</span>
+        </figcaption>
       )}
     </figure>
   );

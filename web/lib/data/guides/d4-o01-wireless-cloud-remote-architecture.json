@@ -1,0 +1,236 @@
+{
+  "id": "d4-o01-wireless-cloud-remote-architecture",
+  "idea": "Company networks used to have a clear outside wall. Now people join over Wi-Fi and mobile links from anywhere, and applications run on a cloud provider’s equipment. Companies still plan an official way in, where people and devices are checked. How well that works depends on what the check covers and what else is connected.",
+  "picture": {
+    "form": "parts",
+    "caption": "Five pieces that decide who can reach a cloud service, and by which road."
+  },
+  "terms": [
+    {
+      "concept": "remote-connectivity",
+      "name": "Remote connectivity",
+      "means": "How people and devices outside the office reach company systems. A VPN, an encrypted tunnel, is one common way."
+    },
+    {
+      "concept": "brokered-access-path",
+      "name": "Brokered access path",
+      "means": "A route through a go-between that checks the person and device, opens only the approved system and records the session."
+    },
+    {
+      "concept": "edge-network",
+      "name": "Edge network",
+      "means": "Servers placed close to users for speed. A CDN (content delivery network) is one: it serves copies of content and passes other requests to your own server."
+    },
+    {
+      "concept": "ingress-egress-control",
+      "name": "Ingress and egress control",
+      "means": "Rules about what may enter a network (ingress) and what may leave it (egress), and the points where they are applied."
+    },
+    {
+      "concept": "tenant-boundary",
+      "name": "Tenant boundary",
+      "means": "The separation that keeps one cloud customer away from another customer’s data, routes and settings."
+    }
+  ],
+  "case": {
+    "situation": "A company’s public application sits behind a CDN, a provider’s network of servers placed near users. Its private services run in a VPC, its own closed-off part of a public cloud, in several regions. Administrators and a contractor work remotely through an approved VPN. On the plan, the public comes in through the CDN and remote workers go through an access broker.",
+    "facts": [
+      {
+        "label": "Public route",
+        "value": "Visitors reach the CDN, which passes requests to the origin, the company’s own server"
+      },
+      {
+        "label": "Remote route",
+        "value": "Administrators and the contractor connect by VPN, and their sessions are meant to pass through the access broker"
+      },
+      {
+        "label": "Peering",
+        "value": "A direct link that joins the VPC to another cloud network"
+      },
+      {
+        "label": "Cloud administrators",
+        "value": "Can change routes and access rules across the whole VPC"
+      },
+      {
+        "label": "Wireless",
+        "value": "Radio signals go through walls, and a rogue access point can pose as a real one"
+      }
+    ],
+    "task": "Could a remote user, a rogue wireless device, a direct request or a cloud administrator get around the CDN or the broker, and how would you be sure?"
+  },
+  "steps": {
+    "case": {
+      "title": "Connections from anywhere",
+      "text": "The wireless and remote edge covers Wi-Fi, mobile and satellite links, each with its own reach and weak points. The access broker does not judge people by where they connect from. It looks at the person and the device first, and only then starts a session to something inside."
+    },
+    "decision": {
+      "title": "Two planned ways in",
+      "text": "Remote workers go to the access broker. The public goes through the CDN and edge entry, which delivers content and filters requests. Putting a CDN in front does not close the direct road to the server behind it. Anyone who learns that server’s address could still try it."
+    },
+    "consequence": {
+      "title": "Look for traffic that skipped the check",
+      "text": "The broker records each remote session, and the edge helps reveal requests that went around it. Together they feed the alternate-path evidence. It answers a simple question: do people really use the planned roads, or is something getting in by another one?"
+    },
+    "changed-case": {
+      "title": "A sound tunnel into too much space",
+      "text": "The contractor’s laptop and VPN are both in order. The trouble is that nothing narrows down what they lead to inside the VPC. Send the session through the broker, open only what the task needs, record it and end it when the work is done."
+    },
+    "variant-facts": {
+      "title": "Where the contractor can go",
+      "text": "A contractor connects through the approved VPN with a laptop the company manages. The connection is fine and the laptop is in good condition. Once connected, the laptop can reach every system in the VPC, although the job concerns only some of them. The broker is not limiting it."
+    },
+    "variant-result": {
+      "title": "Open only what the job needs",
+      "text": "Use the broker, or an access rule on each application, to give this contractor the few systems the task requires. Record the session and let the access expire. Then use the alternate-path evidence to confirm that nothing else, including the edge, offers a wider way in."
+    }
+  },
+  "ask": {
+    "transfer": "Is this level of access acceptable, and what should be done about it?",
+    "retry": "The company’s own server has a public address. The team believes that only the CDN calls it. What should be done?"
+  },
+  "hints": {
+    "prediction": "Count the ways to reach the private services. How many of them does the VPN say anything about?",
+    "transfer": "Compare what the contractor’s task needs with what the laptop can reach.",
+    "retry": "The origin has a public address. Who else could send it a request, and how would it tell them apart from the CDN?"
+  },
+  "why": {
+    "transfer": {
+      "recompute": "Right. The VPN settles how the contractor connects. The broker or application rule settles what they can open, and the record and end date keep it that way.",
+      "single-signal": "The VPN shows that the connection is approved. It does not show that this job needs every system. If the laptop or login fell into the wrong hands, the whole VPC would be within reach.",
+      "unchanged-rule": "The tunnel protects traffic on its way. What the laptop may do on arrival is a different decision, and nobody has made it here."
+    },
+    "retry": {
+      "evidence-based": "Right. The team only assumes that the CDN is the sole caller. Making callers prove who they are, watching requests and trying other routes turns that assumption into something you can show.",
+      "shortcut": "The gap is a public address that anyone can try. Broad access through a VPN does nothing to stop those requests, and it gives VPN users more than they need.",
+      "misconception": "The origin has a public address, so calling the network behind it private protects nothing. Anyone who finds the address can send requests, and nobody has tested what happens then."
+    },
+    "prediction": {
+      "unit-specific-alternative": "The VPN gives the contractor a protected connection. It does not decide which cloud systems the job needs, so using it as a reason for broad access skips that decision.",
+      "correct": "Right. The CDN and the broker can check only what passes through them. Rogue wireless, direct requests to the origin, peering and administrator accounts are other roads, and each has to be tried and closed or controlled.",
+      "unit-specific-primary-misconception": "A protected connection can still carry traffic from a laptop that is unsafe or was given too much access. What it may open, and for how long, is decided separately."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": "case",
+      "correct": "consequence",
+      "unit-specific-primary-misconception": "case"
+    },
+    "transfer": {
+      "single-signal": "changed-case",
+      "recompute": "variant-result",
+      "unchanged-rule": "changed-case"
+    },
+    "retry": {
+      "misconception": null,
+      "shortcut": null,
+      "evidence-based": "consequence"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "rogue radio path",
+        "means": "A wireless connection that is fake or that nobody approved."
+      },
+      {
+        "word": "bypass",
+        "means": "Get around a check instead of passing through it."
+      },
+      {
+        "word": "edge control",
+        "means": "The checks made at the CDN, before a request reaches the company."
+      },
+      {
+        "word": "peering route",
+        "means": "A direct link from another cloud network."
+      },
+      {
+        "word": "remote endpoint",
+        "means": "The laptop or other device at the far end of the connection."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "managed laptop",
+        "means": "A laptop that the company sets up and controls."
+      },
+      {
+        "word": "remote endpoint",
+        "means": "The laptop or other device at the far end of the connection."
+      },
+      {
+        "word": "scoped",
+        "means": "Limited to the systems and actions that somebody listed."
+      },
+      {
+        "word": "reachability",
+        "means": "All the systems that a device is able to connect to."
+      },
+      {
+        "word": "destination rights",
+        "means": "Permission to open particular systems."
+      }
+    ],
+    "retry": [
+      {
+        "word": "origin",
+        "means": "The company’s own server, where the CDN gets the content."
+      },
+      {
+        "word": "public address",
+        "means": "An address that anyone on the internet can try."
+      },
+      {
+        "word": "cloud subnet",
+        "means": "A small part of a network in the cloud."
+      },
+      {
+        "word": "ingress",
+        "means": "Traffic that comes in. Direct ingress comes in without passing the CDN."
+      },
+      {
+        "word": "failover",
+        "means": "Switching to a spare system when the main one stops."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "must pass checks at the",
+      "2": "reaches the public application through",
+      "3": "opens only approved sessions into the",
+      "4": "has its own protected route to",
+      "5": "sets the access rules around",
+      "6": "records remote sessions in the",
+      "7": "records bypass attempts in the"
+    }
+  },
+  "notes": {
+    "case": {
+      "radio": "many kinds of link, each with weak points",
+      "broker": "checks the person and the device first"
+    },
+    "decision": {
+      "broker": "for remote workers",
+      "edge": "for the public"
+    },
+    "consequence": {
+      "broker": "records each remote session",
+      "edge": "helps reveal requests that went around it",
+      "detection": "shows whether another road was used"
+    },
+    "changed-case": {
+      "cloud": "all of it is open to this laptop",
+      "broker": "should open only what the task needs"
+    },
+    "variant-facts": {
+      "broker": "not limiting this contractor"
+    },
+    "variant-result": {
+      "broker": "opens only what the task needs",
+      "detection": "confirms that no wider way in exists"
+    }
+  },
+  "takeaway": "A VPN protects the road. It does not decide what a visitor may open at the end, and it does not close the other roads."
+}

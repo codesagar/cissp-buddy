@@ -1,0 +1,250 @@
+{
+  "id": "cross-operations-recovery--service-recovery",
+  "idea": "After an outage, each technical team reports when its own part is working. Staff ask something else: can we do our job again? A service is a chain of parts, and some of them belong to other teams or companies. A good plan names every part the job relies on.",
+  "picture": {
+    "form": "chain",
+    "caption": "From one repaired part to a service that the business is ready to take back."
+  },
+  "terms": [
+    {
+      "concept": "restoration",
+      "name": "Restoration",
+      "means": "Bringing one part back into working order after an outage, such as a database.",
+      "link": "draws on the company’s"
+    },
+    {
+      "concept": "recovery-capability",
+      "name": "Recovery capability",
+      "means": "What you can really bring back, and how fast, with the people, sites and systems you have.",
+      "link": "is limited by each"
+    },
+    {
+      "concept": "external-dependency",
+      "name": "External dependency",
+      "means": "Something a service needs but does not contain, such as the system that signs people in or a network company.",
+      "link": "is included in"
+    },
+    {
+      "concept": "service-validation",
+      "name": "Service validation",
+      "means": "Trying the whole job the way a real user does it, including the security checks and the data.",
+      "link": "comes before"
+    },
+    {
+      "concept": "service-acceptance",
+      "name": "Service acceptance",
+      "means": "The business owner’s decision that the service is good enough to take back, with any gaps written down."
+    }
+  ],
+  "case": {
+    "situation": "An outage hits a whole region. The company’s continuity plan says that staff must be able to enter priority orders again within four hours. The team restores the order database on time, and its data checks pass. The identity provider, the system that signs staff in, is still down.",
+    "facts": [
+      {
+        "label": "Business requirement",
+        "value": "Priority order entry working again within four hours"
+      },
+      {
+        "label": "What it relies on",
+        "value": "The database, sign-in, the network, staff, and the business owner’s acceptance"
+      },
+      {
+        "label": "Order database",
+        "value": "Restored within its technical target. Data checks passed"
+      },
+      {
+        "label": "Identity provider",
+        "value": "Down, so nobody can sign in to enter an order"
+      }
+    ],
+    "task": "The database is healthy, but nobody can sign in. Has the order-entry service recovered?"
+  },
+  "steps": {
+    "requirement": {
+      "title": "Begin with what the business needs",
+      "text": "The priority order-entry requirement gives four hours. That clock is about staff entering orders, not about any single machine. The requirement also lists what has to be in place: technology, sign-in, the network, people and somebody’s acceptance at the end."
+    },
+    "partial": {
+      "title": "One part is back",
+      "text": "The order database is restored and its data checks pass. That is good news about one item on the list. The identity provider is on the same list, and it is still down. The priority order-entry requirement needs both of them."
+    },
+    "blocked": {
+      "title": "Nobody can try the whole job",
+      "text": "End-to-end service validation means entering an order the way a member of staff would. That begins with signing in, and without the identity provider nobody gets any further. However healthy the order database is, this test cannot be finished."
+    },
+    "not-accepted": {
+      "title": "So the job is not finished",
+      "text": "With the end-to-end service validation incomplete, there is nothing for the business owner to accept, and the priority order-entry requirement is not met. The team keeps working on sign-in, or uses a workaround that somebody with authority has approved. Nobody announces that the service is back."
+    },
+    "transfer-partial": {
+      "title": "What changed",
+      "text": "Staff can sign in now, and the order database is restored. But the paid-order continuity outcome, the result the plan has to deliver, includes paying for the order. The external payment gateway, an outside service that handles payments, is unavailable. So the paid-order path validation, a test of the whole job, stops at the payment step."
+    },
+    "transfer-decision": {
+      "title": "Let the requirement pick the next step",
+      "text": "The paid-order outcome did not shrink because a supplier is down. Get the payment gateway working, or use an approved workaround with clear limits. Then run the paid-order path validation again, from the order to the payment. The business recovery decision, whether to take the service back, waits for that result."
+    },
+    "retry-rpo-gap": {
+      "title": "It works, but data is missing",
+      "text": "The service dependencies, such as sign-in and the network, have recovered, and test transactions pass. But the restored data set comes from too far in the past. The recovery point objective (RPO) says how much recent data, measured in time, the business can afford to lose. More than that is missing, so the data limit fails."
+    },
+    "retry-rpo-response": {
+      "title": "Working is one test, data is another",
+      "text": "The requirement asks for a usable service and also sets a limit on lost data, the RPO. Transactions pass but the data limit fails, so continuity acceptance is held. Try to recover more of the data, or take the gap to the person who may decide about it. The tests that passed are still true, so keep them."
+    }
+  },
+  "ask": {
+    "transfer": "Staff can sign in again, but orders must be paid for and the payment service is down. Does the business have its service back?",
+    "retry": "Everything works, but more recent data is missing than the agreed limit allows. Is the business requirement met?"
+  },
+  "hints": {
+    "prediction": "Pretend you are a member of staff with one urgent order. Go through the job step by step. How far do you get?",
+    "transfer": "The requirement is the same as before. Go through one order from sign-in to payment.",
+    "retry": "RPO is the limit on how much recent data may be lost. Treat it as a separate question from whether the screens work."
+  },
+  "why": {
+    "prediction": {
+      "p-yes": "The database met its own target, and that is real progress. The business asked for orders to be entered, and nobody can enter one without signing in.",
+      "p-no": "Right. The database is one part of the chain. Sign-in is another, and while it is down nobody can enter an order or test the whole job.",
+      "p-auto": "The recovery team can say that its database is done. Whether the service is good enough again is for the business to say, after somebody has tried the whole job."
+    },
+    "transfer": {
+      "t-identity": "Signing in is one step. The requirement says that orders are paid for as well, and at that point the job still stops.",
+      "t-ignore": "Crossing payment off the list would make the report look good. Customers’ orders would still be unpaid, and nobody with authority agreed to the change.",
+      "t-notyet": "Right. The problem moved from sign-in to payment, but the business still cannot finish an order. It needs the gateway or an approved way around it."
+    },
+    "retry": {
+      "r-rpo": "Right. The service runs, but more recent data is gone than the business agreed to lose. Both conditions count, and only one is met.",
+      "r-components": "Those tests show that the service works today. They say nothing about the orders that vanished between the last good copy and the outage.",
+      "r-owner": "The limit on lost data was set by the business. The team that missed it cannot also decide that missing it is fine."
+    }
+  },
+  "show": {
+    "prediction": {
+      "p-yes": "partial",
+      "p-no": "blocked",
+      "p-auto": "not-accepted"
+    },
+    "transfer": {
+      "t-identity": "transfer-partial",
+      "t-ignore": "transfer-partial",
+      "t-notyet": "transfer-partial"
+    },
+    "retry": {
+      "r-rpo": "retry-rpo-gap",
+      "r-components": null,
+      "r-owner": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "identity",
+        "means": "Short for the identity provider, the system that signs staff in."
+      },
+      {
+        "word": "primary data component",
+        "means": "The main part that stores data, here the order database."
+      },
+      {
+        "word": "technical target",
+        "means": "The goal set for repairing that one part."
+      },
+      {
+        "word": "named dependency",
+        "means": "Something that the business requirement lists as necessary."
+      },
+      {
+        "word": "validation",
+        "means": "Trying the job to confirm that it really works."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "payment gateway",
+        "means": "An outside service that handles payments for orders."
+      },
+      {
+        "word": "Authentication recovery",
+        "means": "Getting sign-in to work again."
+      },
+      {
+        "word": "paid-order outcome",
+        "means": "The result the plan asks for: an order that is entered and paid for."
+      },
+      {
+        "word": "validated workaround",
+        "means": "Another way to do the job that has been tested."
+      }
+    ],
+    "retry": [
+      {
+        "word": "data cutoff",
+        "means": "The moment of the newest data that came back. Anything later is missing."
+      },
+      {
+        "word": "RPO",
+        "means": "Recovery point objective: the limit on how much recent data, measured in time, may be lost."
+      },
+      {
+        "word": "continuity requirement",
+        "means": "What the business says must work again after an outage, and within which limits."
+      },
+      {
+        "word": "data-recoverability limit",
+        "means": "The limit on how much recent data may be missing."
+      },
+      {
+        "word": "accountable review",
+        "means": "A decision by the person who answers for the result."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sets the recovery target for the",
+      "2": "also depends on the",
+      "3": "gives part of the proof for",
+      "4": "is down, which blocks the",
+      "5": "must succeed before"
+    },
+    "transfer-case": {
+      "1": "needs the",
+      "2": "also needs payment, but finds the",
+      "3": "gives part of the proof for",
+      "4": "blocks the",
+      "5": "must succeed before the"
+    },
+    "retry-case": {
+      "1": "sets an age limit for the",
+      "2": "is too old, which leads to",
+      "3": "let users work, which leads to",
+      "4": "results in"
+    }
+  },
+  "notes": {
+    "requirement": {
+      "continuity-requirement": "staff must be able to enter orders"
+    },
+    "partial": {
+      "identity": "still down"
+    },
+    "blocked": {
+      "service-validation": "cannot be finished"
+    },
+    "not-accepted": {
+      "acceptance": "not given yet"
+    },
+    "transfer-partial": {
+      "identity": "cannot take payments",
+      "service-validation": "stops at the payment step"
+    },
+    "retry-rpo-gap": {
+      "database": "older than the limit allows",
+      "service-validation": "orders work, but data is missing"
+    },
+    "retry-rpo-response": {
+      "acceptance": "on hold: too much data was lost"
+    }
+  },
+  "takeaway": "A restored database is a part, not a service. Recovery is reached when the service meets everything the business asked for, and the business accepts it."
+}

@@ -1,0 +1,275 @@
+{
+  "id": "d3-o05-architecture-vulnerabilities",
+  "idea": "Modern systems are joined together from many parts: devices in the field, containers, cloud services, suppliers who send updates. Wherever one part trusts another, that trust can be misused. Someone who steals one device, for example, may be able to use everything that trusts that device. An architecture is the way all these parts are arranged and connected.",
+  "picture": {
+    "form": "parts",
+    "caption": "The weakness to look for, who has to deal with it, and three technologies that meet in this system."
+  },
+  "terms": [
+    {
+      "concept": "architecture-vulnerability",
+      "name": "Architecture vulnerability",
+      "means": "A weakness in how the parts of a system connect, depend on and trust each other. Example: one shared administrator account for everything."
+    },
+    {
+      "concept": "cloud-shared-responsibility",
+      "name": "Cloud shared responsibility",
+      "means": "The cloud provider secures some layers and the customer secures the others. Each task needs a named owner on one side."
+    },
+    {
+      "concept": "containerization",
+      "name": "Containers",
+      "means": "Software packed into an image with everything it needs, so it runs the same on many machines. An image can be scanned for known flaws."
+    },
+    {
+      "concept": "serverless",
+      "name": "Serverless",
+      "means": "Your code runs in the cloud when an event triggers it. The provider looks after the servers underneath."
+    },
+    {
+      "concept": "industrial-control-system",
+      "name": "Industrial control system",
+      "means": "A system that runs a physical process, such as a production line. Mistakes can stop equipment or hurt people, so safety comes first."
+    }
+  ],
+  "case": {
+    "situation": "Your company has devices at remote sites that collect data about its operations. Each device runs containers and sends its data to a cloud service for analysis. A supplier sends software updates to all of the devices. Every container image passed a vulnerability scan, and a colleague says that makes the system ready for use.",
+    "facts": [
+      {
+        "label": "Devices",
+        "value": "Work at remote sites, some of them close to industrial equipment"
+      },
+      {
+        "label": "The supplier",
+        "value": "Sends updates that replace the software on the devices"
+      },
+      {
+        "label": "Cloud service",
+        "value": "Takes requests from devices through an API, which is a doorway for programs"
+      },
+      {
+        "label": "Analysis code",
+        "value": "Runs serverless, so the cloud provider looks after the servers"
+      },
+      {
+        "label": "The scan",
+        "value": "Looked for known flaws in every container image"
+      }
+    ],
+    "task": "Where does this system hand trust or power from one part to another, and how should the team decide what to protect?"
+  },
+  "steps": {
+    "case": {
+      "title": "Who is able to change the software",
+      "text": "The vendor update authority is the supplier’s power to sign and send updates. Signing adds a digital seal that shows who approved a file and that nobody changed it. Whatever the supplier sends becomes the edge software, the code that runs on the devices in the field. So whoever holds this power decides what runs at every site."
+    },
+    "decision": {
+      "title": "What each device is allowed to ask",
+      "text": "The vendor update authority decides what the edge software is. That software then uses an edge workload identity, the account it needs to call the cloud API. It proves that identity with a secret, called a credential. The API should ask two questions: which device is this, and may it do this exact thing? The more an identity may do, the more damage one captured device can cause."
+    },
+    "consequence": {
+      "title": "Follow the path to the data",
+      "text": "The data store sits behind the cloud API, so the API’s permission check is what protects it. The provider runs the servers, but your company still decides which identities exist and what they may do. Now that the path is clear, the team can see where a safeguard belongs."
+    },
+    "changed-case": {
+      "title": "Two weak points that every device shares",
+      "text": "Scanning every image did not limit the vendor update authority or the cloud API. One bad update still reaches all the devices, and any one credential still opens the same doors. Split the power to release updates, have devices verify them, narrow each identity and practice recovery."
+    },
+    "variant-facts": {
+      "title": "Every device is trusted the same",
+      "text": "Every edge image has been scanned. Still, the vendor update authority can replace the edge software on every device. The cloud API also gives each edge workload identity the same broad trust. A credential is the secret a device uses to prove who it is."
+    },
+    "variant-result": {
+      "title": "Limit what one device can reach",
+      "text": "If each edge workload identity has the same broad rights, one captured device can ask for anything. The cloud API should check the device and the action every time. The vendor update authority needs the same care: split duties, verified files for the edge software and a tested way back."
+    }
+  },
+  "ask": {
+    "transfer": "Is this system ready to use, and what, if anything, should the team change first?",
+    "retry": "Firmware is the software built into a device, and a tunnel is a protected connection. Where is the weak point here?"
+  },
+  "hints": {
+    "prediction": "Walk from the supplier to a device, and from the device to the cloud. At each step, who is trusted, and what could they change?",
+    "transfer": "What can a scan see? Now think about how far one bad update or one stolen device credential could reach.",
+    "retry": "One control checks who is at the other end of the tunnel. What checks the file that comes through it?"
+  },
+  "why": {
+    "prediction": {
+      "correct": "Right. Here the paths are the supplier’s updates, the device identities and the cloud API. Once you know which one could cause harm, you can choose a safeguard for it. The word “container” or “cloud” cannot tell you that.",
+      "unit-specific-alternative": "The scan looked for known flaws inside the images. Trust passes between the parts of this system: from the supplier to a device, and from a device to the cloud. A clean image tells you nothing about those handovers.",
+      "unit-specific-primary-misconception": "The provider runs the servers. Your company still writes the code, holds the data and decides what each identity may do, so mistakes in any of those are yours to prevent."
+    },
+    "transfer": {
+      "single-signal": "The scan covers the images as they are today. The supplier’s next update could bring in code that nobody has scanned, and one stolen device credential would work just as well as before.",
+      "recompute": "Right. A clean scan does not touch either weak point. One supplier authority and one shared level of trust can each affect every device, so the team has to limit both and know how to recover.",
+      "unchanged-rule": "The cloud API trusts every device in the same way. If one device is captured, its requests look normal, and the API gives it whatever any device may ask for."
+    },
+    "retry": {
+      "scan-container": "The firmware does not arrive inside the container image. After a perfect scan, the gateway would still install whatever file comes through the tunnel.",
+      "update-authority": "Right. The weak point is the update itself. An approved signer, a check on the device before it installs, a way back if the update fails and a record of it all close that gap.",
+      "tunnel-enough": "The tunnel shows who is at the other end. It says nothing about the file that comes through it, so a wrong or altered file would be installed without a question."
+    }
+  },
+  "show": {
+    "prediction": {
+      "correct": "decision",
+      "unit-specific-alternative": "decision",
+      "unit-specific-primary-misconception": "consequence"
+    },
+    "transfer": {
+      "single-signal": "changed-case",
+      "recompute": "changed-case",
+      "unchanged-rule": "variant-facts"
+    },
+    "retry": {
+      "scan-container": null,
+      "update-authority": null,
+      "tunnel-enough": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "field-to-cloud analytics",
+        "means": "Devices at remote sites send data to the cloud, where it is studied."
+      },
+      {
+        "word": "failure consequence",
+        "means": "What happens, and who is affected, when a part fails or is misused."
+      },
+      {
+        "word": "control",
+        "means": "A safeguard, such as a check or a limit."
+      },
+      {
+        "word": "architecture family",
+        "means": "A broad type of system, such as cloud, container or serverless."
+      },
+      {
+        "word": "workload",
+        "means": "A program or container that does a piece of work."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "edge image",
+        "means": "A container image that runs on a device at a remote site."
+      },
+      {
+        "word": "compromise paths",
+        "means": "Ways in which an attacker can take over parts of the system."
+      },
+      {
+        "word": "compromised edge identity",
+        "means": "A device account that an attacker has taken over."
+      },
+      {
+        "word": "separate duties",
+        "means": "Split a powerful job so that nobody can do all of it alone."
+      },
+      {
+        "word": "narrow credentials",
+        "means": "Let each device secret open only what that device needs."
+      }
+    ],
+    "retry": [
+      {
+        "word": "edge gateway",
+        "means": "A device at a remote site that connects local equipment to the network."
+      },
+      {
+        "word": "authenticated tunnel",
+        "means": "A protected connection that opens only after a check on who is connecting."
+      },
+      {
+        "word": "firmware signing authority",
+        "means": "Whoever may put the seal of approval on firmware."
+      },
+      {
+        "word": "boundary",
+        "means": "The point where one part has to decide whether to trust another."
+      },
+      {
+        "word": "rollback",
+        "means": "Going back to the last version that worked."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "can replace the",
+      "2": "sends requests to the",
+      "3": "controls access to the"
+    }
+  },
+  "notes": {
+    "case": {
+      "Vendor update authority": "decides what runs at every site",
+      "Edge software": "runs whatever the supplier sends"
+    },
+    "decision": {
+      "Edge workload identity": "says which device is asking",
+      "Cloud API": "should check the device and the action"
+    },
+    "consequence": {
+      "Cloud API": "its check protects the data",
+      "Data store": "can only be reached through the API"
+    },
+    "changed-case": {
+      "Vendor update authority": "one bad update reaches every device",
+      "Edge workload identity": "the same broad rights for every device",
+      "Cloud API": "has to check each device and action"
+    },
+    "variant-facts": {
+      "Edge workload identity": "the same broad rights for every device",
+      "Cloud API": "trusts every device in the same way",
+      "Vendor update authority": "can replace software on every device",
+      "Edge software": "scanned, but still replaceable"
+    },
+    "variant-result": {
+      "Edge workload identity": "needs its own, smaller set of rights",
+      "Cloud API": "has to check each device and action",
+      "Vendor update authority": "should need more than one person",
+      "Edge software": "has to verify each update file"
+    }
+  },
+  "focus": {
+    "changed-case": {
+      "boxes": [
+        "Vendor update authority",
+        "Edge software",
+        "Edge workload identity",
+        "Cloud API"
+      ],
+      "arrows": [
+        1,
+        2
+      ]
+    },
+    "variant-facts": {
+      "boxes": [
+        "Vendor update authority",
+        "Edge software",
+        "Edge workload identity",
+        "Cloud API"
+      ],
+      "arrows": [
+        1,
+        2
+      ]
+    },
+    "variant-result": {
+      "boxes": [
+        "Vendor update authority",
+        "Edge software",
+        "Edge workload identity",
+        "Cloud API"
+      ],
+      "arrows": [
+        1,
+        2
+      ]
+    }
+  },
+  "takeaway": "Do not stop at the label or the scan. Find out who can change the software, what each identity may do and what happens if either is misused."
+}

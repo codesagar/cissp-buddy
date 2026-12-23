@@ -1,0 +1,279 @@
+{
+  "id": "d4-o01-architecture-and-segmentation",
+  "idea": "A network is more than its front door. Traffic arrives from outside, moves between internal services and carries the commands that change the network itself. Dividing a network into sections limits how far an attacker can travel. Every protection covers a certain stretch of the path, and it matters which stretch that is.",
+  "picture": {
+    "form": "parts",
+    "caption": "What moves, what limits it, who can change it and how you can see it."
+  },
+  "terms": [
+    {
+      "concept": "traffic-flows",
+      "name": "Traffic flows",
+      "means": "Who talks to whom, and why. North-south traffic crosses the outer edge. East-west traffic moves between internal systems."
+    },
+    {
+      "concept": "network-segmentation",
+      "name": "Network segmentation",
+      "means": "Splitting a network into sections and controlling the crossings between them, so one break-in does not reach everything."
+    },
+    {
+      "concept": "micro-segmentation",
+      "name": "Micro-segmentation",
+      "means": "Much finer rules, placed close to each service. Example: only the API may talk to the database."
+    },
+    {
+      "concept": "network-planes",
+      "name": "Network planes",
+      "means": "Three kinds of work. The data plane moves traffic, the control plane decides its route, and the management plane is where administrators change settings."
+    },
+    {
+      "concept": "network-observability",
+      "name": "Network observability",
+      "means": "Being able to see what the network did. The records of allowed, blocked and failed traffic are called telemetry."
+    }
+  ],
+  "case": {
+    "situation": "A customer platform runs in one private cloud network. A public website, an internal API that the website calls, a database, administration tools and analytics jobs all share it. Customers connect to a gateway at the edge over an encrypted link. The project lead says the front door is well protected, so the inside is covered too.",
+    "facts": [
+      {
+        "label": "Who connects",
+        "value": "Customers on the internet and on wireless networks"
+      },
+      {
+        "label": "Front door (public ingress)",
+        "value": "A gateway that checks requests. The customer’s encryption, TLS, ends (terminates) here"
+      },
+      {
+        "label": "Behind the gateway",
+        "value": "Decrypted requests travel on to internal services, a stretch called the backend hop"
+      },
+      {
+        "label": "Administrators",
+        "value": "Can change routes and rules with separate tools"
+      },
+      {
+        "label": "The claim",
+        "value": "A protected front door covers everything inside"
+      }
+    ],
+    "task": "Does protecting the front door also protect internal traffic, administrator access, wireless users, routing changes and the network’s own records?"
+  },
+  "steps": {
+    "case": {
+      "title": "Where outside traffic arrives",
+      "text": "Public and wireless clients can connect from almost anywhere. Where they are and how they connect earns them no trust. They are meant to arrive at one place, the north-south ingress. It checks each request, allows or refuses it, and records the decision."
+    },
+    "decision": {
+      "title": "Past the edge, a new path begins",
+      "text": "The ingress passes on only the requests it approved. After that, the web, API, worker and database services call each other along the east-west service path. The ingress never sees those calls. They need rules of their own that say which service may call which."
+    },
+    "consequence": {
+      "title": "A map helps, and records prove",
+      "text": "The protocol and layer model (OSI or TCP/IP) is a map of the jobs a network does. It helps you point to the spot where the customer’s encryption ends at the ingress. Network evidence is what shows whether the rules worked, both at the ingress and between the internal services."
+    },
+    "changed-case": {
+      "title": "The second stretch needs its own protection",
+      "text": "The customer’s encryption stops at the ingress, and the request then crosses a shared network in plain text. Mark the gateway as the end of that protection. Encrypt the next hop and check both ends of it, or write down why that stretch can be trusted. The management and control planes can change routes and rules on both stretches, so guard them too."
+    },
+    "variant-facts": {
+      "title": "Follow one customer request",
+      "text": "A customer’s TLS connection ends at the ingress, which here is an API gateway. The gateway then sends the request to the internal services in plain text. That part of the journey uses a network that other systems share."
+    },
+    "variant-result": {
+      "title": "Treat each hop as its own link",
+      "text": "TLS did its job up to the gateway and no further. The hop to the internal services needs encryption and a check on who is at each end. If the company leaves it open, it must explain why that part of the network is trusted. The network evidence should cover both hops."
+    }
+  },
+  "ask": {
+    "transfer": "How far does the customer’s encryption reach, and what, if anything, should be done about the traffic behind the gateway?",
+    "retry": "A hospital wants to close off its clinical network, but vendors and emergency data must still get in. How should it handle that?"
+  },
+  "hints": {
+    "prediction": "Trace one call from the API to the database, and one change made by an administrator. Does either of them pass through the front door?",
+    "transfer": "Put your finger on the point where the message is decrypted. What protects it after that?",
+    "retry": "The clinical network cannot be completely closed. For each thing that must cross, ask who, by which path, and how you would know."
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "The customer’s encryption ends at the gateway, so it is not end to end. This answer also says nothing about calls between services, administrators or the network’s records.",
+      "unit-specific-primary-misconception": "The gateway decrypts the message, and from then on TLS is no longer protecting it. Whatever happens on the inside network depends on other controls.",
+      "correct": "Right. The gateway checks only what passes through it. Calls between services, administrator changes and the network’s records take other paths, so you have to look at each path and see what guards it."
+    },
+    "transfer": {
+      "recompute": "Right. The customer’s TLS stops at the gateway, so the next hop is a new connection. It needs its own encryption and its own check of who is at each end.",
+      "single-signal": "TLS protected the journey to the gateway, where the message was opened. Behind it, another system on the shared network could read the request. The customer’s encryption cannot help there.",
+      "unchanged-rule": "Once a message has been decrypted, the old encryption does nothing more for it. Plain text crossing a shared network has no protection until a new one is added."
+    },
+    "retry": {
+      "shortcut": "The hospital’s problem is letting vendors and emergency data into a clinical network safely. Encryption that ended at a gateway does not say who may cross, what they may touch or who is watching.",
+      "evidence-based": "Right. Vendors get a guarded path of their own, kept away from clinical traffic, and only the named exchanges are allowed. Watching them, and rehearsing the emergency route, shows that the arrangement works.",
+      "misconception": "The perimeter firewall watches the outer edge. Once a vendor or an infected device is inside, nothing would stop it from moving on to clinical systems or the tools that run the network."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": "consequence",
+      "unit-specific-primary-misconception": "consequence",
+      "correct": "decision"
+    },
+    "transfer": {
+      "recompute": "variant-result",
+      "single-signal": "variant-facts",
+      "unchanged-rule": "variant-facts"
+    },
+    "retry": {
+      "misconception": null,
+      "shortcut": null,
+      "evidence-based": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "constrain",
+        "means": "Limit what something can do or reach."
+      },
+      {
+        "word": "control-plane changes",
+        "means": "Changes to the routes that network traffic takes."
+      },
+      {
+        "word": "end-to-end protected",
+        "means": "Protected all the way, from the sender to the final receiver."
+      },
+      {
+        "word": "cleartext",
+        "means": "Not encrypted, so anyone on that network could read it."
+      },
+      {
+        "word": "enforcement and termination points",
+        "means": "The places where a rule is applied and where an encrypted link ends."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "terminates",
+        "means": "Ends. The message is decrypted at this point."
+      },
+      {
+        "word": "end-to-end protected",
+        "means": "Protected all the way, from the sender to the final receiver."
+      },
+      {
+        "word": "cleartext",
+        "means": "Not encrypted, so anyone on that network could read it."
+      },
+      {
+        "word": "authenticate",
+        "means": "Check who is really at the other end."
+      },
+      {
+        "word": "shared backend network",
+        "means": "An internal network that other systems use as well."
+      }
+    ],
+    "retry": [
+      {
+        "word": "clinical network",
+        "means": "The network that patient care systems use."
+      },
+      {
+        "word": "perimeter firewall",
+        "means": "A filter at the outer edge of a network."
+      },
+      {
+        "word": "privileged crossings",
+        "means": "Places where administrators pass from one part of the network to another."
+      },
+      {
+        "word": "unsegmented",
+        "means": "Not divided into sections, so nothing controls movement inside."
+      },
+      {
+        "word": "brokered access",
+        "means": "Access through a controlled go-between that checks and records each visit."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "enter at the",
+      "2": "passes approved requests to the",
+      "3": "can change the rules at the",
+      "4": "can change the rules on the",
+      "5": "records its decisions as",
+      "6": "records its calls as",
+      "7": "shows where encryption ends at the"
+    }
+  },
+  "notes": {
+    "case": {
+      "client": "their location earns them no trust",
+      "ingress": "checks every request"
+    },
+    "decision": {
+      "client": "their location earns them no trust",
+      "ingress": "passes on only approved requests",
+      "services": "calls between internal systems"
+    },
+    "consequence": {
+      "ingress": "the customer’s encryption ends here",
+      "models": "a map, not proof",
+      "services": "calls between internal systems",
+      "telemetry": "shows whether the rules worked"
+    },
+    "changed-case": {
+      "ingress": "the customer’s encryption ends here",
+      "management": "can change rules on both stretches",
+      "services": "next stretch, crossed in plain text"
+    },
+    "variant-facts": {
+      "ingress": "encrypted before, plain text after",
+      "services": "receives plain text requests",
+      "client": "connects with TLS"
+    },
+    "variant-result": {
+      "ingress": "the first hop ends here",
+      "services": "this hop needs its own protection",
+      "telemetry": "should cover both hops"
+    }
+  },
+  "focus": {
+    "changed-case": {
+      "boxes": [
+        "ingress",
+        "services",
+        "management"
+      ],
+      "arrows": [
+        2,
+        3,
+        4
+      ]
+    },
+    "variant-facts": {
+      "boxes": [
+        "client",
+        "ingress",
+        "services"
+      ],
+      "arrows": [
+        1,
+        2
+      ]
+    },
+    "variant-result": {
+      "boxes": [
+        "ingress",
+        "services",
+        "telemetry"
+      ],
+      "arrows": [
+        2,
+        5,
+        6
+      ]
+    }
+  },
+  "takeaway": "Ask where each protection starts and where it stops. Internal traffic, administrators and network records need protection of their own."
+}

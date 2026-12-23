@@ -1,0 +1,267 @@
+{
+  "id": "d5-o03-federated-identity",
+  "idea": "Federation lets people use their own company’s sign-in to enter another company’s service, without a separate account to manage. One side vouches for the person. The other side decides whether to believe it and what to open. Two companies now depend on each other, so a mistake or an outage on one side can reach the other.",
+  "picture": {
+    "form": "chain",
+    "caption": "How a sign-in at your company becomes access at another company’s service. OAuth sits beside it and does a different job."
+  },
+  "terms": [
+    {
+      "concept": "identity-provider",
+      "name": "Identity provider",
+      "means": "The system that signs people in and vouches for them. In this case it belongs to your own company. While it is down, nobody can sign in through it.",
+      "link": "issues a"
+    },
+    {
+      "concept": "federated-assertion",
+      "name": "Federated assertion",
+      "means": "A signed message that says who signed in, which service it is for (the audience) and when it expires. Each detail in it is called a claim.",
+      "link": "must pass"
+    },
+    {
+      "concept": "trust-validation",
+      "name": "Trust validation",
+      "means": "Checking the message: who issued it, whether the signature is genuine, whether it was meant for you and whether it is still in date.",
+      "link": "is done by the"
+    },
+    {
+      "concept": "relying-party",
+      "name": "Relying party",
+      "means": "The service that receives the message and decides what the person may do there. In this case it is the vendor’s portal."
+    },
+    {
+      "concept": "oauth",
+      "name": "OAuth",
+      "means": "A way to give an application limited access to data. Scopes list what it may reach. By itself it does not prove who signed in."
+    }
+  ],
+  "case": {
+    "situation": "Your staff use a vendor’s cloud portal to manage maintenance work, and they sign in with their normal work account. The vendor now asks for two more things. It wants to receive people’s company directory groups, and it wants its application to reach the data of every project. The work concerns one project.",
+    "facts": [
+      {
+        "label": "Your side",
+        "value": "The workforce identity provider, which signs staff in"
+      },
+      {
+        "label": "Vendor side",
+        "value": "The cloud portal, which keeps its own rules about who may do what"
+      },
+      {
+        "label": "First request",
+        "value": "A broad directory-group claim, listing the company groups a person belongs to"
+      },
+      {
+        "label": "Second request",
+        "value": "OAuth scopes that cover the data of every project"
+      },
+      {
+        "label": "What the work needs",
+        "value": "Staff can sign in, and the portal can reach one project"
+      }
+    ],
+    "task": "The vendor wants broad group details and access to every project. What should you agree to?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Who does which part",
+      "text": "The workforce user signs in at the workforce identity provider, on your side. The vendor relying party does not sign the user in. It depends on what your identity provider tells it. Now it is asking to be told more, and to reach more."
+    },
+    "constraint-applied": {
+      "title": "Vouching for someone is not opening the door",
+      "text": "The identity provider issues a signed identity assertion that says who the user is. It does not own the portal or the project data. The vendor relying party must check the assertion and then make its own decision about access."
+    },
+    "failure-exposed": {
+      "title": "A genuine signature is only one check",
+      "text": "The signature shows that the identity assertion really came from your provider. The relying party must also check that it was meant for this portal, is in date and has not been used before. A group name in your directory is not a decision about access in the portal, so the broad group list is left out."
+    },
+    "control-enforced": {
+      "title": "Keep sign-in and data access apart",
+      "text": "The assertion handles sign-in at the vendor relying party. A separate scoped API token covers one approved action on one project. The portal also applies its own rules, so the rest of the project data stays out of reach."
+    },
+    "evidence-accepted": {
+      "title": "Check what happens when somebody leaves",
+      "text": "When a person leaves, the identity provider passes that on, and the relying party ends their session and tokens. An old assertion should no longer work. Test this, and keep the access reviews that show who can still reach the project data."
+    },
+    "changed-fact": {
+      "title": "One provider that everybody depends on",
+      "text": "This time the identity provider (IdP) belongs to a vendor, and administrators need it to reach a critical cloud service. An unavailable vendor IdP cannot issue a federation assertion, so that signed message is missing. The cloud service then has nothing to check, and no administrator can sign in."
+    },
+    "changed-decision": {
+      "title": "Prepare an emergency way in",
+      "text": "The critical cloud service needs break-glass access, a tightly controlled emergency route for administrators. The recovery and access record lists what depends on the vendor’s provider, when it must warn you and how it must recover. The emergency route is not a shortcut. On ordinary days everyone still goes through the normal sign-in checks."
+    },
+    "changed-evidence": {
+      "title": "Practice before the real outage",
+      "text": "Try the emergency route as if the vendor IdP were down and no assertion could arrive. Confirm that administrators can do the essential work in the critical cloud service, and that the route opens nothing extra. The recovery and access record keeps the test results, each use of the route and the provider’s recovery commitments."
+    }
+  },
+  "ask": {
+    "transfer": "If the vendor’s identity provider (IdP) goes down, administrators cannot sign in. What should the company do about that?",
+    "retry": "The message is genuine, but it was issued for a different application. What should the service that received it do?"
+  },
+  "hints": {
+    "prediction": "Compare each request with what the work needs. Then ask which part is about signing in and which part is about reaching data.",
+    "transfer": "Picture the morning the provider is down. Who must still get in, and how? “Break-glass” means an emergency way in that is kept for such days.",
+    "retry": "The signature shows who wrote the message. Now look at who it was written for."
+  },
+  "why": {
+    "prediction": {
+      "one-token": "OAuth gives an application access to data. It does not prove who signed in, so one token cannot do both jobs. A token that opens every project also does far more damage if it is stolen.",
+      "trust-group": "Your directory groups describe roles inside your company. They were not written to decide access in the vendor’s portal, and sending them all tells the vendor more about your staff than this work needs.",
+      "constrain": "Right. The portal learns only what it needs about the person, and its application reaches only the project the work is about. If something goes wrong on the vendor’s side, much less is exposed."
+    },
+    "transfer": {
+      "surface-signal": "The first case was about a vendor asking for too much. This one is about a sign-in service that may not be there. Trimming claims and scopes does not help administrators who cannot sign in at all.",
+      "unbounded-action": "Blocking access for good would do the same damage as the outage, and nobody responsible has agreed to it. The company needs a prepared way in for emergencies, not a bigger lock.",
+      "evidence-action": "Right. Administrators have a controlled way in when the provider is down, everyone knows what the provider has promised, and normal sign-in rules stay as strict as before."
+    },
+    "retry": {
+      "accept-signature": "The signature shows who wrote the message and that nobody has changed it. It does not make the message yours, because the audience names another application.",
+      "reject-audience": "Right. If services accepted messages meant for each other, one stolen message could open them all. The user can get a new one made for this service, and the record helps explain what went wrong.",
+      "rewrite-audience": "Once anyone edits a signed message, the signature no longer fits it. The service would be inventing a permission that the identity provider never gave."
+    }
+  },
+  "show": {
+    "prediction": {
+      "one-token": "control-enforced",
+      "trust-group": "failure-exposed",
+      "constrain": "control-enforced"
+    },
+    "transfer": {
+      "evidence-action": "changed-decision",
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-decision"
+    },
+    "retry": {
+      "accept-signature": null,
+      "reject-audience": null,
+      "rewrite-audience": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "defensible",
+        "means": "One that you could explain and justify to somebody who questions it."
+      },
+      {
+        "word": "API",
+        "means": "The door that one program uses to talk to another."
+      },
+      {
+        "word": "token",
+        "means": "A digital pass that a program shows to get access."
+      },
+      {
+        "word": "token lifetime",
+        "means": "How long a pass works before it expires."
+      },
+      {
+        "word": "group mapping",
+        "means": "Rules that turn a group at your company into access in the portal."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "IdP",
+        "means": "Short for identity provider, the system that signs people in."
+      },
+      {
+        "word": "break-glass access",
+        "means": "An emergency way in, kept for days when the normal one fails."
+      },
+      {
+        "word": "provider dependencies",
+        "means": "Everything that stops working when the provider does."
+      },
+      {
+        "word": "recovery commitments",
+        "means": "What the provider has promised about getting its service back."
+      },
+      {
+        "word": "control family",
+        "means": "A group of related safeguards. Here, those for sign-in and access."
+      }
+    ],
+    "retry": [
+      {
+        "word": "audience",
+        "means": "The service that a message was made for."
+      },
+      {
+        "word": "audience mismatch",
+        "means": "The message names a different service from the one that received it."
+      },
+      {
+        "word": "log",
+        "means": "Write it down in the system’s records."
+      },
+      {
+        "word": "token",
+        "means": "A signed digital pass, made for one service."
+      },
+      {
+        "word": "authenticate",
+        "means": "Prove who you are by signing in."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "signs in at the",
+      "2": "issues a",
+      "3": "is checked by the",
+      "4": "decides who may open the",
+      "5": "allows one approved action on the"
+    },
+    "changed-case": {
+      "1": "normally signs in through the",
+      "2": "causes the",
+      "3": "locks administrators out of the",
+      "4": "has the lockout logged in the",
+      "5": "has every use logged in the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "a member of your staff",
+      "n4": "the vendor’s cloud portal"
+    },
+    "constraint-applied": {
+      "n3": "made for this portal, with few details",
+      "n4": "still has to check the message"
+    },
+    "failure-exposed": {
+      "n3": "company group list left out",
+      "n4": "uses its own access rules"
+    },
+    "control-enforced": {
+      "n5": "one approved action, one project",
+      "n6": "guarded by the portal’s own rules"
+    },
+    "evidence-accepted": {
+      "n2": "reports that the person has left",
+      "n4": "ends the session and the tokens",
+      "n6": "access reviews are kept"
+    },
+    "changed-fact": {
+      "n2": "the sign-in service is down",
+      "n4": "administrators cannot sign in"
+    },
+    "changed-decision": {
+      "n4": "needs an emergency way in",
+      "n6": "lists what the provider has promised"
+    },
+    "changed-evidence": {
+      "n4": "emergency way in tested, and limited",
+      "n6": "holds test results and promises"
+    }
+  },
+  "concepts": {
+    "federated-identity": "Letting people use another organization’s service with the account from their own company. The service trusts that company to check who they are.",
+    "saml": "Security Assertion Markup Language: a standard way for an identity provider to tell a service who signed in. The message is written in XML, a structured text format.",
+    "openid-connect": "A sign-in layer added on top of OAuth. It gives the application an ID token, which is a signed message saying who the person is.",
+    "identity-as-a-service": "Accounts and sign-in run by an outside provider as a cloud service. Your company still decides who gets access and how the service is set up."
+  },
+  "takeaway": "Your company vouches for the person, and the service still decides what to allow. Send only the details and access that the job needs."
+}

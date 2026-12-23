@@ -1,0 +1,273 @@
+{
+  "id": "d7-o10-recovery-capability-operations",
+  "idea": "After a disaster, a service comes back in pieces: the data, the computers, the sign-in system, the encryption keys, the network. Each piece relies on others. Recovery work means knowing how the pieces depend on each other and deciding when customers can safely return.",
+  "picture": {
+    "form": "chain",
+    "caption": "From a protected copy of the data to a service that can survive a failure."
+  },
+  "terms": [
+    {
+      "concept": "immutable-backup",
+      "name": "Immutable backup",
+      "means": "A saved copy protected against being changed, so that ransomware cannot easily lock it too.",
+      "link": "is proved usable by"
+    },
+    {
+      "concept": "restore-testing",
+      "name": "Restore testing",
+      "means": "Really bringing the data back and checking that it works, instead of trusting a message that the backup finished.",
+      "link": "also needs a complete"
+    },
+    {
+      "concept": "dependency-mapping",
+      "name": "Dependency map",
+      "means": "A list of everything a service needs before it can run, such as sign-in, encryption keys, network and staff.",
+      "link": "shows gaps in"
+    },
+    {
+      "concept": "recovery-readiness",
+      "name": "Recovery readiness",
+      "means": "How close a service is to being safely used again. Technical, security and business checks, called acceptance gates, measure it.",
+      "link": "is one part of"
+    },
+    {
+      "concept": "resilience",
+      "name": "Resilience",
+      "means": "Being able to keep a service going, or bring it back, when something it relies on fails."
+    }
+  ],
+  "case": {
+    "situation": "Ransomware has disabled your company’s main payment system. The team has started replacement computers and can read an older backup that is protected against changes. Customers are waiting. Nobody has confirmed whether the sign-in service or the encryption key service is ready.",
+    "facts": [
+      {
+        "label": "Compute",
+        "value": "Replacement computers for recovery are running"
+      },
+      {
+        "label": "Backup",
+        "value": "Older, immutable, readable and kept in a separate account"
+      },
+      {
+        "label": "Identity provider",
+        "value": "The service that signs people in. Nobody knows if it is ready"
+      },
+      {
+        "label": "Key service (KMS)",
+        "value": "Holds the keys that unlock encrypted data. Nobody knows if it is ready"
+      },
+      {
+        "label": "Not done yet",
+        "value": "Payments made since the backup are unchecked, and web traffic (DNS) still points to the old system"
+      }
+    ],
+    "task": "The computers are running and the backup can be read. May customers start using the payment service again?"
+  },
+  "steps": {
+    "inventory": {
+      "title": "List everything the service needs",
+      "text": "The immutable recovery copy can be read, but the payment application is stopped. Nobody has checked the identity service or the key and network services. The resume-traffic gates, the final go-aheads before customers return, have not been looked at."
+    },
+    "copy-validated": {
+      "title": "Turn a copy into trusted data",
+      "text": "Reading the immutable recovery copy is only the start. The team restores it and checks that nothing is damaged, and it becomes a validated data state. The last 23 minutes of payments are missing. That gap is written down, not hidden."
+    },
+    "first-blocker": {
+      "title": "Find what stops the start",
+      "text": "The payment application still cannot start. Without the identity service, nobody can sign in. Without the key and network services, the data stays locked and customers cannot reach it. Adding more computers would not help."
+    },
+    "technical-start": {
+      "title": "Start small and watch",
+      "text": "The validated data state is ready, and the identity service and the key and network services have passed their checks. The payment application now starts at half its normal capacity. It is running, but that does not yet mean customers may use it."
+    },
+    "three-gates": {
+      "title": "Three groups must each say yes",
+      "text": "The resume-traffic gates ask three questions about the payment application. Operations asks if it runs well. Security asks if access is safe. The business asks if the payments add up, including the 23-minute gap. The first two have said yes, and the business is still checking."
+    },
+    "traffic-resumed": {
+      "title": "Let customers back, with limits",
+      "text": "All the resume-traffic gates have passed, so the payment application takes a limited amount of traffic and is watched. The team writes down the data gap, who owns it, how to share the reduced capacity and when to move back to the main system."
+    },
+    "two-sites": {
+      "title": "What changed",
+      "text": "The company now has two candidate service sites, two places that could run the payment service. Each has its own computers and storage. But both rely on one unavailable identity provider, which signs people in, and on the same small operations team. For now, the recovery acceptance gate keeps customers out."
+    },
+    "common-mode": {
+      "title": "One failure stops both sites",
+      "text": "While the one identity provider is unavailable, nobody can sign in at either of the two candidate service sites. The team is also too small to run both at once. The recovery acceptance gate stays closed, however many sites there are."
+    },
+    "alternate-proved": {
+      "title": "Prove that there is another way",
+      "text": "A second site is worth more once there is another way to sign people in and enough trained staff. Practice both. Switch from the unavailable identity provider to the alternative, and let the team start a candidate service site from written steps. Then the recovery acceptance gate has real results to judge."
+    }
+  },
+  "ask": {
+    "transfer": "Both sites use the same sign-in service and the same team. What does the second site give the company?",
+    "retry": "The standby database took over, but it handles half the load, and nobody watches its path to the encryption keys. What should the team do?"
+  },
+  "hints": {
+    "prediction": "Three things are easy to mix up: the copy can be read, the application can start, and customers may come back. Which of them are settled?",
+    "transfer": "Write two lists: what each site has of its own, and what both sites share.",
+    "retry": "Taking over, having enough capacity and being ready for everyone are three different things. Which of them is true now?"
+  },
+  "why": {
+    "prediction": {
+      "wait": "Right. Running computers and a readable backup are two pieces of the service. Sign-in and keys must work as well, and operations, security and the business must each agree before customers return.",
+      "yes-running": "The computers run and the copy can be read, but nobody knows whether people can sign in or whether the data can be unlocked. Customers could meet a payment page that fails.",
+      "yes-immutable": "Protected against changes does not mean complete or ready to use. This copy is older, so recent payments are missing. Nobody has checked yet that the data is sound and can be unlocked."
+    },
+    "transfer": {
+      "full-resilience": "Distance helps when a fire or a flood hits one site. Here both sites need the same sign-in service, and it is unavailable, so neither can serve customers.",
+      "storage-only": "Right. The second site gives you spare computers and storage. It does not give you a second way to sign in or a second team, so one failure can still stop both sites.",
+      "dns-fix": "DNS only decides which site customers are sent to. They would arrive at a site where nobody can sign in, because the shared sign-in service is still down."
+    },
+    "retry": {
+      "full-recovery": "The standby took over, and that is all that is proven. It can carry only half the load, and nobody would notice if its path to the keys failed. “Fully recovered” would hide both problems.",
+      "failback-now": "Switching back is a second risky change. Nobody has checked whether the first database is sound again, so the team could lose the one that is working now.",
+      "operate-bounded": "Right. Take on only the work that half the capacity can carry. Check the path to the keys and start watching it. Then ask the people responsible to accept the service."
+    }
+  },
+  "show": {
+    "prediction": {
+      "wait": "inventory",
+      "yes-running": "first-blocker",
+      "yes-immutable": "inventory"
+    },
+    "transfer": {
+      "full-resilience": "common-mode",
+      "storage-only": "two-sites",
+      "dns-fix": "common-mode"
+    },
+    "retry": {
+      "full-recovery": null,
+      "failback-now": null,
+      "operate-bounded": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "compute",
+        "means": "The computers that run the service."
+      },
+      {
+        "word": "KMS",
+        "means": "Key management service: it holds the keys that unlock encrypted data."
+      },
+      {
+        "word": "validation",
+        "means": "Checking that something is right and really works."
+      },
+      {
+        "word": "dependencies",
+        "means": "Things the service needs before it can work, such as sign-in and keys."
+      },
+      {
+        "word": "traffic",
+        "means": "Requests from customers that come in over the network."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "compute",
+        "means": "The computers that run the service."
+      },
+      {
+        "word": "infrastructure",
+        "means": "The computers, storage and network that a service runs on."
+      },
+      {
+        "word": "common dependencies",
+        "means": "Things that both sites rely on."
+      },
+      {
+        "word": "geographically separate",
+        "means": "In different places, far away from each other."
+      },
+      {
+        "word": "DNS switch",
+        "means": "Changing the internet’s address list, so that customers are sent to another site."
+      }
+    ],
+    "retry": [
+      {
+        "word": "fails over",
+        "means": "Switches to its standby because the main one has stopped."
+      },
+      {
+        "word": "secondary",
+        "means": "The standby database that takes over."
+      },
+      {
+        "word": "key route",
+        "means": "The path to the service that holds the encryption keys."
+      },
+      {
+        "word": "fail back",
+        "means": "Switch back to the original database."
+      },
+      {
+        "word": "throttle",
+        "means": "Limit on purpose how much work a service takes on."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is restored and checked to give",
+      "2": "gives trusted data to the",
+      "3": "signs people in to the",
+      "4": "give keys and network access to the",
+      "5": "must pass the"
+    },
+    "shared-dependency": {
+      "1": "are restored and checked to give",
+      "2": "is ready for the",
+      "3": "blocks the",
+      "4": "is too small for the",
+      "5": "must pass the"
+    }
+  },
+  "notes": {
+    "inventory": {
+      "accept": "not checked yet",
+      "identity": "nobody has checked it",
+      "kms": "not checked, traffic not switched"
+    },
+    "copy-validated": {
+      "data": "undamaged, last 23 minutes missing"
+    },
+    "first-blocker": {
+      "app": "waits for sign-in, keys and network"
+    },
+    "technical-start": {
+      "accept": "technical check still to come"
+    },
+    "three-gates": {
+      "accept": "two groups said yes, business still checks"
+    },
+    "traffic-resumed": {
+      "app": "limited customers, closely watched"
+    },
+    "two-sites": {
+      "app": "two places that could run it",
+      "identity": "used by both sites, and down"
+    },
+    "common-mode": {
+      "accept": "closed, not enough staff for both sites"
+    },
+    "alternate-proved": {
+      "accept": "staff still have to practice",
+      "identity": "another way to sign in was tested"
+    }
+  },
+  "takeaway": "A readable backup starts a recovery but does not finish it. Check what the service depends on, then wait for technical, security and business approval before customers return.",
+  "concepts": {
+    "backup-verification": "Checking that backup jobs finished, that the copies are recent and that the storage can be reached. Whether the data can be brought back is a separate test.",
+    "replication": "Keeping a second copy of data in step with the first as it changes. Damaged or deleted data can be copied across too.",
+    "recovery-capability": "The proven ability to bring a service back, using saved copies, equipment, trained people and instructions that have been tried out.",
+    "qos": "Quality of service: giving the most important traffic priority when a network or system is busy, so that key work still gets through.",
+    "failover": "Moving a service to standby equipment when the main equipment fails. This can happen automatically, or because a person decides it.",
+    "high-availability": "Designing a service with spare parts and connections, so that a failure causes little or no interruption.",
+    "fault-tolerance": "Building a service so that it carries on when one part breaks, for example by storing the same data on two disks at once."
+  }
+}

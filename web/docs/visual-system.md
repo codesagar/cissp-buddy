@@ -6,6 +6,7 @@ The course is drawn as a transit map. Each of the eight domains is a coloured, n
 
 | Piece | File |
 | --- | --- |
+| First screen of a lesson: idea, terms, case, question | `components/lesson-opening.tsx` |
 | Diagram placement and arrow routing | `lib/course/stage-layout.ts` |
 | Interactive lesson diagram | `components/visual-stage.tsx` |
 | Thumbnails for units and steps | `components/diagram-glyph.tsx` |
@@ -22,7 +23,11 @@ The course is drawn as a transit map. Each of the eight domains is a coloured, n
 
 - Positions are computed, never authored. Diagrams use the lesson's existing entities, relations and lanes, so adding a lesson needs no drawing work.
 - `lib/data/course-topology.json` holds diagram shapes only, with no labels or answers, so thumbnails load without downloading every lesson. Regenerate it with `npm run course:topology`; `content:validate` fails when it is stale.
-- Before the opening prediction, the lesson shows only the case facts. After an answer, a feedback picture appears only when it cannot reveal another unanswered check (`pictureIsSafe`).
+- A lesson opens with the idea, a picture of its key terms, the case and then the question. The picture's shape says how the terms relate. The words come from [lesson guides](lesson-guides.md).
+- The full diagram appears once the learner predicts or asks for the explanation. A worked step that would answer the changed case waits until it is answered. After an answer, a feedback picture appears only when it cannot reveal another unanswered check (`pictureIsSafe`).
+- Nothing on the explanation screen may answer the changed case early. Comparison tables, the names of changed cases, "Go deeper" and any experiment setting that acts out the changed case open once it is answered. Reading "Go deeper" sooner is allowed and saves the answers as assisted.
+- A feedback picture is a close-up: only the boxes and arrows its step lights up. If no step shows what the reason talks about, the guide says `null` and no picture appears.
+- Charts and tables fit their space. Message charts become boxes and arrows on a phone, and tables stack into cards when a row does not fit.
 - Colour never carries meaning alone. Lines have numbers, station states have distinct marks, blocked relations end in a bar, and every diagram has a text version.
 - Gold is reserved for review that is due and for the selected concept.
 - Station marks describe saved visits and answers. They do not claim mastery or exam readiness.

@@ -1,0 +1,254 @@
+{
+  "id": "d6-o02-control-testing",
+  "idea": "Buying a security control and switching it on does not prove that it works. Testing looks for that proof. When there are hundreds of accounts, a reviewer often tests only some of them. How those were picked, and what each test showed, decides how much anyone can say afterwards.",
+  "picture": {
+    "form": "parts",
+    "caption": "The purpose, how much you look at, and two ways of looking."
+  },
+  "terms": [
+    {
+      "concept": "control-testing",
+      "name": "Control testing",
+      "means": "Checking that a safeguard really does its job, and not only that it was installed or appears on a dashboard."
+    },
+    {
+      "concept": "sampling",
+      "name": "Sampling",
+      "means": "Testing a chosen part of a group instead of everyone. You record who was in the group, how you picked and who was left out."
+    },
+    {
+      "concept": "misuse-case",
+      "name": "Misuse case",
+      "means": "A test that behaves like someone breaking the rules, such as trying to get around a sign-in step."
+    },
+    {
+      "concept": "code-review",
+      "name": "Code review",
+      "means": "Reading a program’s source code, by eye or with a tool, to find mistakes. It shows the code, not how the live system is set up."
+    }
+  ],
+  "case": {
+    "situation": "A company claims that all privileged access used multi-factor authentication (MFA), a second proof at sign-in, from April to June 2026. Privileged accounts are the powerful ones that can change systems for everybody. A reviewer has to check the claim. 240 people have such accounts, and the reviewer tests 24 of them. Some other privileged accounts are not anyone’s personal account.",
+    "facts": [
+      {
+        "label": "People",
+        "value": "240 named accounts: 80 for cloud, 80 for servers and 80 for databases"
+      },
+      {
+        "label": "People tested",
+        "value": "24 of the 240, with 8 from each area"
+      },
+      {
+        "label": "Service accounts",
+        "value": "18 accounts used by programs, all tested in full"
+      },
+      {
+        "label": "Break-glass accounts",
+        "value": "7 accounts kept for emergencies, all tested in full"
+      },
+      {
+        "label": "What was examined",
+        "value": "MFA setup, prompts, bypasses, resets and sign-in records from April to June"
+      }
+    ],
+    "task": "Once the tests are finished, which sentence about MFA can the reviewer write and defend?"
+  },
+  "steps": {
+    "population-fixed": {
+      "title": "List everybody before testing anybody",
+      "text": "The first list holds 240 named human privileged accounts: 80 cloud, 80 server and 80 database. The 18 service and 7 break-glass accounts go on a separate list. Those belong to programs and emergencies and are used in a different way, so all 25 get their own full test."
+    },
+    "selection-recorded": {
+      "title": "Pick in a way others can repeat",
+      "text": "The reviewer sorts the 240 human accounts by ID and writes down a seed, the starting number for a random pick. The recorded-seed selection gives 24 people: 8 cloud, 8 server and 8 database. Someone else using the same list, method and seed gets the same 24."
+    },
+    "evidence-inspected": {
+      "title": "Ask the same questions of every account",
+      "text": "The MFA path evidence covers five things: setup, the prompt at sign-in, bypasses, resets and sign-in records. The reviewer checks them for the 24 selected people and for all 18 service and 7 break-glass accounts, always for April to June."
+    },
+    "outcomes-recorded": {
+      "title": "Write one result per account",
+      "text": "The MFA path evidence gives each tested account one of four results: pass, fail, missing or exception. Missing means nobody could find the proof, and that does not count as a pass. An exception has to be explained before it is settled."
+    },
+    "conclusion-bounded": {
+      "title": "Say who was tested, and stop there",
+      "text": "The bounded conclusion gives the results for the 24 people, then for the 18 service accounts, then for the 7 break-glass accounts. The other 216 people were not examined, so it makes no promise about them. “Everyone used MFA” would need more testing."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "The static scanner result comes from a tool that reads program code without running it. It found no injection, which means slipping commands into a program through its input. From that, the team makes a no-injection claim. But the scan left out generated SQL, the database queries that the program writes for itself. It also left out the settings of the live system."
+    },
+    "changed-decision": {
+      "title": "Name the gap, then test it",
+      "text": "“Nothing found” is true only for the code the scanner read. The excluded SQL and configuration are the parts it never saw: the generated database queries and the live settings. Report them openly as a coverage limitation, a stated gap in the test. Then test them with a method that can see them, such as checking the program while it runs."
+    },
+    "changed-evidence": {
+      "title": "Hold the claim until the gap is tested",
+      "text": "The no-injection claim stays unproven until the targeted runtime test is done. That test tries the generated queries in the running program, with settings like the live ones. The bounded injection conclusion says only what was tested. It gives both results and states the coverage limitation, so that a clean scan is never read as a clean system."
+    }
+  },
+  "ask": {
+    "transfer": "Injection means slipping commands into a program through its input. What can the team fairly say after this scan, and what should it do next?",
+    "retry": "Nobody wrote down how the ten changes were picked, or whether the riskiest kinds were included. What can the reviewer fairly say?"
+  },
+  "hints": {
+    "prediction": "Count who was tested in each group: people, service accounts and break-glass accounts. Then see who each option is talking about.",
+    "transfer": "Generated SQL is database commands the program writes by itself. List what the scanner read and what it skipped. Which list does “no findings” belong to?",
+    "retry": "Ten changes were checked and 490 were not. What do you know about how the ten were chosen?"
+  },
+  "why": {
+    "prediction": {
+      "universal-pass": "Passing results for 24 people cannot show what the other 216 did. “All privileged access” also includes the service and break-glass accounts, and this sentence leaves them out.",
+      "bounded-report": "Yes. Each group gets its own result: 24 people, 18 service accounts and 7 break-glass accounts. The other 216 people were not examined, so the report leaves them open.",
+      "mixed-denominator": "The 24 were picked from a list of people. Mixing in accounts from outside that list gives one pass rate that describes no real group, and it can hide a problem with the emergency accounts."
+    },
+    "transfer": {
+      "surface-signal": "The MFA review was about accounts and sign-ins. This is about program code, and the tool skipped two parts of the system. An earlier result cannot fill in for parts nobody has tested.",
+      "unbounded-action": "No fault has been found, so there is nothing yet to block. What is missing is knowledge about two untested parts, and only testing them will supply it.",
+      "evidence-action": "Right. The scanner read only part of the system, so the report has to say which parts it left out. Those parts then get a test that can see them, such as checking the program while it runs."
+    },
+    "retry": {
+      "qualify-sample": "Right. The ten approvals are real results, so report them and say what is not known about how they were picked. Adding changes from the riskiest groups then makes the evidence stronger.",
+      "claim-effective": "Ten approved changes say nothing certain about the other 490. Nobody knows how the ten were picked, so the riskiest changes may never have been looked at.",
+      "fail-control": "A missing note about how the ten were picked is a weakness in the review. It does not prove that approvals were skipped, and all ten changes that were checked did have one."
+    }
+  },
+  "show": {
+    "prediction": {
+      "universal-pass": "conclusion-bounded",
+      "bounded-report": "conclusion-bounded",
+      "mixed-denominator": "population-fixed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-evidence",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "qualify-sample": null,
+      "claim-effective": null,
+      "fail-control": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "defensible",
+        "means": "You could back it up with evidence if somebody challenged it."
+      },
+      {
+        "word": "universal MFA claim",
+        "means": "The statement that MFA was used everywhere, with no exceptions."
+      },
+      {
+        "word": "inference",
+        "means": "A conclusion about something you did not check yourself."
+      },
+      {
+        "word": "combined pass rate",
+        "means": "One percentage for all the tested accounts together."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "generated SQL",
+        "means": "Database commands that the program writes by itself."
+      },
+      {
+        "word": "production configuration",
+        "means": "The settings of the live system."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind, such as all the ways of testing."
+      },
+      {
+        "word": "coverage limitation",
+        "means": "A part that the test did not look at."
+      },
+      {
+        "word": "excluded paths",
+        "means": "Parts of the program that were left out of the test."
+      }
+    ],
+    "retry": [
+      {
+        "word": "privileged changes",
+        "means": "Changes made with powerful accounts, such as new settings on a server."
+      },
+      {
+        "word": "high-risk strata",
+        "means": "The groups of changes where a mistake would do the most harm."
+      },
+      {
+        "word": "representative",
+        "means": "Picked so that it fairly reflects the whole group."
+      },
+      {
+        "word": "exception",
+        "means": "A case that breaks the rule, here a change without approval."
+      },
+      {
+        "word": "sample rationale",
+        "means": "The reason why these ten were picked."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "are sorted, then sampled by",
+      "2": "do not include the",
+      "3": "decides who is checked in the",
+      "4": "are all checked in the",
+      "5": "gives each account one result:",
+      "6": "results set the limits of the",
+      "7": "are reported separately in the"
+    },
+    "changed-case": {
+      "1": "must be reported as a",
+      "2": "rests only on the",
+      "3": "still needs a",
+      "4": "is weakened by the",
+      "5": "is one part of the",
+      "6": "adds evidence to the",
+      "7": "sets the limits of the"
+    }
+  },
+  "notes": {
+    "population-fixed": {
+      "population": "80 cloud, 80 server, 80 database",
+      "separate-groups": "all 25 are tested in full"
+    },
+    "selection-recorded": {
+      "selection": "8 cloud, 8 server, 8 database"
+    },
+    "evidence-inspected": {
+      "evidence": "five checks per account, April to June",
+      "separate-groups": "all 25 get their own full test"
+    },
+    "outcomes-recorded": {
+      "outcomes": "one result with proof for each account"
+    },
+    "conclusion-bounded": {
+      "conclusion": "says nothing about the other 216 people",
+      "separate-groups": "two groups, each with its own result"
+    },
+    "changed-fact": {
+      "n2": "the team says there is no injection",
+      "n3": "found nothing in the code it read"
+    },
+    "changed-decision": {
+      "n1": "the scan never saw these parts",
+      "n5": "the gap is stated openly"
+    },
+    "changed-evidence": {
+      "n4": "still has to be done",
+      "n6": "the scan alone is not enough"
+    }
+  },
+  "concepts": {
+    "vulnerability-testing": "Looking for known weaknesses, often with a scanning tool. It shows where an attack might be possible. It does not prove that an attack would work.",
+    "penetration-testing": "An approved attempt to break in, done the way an attacker would. Rules agreed beforehand say what may be tried and when to stop."
+  },
+  "takeaway": "A test result belongs to what was tested. Say how you picked it, what you found and who or what was never examined."
+}

@@ -34,8 +34,10 @@ import {
   emptyDraft,
   emptyLearnerState,
   newPosition,
+  closeUp,
   effectiveTeaching,
   markViewedOutcomes,
+  lessonFinished,
   pictureIsSafe,
   recordCourseAnswer,
   repairPosition,
@@ -61,6 +63,11 @@ import {
   loadConnectionsIndex,
 } from '@/lib/course/static-loader';
 import { Clamped } from './clamped';
+import { CaseRecap, IdeaPicture, LessonOpening } from './lesson-opening';
+import type { Opening } from './lesson-opening';
+import { conceptMeaning, fallbackOpening, plainLimits, tellsChangedCase, withGuide } from '@/lib/course/guide';
+import type { LessonGuide } from '@/lib/course/guide';
+import { loadGuide } from '@/lib/course/guide-loader';
 import { docked, handheld, phone, useMedia } from './use-media';
 import { revealPart, revealStep } from '../lib/course/reveal';
 import { ThemeToggle, useTheme } from './theme-toggle';
@@ -75,11 +82,14 @@ import { StepGlyph, UnitGlyph } from './diagram-glyph';
 import { CourseMap, StationLegend, StatusIcon } from './course-map';
 import { ConceptLens } from './concept-lens';
 import { ConceptFinder } from './concept-finder';
+import { searchText } from '@/lib/course/search';
+import { connectionCases } from '@/lib/course/connection-cases';
 import { statusLabels, unitStatuses } from '@/lib/course/unit-status';
 import type { UnitStatus } from '@/lib/course/unit-status';
 
 type Setter = Dispatch<SetStateAction<LearnerState>>;
-const unitCache = new Map<string, CourseUnit>();
+type Lesson = { unit: CourseUnit; guide: LessonGuide | null };
+const lessonCache = new Map<string, Lesson>();
 const stageNames = {
   understand: 'Understand',
   predict: 'Predict',
@@ -428,12 +438,15 @@ function UnitCard({
   status: UnitStatus;
   query?: string;
 }) {
-  const text = query.trim().toLowerCase();
+  const text = searchText(query);
   return (
     <article className={`unit-card line-${unit.domainId}`}>
       <a href={unitLink(unit.id)}>
         <UnitGlyph id={unit.id} />
-        <h3>{unit.title}</h3>
+        <h3>
+          <span className="unit-objective">{unit.objectiveIds[0]}</span>{' '}
+          {unit.title}
+        </h3>
         <span className="unit-card-meta">
           <StatusIcon status={status} />
           <span>{statusLabels[status]}</span>
@@ -482,9 +495,9 @@ function Curriculum({
     (u) =>
       (!domain || u.domainId === domain) &&
       (!query ||
-        `${u.title} ${u.summary} ${(u.conceptLabels || []).join(' ')} ${u.conceptIds.map(pretty).join(' ')}`
+        `${u.objectiveIds.join(' ')} ${u.title} ${u.summary} ${(u.conceptLabels || []).join(' ')} ${u.conceptIds.map(pretty).join(' ')}`
           .toLowerCase()
-          .includes(query.toLowerCase())) &&
+          .includes(searchText(query))) &&
       (filter === 'all' ||
         (filter === 'unvisited'
           ? !state.units[u.id]
@@ -526,7 +539,7 @@ function Curriculum({
           <Search size={20} />
           <input
             aria-label="Search units and concepts"
-            placeholder="Search a unit, concept, or decision…"
+            placeholder="Search 1.6, a topic or a concept…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -605,6 +618,7 @@ function Curriculum({
     </>
   );
 }
+type LessonLink = Pick<UnitSummary, 'id' | 'title' | 'objectiveIds'>;
 function UnitView({
   id,
   manifest,
@@ -624,9 +638,12 @@ function UnitView({
 }) {
   const [connection, setConnection] = useState<ConnectionDetail | null>(null);
   const isConnection = id.startsWith('cross-');
-  const [unit, setUnit] = useState<CourseUnit | null>(null),
+  const [lesson, setLesson] = useState<Lesson | null>(null),
     [error, setError] = useState(''),
-    [reload, setReload] = useState(0);
+    [reload, setReload] = useState(0),
+    [reading, setReading] = useState(false);
+  const unit = lesson?.unit || null,
+    guide = lesson?.guide || null;
   const position = state.units[id] || newPosition(now);
   const stage = stages.includes(requestedStage as Stage)
     ? (requestedStage as Stage)
@@ -658,17 +675,20 @@ function UnitView({
   );
   useEffect(() => {
     const key = `${manifest.releaseId}/${id}`,
-      cached = unitCache.get(key);
+      cached = lessonCache.get(key);
     if (cached && !isConnection) {
-      void Promise.resolve().then(() => setUnit(cached));
+      void Promise.resolve().then(() => setLesson(cached));
       return;
     }
     const controller = new AbortController();
-    (isConnection
-      ? loadConnection(manifest, id, controller.signal)
-      : loadUnit(manifest, id, controller.signal)
-    )
-      .then((payload: CourseUnit | ConnectionDetail) => {
+    Promise.all([
+      isConnection
+        ? loadConnection(manifest, id, controller.signal)
+        : loadUnit(manifest, id, controller.signal),
+      loadGuide(id),
+    ])
+      .then(([payload, guide]: [CourseUnit | ConnectionDetail, LessonGuide | null]) => {
+        if (controller.signal.aborted) return;
         let u: CourseUnit;
         if ('model' in payload) {
           setConnection(payload);
@@ -696,8 +716,9 @@ function UnitView({
             sourcePath: `web/lib/data/connections/${payload.id}.json`,
           };
         } else u = payload;
-        unitCache.set(key, u);
-        setUnit(u);
+        const opened = { unit: withGuide(u, guide), guide };
+        lessonCache.set(key, opened);
+        setLesson(opened);
       })
       .catch((e) => {
         if (e.name !== 'AbortError')
@@ -747,6 +768,27 @@ function UnitView({
       <output className="course-empty">Opening this learning unit…</output>
     );
   const model = unit.teaching;
+  const opening = guide || (model ? fallbackOpening(unit) : null);
+  const answered = (check?: TeachingCheck) =>
+    !!check && !!position.checks[check.id]?.submittedAttemptId;
+  const explained = !!position.exploration?.workedOutcomeVisible;
+  const done: Record<Stage, boolean> = {
+    understand:
+      explained || answered(model?.prediction),
+    predict: answered(model?.prediction),
+    transfer: answered(model?.transfer),
+    review: state.attempts.some((a) => a.unitId === id && a.kind === 'retry'),
+  };
+  const siblings: LessonLink[] = isConnection
+    ? connectionCases(manifest).map((c) => ({ ...c, objectiveIds: [] }))
+    : manifest.units;
+  const nextLesson = siblings[siblings.findIndex((u) => u.id === id) + 1];
+  // The full text answers this lesson's questions, so reading it first counts as help.
+  const held = [model?.prediction, model?.transfer].filter((check) => {
+    const draft = check && position.checks[check.id];
+    return check && !draft?.submittedAttemptId && !draft?.outcomeViewed;
+  }) as TeachingCheck[];
+  const asked = unit.concepts.find((c) => c.id === requestedConcept);
   const goStage = (next: Stage) => {
     update({ stage: next });
     navigate(unitLink(id, next).slice(1));
@@ -770,7 +812,12 @@ function UnitView({
       <div className="unit-top">
       <div className="unit-heading">
         <h1>
-          {!isConnection && <span className="line-bullet">{unit.domainId}</span>}
+          {!isConnection && (
+            <span className="line-bullet is-objective">
+              <span className="sr-only">Objective </span>
+              {unit.objectiveIds[0]}
+            </span>
+          )}
           {unit.title}
         </h1>
         <details className="unit-outcome">
@@ -782,12 +829,12 @@ function UnitView({
         </details>
       </div>
       <nav className="learning-stages" aria-label="Learning stages">
-        {stages.map((s, i) => (
+        {stages.map((s) => (
           <button
             key={s}
             onClick={() => goStage(s)}
             aria-current={stage === s ? 'step' : undefined}
-            className={i < stages.indexOf(stage) ? 'is-passed' : undefined}
+            className={done[s] ? 'is-passed' : undefined}
           >
             <span aria-hidden="true" />
             {stageNames[s]}
@@ -806,29 +853,35 @@ function UnitView({
       ) : stage === 'understand' ? (
         <Understanding
           model={model}
+          opening={opening!}
           concepts={unit.concepts}
           position={position}
           update={update}
           preferences={state.preferences}
           setState={setState}
-          predictionAnswered={
-            !!position.checks[model.prediction.id]?.submittedAttemptId
-          }
-          onPredict={() => goStage('predict')}
+          predictionAnswered={answered(model.prediction)}
+          transferAnswered={answered(model.transfer)}
+          goStage={goStage}
           revealOnOpen={repairing}
         />
       ) : stage === 'predict' || stage === 'transfer' ? (
         <Assessment
           key={`${id}-${stage}`}
           unit={unit}
+          guide={guide}
+          opening={opening!}
           check={stage === 'predict' ? model.prediction : model.transfer}
           kind={stage === 'predict' ? 'prediction' : 'transfer'}
+          explained={explained}
           state={state}
           setState={setState}
           onRepair={(repair) => {
             repairing.current = true;
+            // The first explanation starts at its beginning; later visits go to the step that matters.
             update({
-              ...repairPosition(model, repair),
+              ...(stage === 'predict' && !explained
+                ? { step: 0, variant: 'base' }
+                : repairPosition(model, repair)),
               exploration: {
                 ...position.exploration,
                 workedOutcomeVisible: true,
@@ -842,6 +895,8 @@ function UnitView({
       ) : (
         <UnitReview
           unit={unit}
+          guide={guide}
+          next={nextLesson}
           state={state}
           setState={setState}
           now={now}
@@ -861,15 +916,9 @@ function UnitView({
       )}
       {connection && (
         <section className="connection-sources" id="connection-source-ideas">
-          <h2>Return to the source ideas</h2>
+          <h2>Lessons behind this case</h2>
           <p>
-            This bounded case teaches {connection.relationshipIds.length}{' '}
-            assigned{' '}
-            {connection.relationshipIds.length === 1
-              ? 'relationship'
-              : 'relationships'}
-            . Its concepts retain the explanations and source context in these
-            units.
+            This case joins ideas from the lessons below. Open one to read more.
           </p>
           {connection.unitIds.map((sourceId) => {
             const summary = manifest.units.find((u) => u.id === sourceId)!;
@@ -895,10 +944,50 @@ function UnitView({
           })}
         </section>
       )}
-      {!isConnection && (
+      {!isConnection && held.length > 0 && (
+        <section className="deeper-gate" aria-label="Go deeper">
+          {asked && (
+            <article
+              className="concept-reference"
+              id={`concept-${asked.id}`}
+              tabIndex={-1}
+            >
+              <h3>{conceptName(asked.label)}</h3>
+              <p>{conceptMeaning(guide, asked)}</p>
+            </article>
+          )}
+          <h2>Go deeper</h2>
+          <p>
+            The full text, {unit.concepts.length} concepts and the sources
+            {unit.teaching?.matrix ? ' (and a comparison table)' : ''} open here
+            once you have answered the changed case, because they contain
+            the answers. If you read them now, your answers are saved as
+            assisted.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setReading(true);
+              setState((s) => {
+                const pos = s.units[id] || newPosition(Date.now());
+                const checks = { ...pos.checks };
+                for (const check of held)
+                  checks[check.id] = {
+                    ...(checks[check.id] || emptyDraft()),
+                    outcomeViewed: true,
+                  };
+                return { ...s, units: { ...s.units, [id]: { ...pos, checks } } };
+              });
+            }}
+          >
+            Read it now
+          </button>
+        </section>
+      )}
+      {!isConnection && !held.length && (
         <details
           className="course-reference"
-          open={!model || !!requestedConcept}
+          open={!model || !!requestedConcept || reading}
         >
           <summary>
             Go deeper: explanation, {unit.concepts.length} concepts & sources
@@ -919,7 +1008,9 @@ function UnitView({
             {unit.sections.map((s) => (
               <section key={s.id} id={`section-${s.id}`}>
                 <h3>{s.title}</h3>
-                <p>{s.body}</p>
+                {!unit.workedExamples.some((e) => e.reasoning === s.body) && (
+                  <p>{s.body}</p>
+                )}
                 <ul>
                   {s.keyPoints.map((k) => (
                     <li key={k}>{k}</li>
@@ -940,7 +1031,7 @@ function UnitView({
                 key={c.id}
               >
                 <h3>{conceptName(c.label)}</h3>
-                <p>{c.definition}</p>
+                <p>{conceptMeaning(guide, c)}</p>
                 <p>
                   <strong>Decision cue.</strong> {c.decision}
                 </p>
@@ -969,13 +1060,16 @@ function UnitView({
                 </li>
               ))}
             </ul>
-            <small>
-              Source: {unit.sourcePath}
-              <br />
-              Release: {unit.releaseId}
-              <br />
-              Source fingerprint: {unit.sourceHash}
-            </small>
+            <details>
+              <summary>Version details</summary>
+              <small>
+                Source: {unit.sourcePath}
+                <br />
+                Release: {unit.releaseId}
+                <br />
+                Source fingerprint: {unit.sourceHash}
+              </small>
+            </details>
           </div>
         </details>
       )}
@@ -994,23 +1088,27 @@ function UnitView({
 }
 function Understanding({
   model,
+  opening,
   concepts,
   position,
   update,
   preferences,
   setState,
   predictionAnswered,
-  onPredict,
+  transferAnswered,
+  goStage,
   revealOnOpen,
 }: {
   model: TeachingModel;
+  opening: Opening;
   concepts: CourseConcept[];
   position: UnitPosition;
   update: (patch: Partial<UnitPosition>) => void;
   preferences: LearnerState['preferences'];
   setState: Setter;
   predictionAnswered: boolean;
-  onPredict: () => void;
+  transferAnswered: boolean;
+  goStage: (stage: Stage) => void;
   /** Set when the learner arrives from an answer to look at one particular step. */
   revealOnOpen: RefObject<boolean>;
 }) {
@@ -1021,7 +1119,13 @@ function Understanding({
     (!predictionAnswered && !position.exploration?.workedOutcomeVisible);
   const variant = model.variants?.find((v) => v.id === position.variant);
   const effectiveModel = effectiveTeaching(model, variant);
-  const states = variant?.states || model.states;
+  // Tables, case names and some experiment settings give the changed case away.
+  const caseOpen =
+    transferAnswered || !!variant || !!position.checks[model.transfer.id]?.outcomeViewed;
+  // Some worked cases end by answering the changed case; that step waits until it is answered.
+  const states = (variant?.states || model.states).filter(
+    (s) => variant || transferAnswered || !tellsChangedCase(s),
+  );
   const step = Math.min(position.step, states.length - 1);
   const current = states[step];
   const checkpoint =
@@ -1144,17 +1248,31 @@ function Understanding({
     </dl>
   );
   const lastStep = step === states.length - 1;
-  const predictButton = (
+  // The way on is always the next thing this learner has not answered yet.
+  const [onward, onwardLabel]: [Stage, string] = !predictionAnswered
+    ? ['predict', 'Make a prediction']
+    : !transferAnswered
+      ? ['transfer', 'Try the changed case']
+      : ['review', 'Go to review'];
+  const onwardButton = (
     <button
       className={lastStep || !guided ? 'course-primary' : undefined}
-      onClick={onPredict}
+      onClick={() => goStage(onward)}
     >
-      {predictionAnswered ? 'See your prediction' : 'Make a prediction'}
+      {onwardLabel}
       <ArrowRight size={18} />
     </button>
   );
+  // Authored names such as “Correct decision, failed enforcement” answer the changed case.
+  const caseName = (v: { id: string; label: string }) => {
+    const all = model.variants || [];
+    if (caseOpen && !/^reviewed changed case$/i.test(v.label)) return v.label;
+    return all.length > 1
+      ? `Changed case ${all.findIndex((one) => one.id === v.id) + 1}`
+      : 'Changed case';
+  };
   // On a phone the diagram comes first and its variations follow it.
-  const variants = !checkpoint && !!model.variants?.length && (
+  const variants = !!model.variants?.length && (
       <fieldset className="variant-switch">
         <legend>Change one fact</legend>
         {[{ id: 'base', label: 'Worked case' }, ...model.variants].map(
@@ -1169,20 +1287,27 @@ function Understanding({
                 update({ variant: v.id, step: 0 });
               }}
             >
-              {v.label}
+              {v.id === 'base' ? v.label : caseName(v)}
             </button>
           ),
         )}
-        {variant && (
+        {variant ? (
           <p>
             <strong>Changed fact.</strong> {variant.changedFact}
           </p>
+        ) : (
+          !transferAnswered && (
+            <small>
+              A changed case shows its answer, so Transfer is then saved as
+              assisted.
+            </small>
+          )
         )}
       </fieldset>
   );
   return (
     <div className="worked-learning">
-      {lab && (
+      {lab && !checkpoint && (
         <fieldset className="teaching-view-choice">
           <legend className="sr-only">Learning view</legend>
           <button
@@ -1198,7 +1323,7 @@ function Understanding({
               });
             }}
           >
-            Explore inputs · reveal outcomes
+            Try it yourself
           </button>
           <button
             aria-pressed={guided}
@@ -1212,19 +1337,34 @@ function Understanding({
               });
             }}
           >
-            Follow worked case
+            Follow the explanation
           </button>
         </fieldset>
       )}
       {!guided ? (
         <>
-          <CourseLab unitId={model.unitId} position={position} update={update} />
-          <div className="stage-next">{predictButton}</div>
+          <CourseLab
+            unitId={model.unitId}
+            position={position}
+            update={update}
+            caseOpen={caseOpen}
+          />
+          <div className="stage-next">{onwardButton}</div>
         </>
+      ) : checkpoint ? (
+        <LessonOpening
+          opening={opening}
+          model={model}
+          onPredict={() => goStage('predict')}
+          onExplain={() => {
+            unlock();
+            move(0);
+          }}
+        />
       ) : (
         <>
           <div className="case-introduction">
-            {checkpoint ? <p>{model.scenario}</p> : <Clamped text={model.scenario} lines={2} />}
+            <Clamped text={model.scenario} lines={2} />
           </div>
           {!narrow && variants}
           <div
@@ -1244,33 +1384,13 @@ function Understanding({
                 model={effectiveModel}
                 state={current}
                 complete={complete}
-                beforePrediction={checkpoint}
+                showTable={caseOpen}
+                takeaway={lastStep && transferAnswered ? model.takeaway : ''}
                 highlight={concept}
                 detailSlot={compact ? detailSlot : null}
                 onInspect={compact ? uncover : undefined}
               />
             </div>
-            {checkpoint ? (
-              <aside className="lesson-guide prediction-checkpoint">
-                <h3>{model.prediction.prompt}</h3>
-                <div>
-                  <button className="course-primary" onClick={onPredict}>
-                    Make my prediction
-                  </button>
-                  <button
-                    onClick={() => {
-                      unlock();
-                      move(1);
-                    }}
-                  >
-                    Continue explanation
-                  </button>
-                </div>
-                <small>
-                  Continuing records no answer and no practice evidence.
-                </small>
-              </aside>
-            ) : (
               <aside className="lesson-guide" aria-label="Guided explanation" ref={guide}>
                 <div className="dock-detail" ref={setDetailSlot} aria-live="polite" />
                 <div
@@ -1282,7 +1402,6 @@ function Understanding({
                     Step {step + 1} of {states.length}
                   </span>
                   <h3>
-                    {lab ? 'Worked case: ' : ''}
                     {current.title}
                   </h3>
                   <Clamped
@@ -1292,17 +1411,11 @@ function Understanding({
                         ? `Changed fact: ${variant.changedFact} ${current.caption}`
                         : current.caption
                     }
-                    lines={3}
+                    lines={8}
                   >
                     {compact && unseen.length > 0 && statusList(unseen)}
                   </Clamped>
                 </div>
-                {statuses.length > 0 && !compact && (
-                  <details className="step-changes" open>
-                    <summary>In this step</summary>
-                    {statusList(statuses)}
-                  </details>
-                )}
                 <div className="teaching-controls">
                   <button
                     onClick={() => move(step - 1)}
@@ -1325,7 +1438,7 @@ function Understanding({
                     </button>
                   )}
                   {compact && lastStep ? (
-                    predictButton
+                    onwardButton
                   ) : (
                     <button
                       className={lastStep ? undefined : 'course-primary'}
@@ -1337,12 +1450,16 @@ function Understanding({
                     </button>
                   )}
                 </div>
-                {!compact && <div className="guide-predict">{predictButton}</div>}
+                {!compact && <div className="guide-predict">{onwardButton}</div>}
+                {statuses.length > 0 && !compact && (
+                  <details className="step-changes" open>
+                    <summary>In this step</summary>
+                    {statusList(statuses)}
+                  </details>
+                )}
               </aside>
-            )}
           </div>
           {narrow && variants}
-          {!checkpoint && (
             <>
               <ol className="filmstrip" aria-label="Explanation steps">
                 {states.map((s, i) => (
@@ -1361,26 +1478,37 @@ function Understanding({
                 ))}
               </ol>
               <ConceptLens
+                guide={opening}
                 concepts={concepts}
                 model={effectiveModel}
                 selected={concept}
-                onSelect={setConcept}
+                onSelect={(id) => {
+                  setConcept(id);
+                  // The card it lights up can be far above on a phone.
+                  requestAnimationFrame(() => {
+                    const card = lesson.current?.querySelector('.is-concept');
+                    if (id && card) uncover(card);
+                  });
+                }}
               />
+              <details className="lesson-recall">
+                <summary>The idea and key terms again</summary>
+                <p>{opening.idea}</p>
+                <IdeaPicture picture={opening.picture} terms={opening.terms} />
+              </details>
             </>
-          )}
           <div className="lesson-extras">
             <button
               className="text-button"
               onClick={() => {
                 setPlaying(false);
-                if (checkpoint) unlock();
                 setComplete(!complete);
               }}
               aria-expanded={complete}
             >
               {complete
-                ? 'Return to focused steps'
-                : 'Read the complete static explanation'}
+                ? 'Hide the full text'
+                : 'Read every step as text'}
             </button>
             {complete && (
               <ol className="static-explanation">
@@ -1392,7 +1520,6 @@ function Understanding({
                 ))}
               </ol>
             )}
-            {!checkpoint && (
               <details className="playback-options">
                 <summary>Playback options</summary>
                 <label className="playback-pace">
@@ -1422,11 +1549,10 @@ function Understanding({
                   answers stay saved when you replay.
                 </p>
               </details>
-            )}
             <details className="case-assumptions">
-              <summary>Assumptions & limits of this case</summary>
+              <summary>What this case leaves out</summary>
               <ul>
-                {model.assumptions.map((a) => (
+                {plainLimits(model.assumptions).map((a) => (
                   <li key={a}>{a}</li>
                 ))}
               </ul>
@@ -1439,28 +1565,54 @@ function Understanding({
 }
 function Assessment({
   unit,
+  guide,
+  opening,
   check,
   kind,
   state,
   setState,
+  explained = true,
   onRepair,
   onNext,
+  next,
 }: {
   unit: CourseUnit;
+  guide: LessonGuide | null;
+  /** Whether this learner has seen the worked explanation. */
+  explained?: boolean;
+  /** The case to show beside the question it belongs to. */
+  opening?: Opening;
   check: TeachingCheck;
   kind: 'prediction' | 'transfer' | 'retry';
   state: LearnerState;
   setState: Setter;
   onRepair: (id: string) => void;
   onNext?: () => void;
+  next?: LessonLink;
 }) {
   const position = state.units[unit.id] || newPosition(0);
   const draft = position.checks[check.id] || emptyDraft();
   const attempt = state.attempts.find((a) => a.id === draft.submittedAttemptId);
+  // A guide speaks for the published question only, never for an older saved one.
+  const spoken = !attempt || attempt.questionId === check.id ? guide : null;
+  const plainly = !spoken
+    ? ''
+    : kind === 'prediction'
+      ? spoken.case.task
+      : spoken.ask?.[kind] || '';
+  const leads = kind === 'prediction' && !!plainly;
+  const wordsUsed = spoken?.words?.[kind] || [];
+  // A wrong retry keeps the best answer hidden, because the same question comes back.
+  // Teaching comes next until it has been seen, even after a lucky guess.
+  const explains = !explained || !attempt?.correct;
+  const marksBest = !!attempt && (attempt.correct || kind !== 'retry');
   const displayedCheck = attempt?.snapshot || check;
   const chosen = displayedCheck.options.find(
     (o) => o.id === (attempt?.selected || draft.selected),
   );
+  // The guide knows which picture shows the reason; null means that none does.
+  const shown = chosen && spoken?.show?.[kind]?.[chosen.id];
+  const step = shown === undefined ? chosen?.repairStateId : shown;
   // Checking an answer replaces the button that had focus, so move on to the explanation.
   const section = useRef<HTMLElement>(null),
     feedback = useRef<HTMLOutputElement>(null),
@@ -1526,15 +1678,26 @@ function Assessment({
               : 'A different retry'}{' '}
           · no time limit
         </span>
-        <h2 id={`check-${check.id}`}>{displayedCheck.prompt}</h2>
-        {kind === 'prediction' && (
-          <Clamped text={unit.teaching?.scenario || ''} lines={2} />
+        {kind === 'prediction' && opening && <CaseRecap opening={opening} />}
+        {kind === 'transfer' && opening && (
+          <details className="first-case">
+            <summary>The first case again</summary>
+            <CaseRecap opening={opening} />
+          </details>
         )}
-        <p>Choose the response best supported by the stated facts.</p>
+        {/* The first question is put plainly; the others describe their case, then ask. */}
+        <h2 id={`check-${check.id}`}>{leads ? plainly : displayedCheck.prompt}</h2>
+        {plainly && plainly !== displayedCheck.prompt && (
+          <p className={leads ? 'exam-wording' : 'plain-question'}>
+            {leads && <strong>Exam wording: </strong>}
+            {leads ? displayedCheck.prompt : plainly}
+          </p>
+        )}
+        <p>Choose the answer the facts support best.</p>
         {draft.outcomeViewed && !attempt && (
           <p className="assessment-hint">
-            Assisted: outcome or explanation viewed before this answer. Your
-            response will remain available for review.
+            You have read the explanation, so this answer is saved as assisted.
+            That is a good way to learn. A later review checks it without help.
           </p>
         )}
       </div>
@@ -1543,7 +1706,7 @@ function Assessment({
         {displayedCheck.options.map((o, i) => (
           <label
             key={o.id}
-            className={`assessment-option ${(attempt?.selected || draft.selected) === o.id ? 'is-selected' : ''}`}
+            className={`assessment-option ${(attempt?.selected || draft.selected) === o.id ? 'is-selected' : ''} ${marksBest && o.correct ? 'is-best' : ''}`}
           >
             <input
               type="radio"
@@ -1555,10 +1718,31 @@ function Assessment({
             <span className="option-letter" aria-hidden="true">
               {String.fromCharCode(65 + i)}
             </span>
-            <span>{o.label}</span>
+            <span>
+              {/* Only some published options end with a full stop, which hinted at the answer. */}
+              {o.label.replace(/\.$/, '')}
+              {marksBest && o.correct && (
+                <strong className="best-mark">
+                  <Check size={16} aria-hidden="true" /> Best answer
+                </strong>
+              )}
+            </span>
           </label>
         ))}
       </fieldset>
+        {!attempt && !!wordsUsed.length && (
+          <div className="question-words">
+            <h3>Words used here</h3>
+            <dl>
+            {wordsUsed.map(({ word, means }) => (
+              <div key={word}>
+                <dt>{word}</dt>
+                <dd>{means}</dd>
+              </div>
+            ))}
+            </dl>
+          </div>
+        )}
       {!attempt ? (
         <>
           <div className="assessment-tools">
@@ -1578,7 +1762,7 @@ function Assessment({
               Show a hint
             </button>
           </div>
-          {draft.hintUsed && <p className="assessment-hint">{check.hint}</p>}
+          {draft.hintUsed && <p className="assessment-hint">{spoken?.hints?.[kind] || check.hint}</p>}
           <button
             className="course-primary"
             disabled={!chosen}
@@ -1612,27 +1796,31 @@ function Assessment({
               {attempt.correct ? <Check size={20} /> : <RotateCcw size={18} />}
             </span>
             {attempt.correct
-              ? 'That decision is supported.'
-              : 'Revisit the controlling relationship.'}
+              ? 'Yes, the facts support that.'
+              : 'Not this one. Here is why.'}
           </h3>
-          <p>{chosen?.feedback}</p>
+          <p>{(chosen && spoken?.why?.[kind]?.[chosen.id]) || chosen?.feedback}</p>
           {attempt.releaseId !== unit.releaseId && (
             <p>
-              This saved answer retains its original question and feedback from{' '}
-              {attempt.releaseId}.
+              You answered an earlier version of this question. Its original
+              wording and feedback are kept.
             </p>
           )}
           {(attempt.outcomeViewed || attempt.guess || attempt.hintUsed) && (
             <p>
               {[
-                attempt.outcomeViewed &&
-                  'Outcome or explanation viewed before answering',
+                attempt.outcomeViewed && 'Explanation read first',
                 attempt.hintUsed && 'Hint used',
                 attempt.guess && 'Uncertainty recorded',
               ]
                 .filter(Boolean)
                 .join(' · ')}
-              {'. This unit remains ready for review.'}
+              {'. This lesson stays in your review list.'}
+            </p>
+          )}
+          {!attempt.correct && !marksBest && (
+            <p>
+              The best answer stays hidden, so you can try again from memory.
             </p>
           )}
         </output>
@@ -1640,20 +1828,41 @@ function Assessment({
       {attempt && (
         <AnswerPicture
           unit={unit}
-          repairStateId={chosen?.repairStateId}
+          repairStateId={step || undefined}
+          uncover={uncover}
           state={state}
         />
       )}
       {attempt && (
         <div className="feedback-actions">
-        <button onClick={() => onRepair(chosen?.repairStateId || '')}>
-          Inspect the relevant explanation
+        <button
+          className={explains && !(next && attempt.correct) ? 'course-primary' : undefined}
+          onClick={() => onRepair(step || chosen?.repairStateId || '')}
+        >
+          {!explained
+            ? 'See the explanation'
+            : step
+              ? 'Show me in the explanation'
+              : 'Go over the explanation'}
         </button>
+        {next && (
+          <a
+            className={`next-lesson ${attempt.correct ? 'course-primary' : ''}`}
+            href={unitLink(next.id)}
+          >
+            {next.objectiveIds[0] ? `Next lesson: ${next.objectiveIds[0]}` : 'Next case'}
+            <span className="wide-label">{next.title}</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        )}
         {onNext && (
-          <button className="course-primary" onClick={onNext}>
+          <button
+            className={explains ? undefined : 'course-primary'}
+            onClick={onNext}
+          >
             {kind === 'prediction'
               ? 'Try the changed case'
-              : 'Review your evidence'}
+              : 'Go to review'}
             <ArrowRight size={18} />
           </button>
         )}
@@ -1664,6 +1873,9 @@ function Assessment({
         <ul>
           {check.conceptIds.map((id) => (
             <li key={id}>
+              {!attempt ? (
+                unit.concepts.find((c) => c.id === id)?.label || pretty(id)
+              ) : (
               <a
                 href={
                   unit.id.startsWith('cross-')
@@ -1683,6 +1895,7 @@ function Assessment({
               >
                 {unit.concepts.find((c) => c.id === id)?.label || pretty(id)}
               </a>
+              )}
             </li>
           ))}
         </ul>
@@ -1699,35 +1912,48 @@ function AnswerPicture({
   unit,
   repairStateId,
   state,
+  uncover,
 }: {
   unit: CourseUnit;
   repairStateId?: string;
   state: LearnerState;
+  uncover: (part: Element) => void;
 }) {
+  // Details open under the picture, which can be off screen on a phone.
+  const inspect = useCallback(
+    (part: Element) => {
+      const details = part.closest('.stage-shell')?.querySelector('.stage-inspector');
+      if (details) uncover(details);
+    },
+    [uncover],
+  );
   const model = unit.teaching;
   const position = state.units[unit.id];
   if (!model || !position || !repairStateId || !pictureIsSafe(position, model, repairStateId))
     return null;
   const { step, variant: variantId } = repairPosition(model, repairStateId);
   const variant = model.variants?.find((v) => v.id === variantId);
-  const pictured = effectiveTeaching(model, variant);
   const frame = (variant?.states || model.states)[step];
+  const near = closeUp(effectiveTeaching(model, variant), frame);
   return (
-    <div className="answer-picture">
-      <h4>{frame.title}</h4>
-      <VisualStage model={pictured} state={frame} />
-      <p>{frame.caption}</p>
+    <div className="answer-picture" data-step={frame.id}>
+      <h4>In the picture</h4>
+      <VisualStage model={near.model} state={near.state} onInspect={inspect} />
     </div>
   );
 }
 function UnitReview({
   unit,
+  guide,
+  next,
   state,
   setState,
   now,
   onRepair,
 }: {
   unit: CourseUnit;
+  guide: LessonGuide | null;
+  next?: LessonLink;
   state: LearnerState;
   setState: Setter;
   now: number;
@@ -1741,10 +1967,35 @@ function UnitReview({
     repairCount = attempts.filter(
       (a) => !a.correct || a.guess || a.hintUsed || a.outcomeViewed,
     ).length;
+  const submitted =
+    state.units[unit.id]?.checks[model.retry.id]?.submittedAttemptId;
+  // An answer from an earlier visit must not be on show when the review comes round again.
+  const [earlier] = useState(submitted);
+  const due = !!review && (review.needsReview || review.dueAt <= now);
+  const comeBack = due && !!submitted && submitted === earlier;
+  const page = useRef<HTMLDivElement>(null);
+  const answerAgain = () => {
+    // The blank question starts above this button.
+    requestAnimationFrame(() =>
+      page.current?.querySelector('.assessment')?.scrollIntoView({ block: 'start' }),
+    );
+    setState((s) => {
+      const pos = s.units[unit.id];
+      return {
+        ...s,
+        units: {
+          ...s.units,
+          [unit.id]: {
+            ...pos,
+            checks: { ...pos.checks, [model.retry.id]: emptyDraft() },
+          },
+        },
+      };
+    });
+  };
   return (
-    <div className="unit-review">
-      <h2>Keep the relationship, not just the answer.</h2>
-      <p className="review-takeaway">{model.takeaway}</p>
+    <div className="unit-review" ref={page}>
+      <h2>Check what stayed with you</h2>
       <div className="review-evidence">
         <h3>Your evidence for this unit</h3>
         <p>
@@ -1755,8 +2006,8 @@ function UnitReview({
         <p>
           {!review
             ? 'Answer a prediction or changed case to start your review schedule.'
-            : review.needsReview || review.dueAt <= now
-              ? 'Ready to review now. Use the explanation, then try the different case below.'
+            : due
+              ? 'Ready to review now. Answer the question below before you look back.'
               : `Next review: ${new Date(review.dueAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}. You can practice earlier.`}
         </p>
       </div>
@@ -1789,35 +2040,51 @@ function UnitReview({
           />
         </label>
       </details>
-      <Assessment
-        unit={unit}
-        check={model.retry}
-        kind="retry"
-        state={state}
-        setState={setState}
-        onRepair={onRepair}
-      />
-      {state.units[unit.id]?.checks[model.retry.id]?.submittedAttemptId && (
-        <button
-          className="text-button"
-          onClick={() =>
-            setState((s) => {
-              const pos = s.units[unit.id];
-              return {
-                ...s,
-                units: {
-                  ...s.units,
-                  [unit.id]: {
-                    ...pos,
-                    checks: { ...pos.checks, [model.retry.id]: emptyDraft() },
-                  },
-                },
-              };
-            })
-          }
-        >
-          Repeat this retry later (previous attempt stays saved)
-        </button>
+      {comeBack ? (
+        <div className="review-again">
+          <h3>Time to try this one again</h3>
+          <p>
+            Your earlier answer is saved below. See if you can answer from
+            memory.
+          </p>
+          <button className="course-primary" onClick={answerAgain}>
+            Answer it again
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      ) : (
+        <>
+          <Assessment
+            unit={unit}
+            guide={guide}
+            check={model.retry}
+            kind="retry"
+            state={state}
+            setState={setState}
+            onRepair={onRepair}
+            next={submitted && !comeBack ? next : undefined}
+          />
+          {submitted && (
+            <button className="review-repeat" onClick={answerAgain}>
+              <RotateCcw size={17} aria-hidden="true" />
+              Answer it again
+            </button>
+          )}
+        </>
+      )}
+      {/* The takeaway can answer the question above, so it waits for the learner's own answer. */}
+      {submitted && !comeBack && (
+        <>
+          <h3 className="review-remember">Worth remembering</h3>
+          <p className="review-takeaway">{model.takeaway}</p>
+        </>
+      )}
+      {next && !(submitted && !comeBack) && (
+        <a className="next-lesson" href={unitLink(next.id)}>
+          {next.objectiveIds[0] ? `Next lesson: ${next.objectiveIds[0]}` : 'Next case:'}{' '}
+          {next.title}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
       )}
       <details className="course-reference">
         <summary>Inspect your saved attempts</summary>
@@ -1836,8 +2103,8 @@ function UnitReview({
                 ? ' · Assisted: outcome or explanation viewed before answer'
                 : ''}
             </p>
-            <small>
-              {new Date(a.at).toLocaleString()} · {a.releaseId}
+            <small title={`Lesson version ${a.releaseId}`}>
+              {new Date(a.at).toLocaleString()}
             </small>
           </article>
         ))}
@@ -1959,6 +2226,10 @@ function Connections({
     <>
       <div className="course-page-heading">
         <h1>Connections</h1>
+        <p>
+          Real problems cross subjects. Each case here joins two or more
+          lessons, so it works best after you have done those.
+        </p>
       </div>
       {error ? (
         <div className="course-notice" role="alert">
@@ -2022,7 +2293,9 @@ function Connections({
                       ))}
                   </span>
                   <h2>{c.title}</h2>
-                  {state.units[c.id] && <small>In progress</small>}
+                  {state.units[c.id] && (
+                    <small>{lessonFinished(state, c.id) ? 'Completed once' : 'In progress'}</small>
+                  )}
                 </div>
               </a>
             ))}

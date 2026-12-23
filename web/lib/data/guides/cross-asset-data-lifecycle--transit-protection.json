@@ -1,0 +1,237 @@
+{
+  "id": "cross-asset-data-lifecycle--transit-protection",
+  "idea": "Sending secret data has two dangers. Somebody on the way might read it, or it might arrive at the wrong place. These need different protections, and having one does not give you the other. The rules for the data say which protections are required.",
+  "picture": {
+    "form": "chain",
+    "caption": "The rule for the data comes first. Each part after it helps to meet that rule."
+  },
+  "terms": [
+    {
+      "concept": "handling-requirements",
+      "name": "Handling requirements",
+      "means": "The rules for data of a certain sensitivity: who may receive it, how it must travel and what record is kept.",
+      "link": "call for a"
+    },
+    {
+      "concept": "secure-channel",
+      "name": "Secure channel",
+      "means": "A connection that keeps data private and unchanged on its way to the other side you meant to reach.",
+      "link": "depends on"
+    },
+    {
+      "concept": "certificate-validation",
+      "name": "Certificate validation",
+      "means": "Looking closely at the other side’s certificate, a kind of digital ID card: who issued it, whose name it shows, its dates, and whether it was canceled.",
+      "link": "starts from a"
+    },
+    {
+      "concept": "trust-anchor",
+      "name": "Trust anchor",
+      "means": "An issuer or key that your computer has been told to trust. Other certificates are judged by it, so somebody has to look after it.",
+      "link": "is kept current by the"
+    },
+    {
+      "concept": "key-lifecycle",
+      "name": "Key lifecycle",
+      "means": "The life of a key, from creation through replacement to retirement. Each stage needs somebody in charge."
+    }
+  ],
+  "case": {
+    "situation": "An analyst is allowed to send a confidential export to an approved partner. The transfer program says the connection is encrypted. It does not check who issued the other side’s certificate or whose name is on it. Nobody has settled who keeps the list of trusted issuers up to date, or who looks for canceled certificates.",
+    "facts": [
+      {
+        "label": "The data",
+        "value": "A confidential export, so special handling rules apply"
+      },
+      {
+        "label": "The rule",
+        "value": "It must stay private and unchanged, reach the intended recipient, and leave a record of the transfer"
+      },
+      {
+        "label": "The partner",
+        "value": "The business has approved this company to receive the data"
+      },
+      {
+        "label": "Encryption",
+        "value": "Active, according to the transfer program"
+      },
+      {
+        "label": "Not checked",
+        "value": "The other side’s certificate: issuer, name, dates and cancellation"
+      }
+    ],
+    "task": "The partner is approved and the connection is encrypted. What is still missing before the export may be sent?"
+  },
+  "steps": {
+    "requirements": {
+      "title": "Two separate requirements",
+      "text": "“Approved partner” answers one question: which company may have this data. The classified-data handling rule asks for more. The export has to stay private and unchanged on the way, reach that company, and leave a record that it did."
+    },
+    "partial": {
+      "title": "Private, but with whom?",
+      "text": "Payload encryption is active. The payload is the content being sent, and someone listening on the line sees only scrambled data. But the peer binding is unvalidated. The peer is the computer at the other end, and nobody has checked that it belongs to the approved partner."
+    },
+    "blocked": {
+      "title": "A sealed envelope to an unknown address",
+      "text": "Encryption protects the export all the way to whichever computer answers. If that is not the partner’s computer, the data arrives safely in the wrong hands. With the peer binding unvalidated, the choice is to block the transfer or to use an exception approved by somebody with the authority."
+    },
+    "satisfied": {
+      "title": "Check, then send and record",
+      "text": "Now the program checks the certificate’s issuer, name, dates and cancellation, and somebody owns the trusted list behind those checks. Encryption is active, the peer is known to be the approved partner, and the handling rule is met. The transfer goes ahead and is recorded."
+    },
+    "transfer-key-gap": {
+      "title": "The partner has a new key",
+      "text": "The approved partner has been through a key rotation, which means it replaced its key. Your program is pinned to the old one: it trusts that key and no other. An authenticated trust update would be a safe, agreed way to tell it about the new key, but there is none. The partner may be genuine, but nobody can confirm it, so the transfer is on hold."
+    },
+    "transfer-key-close": {
+      "title": "Prove that the new key is theirs",
+      "text": "An authenticated trust update means confirming the new key by a route you already trust, handled by whoever is in charge of the keys. Once the new key is tied to the partner, your program can be told to trust it. Until that is done, the resume-or-hold decision stays at hold."
+    },
+    "retry-revocation-gap": {
+      "title": "One answer is missing",
+      "text": "The chain and service name are validated: the certificate leads back to a trusted issuer and shows the right name. But the handling rule also requires a fresh revocation check, which tells you if the certificate was canceled. That check could not finish, so the revocation status is unavailable. Good answers elsewhere do not fill this gap."
+    },
+    "retry-revocation-decision": {
+      "title": "Wait, or get a real exception",
+      "text": "The release of the export is held until the certificate’s revocation status is known. The only other way is an exception from somebody with authority over the handling rule. The transfer program cannot grant one, and neither can a person in a hurry. A validated chain and name do not change that."
+    }
+  },
+  "ask": {
+    "transfer": "Your program trusts only the partner’s old key, and now there is a new one. What would you need to see before sending again?",
+    "retry": "Everything passed except revocation, the check for canceled certificates, which gave no fresh answer. May the export go?"
+  },
+  "hints": {
+    "prediction": "Imagine that a stranger’s computer answered the connection. Which of the facts would tell you?",
+    "transfer": "Anybody can create a new key. What would show that this one belongs to the partner?",
+    "retry": "Read the handling rule as a list. Is there an answer beside every item?"
+  },
+  "why": {
+    "prediction": {
+      "p-peer": "Right. Encryption hides the export on its way. Only the certificate checks can show that the computer at the other end is the partner’s, and the handling rule needs both.",
+      "p-morecipher": "A longer key makes the scrambled data harder to break. It says nothing about who is at the other end, so the export could still go to a stranger.",
+      "p-approval": "The approval names a company. It cannot tell you which computer answered the connection a moment ago, and an impostor would benefit from that confusion."
+    },
+    "transfer": {
+      "t-encrypted": "Anyone can offer a new key and set up an encrypted connection with it. Working encryption does not show that the key belongs to the partner.",
+      "t-update": "Right. A trusted update ties the new key to the partner. Accepting any new key that turns up would let an impostor in just as easily.",
+      "t-disable": "With the checks off, the transfer would run again, and it would run for anyone who answered. Nobody with authority has agreed to that risk."
+    },
+    "retry": {
+      "r-encrypt": "Those checks cover privacy and the name. The handling rule asks for one more thing, and a certificate can show the right name after it has been canceled.",
+      "r-cache": "An old answer describes an old day. The certificate may have been canceled since then, and a transfer program has no right to set the rule aside.",
+      "r-pause": "Right. The rule asks for a fresh answer, and there is none. Only new information, or a person with authority over the rule, can change that."
+    }
+  },
+  "show": {
+    "prediction": {
+      "p-peer": "blocked",
+      "p-morecipher": "partial",
+      "p-approval": "partial"
+    },
+    "transfer": {
+      "t-encrypted": "transfer-key-gap",
+      "t-update": "transfer-key-close",
+      "t-disable": "transfer-key-gap"
+    },
+    "retry": {
+      "r-encrypt": "retry-revocation-gap",
+      "r-cache": "retry-revocation-gap",
+      "r-pause": "retry-revocation-decision"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "decisive unmet requirement",
+        "means": "The one missing thing that settles whether the export may be sent."
+      },
+      {
+        "word": "endpoint",
+        "means": "The computer that answers at the other end of the connection."
+      },
+      {
+        "word": "Bind the endpoint",
+        "means": "Show that the computer at the other end belongs to that company."
+      },
+      {
+        "word": "cipher key",
+        "means": "The secret value used to scramble the data and to read it again."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "pinned key",
+        "means": "The one key your program was told to trust for this partner. It accepts no other."
+      },
+      {
+        "word": "rotates",
+        "means": "Replaces an old key with a new one."
+      },
+      {
+        "word": "rebinding",
+        "means": "Tying the partner’s name to the new key, so that the key counts as theirs."
+      },
+      {
+        "word": "peer",
+        "means": "The computer at the other end of the connection."
+      }
+    ],
+    "retry": [
+      {
+        "word": "certificate chain",
+        "means": "The certificate, the issuer that signed it, and so on up to an issuer you trust."
+      },
+      {
+        "word": "service name",
+        "means": "The name of the online service that the certificate was issued for."
+      },
+      {
+        "word": "revocation status",
+        "means": "Whether the issuer has canceled the certificate before its end date."
+      },
+      {
+        "word": "cached revocation result",
+        "means": "An earlier answer to that question, which the program saved for later use."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "requires",
+      "2": "must be proven by",
+      "3": "helps but cannot settle",
+      "4": "forces"
+    },
+    "transfer-case": {
+      "1": "must be confirmed by",
+      "2": "is needed to settle the"
+    },
+    "retry-case": {
+      "1": "asks for more than",
+      "2": "does not make up for",
+      "3": "leads to"
+    }
+  },
+  "notes": {
+    "partial": {
+      "peer-validation": "identity check not done"
+    },
+    "blocked": {
+      "transfer-decision": "on hold: no check and no exception yet"
+    },
+    "satisfied": {
+      "peer-validation": "now checked and confirmed",
+      "transfer-decision": "export may be sent"
+    },
+    "transfer-key-gap": {
+      "peer-validation": "not available yet"
+    },
+    "transfer-key-close": {
+      "transfer-decision": "on hold until the new key is confirmed"
+    },
+    "retry-revocation-decision": {
+      "transfer-decision": "transfer paused"
+    }
+  },
+  "takeaway": "Encryption keeps data private on the way. Checking the certificate tells you where it is going. Sensitive data needs both before it leaves."
+}

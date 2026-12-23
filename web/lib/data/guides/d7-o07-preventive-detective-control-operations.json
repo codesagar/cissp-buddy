@@ -1,0 +1,265 @@
+{
+  "id": "d7-o07-preventive-detective-control-operations",
+  "idea": "A security control can only judge traffic that passes through it, and only by what it can see there. A network firewall, a web application firewall and a monitoring team each see something different. So it matters where a control sits, what it is able to notice and who is in charge of its rules.",
+  "picture": {
+    "form": "compare",
+    "caption": "Five kinds of protection, side by side. Notice what each one is able to look at."
+  },
+  "terms": [
+    {
+      "concept": "firewall",
+      "name": "Firewall",
+      "means": "Allows or blocks network connections, using facts such as the address and the type of connection."
+    },
+    {
+      "concept": "next-generation-firewall",
+      "name": "Next-generation firewall",
+      "means": "A firewall that can also look at the application, the user or the content. Encryption can limit what it sees."
+    },
+    {
+      "concept": "web-application-firewall",
+      "name": "Web application firewall (WAF)",
+      "means": "Sits in front of a web application and checks each web request for patterns that look like an attack."
+    },
+    {
+      "concept": "ids",
+      "name": "Intrusion detection system (IDS)",
+      "means": "Watches traffic and raises an alert. It does not block anything by itself."
+    },
+    {
+      "concept": "third-party-security-service",
+      "name": "Outside security service",
+      "means": "Another company that watches your alerts for you. You still decide what to do and answer for the risk."
+    }
+  ],
+  "case": {
+    "situation": "Your public web application is being hit by automated abuse. Someone adds an emergency rule to the web application firewall. The rule also stops an approved partner, because the partner’s software sends requests that look similar. The partner’s connection to your application is now down.",
+    "facts": [
+      {
+        "label": "Protections in place",
+        "value": "A network firewall, a WAF, anti-malware and a managed detection service run by another company"
+      },
+      {
+        "label": "Emergency rule",
+        "value": "On the WAF. It blocks requests that look like automated abuse"
+      },
+      {
+        "label": "Partner",
+        "value": "Approved. Its software connects through an API, an entry point for programs"
+      },
+      {
+        "label": "Not checked yet",
+        "value": "Whether every blocked request really comes from the partner, and what the outage costs"
+      },
+      {
+        "label": "One proposal",
+        "value": "Buy a next-generation firewall and stop worrying about application security"
+      }
+    ],
+    "task": "The rule stops suspicious traffic, but it also stops an approved partner. What should happen now?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Find where the traffic is stopped",
+      "text": "Partner API traffic gets past the network firewall, because its address and connection type are allowed. Then the web application firewall stops it with the emergency rule. That rule matches a pattern. It does not know who is sending."
+    },
+    "constraint-applied": {
+      "title": "Each control sees only its own part",
+      "text": "The network firewall sees connections. The web application firewall sees web requests. The protected application knows which user may open which record. None of them can do the others’ work, and none of them can judge traffic that takes another route."
+    },
+    "failure-exposed": {
+      "title": "A smarter firewall is not enough",
+      "text": "Swap the network firewall for a next-generation one and it recognizes more. It still cannot decide whether a signed-in partner may read a certain record, and neither can the web application firewall. Secure code and permission checks in the protected application do that."
+    },
+    "control-enforced": {
+      "title": "Shrink the rule to fit the attack",
+      "text": "Confirm that the partner API traffic really comes from the partner. The response authority then limits the web application firewall rule to the abuse itself and gives it an owner and an end date. The managed detection service shares what it sees, and the protected application keeps its own checks."
+    },
+    "evidence-accepted": {
+      "title": "Check both sides of the rule",
+      "text": "The web application firewall should still stop the abuse, and the partner should reach the protected application again. The managed detection service watches for traffic going around the rule. The response authority decides when the rule ends."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "An intrusion prevention system, or IPS, watches traffic and can block it by itself. Every night one IPS rule mistakes the approved nightly backup transfer, a very large copy job, for something harmful. The block keeps the data out of the recovery repository, so there is no recent copy to recover from."
+    },
+    "changed-decision": {
+      "title": "Let this one backup through",
+      "text": "Check the detection and job evidence: the logs that show which system sends the data, where it goes and why it was blocked. If the sender and the destination are right, the exception authority approves an exception for this transfer only, or a different route. Turning the IPS off for everything would go too far."
+    },
+    "changed-evidence": {
+      "title": "Look for a finished backup and a working guard",
+      "text": "The approved nightly backup transfer should now finish, with complete data in the recovery repository. The IPS rule should still block traffic that resembles an attack, and the detection and job evidence should show both results. The exception authority keeps the end date and the way to undo the exception."
+    }
+  },
+  "ask": {
+    "transfer": "An intrusion prevention system (IPS) blocks suspicious traffic. A recovery point is a copy to go back to. What should be done about the nightly block?",
+    "retry": "A virtual patch is a WAF rule that shields a flaw. The flawed system can still be reached from inside, unwatched. What is required?"
+  },
+  "hints": {
+    "prediction": "The rule matched a pattern. What does it not know about the sender, and who could settle that?",
+    "transfer": "The IPS only noticed that a lot of data was moving. What does it not know about this transfer, and who could find out?",
+    "retry": "List every way to reach the flawed system. Which of them does the WAF rule see?"
+  },
+  "why": {
+    "prediction": {
+      "relation": "Right. The rule was written in a hurry and caught a partner you trust. First make sure the requests really come from that partner. Then fit the rule to the abuse, or take it back.",
+      "misconception": "A newer firewall recognizes more, but it still cannot decide which records a signed-in partner may open. Buying one also leaves today’s problem in place: the partner is still cut off.",
+      "overclaim": "The rule did stop suspicious traffic. It also cut off an approved partner, and nobody has checked what that costs. A rule that blocks the people you serve is only half working."
+    },
+    "transfer": {
+      "surface-signal": "The partner rule was about suspicious web requests. This block hits your own approved backup every night, and each missed copy is more data you could not get back. The earlier answer never looked at that.",
+      "unbounded-action": "A wider, permanent block would stop even more backups. Going around the owner also means that nobody has checked what the transfer is or accepted the missing recovery points.",
+      "evidence-action": "First make sure that this really is your backup, going to the right place. Then open a small gap for that one transfer. The IPS keeps blocking everything else that looks harmful."
+    },
+    "retry": {
+      "waf-closes": "The rule stops one kind of request at the public side. The flaw itself is still in the system, and someone on the inside can reach it without ever meeting the WAF.",
+      "open-internal": "Being inside the network does not make someone trustworthy. A stolen account or an infected laptop could use the flaw from there, and nobody would notice.",
+      "close-bypass": "The rule still helps against attacks from outside. Blocking the unwatched route deals with the other way in, and repairing the system removes the flaw itself."
+    }
+  },
+  "show": {
+    "prediction": {
+      "relation": "control-enforced",
+      "misconception": "failure-exposed",
+      "overclaim": "case-observed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "evidence-action": "changed-decision",
+      "unbounded-action": "changed-fact"
+    },
+    "retry": {
+      "waf-closes": null,
+      "open-internal": null,
+      "close-bypass": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "boundary control",
+        "means": "A protection placed where traffic enters or leaves, such as a firewall."
+      },
+      {
+        "word": "fail safely",
+        "means": "Go wrong in a way that does as little harm as possible."
+      },
+      {
+        "word": "roll back",
+        "means": "Undo a change and return to how things were."
+      },
+      {
+        "word": "application security",
+        "means": "Protection inside the application itself, such as checking who may open what."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "high-volume",
+        "means": "Moving a very large amount of data."
+      },
+      {
+        "word": "narrow authenticated exception",
+        "means": "Permission for one sender, whose identity is checked, to pass one rule."
+      },
+      {
+        "word": "control family",
+        "means": "A group of protections of the same kind."
+      },
+      {
+        "word": "normal owner",
+        "means": "The person who is responsible for this and may decide about it."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that affects many people or systems at once."
+      }
+    ],
+    "retry": [
+      {
+        "word": "exploit pattern",
+        "means": "The typical shape of a request that abuses a flaw."
+      },
+      {
+        "word": "vulnerable backend",
+        "means": "The system behind the web page, which still has the flaw."
+      },
+      {
+        "word": "mark the vulnerability closed",
+        "means": "Record that the weakness has been dealt with."
+      },
+      {
+        "word": "bypass path",
+        "means": "A route that goes around a check."
+      },
+      {
+        "word": "remediation",
+        "means": "Repairing the flaw itself for good."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "first passes through the",
+      "2": "sends allowed web requests to the",
+      "3": "blocks or passes requests to the",
+      "4": "reports what it matched to the",
+      "5": "passes its findings to the",
+      "6": "approves changes to the"
+    },
+    "changed-case": {
+      "1": "first passes the",
+      "2": "sends the transfer on to the",
+      "3": "blocks or passes data to the",
+      "4": "leaves a trace in the",
+      "5": "gives the facts to the",
+      "6": "allows one exception to the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "approved partner, but looks like abuse"
+    },
+    "constraint-applied": {
+      "n2": "sees the connection",
+      "n3": "sees the web request",
+      "n6": "knows who may open which record"
+    },
+    "failure-exposed": {
+      "n2": "even a newer one is not enough",
+      "n6": "must still check who may open what"
+    },
+    "control-enforced": {
+      "n3": "rule now fits only the attack",
+      "n5": "sets an owner and an end date"
+    },
+    "evidence-accepted": {
+      "n4": "watches for ways around the rule",
+      "n6": "partner can connect again"
+    },
+    "changed-fact": {
+      "n1": "very large, but approved",
+      "n3": "stops the backup every night"
+    },
+    "changed-decision": {
+      "n4": "sender and destination checked",
+      "n5": "does not switch off the whole IPS"
+    },
+    "changed-evidence": {
+      "n3": "lets this one backup through",
+      "n4": "attacks are still blocked",
+      "n5": "keeps an end date and a way back"
+    }
+  },
+  "takeaway": "A control judges only what passes through it, and only by what it can see there. Blocking an attack is not a success if it also blocks the people you serve.",
+  "concepts": {
+    "ips": "Intrusion prevention system: sits in the path of traffic and can block it or change it. You decide in advance whether traffic passes or stops if the system fails.",
+    "allowlist": "A list of what is permitted, such as approved programs or addresses. Everything else is refused, so the list has to be kept up to date.",
+    "denylist": "A list of what is blocked, such as addresses known to be harmful. Everything else gets through, including new threats that nobody has listed yet.",
+    "sandbox": "A closed-off place to open a suspicious file and watch what it does, away from real systems. Some harmful files notice this and behave well.",
+    "honeypot": "A fake system that is meant to attract attackers, so that you notice them and learn how they work. It has to be kept apart from real systems.",
+    "honeynet": "A whole network of fake systems, built to attract attackers and watched closely. It has to be cut off from the real network.",
+    "anti-malware": "Software that looks for harmful programs and blocks them or locks them away, which is called quarantine. It needs regular updates to recognize new ones."
+  }
+}

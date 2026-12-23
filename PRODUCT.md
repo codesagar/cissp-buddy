@@ -42,7 +42,7 @@ The product combines visual explanations, a connected curriculum map, scenario p
 
 ### Main course and preserved pilot
 
-- The canonical course contains eight domains and 90 units, 11 cross-domain connection cases, and five native input-driven labs. Every unit provides Understand → Predict → Transfer → Review.
+- The canonical course contains eight domains and 90 units, 11 cross-domain connection cases, and five native input-driven labs. Every unit provides Understand → Predict → Transfer → Review, and explains the idea, its key terms and the case before the first question.
 - Explanation coverage includes 698 distinct concepts across 892 unit/concept occurrences. Direct assessment is narrower: 303 checks assess 448 distinct concepts. A unit result does not establish evidence for every concept in that unit.
 - Today offers saved-position resume, due reviews, and a curriculum-order recommendation with a stated reason. Prerequisite exposure means a prior visit, not proof of understanding.
 - Today and Practice derive a latest-response summary for current named unit checks, preserving compatible older-release IDs and earlier attempts. Incorrect, assisted, uncertain, and unanswered responses remain distinct. Unit review scheduling governs repair actions, so a completed changed retry is respected even while an earlier response remains in history. Connection evidence stays separate from unit-check denominators.
@@ -62,7 +62,7 @@ The product combines visual explanations, a connected curriculum map, scenario p
 
 ### Deferred scope and evidence limits
 
-Public multi-user support, roles, administration, billing/subscriptions, custom domains, an editorial console, adaptive-learning engines, simulated CAT, pass probabilities, open-ended chat, social features, and a new curriculum are outside this MVP. The December 2026 visual-first interface redesign was requested by the owner; it changes presentation only, not curriculum, question identities, evidence rules or saved-progress format. Human learner testing and subject-expert review remain outstanding. AI and browser QA do not establish educational effectiveness.
+Public multi-user support, roles, administration, billing/subscriptions, custom domains, an editorial console, adaptive-learning engines, simulated CAT, pass probabilities, open-ended chat, social features, and a new curriculum are outside this MVP. The December 2026 visual-first interface redesign was requested by the owner; it changes presentation only, not curriculum, question identities, evidence rules or saved-progress format. Later that month the owner found that lessons asked questions before teaching anything, so every lesson gained a plain-language guide shown before its first question. Human learner testing and subject-expert review remain outstanding. AI and browser QA do not establish educational effectiveness.
 
 ## Brand Commitments
 

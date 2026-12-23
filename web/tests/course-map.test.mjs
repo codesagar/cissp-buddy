@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { emptyLearnerState, newPosition } from '../lib/course/learner-state.ts';
+import { emptyLearnerState, lessonFinished, newPosition } from '../lib/course/learner-state.ts';
 import { conceptName } from '../lib/course/concept-name.ts';
 import { searchCourse } from '../lib/course/search.ts';
 import { unitStatuses } from '../lib/course/unit-status.ts';
@@ -57,4 +57,28 @@ test('concept names write acronyms the usual way without changing words', () => 
       conceptName(label).toLowerCase().replace('wi-fi', 'wifi'),
       label.toLowerCase().replace('wi-fi', 'wifi'),
     );
+});
+
+test('an objective number finds its lesson', () => {
+  for (const query of ['1.6', 'objective 1.6', ' 1.6 ']) {
+    const [first] = searchCourse(manifest, query);
+    assert.equal(first.unitId, 'd1-o06-policy-framework', query);
+    assert.match(first.label, /^1\.6 /);
+  }
+  assert.ok(searchCourse(manifest, '8.').every((r) => r.domainId === 8));
+});
+
+test('a lesson is finished only when all three kinds of question were answered', () => {
+  const attempt = (kind, unitId = 'd1-o06-policy-framework') => ({ kind, unitId });
+  const state = (...attempts) => ({ attempts });
+  const id = 'd1-o06-policy-framework';
+  assert.equal(lessonFinished(state(), id), false);
+  assert.equal(
+    lessonFinished(state(attempt('prediction'), attempt('transfer'), attempt('retry', 'other')), id),
+    false,
+  );
+  assert.equal(
+    lessonFinished(state(attempt('prediction'), attempt('transfer'), attempt('retry')), id),
+    true,
+  );
 });

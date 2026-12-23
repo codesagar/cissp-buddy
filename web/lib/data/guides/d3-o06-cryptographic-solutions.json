@@ -1,0 +1,243 @@
+{
+  "id": "d3-o06-cryptographic-solutions",
+  "idea": "Strong encryption can still fail you. A copied key opens the data, an unchecked certificate lets an impostor in, and a lost key locks everyone out. None of these failures breaks the method itself, so a good method is only the start.",
+  "picture": {
+    "form": "parts",
+    "caption": "Four parts of one protection. A weak part is not made up for by a strong one."
+  },
+  "terms": [
+    {
+      "concept": "symmetric-cryptography",
+      "name": "Symmetric encryption",
+      "means": "One secret key both locks and unlocks the data. It is quick, so it suits large files, but both sides must keep that key safe."
+    },
+    {
+      "concept": "digital-signature",
+      "name": "Digital signature",
+      "means": "Evidence of who approved something and that it has not changed since. It is made with a private key, which only the signer should hold."
+    },
+    {
+      "concept": "certificate",
+      "name": "Certificate",
+      "means": "A signed statement that a public key, the one others use to check a signature, belongs to a certain company, person or service. It expires and can be withdrawn."
+    },
+    {
+      "concept": "key-lifecycle",
+      "name": "Key lifecycle",
+      "means": "Everything that happens to a key: creating it, storing it, sharing it, replacing it, recovering it, canceling it and destroying it."
+    }
+  ],
+  "case": {
+    "situation": "Your company and a supplier exchange sensitive documents. Only the right people at each company may read them. Each side also has to see which company approved a release and whether it changed afterwards. A copy, called the export, is kept encrypted in case documents must be restored. Someone worries that the key to it could be lost.",
+    "facts": [
+      {
+        "label": "Secrecy",
+        "value": "Only authorized recipients may read a document, wherever a copy is kept"
+      },
+      {
+        "label": "Approval",
+        "value": "The receiver must see which company approved it and spot later changes"
+      },
+      {
+        "label": "Tools planned",
+        "value": "Encryption for the documents and signatures backed by certificates, used through an agreed set of rules called a protocol"
+      },
+      {
+        "label": "Recovery key",
+        "value": "A spare key that can open the encrypted export if the usual key is lost"
+      },
+      {
+        "label": "Endpoints",
+        "value": "The computers at both companies where people open the documents"
+      }
+    ],
+    "task": "What does encryption do here, what does a signature do, and what could make either of them fail?"
+  },
+  "steps": {
+    "case": {
+      "title": "Where the secret has to be kept",
+      "text": "The sensitive document is sent, stored, copied, restored and finally thrown away. The confidentiality requirement applies every time: only authorized recipients may read it. Protecting the document during sending alone would leave the stored copies open."
+    },
+    "decision": {
+      "title": "Secrecy and approval are separate needs",
+      "text": "The confidentiality requirement is about who can read the sensitive document. The approval requirement is about who released it and whether it changed. Encryption serves the first. Signature validation serves the second: the receiver checks the signature, the certificate behind it and whether that certificate is still good."
+    },
+    "consequence": {
+      "title": "Both depend on the keys",
+      "text": "Encryption and signing use different keys, and the key lifecycle covers them all: who holds each key, when it is replaced and what happens if it leaks. If a signing key is copied, someone else’s release would pass signature validation, and the approval requirement would no longer be met."
+    },
+    "changed-case": {
+      "title": "The lock and its key in one place",
+      "text": "The sensitive document may be encrypted well, but the key lifecycle has failed if its recovery key sits beside the backup. Anyone who reaches that place can read everything. Keep the keys elsewhere, let named people approve each recovery, record it, replace keys when needed and test the process."
+    },
+    "co-custody-facts": {
+      "title": "Backups and recovery keys stored together",
+      "text": "A company encrypts its disks and saves the encrypted backup set in an administrator-accessible repository. The disk recovery keys, which can open those backups, are exported to the same repository. The same administrators can reach both."
+    },
+    "co-custody-result": {
+      "title": "Keep the key somewhere else",
+      "text": "The encrypted backup set stays in storage, and the recovery keys move to a separate recovery-key vault. Someone with authority approves each recovery, and evidence shows when a key was released and what was restored. Now one stolen storage login no longer opens the backups."
+    }
+  },
+  "ask": {
+    "transfer": "The encrypted backups and the keys that open them now sit in one place. Are the backups still protected, and what should change?",
+    "retry": "“Ciphertext” is the encrypted file. Which part of this protection has failed?"
+  },
+  "hints": {
+    "prediction": "Take secrecy first, then approval. What has to stay safe, or be checked, for each one to hold?",
+    "transfer": "Picture an attacker who gets into that one repository. What do they now have?",
+    "retry": "Follow the file and the key on their way to the other person. Who else could pick them up?"
+  },
+  "why": {
+    "prediction": {
+      "correct": "Encryption covers secrecy and signatures cover approval. Either can fail when a key leaks, a certificate goes unchecked or the computer opening the document is taken over. So you check those as well as the method.",
+      "unit-specific-alternative": "Recipients would never lose access, but a thief would get in just as easily. Whoever gets the export would also get the key that opens it, so the encryption would protect nothing.",
+      "unit-specific-primary-misconception": "Encryption stops working for you once the document is opened, the key is copied or a recipient should no longer have access. Those moments need their own protection."
+    },
+    "transfer": {
+      "single-signal": "This is the arrangement that caused the problem. Whoever reaches the repository gets the locked backup and the key to it. Getting back in after a loss needs a separate, controlled recovery process.",
+      "unchanged-rule": "Encryption keeps out people who do not have the key. Here the key lies next to the backup, so one administrator login opens everything, however strong the cipher is.",
+      "recompute": "With the keys held elsewhere and each use approved and recorded, a person who reaches the backups cannot open them. Recovery is still possible, but only through a process someone can check."
+    },
+    "retry": {
+      "hash-key": "A hash is a short code worked out from the key. It can show that the key was not changed, but it hides nothing. The key itself is still there for anyone who has the link.",
+      "strong-cipher": "A strong cipher keeps out people who do not have the key. Think about who could have it here: anyone who opens the link.",
+      "key-channel": "Right. The encryption itself is fine, but the key was left where anyone with the link can take it. The key has to travel by its own protected route, and only to a person whose identity has been checked."
+    }
+  },
+  "show": {
+    "prediction": {
+      "correct": "decision",
+      "unit-specific-alternative": null,
+      "unit-specific-primary-misconception": "case"
+    },
+    "transfer": {
+      "single-signal": "co-custody-facts",
+      "unchanged-rule": "co-custody-facts",
+      "recompute": "co-custody-result"
+    },
+    "retry": {
+      "hash-key": null,
+      "strong-cipher": null,
+      "key-channel": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "integrity",
+        "means": "Being unchanged since it was sent or approved."
+      },
+      {
+        "word": "dependency",
+        "means": "Something the protection relies on, such as a key that stays secret."
+      },
+      {
+        "word": "invalidate each claim",
+        "means": "Make a promise such as “nobody else can read this” no longer true."
+      },
+      {
+        "word": "compose mechanisms by property",
+        "means": "Choose one tool for each goal, such as secrecy or approval, and use them together."
+      },
+      {
+        "word": "lifecycle state",
+        "means": "A stage in the life of a document or key, such as being stored, copied or deleted."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "disk-encryption deployment",
+        "means": "A setup that keeps everything on the company’s computer disks encrypted."
+      },
+      {
+        "word": "administrator-accessible repository",
+        "means": "A shared storage place that the people who run the systems can open."
+      },
+      {
+        "word": "lifecycle state",
+        "means": "A stage in the life of a document or key, such as being stored, copied or deleted."
+      },
+      {
+        "word": "key custody",
+        "means": "Who holds the keys and looks after them."
+      },
+      {
+        "word": "audit",
+        "means": "Record and check each use."
+      }
+    ],
+    "retry": [
+      {
+        "word": "unauthenticated",
+        "means": "Open to anyone, without checking who they are."
+      },
+      {
+        "word": "hash",
+        "means": "A short code worked out from some data. The same data always gives the same code."
+      },
+      {
+        "word": "symmetric cipher",
+        "means": "An encryption method that uses one secret key to lock and to unlock."
+      },
+      {
+        "word": "key establishment",
+        "means": "The way both sides come to have the key they will use."
+      },
+      {
+        "word": "confidential delivery",
+        "means": "Sending something so that only the right person can read it."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "must always meet the",
+      "2": "is met through",
+      "3": "controls the keys for"
+    },
+    "recovery-key-co-custody": {
+      "1": "holds the",
+      "2": "also holds the",
+      "3": "moves to the",
+      "4": "permits a key release from the",
+      "5": "gives a key for approved restores of the",
+      "6": "records each key release in"
+    }
+  },
+  "notes": {
+    "case": {
+      "Sensitive document": "sent, stored, copied, restored, deleted"
+    },
+    "decision": {
+      "Confidentiality requirement": "who may read it?",
+      "Approval requirement": "who released it, and was it changed?",
+      "Signature validation": "checks the signature and its certificate"
+    },
+    "consequence": {
+      "Key lifecycle": "who holds each key, and what if it leaks?",
+      "Encryption and signing use": "two jobs with different keys",
+      "Signature validation": "fooled if the signing key is copied"
+    },
+    "changed-case": {
+      "Key lifecycle": "failed: the key is beside the backup",
+      "Encryption and signing use": "strong, but anyone there has the key"
+    },
+    "co-custody-facts": {
+      "backup": "encrypted, but its key is next to it",
+      "recovery-key": "opens the backup stored beside it",
+      "shared-repo": "one login reaches both"
+    },
+    "co-custody-result": {
+      "backup": "stays in storage, without its key",
+      "key-vault": "keeps the keys somewhere else",
+      "recovery-approval": "a named person approves each recovery",
+      "recovery-audit": "shows who released a key, and for what"
+    }
+  },
+  "takeaway": "Encryption and signatures are only as good as the keys, certificates and computers behind them. Check those before you rely on the method.",
+  "concepts": {
+    "hash": "A short code of fixed length, worked out from data. Comparing it with an earlier code that you trust shows whether the data has changed.",
+    "post-quantum-cryptography": "Newer public-key methods designed to resist attacks by future quantum computers. They matter most where information has to stay protected for many years."
+  }
+}

@@ -8,13 +8,16 @@ export type SearchResult = {
   context: string;
   href: string;
 };
+/** People type “Objective 1.6” as well as “1.6”. */
+export const searchText = (query: string) =>
+  query.trim().toLowerCase().replace(/^objective\s+/, '');
 /** Prefix matches first, then word starts, then anywhere. */
 export function searchCourse(
   manifest: CourseManifest,
   query: string,
   limit = 12,
 ): SearchResult[] {
-  const text = query.trim().toLowerCase();
+  const text = searchText(query);
   if (!text) return [];
   const rank = (label: string) => {
     const value = label.toLowerCase();
@@ -38,12 +41,15 @@ export function searchCourse(
           href: `#/unit/${unit.id}/understand/${id}`,
         });
     });
-    const score = rank(unit.title);
-    if (score >= 0)
+    const numbered = unit.objectiveIds.find(
+      (o) => /^\d/.test(text) && o.startsWith(text),
+    );
+    const score = numbered ? (numbered === text ? -1 : 0) : rank(unit.title);
+    if (numbered || score >= 0)
       found.push({
         ...base,
         rank: score,
-        label: unit.title,
+        label: `${unit.objectiveIds[0]} ${unit.title}`,
         context: `Unit · ${domain?.name || ''}`,
         href: `#/unit/${unit.id}`,
       });

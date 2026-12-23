@@ -1,0 +1,245 @@
+{
+  "id": "cross-identity-trust--revocation",
+  "idea": "When somebody changes jobs, the power that came with the old job should end. But systems often store that power in more than one place, and a change in one place may not reach the others. What the records say and what the person can still do, called effective access, may differ.",
+  "picture": {
+    "form": "chain",
+    "caption": "How a job change is meant to turn into a real change of access."
+  },
+  "terms": [
+    {
+      "concept": "joiner-mover-leaver",
+      "name": "Joiner, mover, leaver",
+      "means": "The three moments when access has to change: somebody starts, moves to another job, or leaves. This case is a move.",
+      "link": "sets a new"
+    },
+    {
+      "concept": "desired-state",
+      "name": "Desired state",
+      "means": "The written description of how things should be. Here, auditors can view records and cannot approve payments.",
+      "link": "has to be reached by each"
+    },
+    {
+      "concept": "configuration-item",
+      "name": "Configuration item",
+      "means": "One thing whose settings are tracked and controlled, such as a directory group or a stored permission. To reconcile items is to make them agree with the plan.",
+      "link": "loses old rights through"
+    },
+    {
+      "concept": "deprovisioning",
+      "name": "Deprovisioning",
+      "means": "Taking access away from somebody who should no longer have it, wherever that access is stored or in use.",
+      "link": "is checked by an"
+    },
+    {
+      "concept": "access-review",
+      "name": "Access review",
+      "means": "Comparing the access somebody has with the access they are supposed to have."
+    }
+  ],
+  "case": {
+    "situation": "At 09:00 a finance approver moves to an audit job. HR records the move, and the identity platform takes the person out of the approver group in the central directory. The payment application also stores a permission of its own for this person. And a session, a sign-in that stays open, was started before the move and is still running.",
+    "facts": [
+      {
+        "label": "New job",
+        "value": "May view records. May not approve payments"
+      },
+      {
+        "label": "Central directory",
+        "value": "The approver group has been removed"
+      },
+      {
+        "label": "The application",
+        "value": "Its own approval permission for this person, called an entitlement, is still there"
+      },
+      {
+        "label": "Open session",
+        "value": "Started under the old job and still active, with approval rights"
+      }
+    ],
+    "task": "The approver group is gone from the central directory. Is this job change finished, or is something left to do?"
+  },
+  "steps": {
+    "event": {
+      "title": "The move sets a new target",
+      "text": "The authoritative role change is the official record that the person moved at 09:00. From that moment they should be able to view records as an auditor and should not be able to approve payments. Everything else is measured against that target."
+    },
+    "partial": {
+      "title": "One place is done, two are not",
+      "text": "“Directory group removed” is true, and it was needed. But the application entitlement, the permission stored in the application, is still there, and the existing session is still open. The role change applies to all three, and each one has to be changed where it lives."
+    },
+    "reconcile": {
+      "title": "Change the other two places",
+      "text": "Staff remove the application entitlement. They also revoke the existing session, which means ending it on purpose instead of waiting for it to run out. The directory group was already right. Each of these changes gets its own record."
+    },
+    "verify": {
+      "title": "Try the thing that should fail",
+      "text": "Effective-access verification asks what the person can do now. Try to approve a payment: it should be refused. Try to view a record: it should work. If the directory, the entitlement and the session all agree with that, the move is complete. A work request marked as done shows none of this."
+    },
+    "transfer-partial": {
+      "title": "What changed",
+      "text": "The owner of a service account, an account used by a program, has left. The ownership metadata, the entry that says who is responsible, now shows another name. But the person who left still has the account’s credential, the secret it signs in with. The former owner’s token, a kind of digital pass, is also active and still gives them administrator rights."
+    },
+    "transfer-verified": {
+      "title": "Replace, cancel and try it",
+      "text": "Rotate the credential, which means replacing it so that the old one stops working. Cancel the former owner’s token, and correct the administrative entitlement so that it fits the new owner. A negative test checks that something is no longer possible. Try an administrator action the way the former owner would, and see that it is refused."
+    },
+    "retry-token-gap": {
+      "title": "A token nobody listed",
+      "text": "The mover target state says that this person may no longer approve payments. Their entitlement and browser session are gone. But a scheduled job still uses an API token, a key that lets one program call another, and it was issued under the old role. The payment-approval test shows that the token can still approve payments, so the move is not complete."
+    },
+    "retry-token-response": {
+      "title": "Cancel the last old key",
+      "text": "Revoke the scheduled API token, and any other key from the old role, instead of waiting for them to run out. Then repeat the payment-approval test. Approving a payment should fail, and viewing audit records should still work. When both are true, the person’s real access matches the mover target state."
+    }
+  },
+  "ask": {
+    "transfer": "The person who left still holds the service account’s credential, such as a password, and an active administrator token. What would show this power is gone?",
+    "retry": "The person’s own access is gone, but a scheduled job still approves payments with an old API token, a key for programs. Is the move finished?"
+  },
+  "hints": {
+    "prediction": "List every place that could still let this person approve a payment. How many of them has anybody changed?",
+    "transfer": "If you were the person who left, what would you still be holding, and would it work?",
+    "retry": "Compare what the new job allows with what still works today."
+  },
+  "why": {
+    "prediction": {
+      "p-yes": "The directory says what should be true. The application and the open session keep their own answers, and both would still let this person approve a payment.",
+      "p-no": "Right. Two places still carry the old power. Change both, then try to approve a payment and see it refused.",
+      "p-wait": "Until the session runs out, somebody in an audit job could approve payments. And when it does, the permission stored in the application would still be there."
+    },
+    "transfer": {
+      "t-owner": "A name in a record opens and closes nothing. The person who left could still use the credential and the token they already have.",
+      "t-ticket": "The report says that the steps ran. It does not say whether the old credential and token still work, and nobody has tried them.",
+      "t-all": "Right. Everything that carried the old power is replaced or canceled, and a failed attempt shows that it worked."
+    },
+    "retry": {
+      "r-token": "Right. The old role lives on in that token. Cancel it, look for others like it, and then see a payment approval refused.",
+      "r-ticket": "Payments are still being approved with rights from the old job. It makes no difference that a program is using them and not a person at a screen.",
+      "r-wait": "Until the token runs out, it can go on approving payments that the new job forbids. A correct directory does not stop it."
+    }
+  },
+  "show": {
+    "prediction": {
+      "p-yes": "partial",
+      "p-no": "reconcile",
+      "p-wait": "partial"
+    },
+    "transfer": {
+      "t-owner": "transfer-partial",
+      "t-ticket": "transfer-verified",
+      "t-all": "transfer-verified"
+    },
+    "retry": {
+      "r-token": "retry-token-response",
+      "r-ticket": "retry-token-gap",
+      "r-wait": "retry-token-gap"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "closed",
+        "means": "Marked as finished, with no work left to do."
+      },
+      {
+        "word": "authoritative directory",
+        "means": "The central list of people and their groups that other systems are supposed to follow."
+      },
+      {
+        "word": "reconcile",
+        "means": "Make a stored permission agree with what the person should have now."
+      },
+      {
+        "word": "app entitlement",
+        "means": "A permission that the application stores itself, apart from the directory."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "service owner",
+        "means": "The person named as responsible for an account that software uses."
+      },
+      {
+        "word": "runtime credential",
+        "means": "The password or key that the running service signs in with."
+      },
+      {
+        "word": "rotate",
+        "means": "Replace a secret with a new one, so that the old one stops working."
+      },
+      {
+        "word": "revoke tokens",
+        "means": "Cancel digital passes that were already handed out."
+      },
+      {
+        "word": "negative access test",
+        "means": "Trying something that should be refused, to see whether it really is."
+      }
+    ],
+    "retry": [
+      {
+        "word": "mover",
+        "means": "Somebody who changes jobs inside the company. “Is the mover complete?” asks whether that change is finished."
+      },
+      {
+        "word": "interactive entitlement",
+        "means": "Permission that a person uses by signing in at a screen. A program does not work that way."
+      },
+      {
+        "word": "mover event",
+        "means": "The change of job and all the changes to access that come with it."
+      },
+      {
+        "word": "credential subject",
+        "means": "Anything that carries access rights, such as a login, a key or a token."
+      },
+      {
+        "word": "expiry",
+        "means": "The moment when a token stops working by itself."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "leads to",
+      "2": "must also change the",
+      "3": "must also end the",
+      "4": "is checked in",
+      "5": "is checked in",
+      "6": "is checked in"
+    },
+    "transfer-case": {
+      "1": "leads to",
+      "2": "requires canceling the",
+      "3": "does not replace the",
+      "4": "is checked by the",
+      "5": "is tried in the"
+    },
+    "retry-case": {
+      "1": "requires canceling the",
+      "2": "is tried in the"
+    }
+  },
+  "notes": {
+    "event": {
+      "role-event": "the new job is now official"
+    },
+    "reconcile": {
+      "group-config": "already as it should be"
+    },
+    "verify": {
+      "verification": "approving is refused, viewing still works"
+    },
+    "transfer-partial": {
+      "group-config": "the name in the record changed"
+    },
+    "retry-token-gap": {
+      "active-session": "this token still works"
+    },
+    "retry-token-response": {
+      "active-session": "canceled, with every other old-role key",
+      "verification": "approving a payment must be refused"
+    }
+  },
+  "takeaway": "Changing the directory is where a role change starts. It is finished when the old rights no longer work anywhere, and a test has shown it."
+}

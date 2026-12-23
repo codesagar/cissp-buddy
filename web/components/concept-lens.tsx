@@ -1,15 +1,18 @@
 import { conceptName } from '../lib/course/concept-name';
+import { conceptMeaning } from '../lib/course/guide';
 import type { CourseConcept, TeachingModel } from '../lib/course/types';
 
 /** Pick a concept to light every place it appears in the diagram. */
 export function ConceptLens({
   concepts,
   model,
+  guide,
   selected,
   onSelect,
 }: {
   concepts: CourseConcept[];
   model: TeachingModel;
+  guide: Parameters<typeof conceptMeaning>[0];
   selected: string;
   onSelect: (id: string) => void;
 }) {
@@ -41,18 +44,10 @@ export function ConceptLens({
             <div>
               <dt>{conceptName(concept.label)}</dt>
               <dd>
-                {concept.definition}
+                {conceptMeaning(guide, concept)}
                 {!pictured.has(concept.id) &&
                   ' This concept supports the case but has no card of its own in the diagram.'}
               </dd>
-            </div>
-            <div>
-              <dt>Decision cue</dt>
-              <dd>{concept.decision}</dd>
-            </div>
-            <div>
-              <dt>Watch for</dt>
-              <dd>{concept.failureExample}</dd>
             </div>
           </dl>
         )}

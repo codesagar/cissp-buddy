@@ -1,0 +1,301 @@
+{
+  "id": "d8-o05-secure-coding-memory-concurrency",
+  "idea": "Some faults depend on timing. A busy program may read a number, make a decision and save a new number while another request is doing exactly the same. Testing one request at a time never shows what happens in between, so the program has to be designed for overlap.",
+  "picture": {
+    "form": "compare",
+    "caption": "Five things to get right in running software, side by side. Getting one right does not take care of the rest."
+  },
+  "terms": [
+    {
+      "concept": "concurrency",
+      "name": "Concurrency",
+      "means": "Several tasks running at the same time and using the same data, such as two payments from one account."
+    },
+    {
+      "concept": "race-condition",
+      "name": "Race condition",
+      "means": "A fault that appears only when tasks overlap in an unlucky order, so the result depends on timing."
+    },
+    {
+      "concept": "memory-safety",
+      "name": "Memory safety",
+      "means": "A program touches only the memory it is allowed to use. A managed runtime, which looks after memory for the program, helps with this."
+    },
+    {
+      "concept": "resource-exhaustion",
+      "name": "Resource exhaustion",
+      "means": "A service runs out of something limited, such as memory or connections, because nothing caps how much is used."
+    },
+    {
+      "concept": "software-defined-security",
+      "name": "Software-defined security",
+      "means": "Security rules kept as code and sent out to many machines. One change, good or bad, can reach all of them."
+    }
+  ],
+  "case": {
+    "situation": "An account holds $100. Two people who are both allowed to spend from it each send a request for $60, at the same moment. The program checks each request against the balance. It runs on a managed runtime, which looks after memory for it.",
+    "facts": [
+      {
+        "label": "Balance",
+        "value": "$100, and the rule is that it must never go below zero"
+      },
+      {
+        "label": "Requests",
+        "value": "Two, for $60 each, both properly authorized"
+      },
+      {
+        "label": "What the program does",
+        "value": "Reads the balance, checks there is enough, then commits, which means saves the new balance"
+      },
+      {
+        "label": "Timing",
+        "value": "Both requests read $100 before either one commits"
+      },
+      {
+        "label": "Atomic",
+        "value": "A word for work done as one step that nothing else can interrupt"
+      }
+    ],
+    "task": "Can both requests pass their own check and still break the rule about the balance?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Both see the same last unit",
+      "text": "Take a smaller version of the same problem. A quota is a limit on how much may be used, and Quota: one remaining means one unit is left. Request A read sees one. Request B read also sees one, because nothing has been saved yet. Each believes the last unit is free."
+    },
+    "constraint-applied": {
+      "title": "The danger is in the gap",
+      "text": "Request A read and Request B read are each correct when they happen. The danger lies between reading and saving. The Atomic transaction closes that gap. It checks and changes the number in one step, for one request at a time."
+    },
+    "failure-exposed": {
+      "title": "What happens without that step",
+      "text": "If Request A read and Request B read each saved a result separately, Quota: one remaining would be handed out twice. The Stored quota result would no longer respect the rule. A managed runtime cannot prevent it, because it looks after memory and not the order of requests."
+    },
+    "control-enforced": {
+      "title": "One wins, the other looks again",
+      "text": "Request A read and Request B read both lead into the Atomic transaction. A goes first, and zero becomes the Stored quota result. On B’s turn the number is checked again and nothing is left, so B is refused. B had permission to ask, but permission does not create another unit."
+    },
+    "evidence-accepted": {
+      "title": "Stay correct when a request repeats",
+      "text": "Sometimes a caller sends a request again because the reply got lost. The Idempotent retry record remembers each request’s number and answer. Idempotent means that repeating it changes nothing more. The Atomic transaction saves this record and the Stored quota result together."
+    },
+    "changed-fact": {
+      "title": "Two customers, one last item",
+      "text": "One inventory unit is left in stock. The Customer A reservation and the Customer B reservation come from different people and carry different request numbers. Both were told there was one left before either was saved."
+    },
+    "changed-decision": {
+      "title": "These are not repeats",
+      "text": "Remembering request numbers catches a repeat, but the Customer A reservation and the Customer B reservation are two real requests. The Atomic compare-and-reserve protects the stock: it checks and lowers the number in one step. One customer gets the item and the other finds none left."
+    },
+    "changed-evidence": {
+      "title": "Force them to collide",
+      "text": "Test with both requests arriving together. The Atomic compare-and-reserve must give a Committed inventory result with one winner and never less than zero. If either customer sends again, the Per-request retry record repeats the first answer and takes nothing more."
+    },
+    "policy-candidate": {
+      "title": "New rules, with the old ones kept",
+      "text": "A policy agent is a small program on each host, or machine, that decides what to block. Version 43 of its rules is signed, reviewed and tested. It waits at the Policy promotion gate, the check it must pass before it can spread. The Immutable policy v42 rollback is the version in use now, kept unaltered so the team can go back to it."
+    },
+    "policy-canary": {
+      "title": "Try it on one percent",
+      "text": "Version 43 goes onto one percent of hosts, a small first group called a canary. Deny and error telemetry counts what is blocked there and shows whether response teams can still get in. The Policy promotion gate lets version 43 spread further only if the counts stay within limits set beforehand. A named person can order the Immutable policy v42 rollback."
+    },
+    "policy-stop": {
+      "title": "Stop while the damage is small",
+      "text": "Deny and error telemetry shows more blocking than the limit allows. The Policy promotion gate halts the rollout, and the Immutable policy v42 rollback goes back onto the hosts that changed. The other hosts never received the bad rule."
+    },
+    "policy-revise": {
+      "title": "Correct it and start small again",
+      "text": "The owner corrects the rule and has it reviewed again. It returns to the Policy promotion gate and a new small group, while Deny and error telemetry is watched. The Immutable policy v42 rollback stays ready in case it is needed."
+    }
+  },
+  "ask": {
+    "transfer": "Both customers were told that one item is left. Which statement about their two requests is true?",
+    "retry": "A new blocking rule went to thousands of machines at once, with no small trial and no way back. What should the team do?"
+  },
+  "hints": {
+    "prediction": "Follow both requests in time order. What balance does each one see, and is it still true when it saves?",
+    "transfer": "A retry record recognizes a request it has already answered. Has it seen either of these before?",
+    "retry": "A canary is a small group that gets a change first. This change reaches thousands of machines at once. How would you notice a mistake, and how would you undo it?"
+  },
+  "why": {
+    "prediction": {
+      "yes": "Yes. Each request sees $100 and passes, so $120 is spent from $100. Nobody broke a permission rule. The check and the save have to happen as one step, so the second request sees what is really left.",
+      "no": "Authorization says that each person may spend from the account. It does not make one request wait for the other, so both can rely on the same $100.",
+      "runtime": "A managed runtime looks after memory. It does not know that these two requests share a balance, so it will not stop them from overlapping."
+    },
+    "transfer": {
+      "surface-signal": "Look at which part of the earlier design does the work here. The retry record only recognizes repeats, and these are two different requests. It is the one-step check that protects the last item.",
+      "evidence-action": "Both requests are new, so a record of past ones lets both through. What protects the last item is checking and reducing the stock in one step, so the second customer is refused.",
+      "unbounded-action": "Blocking all reservations would stop honest customers and leave the fault in place. The problem is a small gap between checking the stock and saving it, so close that gap."
+    },
+    "retry": {
+      "repeat-misconception": "A managed runtime does not judge whether a security rule is right. If the new rule blocks the wrong people, every machine will block them, however well memory is handled.",
+      "accept-without-evidence": "An update that installs without errors can still lock people out. If nobody looks until later, thousands of machines may be blocking the wrong people by then.",
+      "scoped-repair": "Review and signing show the rule is the one that was agreed. Releasing in stages limits a mistake to a few machines, and the kept older version gives you a way back."
+    }
+  },
+  "show": {
+    "prediction": {
+      "yes": null,
+      "no": null,
+      "runtime": null
+    },
+    "transfer": {
+      "surface-signal": "changed-decision",
+      "evidence-action": "changed-decision",
+      "unbounded-action": "changed-fact"
+    },
+    "retry": {
+      "repeat-misconception": null,
+      "accept-without-evidence": null,
+      "scoped-repair": "policy-canary"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "individually authorized",
+        "means": "Each request was allowed when you look at it on its own."
+      },
+      {
+        "word": "business invariant",
+        "means": "A rule that must always stay true, here that the balance never goes below zero."
+      },
+      {
+        "word": "stale reads",
+        "means": "Reading a number that is already out of date when it is used."
+      },
+      {
+        "word": "debit",
+        "means": "Taking money out of an account."
+      },
+      {
+        "word": "logical concurrency failure",
+        "means": "A mistake in the order of steps when several things happen at once."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "inventory unit",
+        "means": "One item in stock."
+      },
+      {
+        "word": "request identifier",
+        "means": "A number that belongs to one request only."
+      },
+      {
+        "word": "workers",
+        "means": "Copies of the program that handle requests side by side."
+      },
+      {
+        "word": "idempotency",
+        "means": "Recognizing a request that was already handled, so that repeating it changes nothing."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind."
+      }
+    ],
+    "retry": [
+      {
+        "word": "policy agent",
+        "means": "A small program on each machine that decides what to block."
+      },
+      {
+        "word": "deny behavior",
+        "means": "What the rule blocks, and for whom."
+      },
+      {
+        "word": "canary",
+        "means": "A small first group that gets a change before everybody else."
+      },
+      {
+        "word": "denial-of-service",
+        "means": "An attack or a fault that makes a service stop answering."
+      },
+      {
+        "word": "immutable previous versions",
+        "means": "Older versions that are kept and that nobody can alter."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "shows one unit left to",
+      "2": "shows the same unit to",
+      "3": "sends request A to the",
+      "4": "sends request B to the",
+      "5": "saves one correct",
+      "6": "saves each answer in the",
+      "7": "repeats the answer without changing the"
+    },
+    "changed-case": {
+      "1": "looks available to the",
+      "2": "also looks available to the",
+      "3": "goes into the",
+      "4": "also goes into the",
+      "5": "saves one winner in the",
+      "6": "saves each answer in the",
+      "7": "repeats the answer without changing the"
+    },
+    "policy-rollout": {
+      "1": "goes first to the",
+      "2": "is watched by checks on",
+      "3": "passes version 43 to the",
+      "4": "sends its check results to the",
+      "5": "widens the rollout only with good",
+      "6": "keeps ready the",
+      "7": "brings back normal numbers in the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "one unit left",
+      "n2": "sees one unit",
+      "n3": "also sees one unit"
+    },
+    "constraint-applied": {
+      "n4": "takes one request at a time"
+    },
+    "failure-exposed": {
+      "n5": "would break the rule: never below zero"
+    },
+    "control-enforced": {
+      "n4": "A is saved, then B is checked again",
+      "n5": "none left, one unit handed out"
+    },
+    "evidence-accepted": {
+      "n5": "a repeat takes nothing more",
+      "n6": "a repeat gets the same answer"
+    },
+    "changed-fact": {
+      "n1": "one item left in stock",
+      "n2": "told that one is left",
+      "n3": "also told that one is left"
+    },
+    "changed-decision": {
+      "n4": "checks and lowers the stock in one step"
+    },
+    "changed-evidence": {
+      "n5": "one winner, stock never below zero",
+      "n6": "a repeat gets the same answer"
+    },
+    "policy-candidate": {
+      "n4": "version 43 waits here",
+      "n6": "version 42 is kept unaltered"
+    },
+    "policy-canary": {
+      "n5": "watching one percent of the machines",
+      "n6": "a named person may order this"
+    },
+    "policy-stop": {
+      "n5": "over the limit, so the rollout stops",
+      "n6": "version 42 is back, records are kept"
+    },
+    "policy-revise": {
+      "n4": "the corrected rule was reviewed",
+      "n5": "watching a new small group"
+    }
+  },
+  "takeaway": "If a program reads, decides and saves in separate steps, another request can slip in between. Make it one step, and test with requests that overlap."
+}

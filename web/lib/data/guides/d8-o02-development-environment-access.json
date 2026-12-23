@@ -1,0 +1,265 @@
+{
+  "id": "d8-o02-development-environment-access",
+  "idea": "Developers’ everyday tools hold keys to much bigger things. A laptop, a code editor or a code store can leak a password that opens a live system. A code store also remembers every version it was ever given, so small slips can last a long time.",
+  "picture": {
+    "form": "parts",
+    "caption": "The tools developers use every day, and the protections around them."
+  },
+  "terms": [
+    {
+      "concept": "ide",
+      "name": "IDE",
+      "means": "Integrated development environment: the program developers write code in. Add-ons called plugins can often read the developer’s files and passwords."
+    },
+    {
+      "concept": "source-control",
+      "name": "Source control",
+      "means": "A system that keeps every version of the code and shows who changed what. Saving a new version is called a commit."
+    },
+    {
+      "concept": "repository-security",
+      "name": "Repository security",
+      "means": "Protecting the place where code is stored: who may read it, who may change it, who reviews changes and what is recorded."
+    },
+    {
+      "concept": "secrets-management",
+      "name": "Secrets management",
+      "means": "Keeping passwords, keys and tokens in a protected store that hands them out, replaces them, cancels them and records their use."
+    },
+    {
+      "concept": "developer-identity",
+      "name": "Developer identity",
+      "means": "An account that belongs to one person or one automated tool. Its access should be scoped, which means limited to what its work needs."
+    }
+  ],
+  "case": {
+    "situation": "A plugin in a developer’s code editor saved a cloud token into a settings file. A token works like a password, and this one opens the company’s cloud account. The developer committed the file, so the token is now stored in the team’s code repository.",
+    "facts": [
+      {
+        "label": "Cloud token",
+        "value": "Still works, and was made to last a long time"
+      },
+      {
+        "label": "Repository",
+        "value": "Private, and it keeps every earlier version of each file"
+      },
+      {
+        "label": "Possible copies",
+        "value": "Other people’s copies of the code, caches, logs and finished builds"
+      },
+      {
+        "label": "Suggested so far",
+        "value": "Delete the file from the current version, or leave it because outsiders cannot see it"
+      },
+      {
+        "label": "The application",
+        "value": "Still needs a way into the cloud while it is running"
+      }
+    ],
+    "task": "What should the team do about this token, and how should the application get into the cloud afterwards?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "A helper with too much reach",
+      "text": "The IDE plugin runs on the Developer workstation and can reach what the developer can reach. It wrote the token into a plain text file, with nothing protecting it. The Exposed cloud token was a problem before any code was shared."
+    },
+    "constraint-applied": {
+      "title": "Now it is in the history",
+      "text": "Committing the file carried the Exposed cloud token into the Source repository. The repository keeps old versions on purpose. The token is now in the history as well as in the newest file, and anyone who can read one can read the other."
+    },
+    "failure-exposed": {
+      "title": "Deleting is not canceling",
+      "text": "Deleting the file changes only the newest version. The Source repository still holds the older ones, and copies may sit in logs and caches. All that time, the Exposed cloud token keeps opening the cloud account for anyone who has it."
+    },
+    "control-enforced": {
+      "title": "Switch it off first, then clean up",
+      "text": "First cancel the Exposed cloud token and check whether anyone used it. Then clean the Source repository and the logs kept by build machines, called CI logs. Scan new commits so it does not happen again. From now on, credentials come from the Managed secret store and never from a file."
+    },
+    "evidence-accepted": {
+      "title": "Short-lived access with a record",
+      "text": "The application now uses a Scoped runtime identity, an account that can do its own job and nothing else. The Managed secret store gives it a credential that soon expires and notes each use. The Source repository should hold no secret that still works."
+    },
+    "changed-fact": {
+      "title": "One key for everybody",
+      "text": "Individual developer identities should be visible in the Source repository, one name for each person. Instead, everyone signs in with one Shared privileged repository token. That token can do almost anything, and the records cannot show who used it."
+    },
+    "changed-decision": {
+      "title": "Give each person and tool its own access",
+      "text": "The shared token is canceled. The Managed credential service gives people their own access after multi-factor sign-in (MFA), and gives each tool a Scoped automation or JIT role with a named owner. The Source repository can now show who made each change."
+    },
+    "changed-evidence": {
+      "title": "Check the old key is dead",
+      "text": "Try the shared token: it should be refused. Then check that Individual developer identities work. Records from the Managed credential service should show who received a Scoped automation or JIT role, why, and when it ended."
+    }
+  },
+  "ask": {
+    "transfer": "Separate access takes more effort. Is one shared token an acceptable way to work, and what should the team do?",
+    "retry": "The secret is gone from the newest version of the code, but other copies exist. What really ends the danger?"
+  },
+  "hints": {
+    "prediction": "Keep two questions apart. Does the token still open the cloud account? Who might already have a copy of it?",
+    "transfer": "Suppose this token was used to make a harmful change. Could you tell who did it, or block only that person?",
+    "retry": "A CI log is the record a build machine keeps. Does deleting a line of code change that log, or stop the secret from working?"
+  },
+  "why": {
+    "prediction": {
+      "misconception": "The older versions still contain the token, and so may logs and copies. More important, it still works. Someone who already has it can keep using it after the file is gone.",
+      "relation": "Yes. Canceling the token makes every copy useless. Checking its use shows whether anyone got in. The application then gets limited access of its own, from a protected store and not from a file.",
+      "overclaim": "Private only limits who can look. Everyone with access to the repository, and every tool or plugin they use, can read a token that still opens the cloud account."
+    },
+    "transfer": {
+      "surface-signal": "The last case was one secret in the wrong place. Here the secret is shared on purpose. Moving it somewhere safer would still leave nobody able to tell who used it.",
+      "unbounded-action": "Shutting everyone out of the repository would stop the team from working and still not show who did what. People need access, but each needs their own.",
+      "evidence-action": "Yes. With separate access, each change has a name beside it, and one person or tool can be blocked without disturbing the rest. A stolen credential also opens much less."
+    },
+    "retry": {
+      "rotate-clean": "Yes. Replacing the secret makes every leaked copy useless, including the one in the log. Cleaning up and checking its use then deals with what is left.",
+      "delete-head": "The latest version is clean, but the history and the build log are not. If the secret still works, anyone who finds it there can use it.",
+      "hide-branch": "Hiding the commit does not reach copies that people or logs already have, and the secret still works for whoever holds one."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "failure-exposed",
+      "relation": "control-enforced",
+      "overclaim": "constraint-applied"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-decision",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "rotate-clean": "control-enforced",
+      "delete-head": "failure-exposed",
+      "hide-branch": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "reproducible environments",
+        "means": "Setups that can be built again in exactly the same way."
+      },
+      {
+        "word": "current branch",
+        "means": "The version of the code that people are working on now."
+      },
+      {
+        "word": "revoke",
+        "means": "Cancel, so that it stops working."
+      },
+      {
+        "word": "remove exposure",
+        "means": "Get rid of the copies that others could find."
+      },
+      {
+        "word": "scoped runtime secret",
+        "means": "A limited password or key that the application gets while it runs."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "privileged",
+        "means": "Able to do powerful things, such as change or delete the code."
+      },
+      {
+        "word": "MFA-backed",
+        "means": "Protected by multi-factor sign-in, which asks for more than a password."
+      },
+      {
+        "word": "automation identities",
+        "means": "Accounts for tools that do work on their own."
+      },
+      {
+        "word": "reviewable ownership",
+        "means": "A named person is responsible, and others can check it."
+      },
+      {
+        "word": "control family",
+        "means": "A group of similar safeguards, such as everything about access."
+      }
+    ],
+    "retry": [
+      {
+        "word": "latest commit",
+        "means": "The newest saved version of the code."
+      },
+      {
+        "word": "CI log",
+        "means": "The record that a build machine keeps of its work."
+      },
+      {
+        "word": "rotate",
+        "means": "Replace a secret with a new one, so that the old one stops working."
+      },
+      {
+        "word": "scoped storage",
+        "means": "A protected place that only the right people and tools can open."
+      },
+      {
+        "word": "private branch",
+        "means": "A version of the code that fewer people can see."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "saves a settings file on the",
+      "2": "holds an unprotected file with the",
+      "3": "is now in the history of the",
+      "4": "leak means new secrets come from the",
+      "5": "gives short-lived, limited access to the",
+      "6": "uses its own name to open the"
+    },
+    "changed-case": {
+      "1": "asks for access through",
+      "2": "replace the",
+      "3": "hides who is using the",
+      "4": "needs new, limited tokens from the",
+      "5": "gives short-lived, limited access to the",
+      "6": "leaves a clear record when using the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n3": "saved in a plain text file"
+    },
+    "constraint-applied": {
+      "n4": "now keeps a copy of the token"
+    },
+    "failure-exposed": {
+      "n3": "still works after the file is deleted"
+    },
+    "control-enforced": {
+      "n3": "canceled and replaced",
+      "n4": "old versions and token use checked"
+    },
+    "evidence-accepted": {
+      "n6": "short access, only to what it needs"
+    },
+    "changed-fact": {
+      "n3": "one token for the whole team"
+    },
+    "changed-decision": {
+      "n6": "used in place of the shared token"
+    },
+    "changed-evidence": {
+      "n6": "has a name, a limit and an end date"
+    }
+  },
+  "focus": {
+    "changed-fact": {
+      "boxes": [
+        "n1",
+        "n3",
+        "n4"
+      ],
+      "arrows": [
+        2,
+        3
+      ]
+    }
+  },
+  "takeaway": "Deleting a leaked secret hides it. Canceling it makes it useless. Do that first, then clean up, and give every person and tool its own limited access."
+}

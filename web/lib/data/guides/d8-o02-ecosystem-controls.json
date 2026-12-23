@@ -1,0 +1,253 @@
+{
+  "id": "d8-o02-ecosystem-controls",
+  "idea": "Software is partly written and partly assembled. Your team writes some code, adds packages made by strangers, and lets automated machines build and release the result. One hijacked account or machine along the way can change what your customers run, even if your own code is perfect.",
+  "picture": {
+    "form": "parts",
+    "caption": "The whole chain, and four places in it where someone could change your software."
+  },
+  "terms": [
+    {
+      "concept": "supply-chain",
+      "name": "Software supply chain",
+      "means": "Everything and everyone that contributes to your product: outside code, tools, services, build machines and the people behind them."
+    },
+    {
+      "concept": "source-control",
+      "name": "Source control",
+      "means": "The system that stores your own code and records who changed it and who reviewed the change."
+    },
+    {
+      "concept": "dependency-management",
+      "name": "Dependency management",
+      "means": "Deciding which outside packages you use and at which exact version, and keeping a list of where each one ended up."
+    },
+    {
+      "concept": "build-integrity",
+      "name": "Build integrity",
+      "means": "Making sure nobody can alter the machine, the settings or the ingredients used to turn code into a release."
+    },
+    {
+      "concept": "ci-cd",
+      "name": "CI/CD pipeline",
+      "means": "Continuous integration and continuous delivery: automation that builds and tests every change and prepares it for release. The machine doing the work is called a runner."
+    }
+  ],
+  "case": {
+    "situation": "Your build automatically downloads a popular package, ready-made code written by someone outside your company. Attackers have now taken over the account of the person who publishes it. They can release a new version under the same familiar name.",
+    "facts": [
+      {
+        "label": "Package",
+        "value": "Popular, familiar and used in your product"
+      },
+      {
+        "label": "Maintainer’s account",
+        "value": "Hijacked, so attackers can publish as if they were the real author"
+      },
+      {
+        "label": "Your own code",
+        "value": "In a private repository that only your team can open"
+      },
+      {
+        "label": "Not known yet",
+        "value": "Whether a harmful version is already in something you released"
+      },
+      {
+        "label": "Fallback",
+        "value": "Older releases can be put back if needed, which is called a rollback"
+      }
+    ],
+    "task": "How do you keep this one hijacked account from changing what your customers run?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "A trusted name in the wrong hands",
+      "text": "Whoever controls the Hijacked maintainer account can publish harmful code under a name everyone knows. A Pinned dependency limits that. Your build asks for one exact version, instead of taking whatever is newest."
+    },
+    "constraint-applied": {
+      "title": "Check it is what it claims to be",
+      "text": "Pinning says which version you want. The Integrity and provenance check then asks whether the Pinned dependency you received is really that one. Did the right person publish it? Is its digest, a unique fingerprint, unchanged?"
+    },
+    "failure-exposed": {
+      "title": "Two comforting ideas that fail",
+      "text": "“It is popular” and “our repository is private” both sound reassuring. But the Hijacked maintainer account sends its code in from outside, and that code is heading for the Isolated build. Only the Integrity and provenance check stands in between."
+    },
+    "control-enforced": {
+      "title": "Contain it and write it down",
+      "text": "A Pinned dependency that passes the Integrity and provenance check goes into an Isolated build, a machine kept apart so that any harm is hard to spread. The Release inventory then notes which package version went into which release."
+    },
+    "evidence-accepted": {
+      "title": "Know what to undo, and who will",
+      "text": "When bad news arrives, the Release inventory shows which releases contain the harmful version, and which are in production, the live system customers use. The Rollback artifact and owner box is the plan for them: a named person can stop releases, put back a safe version and replace any exposed secrets."
+    },
+    "changed-fact": {
+      "title": "The build machine can change production",
+      "text": "The CI runner with production secret is the machine that builds the software. It also holds a password to the live system, called production, because that makes releases easy. One break-in there could change what customers run. The Credential rotation and rollback owner, who replaces secrets and undoes bad releases, has to fix this."
+    },
+    "changed-decision": {
+      "title": "Split building from releasing",
+      "text": "The CI runner with production secret gives up that secret and only builds. The Build integrity gate checks what goes in. The Promotion and deploy boundary is the line between a finished build and the live system. There, a separate account releases only an approved file, using access that is narrow and soon expires."
+    },
+    "changed-evidence": {
+      "title": "Prove the old route is closed",
+      "text": "The Credential rotation and rollback owner replaces the old secret and confirms that the runner can no longer reach the live system. Then a real release is sent through the Promotion and deploy boundary to show that the new route works."
+    }
+  },
+  "ask": {
+    "transfer": "What could someone do if they broke into this runner, and how should releases be set up?",
+    "retry": "A release tag is a label on a version, and here the publisher can move it. What would make this package safer to trust?"
+  },
+  "hints": {
+    "prediction": "The package’s name is the same as last week. What has changed behind it, and which option checks for that?",
+    "transfer": "Building software and changing the live system are two jobs. Does one machine need the power to do both?",
+    "retry": "Mutable means it can change. If the publisher moves the label to different code, what will your next build download?"
+  },
+  "why": {
+    "prediction": {
+      "misconception": "A private repository limits who can see your own code. The harmful code comes in from outside with the package, so it never has to pass through your repository’s door.",
+      "overclaim": "The name is familiar, but the person publishing under it has changed. A well-known name is exactly what the attackers are using to get in.",
+      "relation": "Yes. Holding the version stops anything new from slipping in. Then you check who published it, whether the file was altered, which of your releases contain it and how you would go back."
+    },
+    "transfer": {
+      "evidence-action": "Yes. If the runner is broken into, the attacker can spoil a build but cannot touch the live system. Someone else, with narrow and short-lived access, still has to release it.",
+      "surface-signal": "The earlier checks look at what goes into the build. They do nothing about a build machine that holds the password to the live system, which is a new danger.",
+      "unbounded-action": "Blocking everything would stop releases, including urgent fixes, and nobody responsible agreed to it. The runner has one power it does not need, so take that away."
+    },
+    "retry": {
+      "trust-tag": "The label stays the same while the code behind it can be swapped. If the publisher’s account is taken over, your build would pick up the new code without any warning.",
+      "pin-verify": "Yes. A digest is a fingerprint of the exact content, so it cannot quietly point to something else. The record lets you find where that version was used if it turns out to be bad.",
+      "vendor-copy": "Copying the package only moves it. You still do not know where it came from or whether it was altered, and now nobody is told when it needs an update."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "case-observed",
+      "overclaim": "failure-exposed",
+      "relation": "control-enforced"
+    },
+    "transfer": {
+      "evidence-action": "changed-decision",
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact"
+    },
+    "retry": {
+      "trust-tag": null,
+      "pin-verify": null,
+      "vendor-copy": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "compromised",
+        "means": "Taken over or altered by an attacker."
+      },
+      {
+        "word": "source",
+        "means": "The program code your team writes, before it is built into a release."
+      },
+      {
+        "word": "artifact",
+        "means": "A file that goes into a build or comes out of it, such as a package."
+      },
+      {
+        "word": "untraceable production release",
+        "means": "A version used by customers that nobody can trace back to what went into it."
+      },
+      {
+        "word": "exposure",
+        "means": "Which releases and which customers the risky part has reached."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "production credentials",
+        "means": "A password or key that can change the live system customers use."
+      },
+      {
+        "word": "short-lived scoped credentials",
+        "means": "Keys that work for one narrow job and soon stop working."
+      },
+      {
+        "word": "approval/promotion boundary",
+        "means": "A checkpoint between a finished build and the live system."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that covers far more than the problem itself."
+      }
+    ],
+    "retry": [
+      {
+        "word": "pins",
+        "means": "Fixes which version the build will use."
+      },
+      {
+        "word": "mutable",
+        "means": "Able to be changed later."
+      },
+      {
+        "word": "namespace",
+        "means": "The publisher’s own area, where all its packages carry its name."
+      },
+      {
+        "word": "immutable digest",
+        "means": "A fingerprint worked out from the exact content. Different content gives a different fingerprint."
+      },
+      {
+        "word": "provenance",
+        "means": "Where something came from and who made it."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "could publish a harmful version of the",
+      "2": "goes through the",
+      "3": "decides what enters the",
+      "4": "writes what it used in the",
+      "5": "shows the affected releases to the",
+      "6": "can stop or repeat the"
+    },
+    "changed-case": {
+      "1": "must first become",
+      "2": "are checked at the",
+      "3": "lets approved parts into the",
+      "4": "should hand finished builds to the",
+      "5": "reports each release to the",
+      "6": "takes the secret away from the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "controlled by attackers",
+      "n2": "one exact version, not the newest"
+    },
+    "constraint-applied": {
+      "n3": "who published it? was it changed?"
+    },
+    "failure-exposed": {
+      "n4": "a popular name is no reason to let it in"
+    },
+    "control-enforced": {
+      "n4": "kept apart so harm cannot spread easily",
+      "n5": "notes which package is in which release"
+    },
+    "evidence-accepted": {
+      "n6": "a named person can undo bad releases"
+    },
+    "changed-fact": {
+      "n4": "holds the password to the live system"
+    },
+    "changed-decision": {
+      "n4": "only builds, without that password"
+    },
+    "changed-evidence": {
+      "n6": "old secret replaced, new route tried"
+    }
+  },
+  "takeaway": "A familiar name is not proof. Fix the exact version, check where it came from, and know which of your releases contain it."
+}

@@ -1,0 +1,228 @@
+{
+  "id": "d3-o01-secure-design-principles",
+  "idea": "Every system fails sooner or later. A harmful file gets in, a password is stolen, a checking service goes down. Secure design means thinking about those moments before you build, and deciding what each part should do when they come. A few well-known principles help you make those decisions.",
+  "picture": {
+    "form": "parts",
+    "caption": "Secure design is the whole plan. The other four are principles that shape it."
+  },
+  "terms": [
+    {
+      "concept": "secure-design",
+      "name": "Secure design",
+      "means": "Planning how a system resists misuse and failure before it is built. Each way it could go wrong is called a failure path."
+    },
+    {
+      "concept": "least-privilege",
+      "name": "Least privilege",
+      "means": "Each person or program gets only the access its task needs, and only for as long as the task lasts."
+    },
+    {
+      "concept": "defense-in-depth",
+      "name": "Defense in depth",
+      "means": "Independent safeguards, so that one failing does not expose everything. Example: a stolen password is not enough if the device is checked too."
+    },
+    {
+      "concept": "fail-securely",
+      "name": "Fail securely",
+      "means": "When a system cannot make a security decision, it stops or limits the action. It does not guess “yes”. Stopping completely is called failing closed."
+    },
+    {
+      "concept": "privacy-by-design",
+      "name": "Privacy by design",
+      "means": "Limits on personal data are built in from the start: what is collected, why it is needed and how long it stays."
+    }
+  ],
+  "case": {
+    "situation": "Your team is designing a platform that takes in documents from partner companies, processes them and stores them. In the first draft, one administrator role checks the files, processes them and changes the settings. Colleagues have started to suggest safeguards, and the team cannot agree on which ones are worth having.",
+    "facts": [
+      {
+        "label": "Partner files",
+        "value": "Come from outside, so any of them could be harmful or badly formed"
+      },
+      {
+        "label": "Administrator role",
+        "value": "Can check files, process them, reach all storage and change the settings"
+      },
+      {
+        "label": "Permission service",
+        "value": "Decides who may do what, and could be unavailable during an outage"
+      },
+      {
+        "label": "First suggestion",
+        "value": "Buy several more products that all scan incoming files"
+      },
+      {
+        "label": "Second suggestion",
+        "value": "Let requests through during an outage so that work can continue"
+      }
+    ],
+    "task": "How should the team decide which safeguards to use, so that one thing going wrong does not expose the documents?"
+  },
+  "steps": {
+    "case": {
+      "title": "Check files at the door",
+      "text": "A partner upload is untrusted until something has checked it. The validation boundary is that check. It looks at the format, the content, the size and the sender before any processing starts. Unknown formats are refused from day one. That is a secure default: the safe setting applies unless someone changes it. This covers one failure path, a harmful file getting in."
+    },
+    "decision": {
+      "title": "Limit what a bad file can reach",
+      "text": "Suppose a harmful file gets past the validation boundary. The processor identity is the account that handles documents, and it can do only the storage operation its task needs. So the file cannot use that account to reach everything else. This is least privilege, and it covers a different failure from the first check."
+    },
+    "consequence": {
+      "title": "Keep the settings in other hands",
+      "text": "The administrator who controls the deployment configuration uses a separate role, so taking over the processor identity gives nobody the power to change settings. Splitting conflicting powers like this is called separation of duties. Each safeguard also has an owner and a log, so the team can see whether it is still working."
+    },
+    "changed-case": {
+      "title": "When the checker is down",
+      "text": "The validation boundary has stopped, so nobody knows whether the waiting files are safe. Normal storage stays closed to them. If some files cannot wait, the administrator can approve a short emergency route into separate storage. It is logged, and every file is checked later."
+    },
+    "variant-facts": {
+      "title": "What changed",
+      "text": "The service that checks partner files has stopped working, and uploads are waiting in a queue. The proposal is to let the processor identity write every one of them straight into storage. None of them has been checked."
+    },
+    "variant-result": {
+      "title": "Stay closed, or open one small door",
+      "text": "The processor identity must not gain the right to skip the check, and the storage operation refuses unchecked files. If the business needs an emergency route, the administrator approves it with an end time. The deployment configuration keeps those files apart, logs them and makes sure they are checked afterwards."
+    }
+  },
+  "ask": {
+    "transfer": "The file checker is down. What should the platform do with the files that are waiting?",
+    "retry": "One powerful role checks outside files and also controls releases. Which change does most to limit the damage if that role is taken over?"
+  },
+  "hints": {
+    "prediction": "For each safeguard, name the thing that goes wrong. What have you gained if three of them answer the same “what if”?",
+    "transfer": "The check exists because partner files are untrusted. What does anyone know about the waiting files right now?",
+    "retry": "Imagine that a harmful file takes over the shared role. Under each option, what could the attacker do next?"
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "An outage does not make a request safe. If the permission check is skipped, nobody knows who is asking or what they are allowed to touch. An attacker could simply wait for the next outage.",
+      "unit-specific-primary-misconception": "Several scanners looking at the same file can all miss the same trick. And none of them helps if the administrator role is stolen or the permission service goes down.",
+      "correct": "Right. The file check, the limited account and the separate administrator each stop a different failure. Giving each one an owner and evidence means somebody notices when it stops working."
+    },
+    "transfer": {
+      "recompute": "Right. Without the check, nobody knows that the files are safe, so the normal route stays shut. An emergency route is acceptable only if it is small, approved, separate and recorded, and the files are checked afterwards.",
+      "single-signal": "Keeping uploads moving is useful, but nobody has checked these files. A harmful one would go straight into live storage, and staff would treat it like any other document.",
+      "unchanged-rule": "The permission says where the processor may write. It says nothing about what is inside a partner’s file, so a harmful file would still be harmful after it was stored."
+    },
+    "retry": {
+      "more-logging": "More logs would show what happened afterwards. The same role could still take in a harmful file and then change the live system, so one break-in reaches just as far as before.",
+      "separate": "Right. Someone who takes over the file check then gets only the file check. Processing and deployment belong to other roles with their own small set of rights, so one break-in reaches much less.",
+      "trust-partner": "A partner can prove who they are and still send a harmful file, perhaps without knowing it. Trusting the sender leaves outside files right beside the power to change live systems."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": null,
+      "unit-specific-primary-misconception": "decision",
+      "correct": "consequence"
+    },
+    "transfer": {
+      "recompute": "variant-result",
+      "single-signal": "variant-facts",
+      "unchanged-rule": "variant-result"
+    },
+    "retry": {
+      "more-logging": null,
+      "separate": "consequence",
+      "trust-partner": "case"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "layer",
+        "means": "One safeguard among several, such as a file check or a separate account."
+      },
+      {
+        "word": "constrain",
+        "means": "To limit or stop something."
+      },
+      {
+        "word": "availability",
+        "means": "Being able to use the system when you need it."
+      },
+      {
+        "word": "credible",
+        "means": "Realistic enough to plan for."
+      },
+      {
+        "word": "operating evidence",
+        "means": "Records that show a safeguard really works in daily use."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "validator",
+        "means": "The service that checks partner files before they are processed."
+      },
+      {
+        "word": "queued",
+        "means": "Waiting in line to be handled."
+      },
+      {
+        "word": "intake",
+        "means": "Taking in new files from partners."
+      },
+      {
+        "word": "isolated storage",
+        "means": "A separate place, kept apart from the normal storage."
+      },
+      {
+        "word": "scoped storage permission",
+        "means": "Permission to use only the part of storage the job needs."
+      }
+    ],
+    "retry": [
+      {
+        "word": "privileged role",
+        "means": "An account with powerful rights, such as changing live systems."
+      },
+      {
+        "word": "untrusted files",
+        "means": "Files from outside that nobody has checked yet."
+      },
+      {
+        "word": "administer deployment",
+        "means": "Put new versions into live use and change the settings."
+      },
+      {
+        "word": "combined failure path",
+        "means": "Two ways to go wrong joined into one, so the first leads straight to the second."
+      },
+      {
+        "word": "authenticated",
+        "means": "Sent by someone who has proved who they are."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "must first pass the",
+      "2": "may do only the needed",
+      "3": "separately controls the"
+    }
+  },
+  "notes": {
+    "changed-case": {
+      "Partner upload": "waiting files, not checked yet",
+      "Validation boundary": "the checker is down, so nothing passes",
+      "Processor identity": "may not skip the check",
+      "Storage operation": "must still refuse unchecked files",
+      "Administrator": "may approve a short emergency route",
+      "Deployment configuration": "keeps the safe stop and the logs on"
+    },
+    "variant-facts": {
+      "Processor identity": "wants to store unchecked files",
+      "Storage operation": "must still refuse unchecked files",
+      "Administrator": "may approve a short emergency route",
+      "Deployment configuration": "keeps the safe stop and the logs on"
+    },
+    "variant-result": {
+      "Processor identity": "may not skip the check",
+      "Storage operation": "must still refuse unchecked files",
+      "Administrator": "may approve a short emergency route",
+      "Deployment configuration": "keeps the safe stop and the logs on"
+    }
+  },
+  "takeaway": "Ask how the system could fail, then give each failure its own safeguard, its own owner and a safe way to stop."
+}

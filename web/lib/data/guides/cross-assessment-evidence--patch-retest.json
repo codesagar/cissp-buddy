@@ -1,0 +1,237 @@
+{
+  "id": "cross-assessment-evidence--patch-retest",
+  "idea": "Closing a security hole takes two jobs. One team installs a fix, and then somebody tests whether the hole is really closed. A ticket marked “done” tells you that work happened. A test tells you what is still possible, but only for the thing that was tested.",
+  "picture": {
+    "form": "chain",
+    "caption": "One forbidden action, followed from the first test to the check after the fix. Sampling limits what any test can say."
+  },
+  "terms": [
+    {
+      "concept": "misuse-case",
+      "name": "Misuse case",
+      "means": "A description of something a person should not be able to do. Example: an ordinary user downloads the list of all accounts.",
+      "link": "is tried out in"
+    },
+    {
+      "concept": "control-testing",
+      "name": "Control testing",
+      "means": "Checking whether a safeguard does its job, by trying the action it should stop and noting exactly how it was tried.",
+      "link": "finds failures for"
+    },
+    {
+      "concept": "patch-management",
+      "name": "Patch management",
+      "means": "Choosing, installing and tracking updates that repair known weaknesses in software.",
+      "link": "is followed by"
+    },
+    {
+      "concept": "remediation-verification",
+      "name": "Remediation verification",
+      "means": "Checking after a repair whether the original problem is gone, by looking at the result and not at the paperwork."
+    },
+    {
+      "concept": "sampling",
+      "name": "Sampling",
+      "means": "Testing some things instead of everything. What was picked, and how, decides how far the result can be stretched."
+    }
+  ],
+  "case": {
+    "situation": "Application A has an administrative export, an address meant only for administrators who need to export data. A test found that an ordinary signed-in user could use it, and this finding went on a ticket. The team installed the vendor’s patch and closed the ticket. The tester then sent the same request from the same kind of account, and the export still worked.",
+    "facts": [
+      {
+        "label": "What should happen",
+        "value": "An ordinary, low-privilege user is refused at the administrative export"
+      },
+      {
+        "label": "First test",
+        "value": "A low-privilege user reached the export on application A"
+      },
+      {
+        "label": "Work done",
+        "value": "Vendor patch installed and ticket closed"
+      },
+      {
+        "label": "Repeat test",
+        "value": "Same kind of account, same request, same address. The export still works"
+      },
+      {
+        "label": "Outside the test scope",
+        "value": "Application B. Neither test covered it"
+      }
+    ],
+    "task": "The patch is in and the ticket is closed, but the repeat test got through again. May the team say this problem is fixed?"
+  },
+  "steps": {
+    "baseline": {
+      "title": "Be exact about what was found",
+      "text": "The original scoped finding is narrow. On application A, a signed-in user with few rights can reach the administrative export. Scope means the list of what a test covers, and application B is outside it. Nobody tested application B, so nobody can call it safe or unsafe."
+    },
+    "deployment": {
+      "title": "Installing is not proving",
+      "text": "“Patch deployed and ticket closed” shows that people did the work. It does not show whether the user in the original finding is now refused. That is a different question, and a record of an installation cannot answer it."
+    },
+    "repeat": {
+      "title": "Run the same test again",
+      "text": "“Original path retested” means keeping every part that mattered: the same kind of account, the same request, the same application and the same hoped-for result, a refusal. Then the results before and after the patch can be compared. Application B stays outside the test, as it was the first time."
+    },
+    "reopen": {
+      "title": "The test outranks the ticket",
+      "text": "The abuse path is still reachable, because the ordinary user got the export again. The patch did not bring the result it was meant to bring, so the finding for application A is reopened. Application B is as unknown as it was at the start."
+    },
+    "transfer-pass": {
+      "title": "What changed",
+      "text": "This time the original path was retested and the ordinary user was refused. That is what the original finding asked for after the patch, so this one path can be closed. Meanwhile, the documentation shows a second export address."
+    },
+    "transfer-limit": {
+      "title": "Keep the second address separate",
+      "text": "The good result belongs to the original path, because that is what was retested. The second address is the alternate endpoint. An endpoint is an address where an application takes requests. This one sits outside the scope of the repeat test, so nobody has tried it. Decide how risky it is, then plan a test of its own. Until then the honest answer is “we do not know”."
+    },
+    "retry-scope-drift": {
+      "title": "A different person is asking",
+      "text": "The original low-privilege claim is about an ordinary user with few rights. The administrator-path test used an administrator, who is supposed to get in. So the export working is no surprise, and it says nothing about whether the ordinary user is now stopped."
+    },
+    "retry-comparable": {
+      "title": "Go back to the right account",
+      "text": "A comparable repeat keeps the conditions of the first test, and the administrator-path test did not. Send the request again from an approved low-privilege test account, the kind named in the original claim, and look for a refusal. Until somebody sees that refusal, the patch has not been checked against the problem it was installed for."
+    }
+  },
+  "ask": {
+    "transfer": "The first address now refuses the request, and a second address was never tested. What can you honestly say?",
+    "retry": "An administrator tried the export this time, and it worked. Is that enough to close the original finding?"
+  },
+  "hints": {
+    "prediction": "Put the ticket next to the repeat test. Which of them shows what an ordinary user can do today?",
+    "transfer": "Write one sentence with the account, the address and the result of the test. What does your sentence leave out?",
+    "retry": "Compare the two tests part by part: account, address, request and expected result. Is any part different?"
+  },
+  "why": {
+    "prediction": {
+      "p-ticket": "The ticket and the installation record show that people did their work. The repeat test shows what an ordinary user can still do, and that has not changed.",
+      "p-no": "Right. The same request from the same kind of account still works. Whatever the patch repaired, it did not close this path on application A.",
+      "p-version": "A version number says which software is installed. It cannot say whether an ordinary user is refused, and the repeat test shows that they are not."
+    },
+    "transfer": {
+      "t-all": "One refusal was seen at one address. Another address may be built differently, and a hole there would be missed if you stretched this result to cover it.",
+      "t-none": "Waiting until everything has been tested would keep proven repairs open for no reason. A test can support a small, exact claim, as long as nobody makes the claim bigger.",
+      "t-bounded": "Right. Close the part that the test supports. Then give the second address its own risk decision and its own test."
+    },
+    "retry": {
+      "r-rerun": "Right. An administrator is meant to get in, so success there proves nothing about the user who should be refused. Only that user’s request can answer the original question.",
+      "r-close": "The export was never broken. The complaint was that the wrong people could use it, and an administrator is supposed to get in. This result settles nothing about that complaint.",
+      "r-broaden": "Administrators are allowed to use the export, so there is nothing wrong to report about them. Adding them makes the finding longer and still leaves the original problem open."
+    }
+  },
+  "show": {
+    "prediction": {
+      "p-ticket": "deployment",
+      "p-no": "reopen",
+      "p-version": "reopen"
+    },
+    "transfer": {
+      "t-all": "transfer-limit",
+      "t-none": "transfer-pass",
+      "t-bounded": "transfer-limit"
+    },
+    "retry": {
+      "r-rerun": "retry-comparable",
+      "r-close": null,
+      "r-broaden": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "remediation",
+        "means": "Repairing a problem so that it no longer happens."
+      },
+      {
+        "word": "original path",
+        "means": "The steps of the first test: this kind of account sends this request to this address."
+      },
+      {
+        "word": "still succeeds",
+        "means": "The forbidden request still works. It does not mean that the safeguard passed the test."
+      },
+      {
+        "word": "control effectiveness",
+        "means": "Whether a safeguard really stops what it is meant to stop."
+      },
+      {
+        "word": "scoped failure",
+        "means": "The problem that was found, limited to exactly what was tested."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "alternate endpoint",
+        "means": "A second address in the same application that also takes requests."
+      },
+      {
+        "word": "remediated",
+        "means": "Repaired, so that the problem is gone."
+      },
+      {
+        "word": "repeated path",
+        "means": "The exact account, request and address that were tested both times."
+      }
+    ],
+    "retry": [
+      {
+        "word": "precondition",
+        "means": "What has to be true before a test starts, such as which account is used."
+      },
+      {
+        "word": "expected denial",
+        "means": "The refusal that should appear if the safeguard works."
+      },
+      {
+        "word": "expand the finding",
+        "means": "Make the written problem cover more people or systems."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "led to",
+      "2": "must be checked by",
+      "3": "shows",
+      "4": "says nothing about"
+    },
+    "transfer-case": {
+      "1": "led to",
+      "2": "must be checked by",
+      "3": "says nothing about"
+    },
+    "retry-case": {
+      "1": "is not tested by",
+      "2": "must replace"
+    }
+  },
+  "notes": {
+    "baseline": {
+      "finding": "an ordinary user got in",
+      "outside": "never tested"
+    },
+    "deployment": {
+      "patch": "installed, and called done"
+    },
+    "reopen": {
+      "reachable": "the repair did not close it",
+      "outside": "still unknown"
+    },
+    "transfer-pass": {
+      "retest": "the user was refused, as hoped"
+    },
+    "transfer-limit": {
+      "outside": "second address, never tested"
+    },
+    "retry-scope-drift": {
+      "finding": "question still open",
+      "retest": "a different kind of account was used"
+    },
+    "retry-comparable": {
+      "retest": "must be repeated as an ordinary user"
+    }
+  },
+  "takeaway": "A closed ticket says work was done. Only a test shows whether the hole is closed, and only for what the test tried."
+}

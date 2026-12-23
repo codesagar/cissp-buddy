@@ -1,0 +1,246 @@
+{
+  "id": "d4-o01-network-protocol-routing-design",
+  "idea": "It is easy to trust a network too much. A service offered at many sites, an encrypted connection and spare switches all sound safe. Yet traffic can still be sent the wrong way, read after it has been decrypted, or stopped by one broken part that everything relied on.",
+  "picture": {
+    "form": "parts",
+    "caption": "Two ideas about protecting traffic, two about changing the network, and one about watching it."
+  },
+  "terms": [
+    {
+      "concept": "secure-protocols",
+      "name": "Secure protocol",
+      "means": "An agreed way to protect traffic between two ends. TLS covers an application session, SSH covers administration and IPsec covers network traffic."
+    },
+    {
+      "concept": "channel-termination-boundary",
+      "name": "Channel termination boundary",
+      "means": "The place where encrypted traffic is decrypted. The next stretch of network starts here, with its own protection or with none."
+    },
+    {
+      "concept": "management-plane",
+      "name": "Management plane",
+      "means": "The tools and logins used to configure the network. Whoever controls it can change the rules that all traffic follows."
+    },
+    {
+      "concept": "change-management",
+      "name": "Change management",
+      "means": "Approving, testing and recording each network change, and being able to undo it if something breaks."
+    },
+    {
+      "concept": "traffic-monitoring",
+      "name": "Traffic monitoring",
+      "means": "Watching traffic for faults, overload and odd behavior. A sensor cannot read content that is still encrypted when it passes."
+    }
+  ],
+  "case": {
+    "situation": "A campus now runs phones, data and building systems over one shared network. One of its services is offered at several sites under a single address, and users connect to one of those sites with TLS. The network has spare switches. The team wants to call the design secure and resilient.",
+    "facts": [
+      {
+        "label": "Anycast",
+        "value": "Several sites share one address, and routing picks one. Multicast is different: it reaches everyone who joined a group"
+      },
+      {
+        "label": "Switches",
+        "value": "Several of them, but one controller tells them all which routes to use"
+      },
+      {
+        "label": "Encryption",
+        "value": "TLS runs from the user to the nearby site, called the edge"
+      },
+      {
+        "label": "Behind the edge",
+        "value": "A separate connection goes on to the main server, called the origin"
+      },
+      {
+        "label": "Route changes",
+        "value": "Made by administrators through the management tools"
+      }
+    ],
+    "task": "Who receives the traffic, who can change its route, where does the encryption end, and what single failure could take every path down?"
+  },
+  "steps": {
+    "case": {
+      "title": "Who gets it, and which way it goes",
+      "text": "Receiver and delivery scope says who should get a message: one device (unicast), every member of a group (multicast) or one of several sites (anycast). The routing control plane decides which path it takes. On a network shared by phones, data and building systems, getting either one wrong affects everybody."
+    },
+    "decision": {
+      "title": "Follow a route change",
+      "text": "Management authority comes first: a named administrator approves the change. The routing control plane turns it into routes. Data-plane forwarding then sends traffic the way it was told, without asking why. So whoever can change the routes can redirect traffic across the campus."
+    },
+    "consequence": {
+      "title": "Two promises that stop short",
+      "text": "Data-plane forwarding carries protected traffic only as far as the channel termination boundary, where it is decrypted. Spare paths have a limit too. If one controller, password or power supply feeds them all, that common-mode dependency can bring them down together."
+    },
+    "changed-case": {
+      "title": "Working parts, open gaps",
+      "text": "Users reach a nearby site, and TLS protects them up to the edge. But one controller still sets every route, and the hop from the edge to the origin is open. Those are two gaps, and the parts that work do not close either of them."
+    },
+    "variant-facts": {
+      "title": "What the review found",
+      "text": "Anycast works, and users reach a nearby edge. Their TLS connection ends there, so the edge is the channel termination boundary. One controller runs the routing control plane and sets every route. The next connection, from the edge to the origin server, has no protection."
+    },
+    "variant-result": {
+      "title": "Judge each part on its own",
+      "text": "Anycast decides which site answers and says nothing about encryption. TLS covers the trip to the edge only, so the hop to the origin needs its own protection. However many switches forward the traffic, the single controller is still a dependency they all share."
+    }
+  },
+  "ask": {
+    "transfer": "What can you honestly claim about this design, and what does that claim leave out?",
+    "retry": "Cut-through switches pass data on before all of it has arrived, to save time. What should the owner do about the skipped inspection?"
+  },
+  "hints": {
+    "prediction": "Take the options one at a time and compare each with the facts. Does the fact say as much as the option claims?",
+    "transfer": "Write down what anycast does, what TLS does and what the controller does. Does any one of them do another’s job?",
+    "retry": "Write down both needs: the speed target and the check that policy requires. Which options simply give one of them up or ignore it?"
+  },
+  "why": {
+    "prediction": {
+      "correct": "Right. Each answer covers one thing: who gets the traffic, who may change its route, where the encryption ends and what all the paths share. Together they show whether “secure and resilient” is true.",
+      "anycast-multicast": "These two are easy to mix up. With anycast, routing picks one site out of several that share the address. With multicast, everyone who joined the group gets a copy.",
+      "controller-common-mode": "The switches look independent, but one controller gives them all their routes. If it fails or is taken over, every switch is affected at once.",
+      "tls-origin": "TLS protects traffic between its own two ends, here the user and the edge. The connection from the edge to the origin is a different one and needs protection of its own."
+    },
+    "transfer": {
+      "single-signal": "This rolls three facts into one promise. Anycast helps users reach a site, TLS covers only the first hop, and one controller can still break every route. The open hop and the shared weak point disappear from view.",
+      "unchanged-rule": "Both halves are wrong. Routing picks one anycast site for each request, and multicast is the one that reaches many receivers. TLS that ends at the edge does nothing for the hop to the origin.",
+      "recompute": "Right. Reaching a nearby site, relying on one controller and ending TLS at the edge are different facts. None of them protects the hop to the origin, so that gets its own decision."
+    },
+    "retry": {
+      "evidence-based": "Right. The speed target and the inspection rule are both real needs. Moving the inspection point or choosing another design may meet both, so nobody has to break the policy quietly.",
+      "misconception": "An OSI label tells you which kind of job a protocol does. It does not tell you that this path skips a required check, or who may decide what to do about it.",
+      "shortcut": "Switching off inspection meets the speed target by dropping a check that policy requires. Harmful traffic could pass unseen, and nobody has agreed to accept that."
+    }
+  },
+  "show": {
+    "prediction": {
+      "correct": "consequence",
+      "anycast-multicast": "case",
+      "controller-common-mode": "consequence",
+      "tls-origin": "consequence"
+    },
+    "transfer": {
+      "single-signal": "changed-case",
+      "unchanged-rule": "changed-case",
+      "recompute": "variant-result"
+    },
+    "retry": {
+      "evidence-based": null,
+      "misconception": null,
+      "shortcut": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "receiver scope",
+        "means": "Who is meant to get the traffic: one device, a group or one of several sites."
+      },
+      {
+        "word": "plane authority",
+        "means": "Who may manage the network and who may choose its routes."
+      },
+      {
+        "word": "resilient",
+        "means": "Able to keep working when one part fails."
+      },
+      {
+        "word": "forwarding devices",
+        "means": "Switches that pass the traffic along."
+      },
+      {
+        "word": "hop",
+        "means": "One stretch of the journey between two points."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "terminates",
+        "means": "Ends. After this point the traffic is no longer encrypted."
+      },
+      {
+        "word": "redundancy",
+        "means": "Having spare parts, so that one failure does not stop everything."
+      },
+      {
+        "word": "end-to-end",
+        "means": "All the way, from the user to the main server."
+      },
+      {
+        "word": "common-mode risk",
+        "means": "The danger that one failure hits everything that shares the same part."
+      },
+      {
+        "word": "Separate",
+        "means": "Here it is an instruction: look at each of these things on its own."
+      }
+    ],
+    "retry": [
+      {
+        "word": "low-latency",
+        "means": "Very fast, with almost no delay."
+      },
+      {
+        "word": "inspection point",
+        "means": "A place where traffic is checked for anything harmful."
+      },
+      {
+        "word": "reconcile",
+        "means": "Find a way to deal with two needs that pull against each other."
+      },
+      {
+        "word": "OSI label",
+        "means": "The name of the layer, or type of job, that a protocol belongs to."
+      },
+      {
+        "word": "control",
+        "means": "A safeguard. Here it is the inspection that policy requires."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "approves changes to the",
+      "2": "sets the routes for",
+      "3": "names the receivers for",
+      "4": "carries protected traffic as far as the",
+      "5": "can affect every path through the"
+    }
+  },
+  "notes": {
+    "case": {
+      "scope": "one device, a group or one of several sites",
+      "control": "chooses the path"
+    },
+    "decision": {
+      "authority": "an administrator approves the change",
+      "control": "turns it into routes",
+      "data": "follows the routes without asking"
+    },
+    "consequence": {
+      "data": "moves the traffic along",
+      "termination": "decrypted here, so protection ends",
+      "dependency": "one thing that all paths need",
+      "control": "one controller sets every route"
+    },
+    "changed-case": {
+      "scope": "anycast picks one nearby site",
+      "control": "one controller sets every route",
+      "data": "the hop to the origin is open",
+      "termination": "TLS ends at the edge",
+      "dependency": "all routes need one controller"
+    },
+    "variant-facts": {
+      "control": "one controller sets every route",
+      "data": "the hop to the origin is open",
+      "termination": "TLS ends at the edge",
+      "dependency": "all routes need one controller"
+    },
+    "variant-result": {
+      "control": "one controller sets every route",
+      "data": "next hop needs protection of its own",
+      "termination": "TLS covers the trip only up to here",
+      "dependency": "more switches do not remove it"
+    }
+  },
+  "takeaway": "Before you call a network secure or resilient, ask who receives the traffic, who can reroute it, where the encryption ends and what every path depends on."
+}

@@ -1,0 +1,238 @@
+{
+  "id": "cross-identity-trust--request-enforcement",
+  "idea": "Being signed in and connected to the company network does not mean you may do everything the network can reach. A sensitive action is judged on its own. One part of the system works out yes or no, and a different part has to act on the answer. Confusing the two leaves a gap that nobody guards.",
+  "picture": {
+    "form": "chain",
+    "caption": "The path of one request, and the record it leaves. Authorization is the question being answered along the way."
+  },
+  "terms": [
+    {
+      "concept": "network-segmentation",
+      "name": "Network segmentation",
+      "means": "Dividing a network into zones, so that traffic can enter a sensitive zone only at a guarded crossing.",
+      "link": "sends requests through the"
+    },
+    {
+      "concept": "policy-enforcement-point",
+      "name": "Policy enforcement point (PEP)",
+      "means": "The guard at the crossing. It holds the request, asks for a ruling, and then opens or closes the way.",
+      "link": "asks the"
+    },
+    {
+      "concept": "policy-decision-point",
+      "name": "Policy decision point (PDP)",
+      "means": "The judge. It compares the request with the policy and replies permit or deny. Example: “this person may read reports, so permit”.",
+      "link": "records its answer with"
+    },
+    {
+      "concept": "event-context",
+      "name": "Event context",
+      "means": "The details that make a log entry useful: who asked, for which action, on what, when, and what happened."
+    },
+    {
+      "concept": "authorization",
+      "name": "Authorization",
+      "means": "Deciding whether a known person may take this action on this thing. Checking who they are is authentication, which is a different question."
+    }
+  ],
+  "case": {
+    "situation": "A payroll analyst is signed in on the company network. Policy lets the analyst read payroll reports but not change the live, or production, payroll database. Now the analyst’s session asks to write to that database. A gateway sits between the analyst’s part of the network and the database, and it consults a separate policy service about the request.",
+    "facts": [
+      {
+        "label": "Analyst",
+        "value": "Known and signed in, with a valid session"
+      },
+      {
+        "label": "Policy",
+        "value": "May read reports. May not write to the live payroll database"
+      },
+      {
+        "label": "Policy service",
+        "value": "The decision point. Compares the request with the policy and replies permit or deny"
+      },
+      {
+        "label": "Gateway",
+        "value": "The enforcement point. Receives the request, then asks the policy service about it"
+      }
+    ],
+    "task": "This write is not allowed. Which part of the setup has to actually stop it?"
+  },
+  "steps": {
+    "request": {
+      "title": "A known person, a new question",
+      "text": "The authenticated analyst really is who they say they are. That was settled at sign-in. Now a write request reaches the segment gateway, and it raises something the sign-in never answered: may this person change this database?"
+    },
+    "evaluate": {
+      "title": "Ask for a ruling",
+      "text": "The segment gateway sends the details to the policy decision point: who is asking, the production payroll database, the write action and the circumstances. The decision point compares them with the policy. Analysts may read reports and may not write here, so the reply is deny."
+    },
+    "enforce": {
+      "title": "Turn the answer into action",
+      "text": "“Deny” is only a message. The policy decision point has no way to hold back traffic. The segment gateway does, because the request has to pass through it. It refuses to send the write on, so the production payroll database stays exactly as it was."
+    },
+    "audit": {
+      "title": "Keep two records, not one",
+      "text": "The protected log service hears from both sides. The policy decision point reports what it answered, and the segment gateway reports what it did. Matching times and request details let you compare them. The first record alone would not show that the write was stopped."
+    },
+    "transfer-diverge": {
+      "title": "What changed",
+      "text": "The policy decision point (PDP) answered deny. But the gateway was misconfigured, or set up wrongly, and passed the write on. The database committed the prohibited write, which means it saved the change. The protected logs now hold a decision and an outcome that do not agree with each other."
+    },
+    "transfer-investigate": {
+      "title": "Let the records name the fault",
+      "text": "The protected logs show a correct deny, followed by a prohibited write that the database saved. So the policy is fine and the fault lies with the misconfigured gateway, which received the answer and did not carry it out. That is the part to repair."
+    },
+    "retry-action-drift": {
+      "title": "A yes for something else",
+      "text": "The policy decision point (PDP) permitted a report to be read. Then a defect in the gateway mutated the request, which means changed it, from a read into a write to the production database. The yes was for reading, and nobody approved a write. The protected logs show the two actions side by side."
+    },
+    "retry-action-response": {
+      "title": "Compare, stop, repair",
+      "text": "Match up the records in the protected logs, which is called correlation. They show that a read went in and a write came out. Stop the production database write. Then find out why the gateway changed the action, and repair it."
+    }
+  },
+  "ask": {
+    "transfer": "The answer was deny, yet the database saved the change. Which part did not do its job?",
+    "retry": "Reading was allowed, but the gateway sent a write instead. What do the records show, and what should be done?"
+  },
+  "hints": {
+    "prediction": "Picture the write traveling to the database. Which part does it have to pass through, and which part only gives an opinion?",
+    "transfer": "Follow the request in order: who asked, what the answer was, and what was done with that answer.",
+    "retry": "Look at exactly what was permitted, then at exactly what was sent. Do they match?"
+  },
+  "why": {
+    "prediction": {
+      "p-pep": "Right. Every request passes through the gateway, so it can refuse to send the write on. The policy service supplies the answer that the gateway acts on.",
+      "p-pdp": "The policy service answers a question and nothing more. If the gateway ignored a deny, the write would still arrive, because the traffic never passes through the policy service.",
+      "p-login": "The sign-in is correct: this is a real payroll analyst who needs to read reports. The trouble is one action, and it was asked for after the sign-in was over."
+    },
+    "transfer": {
+      "t-authn": "The analyst is still a known person with a valid session. Nothing went wrong with who was asking. The write went through even though it had been refused.",
+      "t-enforcement": "Right. The answer was deny and it reached the gateway. The gateway passed the write on anyway, so the part that acts on answers is the part that failed.",
+      "t-decision": "Deny is exactly what the policy requires for this request. The policy service did its job, and the trouble came afterwards."
+    },
+    "retry": {
+      "r-pdp-only": "The permit was for reading a report. A yes to one action is not a yes to another, just as a library card does not let you rewrite the books.",
+      "r-login": "The sign-in shows who the analyst is. What this person may do is a separate decision, and here the policy service permitted only the reading of a report.",
+      "r-actionbind": "Right. The two records together show that a read turned into a write. The write has to be stopped, and the gateway that changed it has to be repaired."
+    }
+  },
+  "show": {
+    "prediction": {
+      "p-pep": "enforce",
+      "p-pdp": "enforce",
+      "p-login": "request"
+    },
+    "transfer": {
+      "t-authn": "transfer-diverge",
+      "t-enforcement": "transfer-investigate",
+      "t-decision": "transfer-diverge"
+    },
+    "retry": {
+      "r-pdp-only": "retry-action-drift",
+      "r-login": "retry-action-drift",
+      "r-actionbind": "retry-action-response"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "write",
+        "means": "A request to add or change data in the database."
+      },
+      {
+        "word": "enforces",
+        "means": "Carries the answer out, so that it really takes effect."
+      },
+      {
+        "word": "database execution",
+        "means": "The moment when the database carries out the change."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "commits",
+        "means": "Saves the change for good."
+      },
+      {
+        "word": "control",
+        "means": "A safeguard, such as a check or a block."
+      },
+      {
+        "word": "identity proofing",
+        "means": "Checking that a person really is who they claim to be."
+      },
+      {
+        "word": "policy evaluation",
+        "means": "Comparing the request with the policy to reach permit or deny."
+      }
+    ],
+    "retry": [
+      {
+        "word": "production write",
+        "means": "A change to the live database that the company really uses."
+      },
+      {
+        "word": "login record",
+        "means": "A log entry that shows who signed in and when."
+      },
+      {
+        "word": "correlate",
+        "means": "Match up records from different places that belong to the same request."
+      },
+      {
+        "word": "permit record",
+        "means": "A log entry saying that the decision point (PDP) answered yes."
+      },
+      {
+        "word": "PEP drift",
+        "means": "When an enforcement point (PEP) stops following the decisions exactly."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sends a write request to",
+      "2": "asks for a ruling from",
+      "3": "answers deny to",
+      "4": "keeps the write away from",
+      "5": "reports its answer to",
+      "6": "reports what it did to"
+    },
+    "transfer-case": {
+      "1": "is sent to the",
+      "2": "passes the write on, so",
+      "3": "is recorded in",
+      "4": "reports what it did to"
+    },
+    "retry-case": {
+      "1": "and sends the permit to",
+      "2": "and so causes a",
+      "3": "and records the permit in",
+      "4": "and reports the write to"
+    }
+  },
+  "notes": {
+    "enforce": {
+      "network-boundary": "write stopped here"
+    },
+    "audit": {
+      "evidence": "both records matched up"
+    },
+    "transfer-diverge": {
+      "database": "write saved",
+      "network-boundary": "passed the write on"
+    },
+    "transfer-investigate": {
+      "evidence": "deny recorded, yet the write happened"
+    },
+    "retry-action-drift": {
+      "database": "nobody approved this write",
+      "network-boundary": "passes on a write instead"
+    },
+    "retry-action-response": {
+      "evidence": "read permitted, write sent"
+    }
+  },
+  "takeaway": "One part decides and another part enforces. Keep a record of both, because the answer and what was done with it are separate facts."
+}
