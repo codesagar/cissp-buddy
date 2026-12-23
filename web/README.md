@@ -31,6 +31,8 @@ npm run build
 npm run qa:final
 ```
 
+`npm run e2e:browsers` repeats the learner journeys in Firefox and in WebKit, the engine of Safari, at iPhone size. GitHub runs it for every pull request. To run it yourself, first install both with `npx playwright install firefox webkit`, and leave ports 8080 and 9099 free.
+
 `qa:final` is the current static-release verification workflow. It writes new receipts under ignored `web/outputs/` and protects historical audit reports. It does not need D1, Wrangler, a local database, reference PDFs, or a manually prepared `/tmp` environment. Earlier delivery reports describe the application and evidence as they existed then.
 
 To inspect production files, serve `dist/` with an ordinary static server. Do not use an API or SPA fallback that could conceal missing JSON or the pilot entry. Use the retained server:

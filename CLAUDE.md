@@ -8,7 +8,7 @@ The app is in `web/`. Read `PRODUCT.md` for what it is, `web/docs/visual-system.
 cd web && npm run check:pr
 ```
 
-This runs types, lint, unit tests, account tests, content checks, both production builds and the end-to-end suite, which signs in and studies real lessons in a browser. The same checks run on GitHub, and a failing one blocks publishing. Never skip, loosen or delete a check to get a change through. If a check is wrong, fix it and say so in the pull request.
+This runs types, lint, unit tests, account tests, content checks, both production builds and the end-to-end suite, which signs in and studies real lessons in a browser. The same checks run on GitHub, which also repeats the learner journeys in Firefox and in WebKit, the engine of Safari, at iPhone size. A failing one blocks publishing. Never skip, loosen or delete a check to get a change through. If a check is wrong, fix it and say so in the pull request.
 
 Passing checks is not the same as making sense. For any change a learner can see, also:
 

@@ -2,9 +2,10 @@
  * Drive the built site as a learner would: production build, real sign-in and real saving, all
  * against local emulators.
  *
- *   run-e2e.mjs [journeys] [lessons] [smoke] [--site=DIR] [Playwright options]
+ *   run-e2e.mjs [journeys] [browsers] [lessons] [smoke] [--site=DIR] [Playwright options]
  *
- * With no suite named, all of them run. --site tests an existing build made with
+ * With no suite named, all but `browsers` run. That one repeats the journeys in Firefox and in
+ * WebKit, the engine of Safari, and needs both: npx playwright install firefox webkit. --site tests an existing build made with
  * --base=/cissp-buddy/. With E2E_BASE_URL set, only the smoke suite runs, against that address.
  */
 import { spawn } from 'node:child_process';
@@ -22,6 +23,7 @@ const output = path.join(webRoot, 'outputs/e2e');
 const base = '/cissp-buddy/';
 const projects = {
   journeys: ['desktop', 'phone'],
+  browsers: ['firefox', 'iphone'],
   lessons: ['lessons'],
   smoke: ['smoke'],
 };
@@ -37,7 +39,7 @@ const existing = given.find((argument) => argument.startsWith('--site='))?.slice
 const site = path.resolve(webRoot, existing || 'outputs/e2e/site');
 const requested = given.filter((argument) => projects[argument]);
 const extra = given.filter((argument) => !projects[argument] && !argument.startsWith('--site='));
-const suites = requested.length ? requested : live ? ['smoke'] : Object.keys(projects);
+const suites = requested.length ? requested : live ? ['smoke'] : ['journeys', 'lessons', 'smoke'];
 if (live && suites.some((suite) => suite !== 'smoke')) {
   console.error('E2E_BASE_URL is for the smoke suite only; the other suites need the emulators.');
   process.exit(2);
@@ -133,7 +135,10 @@ if (suites.every((suite) => suite === 'smoke')) {
 } else {
   const java21 = '/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home';
   if (!env.JAVA_HOME && fs.existsSync(java21)) env.JAVA_HOME = java21;
-  const configuration = writeEmulatorConfiguration(await freePorts(5));
+  const ports = await freePorts(5);
+  // Only Chromium can send the app's fixed emulator addresses to other ports.
+  if (suites.includes('browsers')) ports.splice(0, 2, 9099, 8080);
+  const configuration = writeEmulatorConfiguration(ports);
   status = await run(
     process.execPath,
     [
