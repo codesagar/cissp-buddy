@@ -9,6 +9,7 @@ import {
   PROJECT_ID,
 } from './env.ts';
 import { gapiStub } from './gapi-stub.ts';
+import { withoutLostConnection } from './lost-connection.ts';
 
 export { expect };
 export type Learner = { uid: string; email: string; name: string };
@@ -145,7 +146,11 @@ export const test = base.extend<{
   problems: async ({}, provide) => {
     const problems: Problems = [];
     await provide(problems);
-    expect(problems, 'Nothing failed quietly in the browser').toEqual([]);
+    const left = withoutLostConnection(problems);
+    // Stays visible in the report, so a database that keeps doing this is noticed.
+    if (left.length < problems.length)
+      test.info().annotations.push({ type: 'the test database lost a connection' });
+    expect(left, 'Nothing failed quietly in the browser').toEqual([]);
   },
   // oxlint-disable-next-line no-empty-pattern -- As above.
   learner: async ({}, provide) => provide(await createLearner()),

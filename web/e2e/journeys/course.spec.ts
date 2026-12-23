@@ -1,4 +1,4 @@
-import { createLearner, expect, guard, signIn, test } from '../support/fixtures.ts';
+import { createLearner, expect, guard, savedRecords, signIn, test } from '../support/fixtures.ts';
 import { expectSaved, goTo, Lesson, manifest, openMenu, press } from '../support/course.ts';
 
 test('search finds a lesson by one of its concepts', async ({ course: page }) => {
@@ -93,4 +93,26 @@ test('another Google account cannot open the owner’s course', async ({ page })
   await signIn(page, await createLearner('e2e-stranger-'));
   await expect(page.getByText('This Google account is not enabled')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeHidden();
+});
+
+test('a dropped database connection repairs itself while the course opens', async ({
+  page,
+  learner,
+}) => {
+  // The database is asked for a connection it does not know, and refuses it itself.
+  let connections = 0;
+  await page.route(/\/Listen\/channel\?.*RID=rpc/, (route) =>
+    route.continue(
+      connections++ ? {} : { url: route.request().url().replace(/([?&]SID=)[^&]+/, '$1lost') },
+    ),
+  );
+  await page.goto('./');
+  await signIn(page, learner);
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  const lesson = new Lesson(page, 'd1-o06-policy-framework');
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await expectSaved(page);
+  expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(1);
+  expect(connections).toBeGreaterThan(1);
 });
