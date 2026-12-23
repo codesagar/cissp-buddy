@@ -412,61 +412,60 @@
     }
   ],
   "prediction": {
-    "id": "d7-o12-disaster-recovery-exercise-design-prediction",
-    "prompt": "Given a recovery claim, which test form can produce the needed evidence without exceeding the authorized disruption?",
+    "id": "d7-o12-disaster-recovery-exercise-design-prediction-v2",
+    "prompt": "A team restores a copy of the payment service at the recovery site while production keeps running. Both sites use the same identity provider, which stays up. The copy is running within four hours. What can the team honestly say this test has shown?",
     "options": [
       {
-        "id": "relation",
-        "label": "State that the test proves restoration procedure and some capacity",
+        "id": "steps-work",
+        "label": "The restore steps work within four hours as long as sign-in is available",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. It can expose decision, role, communication, and assumption gaps, but it does not prove technical restoration or capacity.",
-        "repairStateId": "failure-exposed"
+        "feedback": "Right. The copy was restored in time, so the steps work. The shared sign-in service stayed up all along, so the team has to add that losing it was not tried.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "misconception",
-        "label": "A tabletop proves the DR plan will restore systems.",
+        "id": "production-moves",
+        "label": "Production can move over within four hours if the main site is lost",
         "correct": false,
-        "feedback": "Incorrect: It can expose decision, role, communication, and assumption gaps, but it does not prove technical restoration or capacity.",
-        "repairStateId": "case-observed"
-      },
-      {
-        "id": "overclaim",
-        "label": "Meeting four hours in a parallel restore proves the production RTO even though recovery shares the identity provider.",
-        "correct": false,
-        "feedback": "Incorrect: the exercise did not test the shared identity failure or full production conditions. State the tested scope, dependency gap, timing evidence, residual uncertainty, and next exercise needed.",
+        "feedback": "Production kept running the whole time, so nobody saw a real move. Live customers, live data and a lost site could bring problems that this copy did not meet.",
         "repairStateId": "constraint-applied"
+      },
+      {
+        "id": "sign-in-lost",
+        "label": "The recovery site can carry on within four hours if sign-in fails",
+        "correct": false,
+        "feedback": "Both sites use the same sign-in service, and it stayed up during the test. If it fails in a real disaster, nobody can sign in at either site.",
+        "repairStateId": "failure-exposed"
       }
     ],
     "conceptIds": [
       "parallel-test",
-      "tabletop",
       "test-scope"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "List the parts that really ran in the test. Then look for the part that both sites share and that was never allowed to fail."
   },
   "transfer": {
-    "id": "d7-o12-disaster-recovery-exercise-design-transfer",
-    "prompt": "A service owner requests a full-interruption test during the busiest business day because the team is available.",
+    "id": "d7-o12-disaster-recovery-exercise-design-transfer-v2",
+    "prompt": "A service owner asks for a full-interruption test, in which normal work is really stopped, on the busiest business day. The reason given is that the whole team is free that day. How should the company answer this request?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: A service owner requests a full-interruption test during the busiest business day because the team is available. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: State that the test proves restoration procedure and some capacity, not independence from identity failure. Repair target: Decision recomputed — Reject the timing, select a safer staged or parallel exercise, define an approved full-interruption objective and window, and require business and safety authority. Exercise convenience does not justify uncontrolled business, safety, or customer impact.",
+        "id": "smaller-first",
+        "label": "Start with a smaller exercise and plan the full test for a date the business approves",
+        "correct": true,
+        "feedback": "Right. The date is the problem: a mistake that day would hit the most customers. A smaller exercise still teaches the team something, and the full test can follow on a better day.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "evidence-action",
-        "label": "Reject the timing, select a safer staged or parallel exercise",
-        "correct": true,
-        "feedback": "Correct. Reject the timing, select a safer staged or parallel exercise, define an approved full-interruption objective and window, and require business and safety authority. Exercise convenience does not justify uncontrolled business, safety, or customer impact.",
-        "repairStateId": "changed-evidence"
+        "id": "extra-staff",
+        "label": "Agree to the date, with extra staff and a tested way to switch back",
+        "correct": false,
+        "feedback": "Good preparation makes a mistake less likely, but customers would feel even a short stop on the busiest day. A free team does not make that a day the business can risk.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "parallel-instead",
+        "label": "Keep to parallel tests and report them as proof that a full switch works",
         "correct": false,
-        "feedback": "Changed fact: A service owner requests a full-interruption test during the busiest business day because the team is available. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: State that the test proves restoration procedure and some capacity, not independence from identity failure. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
+        "feedback": "Parallel tests are safer, but production keeps running in them. They cannot show that a full switch works, so the report would claim something nobody has seen.",
         "repairStateId": "changed-evidence"
       }
     ],
@@ -475,31 +474,31 @@
       "test-scope",
       "parallel-test"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Think about who depends on production that day, and what would happen to them if the switch back went wrong."
   },
   "retry": {
-    "id": "d7-o12-disaster-recovery-exercise-design-retry-v2",
-    "prompt": "A tabletop resolves a network-loss inject by calling an engineer whose number is not in the plan. What should the exercise record?",
+    "id": "d7-o12-disaster-recovery-exercise-design-retry-v3",
+    "prompt": "In a tabletop, the leader announces a pretend network failure. One participant solves it by calling an engineer whose number they happen to know. The number is not in the plan. What should the team record?",
     "options": [
       {
-        "id": "mark-pass",
-        "label": "Mark the inject passed because someone eventually reached the right engineer",
-        "correct": false,
-        "feedback": "The outcome depended on information absent from the plan and would not be repeatable by another team.",
-        "repairStateId": "failure-exposed"
-      },
-      {
-        "id": "ignore-contact",
-        "label": "Ignore contact details because tabletops assess discussion rather than operational readiness",
-        "correct": false,
-        "feedback": "A tabletop can and should expose decision, role, and communication gaps within its stated objective.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "record-gap",
-        "label": "Mark the documented communication path as failed, capture the workaround separately, assign an update, and retest it",
+        "id": "plan-gap",
+        "label": "The plan lacks a number it needs, and one person’s own contact filled the gap",
         "correct": true,
-        "feedback": "Correct. Exercise success depends on the planned capability, not hidden personal knowledge.",
+        "feedback": "Right. The plan did not contain what people needed, even though somebody found a way around it. Recording both leads to a corrected plan and a second try.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "step-passed",
+        "label": "The network step passed, and the team reached the engineer in good time",
+        "correct": false,
+        "feedback": "The call worked because one person happened to know the number. On a day when that person is away, the plan would be no help to anyone else.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "technical-test",
+        "label": "The contact list needs a technical test, and a tabletop cannot say anything about it",
+        "correct": false,
+        "feedback": "Whether people can find each other is one of the things a tabletop shows well. Leaving it for a technical test would throw away what this exercise has just found.",
         "repairStateId": "evidence-accepted"
       }
     ],
@@ -508,7 +507,7 @@
       "test-objective",
       "exercise-communication"
     ],
-    "hint": "Separate the participant’s personal workaround from evidence that the plan works."
+    "hint": "Would the plan have worked if that one person had been on vacation?"
   },
   "takeaway": "State that the test proves restoration procedure and some capacity, not independence from identity failure.",
   "assumptions": [

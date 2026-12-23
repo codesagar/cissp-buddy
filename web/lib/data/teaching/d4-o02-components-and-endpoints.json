@@ -213,28 +213,28 @@
     }
   ],
   "prediction": {
-    "id": "d4-o02-components-and-endpoints-prediction-v2",
-    "prompt": "What does a successful admission decision prove at that moment, and what protection must continue afterward?",
+    "id": "d4-o02-components-and-endpoints-prediction-v3",
+    "prompt": "A contractor’s laptop passed the admission check in the morning and stays connected to the engineering segment all day. What would notice if the laptop became infected in the afternoon?",
     "options": [
       {
-        "id": "login-is-continuous",
-        "label": "Keep access for the full session because login and posture passed at admission.",
-        "correct": false,
-        "feedback": "A successful admission is a time-bounded gate. Later posture or session evidence can invalidate the access state and must trigger reevaluation.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "correct",
-        "label": "Use admission as one gate, then keep endpoint and session controls operating.",
+        "id": "software-on-laptop",
+        "label": "The protection and monitoring software that runs on the laptop",
         "correct": true,
-        "feedback": "Correct. Identity and posture support the admission decision at that moment; continuing monitoring and enforcement protect the rest of the session.",
-        "repairStateId": "decision"
+        "feedback": "Right. This software stays with the laptop and keeps watching it after the check is over. That is why it has to keep running until the contractor is finished.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "segment-replaces-monitoring",
-        "label": "Keep access because assignment to the engineering segment replaces endpoint and session monitoring.",
+        "id": "admission-check",
+        "label": "The admission check that the laptop passed when it joined",
         "correct": false,
-        "feedback": "Segmentation limits reachable resources but does not prove the admitted endpoint stays healthy or that its session remains within policy.",
+        "feedback": "The check looked at the laptop in the morning, and the laptop was healthy then. An infection in the afternoon comes hours after that look.",
+        "repairStateId": "case"
+      },
+      {
+        "id": "segment-rules",
+        "label": "The engineering segment that limits what it can reach",
+        "correct": false,
+        "feedback": "The segment keeps an infected laptop away from the rest of the network, which helps. It does not look at the laptop, so it cannot tell that something has changed there.",
         "repairStateId": "consequence"
       }
     ],
@@ -242,71 +242,71 @@
       "network-access-control",
       "endpoint-security"
     ],
-    "hint": "Admission and continuing host control are separate decisions joined by segment assignment."
+    "hint": "Think about the laptop hours after it joined. Which of these is still looking at the laptop itself?"
   },
   "transfer": {
-    "id": "d4-o02-components-and-endpoints-transfer-v1",
-    "prompt": "The contractor laptop passes admission posture once, then disables host monitoring while its temporary session remains connected to the engineering segment.",
+    "id": "d4-o02-components-and-endpoints-transfer-v2",
+    "prompt": "The contractor’s laptop passed the admission check, which also looked at its monitoring software. Later that software was switched off. The laptop is still connected to the engineering segment. What should the network team do first?",
     "options": [
       {
-        "id": "single-signal",
-        "label": "Keep the session because the device passed the admission check before host monitoring was disabled.",
-        "correct": false,
-        "feedback": "Admission is a point-in-time decision; changed posture can invalidate the assigned access state.",
-        "repairStateId": "consequence"
-      },
-      {
-        "id": "recompute",
-        "label": "Reevaluate posture continuously, restrict or quarantine the session, preserve evidence, and require monitoring before restored access.",
+        "id": "limit-session",
+        "label": "Limit the session until the monitoring is back and confirmed",
         "correct": true,
-        "feedback": "Correct. The visible NAC and host-control states must respond when posture changes after admission.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. The pass was given to a monitored laptop, and this one is not monitored. Limiting the session protects the segment while the team finds out what happened.",
+        "repairStateId": "variant-result"
       },
       {
-        "id": "unchanged-rule",
-        "label": "Keep full segment access because network isolation makes ongoing endpoint posture and monitoring unnecessary.",
+        "id": "sign-in-again",
+        "label": "Have the contractor sign in again to show who is using the laptop",
         "correct": false,
-        "feedback": "A restricted segment limits reach but does not replace host controls or detection on the admitted endpoint.",
-        "repairStateId": "changed-case"
+        "feedback": "A new sign-in would show who the person is, and nobody doubts that here. The laptop could still be infected without anyone seeing it, and it would still be in the segment.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "search-records",
+        "label": "Search the segment’s records for signs that the laptop was misused",
+        "correct": false,
+        "feedback": "That search is useful a little later. While the team reads old records, an unwatched laptop can still reach the engineering services, so the open session comes first.",
+        "repairStateId": "variant-result"
       }
     ],
     "conceptIds": [
       "network-access-control",
       "endpoint-security"
     ],
-    "hint": "A device that passed entry can still drift or lose posture after admission."
+    "hint": "Compare the laptop that passed the check with the laptop that is connected now. What is different?"
   },
   "retry": {
-    "id": "d4-o02-components-and-endpoints-retry-v1",
-    "prompt": "The contractor identity is valid, but the personal laptop’s current security posture cannot be verified. Which admission state is defensible?",
+    "id": "d4-o02-components-and-endpoints-retry-v2",
+    "prompt": "A contractor signs in with a valid account on a personal laptop and wants to join a restricted part of the network. The automatic check at the entrance cannot tell whether the laptop is updated or protected. What should this check decide?",
     "options": [
       {
-        "id": "restrict",
-        "label": "Require verified device posture and place the session in a least-privilege, expiring access path",
+        "id": "quarantine",
+        "label": "Hold the laptop apart from the network until its condition is confirmed",
         "correct": true,
-        "feedback": "Correct. Admission can preserve the business task through a bounded alternative without placing an unknown endpoint on the restricted segment.",
+        "feedback": "Right. The person is known and the laptop is not. Kept apart, which is called quarantine, it can be checked or repaired, and an unknown problem stays out of the restricted part.",
         "repairStateId": "consequence"
       },
       {
-        "id": "full-access",
-        "label": "Grant full engineering access because a valid user identity is enough for endpoint admission",
+        "id": "second-factor",
+        "label": "Allow the laptop in with a one-time login code and a time limit",
         "correct": false,
-        "feedback": "Identity and device posture are separate admission inputs; the endpoint condition remains unknown.",
-        "repairStateId": "decision"
+        "feedback": "The code makes it more certain who the person is. An infected laptop would still be inside the restricted part, and a short time is enough to do harm.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "permanent-deny",
-        "label": "Permanently deny the contractor account because unknown posture proves the user is malicious",
+        "id": "written-statement",
+        "label": "Accept the contractor’s written statement that it is up to date",
         "correct": false,
-        "feedback": "Missing device evidence does not prove malicious identity. It supports a restricted state until posture or an approved alternative is available.",
-        "repairStateId": "decision"
+        "feedback": "The contractor may honestly believe that the laptop is fine. Many people do not notice a missing update or an infection, so the statement does not show its real condition.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
       "network-access-control",
       "endpoint-security"
     ],
-    "hint": "Trace identity and posture through the admission decision into the assigned segment and ongoing checks."
+    "hint": "You know who the person is. What do you not know about the laptop, and which option would tell you?"
   },
   "takeaway": "Use the case evidence to apply this relation: Physical or virtual NAC evaluates scoped identity/posture/freshness and routes admit, remediate, quarantine, or deny; endpoint controls, telemetry, isolation, updates, support, component hardening, media, and redundancy continue after admission.",
   "assumptions": [

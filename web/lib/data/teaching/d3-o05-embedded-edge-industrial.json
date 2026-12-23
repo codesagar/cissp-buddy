@@ -394,63 +394,62 @@
     }
   ],
   "prediction": {
-    "id": "d3-o05-embedded-edge-industrial-prediction-v1",
-    "prompt": "Which command, update, scheduler, or shared-storage authority could affect more than the intended device or workload?",
+    "id": "d3-o05-embedded-edge-industrial-prediction-v2",
+    "prompt": "A gateway passes traffic into the zone that runs water treatment. Its vendor sends firmware updates, and support staff connect from elsewhere. Old controllers in that zone cannot be patched. A research cluster is also under review. What should the team secure first to prevent the most serious harm?",
     "options": [
       {
-        "id": "unit-specific-alternative",
-        "label": "Install the enterprise endpoint agent on every controller because uniform tooling simplifies operations.",
+        "id": "controllers-agent",
+        "label": "The older controllers, by installing the office endpoint agent",
         "correct": false,
-        "feedback": "Embedded and control-system constraints can make an enterprise agent unsafe or unsupported; controls must fit the operational boundary.",
-        "repairStateId": "consequence"
-      },
-      {
-        "id": "unit-specific-primary-misconception",
-        "label": "One-time isolation makes an unpatchable controller permanently acceptable.",
-        "correct": false,
-        "feedback": "Isolation has bypass, maintenance, identity, monitoring, and change assumptions that require continuing evidence.",
+        "feedback": "An agent made for office computers may be unsafe or unsupported on a controller that runs equipment. If it stopped a controller, the protection itself could interrupt the water treatment.",
         "repairStateId": "decision"
       },
       {
-        "id": "correct",
-        "label": "Protect the highest-consequence authority path with controls suited to its constraints.",
+        "id": "cluster-jobs",
+        "label": "The research cluster, by limiting who may submit jobs to it",
+        "correct": false,
+        "feedback": "Such limits are useful, but sending a job gives nobody power over the whole cluster. A mistake there harms research, while a wrong command at the water site can hurt people.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "gateway-checks",
+        "label": "The gateway, by checking its updates and support sessions",
         "correct": true,
-        "feedback": "Enterprise patching assumptions, one-time isolation, or performance focus can miss unsafe commands, update compromise, scheduler power, and shared data paths.",
-        "repairStateId": "decision"
+        "feedback": "Right. Whoever changes the gateway may be able to reach the equipment that treats the water. Checking its updates and support sessions protects that path without touching the fragile controllers.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
       "industrial-control-systems",
       "secure-update",
-      "scheduler-authority",
-      "shared-storage"
+      "scheduler-authority"
     ],
-    "hint": "Account for safety, availability, constrained update paths, and physical exposure together."
+    "hint": "For each option, ask what could go wrong there, who would be hurt, and whether the equipment can take that kind of protection."
   },
   "transfer": {
-    "id": "d3-o05-embedded-edge-industrial-transfer-v1",
-    "prompt": "The field gateway verifies firmware signatures, but its remote support path uses a shared permanent credential that reaches the control-system zone.",
+    "id": "d3-o05-embedded-edge-industrial-transfer-v2",
+    "prompt": "The gateway now checks the signature on each firmware update. Support staff share one login that has no end date and reaches the whole control zone. Which change would do most to repair the support access?",
     "options": [
       {
-        "id": "recompute",
-        "label": "Keep update validation, but replace shared support access with named, time-bound identities, constrained reach, monitoring, and revocation.",
+        "id": "code-and-record",
+        "label": "Protect the login with a one-time code and record each session",
+        "correct": false,
+        "feedback": "A one-time code makes the login harder to steal, and a recording shows what was done. The login would still be shared, have no end date and reach the whole zone.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "own-login",
+        "label": "Give each person a login that expires and covers the assigned equipment",
         "correct": true,
-        "feedback": "Correct. The update chain and remote-support chain are independent controls with separate identities and evidence.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. The records can now show who connected, the access ends by itself, and a stolen login reaches little. The firmware check was never the problem, so it stays.",
+        "repairStateId": "variant-result"
       },
       {
-        "id": "single-signal",
-        "label": "Accept permanent shared support access because valid firmware signatures also prove administrator identity and session purpose.",
+        "id": "signed-commands",
+        "label": "Extend the signature check to the commands that support staff send",
         "correct": false,
-        "feedback": "Firmware authenticity does not authenticate or constrain a remote support session.",
-        "repairStateId": "consequence"
-      },
-      {
-        "id": "unchanged-rule",
-        "label": "Disable firmware verification and rely on the broad support account to recover every failed or malicious update.",
-        "correct": false,
-        "feedback": "A broad repair path does not replace update authenticity and creates an additional compromise route.",
-        "repairStateId": "changed-case"
+        "feedback": "A signature can show that a command was not altered on the way. With one shared login, the records still could not name a person, and the access would not end.",
+        "repairStateId": "variant-facts"
       }
     ],
     "conceptIds": [
@@ -459,39 +458,39 @@
       "secure-update",
       "segmentation"
     ],
-    "hint": "The HPC variant changes scheduling and shared-storage dependencies, not just device names."
+    "hint": "List what is wrong with this login. Then count how many of those points each change would repair."
   },
   "retry": {
-    "id": "d3-o05-embedded-edge-industrial-retry-v1",
-    "prompt": "A vendor asks for permanent direct remote access to an industrial controller to speed support. What is the defensible alternative?",
+    "id": "d3-o05-embedded-edge-industrial-retry-v2",
+    "prompt": "A vendor wants a direct connection to a controller in a factory. The connection would stay open day and night, so that help comes faster. The factory needs such help a few times a year. Which arrangement should the factory offer?",
     "options": [
       {
-        "id": "evidence-based",
-        "label": "Use a controlled, approved, monitored, time-bounded support path with accountable operator authorization",
-        "correct": true,
-        "feedback": "Correct. Use a controlled, approved, monitored, time-bounded support path with accountable operator authorization and segmentation rather than a standing unrestricted connection.",
+        "id": "open-and-hardened",
+        "label": "A standing connection with a private line, one-time codes and full logs",
+        "correct": false,
+        "feedback": "These are good protections for a connection that is needed. This one would stand open all year for a few visits, and an attacker inside the vendor’s network would have a path to the machine at any hour.",
         "repairStateId": "consequence"
       },
       {
-        "id": "misconception",
-        "label": "A device that cannot be patched is automatically acceptable if it is isolated once",
-        "correct": false,
-        "feedback": "Isolation can be a compensating control, but it must be maintained with asset inventory, controlled access, monitoring, recovery, lifecycle ownership, and reassessment of exposed interfaces.",
-        "repairStateId": "decision"
+        "id": "approved-session",
+        "label": "A session that the factory’s operator approves, watches and ends",
+        "correct": true,
+        "feedback": "Right. The vendor still gets in when help is needed. Somebody who runs the machine knows about it, can see what is done and closes the connection afterwards.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "shortcut",
-        "label": "Install the enterprise endpoint agent on every controller because uniform tooling simplifies operations",
+        "id": "controller-monitor",
+        "label": "A monitoring program on the controller that alerts the vendor",
         "correct": false,
-        "feedback": "That shortcut ignores the decisive changed fact. Use a controlled, approved, monitored, time-bounded support path with accountable operator authorization and segmentation rather than a standing unrestricted connection.",
-        "repairStateId": "changed-case"
+        "feedback": "The vendor would hear about trouble sooner, but could not repair anything with it. Extra software may also be unsafe or unsupported on a controller that runs a machine.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
       "industrial-control-systems",
       "segmentation"
     ],
-    "hint": "Pick controls that fit the platform’s real update, isolation, and recovery limits."
+    "hint": "The vendor needs to help quickly when something breaks. How much access does that take, and for how long?"
   },
   "takeaway": "Use the case evidence to apply this relation: Constrained devices and industrial systems prioritize safety, process integrity, availability, controlled update, segmentation, inventory, and trusted recovery; HPC concentrates authorization and availability in scheduler, fabric, storage, and administration paths.",
   "assumptions": [

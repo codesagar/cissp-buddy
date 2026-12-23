@@ -36,6 +36,25 @@ test('map stations reflect saved visits, answers and review dates only', () => {
   assert.equal(status.get(c.id), 'due');
 });
 
+test('a lesson whose questions were rewritten after it was answered is not called unanswered', () => {
+  const state = emptyLearnerState();
+  const [a, b] = manifest.units;
+  for (const unit of [a, b]) state.units[unit.id] = newPosition(now);
+  a.checks.forEach((check, index) => {
+    const id = check.id.replace(/-v\d+-[0-9a-f]{12}$/, '-0123456789ab');
+    assert.notEqual(id, check.id);
+    state.attempts.push({
+      id: `old-${index}`, unitId: a.id, questionId: id, kind: ['prediction', 'transfer', 'retry'][index],
+      selected: 'a', correct: true, guess: false, hintUsed: false, at: now - 1000, releaseId: 'r',
+      conceptIds: check.conceptIds,
+      snapshot: { id, prompt: 'p', conceptIds: check.conceptIds, hint: '', options: [] },
+    });
+  });
+  const status = unitStatuses(state, manifest, now);
+  assert.equal(status.get(a.id), 'answered');
+  assert.equal(status.get(b.id), 'visited');
+});
+
 test('search opens units and concepts by name, best match first', () => {
   assert.deepEqual(searchCourse(manifest, '   '), []);
   assert.deepEqual(searchCourse(manifest, 'no such phrase here'), []);

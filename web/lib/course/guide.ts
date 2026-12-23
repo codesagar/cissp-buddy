@@ -20,8 +20,8 @@ export interface LessonGuide {
   };
   /** Keyed by state ID, covering the worked case and every changed case. */
   steps: Record<string, GuideText>;
-  /** A question for prompts that only state a situation. */
-  ask: { transfer?: string; retry?: string };
+  /** The question in simpler words, where the published wording is hard to follow. */
+  ask?: { transfer?: string; retry?: string };
   /** Hints that replace stock ones, keyed by check. */
   hints?: Partial<Record<CheckKind, string>>;
   /** Reasons that replace stock feedback, keyed by check and option ID. */
@@ -93,6 +93,20 @@ const reveals = (marks: string[], text: string) => {
   const said = content(text);
   const hits = marks.filter((word) => said.has(word));
   return marks.length >= 3 && hits.length / marks.length >= 0.6 ? hits : [];
+};
+/** Five words in a row that a text takes from the right option, and that neither the question nor a wrong option says. */
+const quotes = (
+  options: { label: string; correct: boolean }[],
+  known: string,
+  text: string,
+) => {
+  const plain = (value: string) => ` ${(same(value).match(/[a-z0-9’']+/g) || []).join(' ')} `;
+  const others = plain(`${known} | ${options.filter((o) => !o.correct).map((o) => o.label).join(' | ')}`);
+  const said = plain(text);
+  const right = plain(options.find((o) => o.correct)?.label || '').trim().split(' ');
+  const runs = right.slice(4).map((_, i) => right.slice(i, i + 5).join(' '));
+  const run = runs.find((r) => said.includes(` ${r} `) && !others.includes(` ${r} `));
+  return run ? [run] : [];
 };
 
 /** Everything a guide must do before a learner may see it. Returns readable problems. */
@@ -168,10 +182,13 @@ export function guideProblems(
       `the question mentions "${amount}", which the case never states.`,
     );
   const names = guide.terms.map((t) => t.name).join(' ');
-  const told = reveals(
-    tellTale(model.prediction.options, `${model.prediction.prompt} ${names}`),
-    caseText,
-  );
+  const told = [
+    ...reveals(
+      tellTale(model.prediction.options, `${model.prediction.prompt} ${names}`),
+      caseText,
+    ),
+    ...quotes(model.prediction.options, model.prediction.prompt, caseText),
+  ];
   need(!told.length, `the case gives away the first answer (${told.join(', ')}).`);
 
   const states = lessonStates(model);
@@ -190,7 +207,11 @@ export function guideProblems(
     `${model.transfer.prompt} ${names}`,
   );
   for (const state of model.states.filter((s) => !tellsChangedCase(s))) {
-    const hits = reveals(marks, guide.steps[state.id]?.text || '');
+    const text = guide.steps[state.id]?.text || '';
+    const hits = [
+      ...reveals(marks, text),
+      ...quotes(model.transfer.options, model.transfer.prompt, text),
+    ];
     need(
       !hits.length,
       `step ${state.id} gives away the changed-case answer (${hits.join(', ')}).`,
@@ -199,14 +220,20 @@ export function guideProblems(
 
   for (const kind of ['transfer', 'retry'] as const) {
     const question = guide.ask?.[kind];
-    need(question, `ask.${kind} is needed: ask the question in plain words.`);
+    need(
+      question || model[kind].prompt.trim().endsWith('?'),
+      `ask.${kind} is needed: the prompt asks nothing, so ask it in plain words.`,
+    );
     if (question) {
       sized(`ask.${kind}`, question, 4, 26);
       need(question.trim().endsWith('?'), `ask.${kind} must be a question.`);
-      const hits = reveals(
-        tellTale(model[kind].options, `${model[kind].prompt} ${names}`),
-        question,
-      );
+      const hits = [
+        ...reveals(
+          tellTale(model[kind].options, `${model[kind].prompt} ${names}`),
+          question,
+        ),
+        ...quotes(model[kind].options, model[kind].prompt, question),
+      ];
       need(!hits.length, `ask.${kind} gives away its answer (${hits.join(', ')}).`);
     }
   }

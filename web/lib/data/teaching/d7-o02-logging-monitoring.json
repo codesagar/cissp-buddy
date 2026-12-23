@@ -326,29 +326,29 @@
     }
   ],
   "prediction": {
-    "id": "d7-o02-logging-monitoring-prediction",
-    "prompt": "Two distant-region logins appear within minutes for a global administrator using a managed service. What should triage do first?",
+    "id": "d7-o02-logging-monitoring-prediction-v2",
+    "prompt": "An alert shows two logins by a global administrator, from distant regions and within minutes. A managed service may also act for this administrator. What should the person handling the alert do first to find out who was behind the logins?",
     "options": [
       {
-        "id": "declare",
-        "label": "Declare compromise from distance alone and disable every related service identity.",
+        "id": "travel-plans",
+        "label": "Compare both regions with the administrator’s travel bookings and calendar",
         "correct": false,
-        "feedback": "Distance is a signal, not a finding. Immediate broad disablement can destroy context and disrupt legitimate delegated service activity.",
+        "feedback": "The bookings may show where the administrator is. They cannot show whether the other login came from the managed service or from a thief, and that is what you need to know.",
+        "repairStateId": "constraint-applied"
+      },
+      {
+        "id": "earlier-alerts",
+        "label": "Compare this alert with earlier ones for the same account and how they ended",
+        "correct": false,
+        "feedback": "Earlier alerts may all have been harmless. That does not tell you who signed in this time, and a thief would look the same in that list as the managed service.",
         "repairStateId": "failure-exposed"
       },
       {
-        "id": "correlate",
-        "label": "Correlate identity, token, VPN, device, service, target, and time evidence before disposition.",
+        "id": "login-records",
+        "label": "Compare the token, device and network records behind the two logins",
         "correct": true,
-        "feedback": "Correct. The anomaly starts triage; corroborating evidence distinguishes delegated activity from account misuse.",
+        "feedback": "Right. These records show the session, device and route of each login. If they lead to the managed service, the story is harmless. If they do not fit, protect the account and pass the case on.",
         "repairStateId": "control-enforced"
-      },
-      {
-        "id": "suppress",
-        "label": "Suppress the alert because global administrators and managed services often cross regions.",
-        "correct": false,
-        "feedback": "Expected travel or automation must be verified and bounded; blanket suppression creates a false-negative path.",
-        "repairStateId": "constraint-applied"
       }
     ],
     "conceptIds": [
@@ -357,63 +357,63 @@
       "alert-triage",
       "time-synchronization"
     ],
-    "hint": "Ask which independent records can bind the person, token, path, device, and target."
+    "hint": "There is a harmless story and a harmful one. What could you look at that would be different in each?"
   },
   "transfer": {
-    "id": "d7-o02-logging-monitoring-transfer",
-    "prompt": "A cloud provider retains control-plane audit records for only seven days, while the organization has a 90-day investigation need.",
+    "id": "d7-o02-logging-monitoring-transfer-v2",
+    "prompt": "A cloud provider keeps the records of who changed the cloud setup for seven days and then deletes them. The company’s investigators may need to look back 90 days. What should the company arrange?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
+        "id": "freeze-clause",
+        "label": "A contract clause that stops the provider’s deletion when an investigation starts",
         "correct": false,
-        "feedback": "Changed fact: A cloud provider retains control-plane audit records for only seven days, while the organization has a 90-day investigation need. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Correlate identity, device, VPN, network, and session telemetry before concluding compromise. Repair target: Decision recomputed — Define export, integrity, access, retention, privacy, and failure controls in the service design and contract.",
-        "repairStateId": "changed-decision"
+        "feedback": "An investigation often starts weeks after the event. By then the provider has already deleted the records from that time, so there would be nothing left to stop.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "signed-records",
+        "label": "A digital signature on each record that shows whether somebody has altered it",
         "correct": false,
-        "feedback": "Changed fact: A cloud provider retains control-plane audit records for only seven days, while the organization has a 90-day investigation need. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Correlate identity, device, VPN, network, and session telemetry before concluding compromise. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
+        "feedback": "A signature helps you trust a record that you can still open. It does not keep the record any longer, so in week six there would be nothing left to check.",
         "repairStateId": "changed-evidence"
       },
       {
-        "id": "evidence-action",
-        "label": "Define export, integrity, access, retention, privacy",
+        "id": "own-store",
+        "label": "A daily copy of the records to a log store that the company controls",
         "correct": true,
-        "feedback": "Correct. Define export, integrity, access, retention, privacy, and failure controls in the service design and contract.",
-        "repairStateId": "changed-evidence"
+        "feedback": "Right. The copy is made before the provider deletes the original, so day 90 can be covered. In its own store the company can also decide who reads the records and show that nobody altered them.",
+        "repairStateId": "changed-decision"
       }
     ],
     "conceptIds": [
       "log-integrity"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Picture an investigation that starts in week six, about something that happened in week one. What could the investigators still open?"
   },
   "retry": {
-    "id": "d7-o02-logging-monitoring-retry-v2",
-    "prompt": "A privileged-change alert fires, but normalization dropped the target account and the raw source expires tonight. What should the analyst do first?",
+    "id": "d7-o02-logging-monitoring-retry-v3",
+    "prompt": "An alert says that somebody changed a powerful account. The tool that reshapes records into one format lost the account’s name. The system where the change was made deletes its own log tonight. What should the analyst do first?",
     "options": [
       {
-        "id": "preserve-enrich",
-        "label": "Preserve the raw event, recover target context, and test the parser before disposition",
-        "correct": true,
-        "feedback": "Correct. Triage needs sufficient event context and preservation before a defensible disposition.",
+        "id": "repair-tool",
+        "label": "Repair the tool so that it passes on the account names again",
+        "correct": false,
+        "feedback": "This has to be done, and it will help with later alerts. It does not bring back the name in this one, and tonight the log that still has it is deleted.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "close-normalized",
-        "label": "Close the alert because the normalized record contains no target account",
+        "id": "search-tickets",
+        "label": "Search the tickets for an account change planned for today",
         "correct": false,
-        "feedback": "A missing normalized field may be a parser defect, not evidence that no privileged target existed.",
-        "repairStateId": "failure-exposed"
+        "feedback": "The tickets list the changes that were planned. If an attacker made this one, no ticket mentions it, and while you search the log disappears.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "escalate-breach",
-        "label": "Declare a confirmed breach from the alert alone without recovering the source context",
-        "correct": false,
-        "feedback": "An alert is a detection signal; confirmation requires the missing subject, target, action, and result evidence.",
-        "repairStateId": "constraint-applied"
+        "id": "save-log",
+        "label": "Save the log that the source system still holds",
+        "correct": true,
+        "feedback": "Right. That log may be the only place that still names the account, and tomorrow it is gone. Save it, find the missing name and repair the tool. Then judge the alert.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -421,7 +421,7 @@
       "alert-triage",
       "security-logging"
     ],
-    "hint": "Preserve the evidence needed to decide before accepting the normalized event as complete."
+    "hint": "One of these facts has a deadline. What would you no longer be able to find out tomorrow?"
   },
   "takeaway": "Correlate identity, device, VPN, network, and session telemetry before concluding compromise.",
   "assumptions": [

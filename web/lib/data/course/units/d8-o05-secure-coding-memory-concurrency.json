@@ -118,7 +118,7 @@
     "d8-o02-build-release-supply-chain",
     "d3-o05-platform-data-architecture"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Memory-unsafe operations can enable corruption or code execution; concurrency errors can violate invariants; unbounded resources can create denial of service. Prefer memory-safe constructs where suitable, bounds checks, ownership and lifetime discipline, synchronization, timeouts, quotas, cancellation, and targeted tests. Treat compiler and runtime protections as layers, not guarantees of correct authorization.",
@@ -162,7 +162,7 @@
       "title": "Connect memory and policy failures to database and web environments"
     }
   ],
-  "sourceHash": "d03526dc985094be4bdf07df274701c6402c518be254e6e59ff2327d36fc7a00",
+  "sourceHash": "885b7a24a3f99cd5b8078affad1218aa2f7a85fbbce0910f3ea3cd44e8eca357",
   "sourcePath": "knowledge/domains/d8-software-development-security/units/d8-o05-secure-coding-memory-concurrency.json",
   "sourceRefs": [
     {
@@ -324,32 +324,32 @@
       "conceptIds": [
         "concurrency"
       ],
-      "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step.",
-      "id": "d8-o05-secure-coding-memory-concurrency-prediction-88a724de3db0",
+      "hint": "Follow both requests in time order. What balance does each one see, and is it still true when it saves?",
+      "id": "d8-o05-secure-coding-memory-concurrency-prediction-v2-92e264576741",
       "options": [
         {
-          "correct": true,
-          "feedback": "Correct. The failure is the interleaving around shared state, not missing request authorization.",
-          "id": "yes",
-          "label": "Yes; stale reads can authorize $120 against $100 unless the debit is atomic",
-          "repairStateId": "failure-exposed"
-        },
-        {
           "correct": false,
-          "feedback": "Authorization permits each request but does not serialize their shared-state checks or commits.",
-          "id": "no",
-          "label": "No; successful authorization guarantees the shared balance remains valid.",
+          "feedback": "That is what should happen. But the second request looked at the balance before the first was saved, so it saw $100 as well and had no reason to be refused.",
+          "id": "refuse-second",
+          "label": "It approves one and refuses the other for lack of money",
           "repairStateId": "case-observed"
         },
         {
-          "correct": false,
-          "feedback": "Managed memory does not make the balance check and update atomic or preserve the business invariant.",
-          "id": "runtime",
-          "label": "No; a managed runtime prevents this logical concurrency failure.",
+          "correct": true,
+          "feedback": "Right. Each request sees $100 and passes its own check. Nobody broke a permission rule, but the rule about the balance is broken, because checking and saving are separate steps.",
+          "id": "approve-both",
+          "label": "It approves both and pays out $120 in total",
           "repairStateId": "constraint-applied"
+        },
+        {
+          "correct": false,
+          "feedback": "Nothing in this program does that. The managed runtime looks after memory. It does not know that these two requests depend on the same balance.",
+          "id": "make-wait",
+          "label": "It makes one wait until the other has saved the new balance",
+          "repairStateId": "failure-exposed"
         }
       ],
-      "prompt": "Two individually authorized $60 requests read the same $100 balance before either commits. Can both authorization checks pass while the business invariant is violated?"
+      "prompt": "An account holds $100. Two allowed requests for $60 arrive together, and both read $100 before either one saves. What does the program do with them, as it is built now?"
     },
     "question": "Which implementation failure violates the security invariant—memory safety, concurrency, resource limit, dependency behavior, or programmable policy—and what layered evidence detects it?",
     "representation": "state",
@@ -358,32 +358,32 @@
         "software-defined-security",
         "dependency-risk"
       ],
-      "hint": "Identify what changed, who owns the resulting decision, and what evidence would demonstrate the bounded outcome.",
-      "id": "d8-o05-secure-coding-memory-concurrency-retry-fb66948c1ab0",
+      "hint": "Suppose the rule does contain a mistake. In each plan, how many machines have it, and how do you get them back?",
+      "id": "d8-o05-secure-coding-memory-concurrency-retry-v2-f14a20da6895",
       "options": [
         {
           "correct": false,
-          "feedback": "That repeats the key misconception. Allocation, parsing, concurrency, algorithmic complexity, queues, and dependencies can still exhaust resources.",
-          "id": "repeat-misconception",
-          "label": "Proceed on the assumption that a managed runtime eliminates all denial-of-service risk",
-          "repairStateId": "failure-exposed"
+          "feedback": "A second look may find a mistake, but some show up only on real machines. If one is left, it still reaches thousands of machines at the same moment.",
+          "id": "second-expert",
+          "label": "Go through the lab tests again and have a second expert approve the new rule",
+          "repairStateId": "control-enforced"
         },
         {
           "correct": false,
-          "feedback": "The visible signal does not establish Idempotent retry record. Centralized programmable enforcement creates high blast radius and common-mode failure.",
-          "id": "accept-without-evidence",
-          "label": "Accept the visible success signal and defer scope, owner, exception, and evidence checks until later",
-          "repairStateId": "constraint-applied"
+          "feedback": "In the quiet hours fewer people notice at first, but the rule still reaches thousands of machines. The support team could be locked out themselves, just when they are needed.",
+          "id": "quiet-hours",
+          "label": "Send the rule in the quiet hours and have the support team ready for calls",
+          "repairStateId": "control-enforced"
         },
         {
           "correct": true,
-          "feedback": "Correct. Centralized programmable enforcement creates high blast radius and common-mode failure.",
-          "id": "scoped-repair",
-          "label": "Require signed reviewed policy artifacts, staged rollout, health checks, immutable previous versions",
-          "repairStateId": "control-enforced"
+          "feedback": "Right. A mistake then shows up on a few machines, and the old rule can be put back. The other machines never receive the bad version.",
+          "id": "small-group",
+          "label": "Send the rule to a small group first and be ready to put the old one back",
+          "repairStateId": "policy-canary"
         }
       ],
-      "prompt": "A policy agent update changes deny behavior across thousands of hosts without a canary or rollback. Which response is best?"
+      "prompt": "A new blocking rule for thousands of machines has been reviewed and signed. A mistake in it could lock out the staff who handle incidents. The plan is to update the machines together tonight. Which change to the plan best limits the harm of such a mistake?"
     },
     "scenario": "Two concurrent requests read the same remaining quota before either writes the decrement.",
     "schemaVersion": 1,
@@ -494,32 +494,32 @@
         "concurrency",
         "race-condition"
       ],
-      "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted.",
-      "id": "d8-o05-secure-coding-memory-concurrency-transfer-42892fa28b17",
+      "hint": "Play it through for each design, with both reservations arriving at the same moment. Is there still a gap in which both see one item?",
+      "id": "d8-o05-secure-coding-memory-concurrency-transfer-v2-e92fa66942d4",
       "options": [
         {
           "correct": false,
-          "feedback": "Changed fact: One inventory unit remains. Two different customers submit distinct authorized reservation requests, each with a different request identifier; both workers read quantity 1 before either commits. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Use atomic or transactional enforcement, define timeout and retry behavior, test concurrency and failure, monitor abuse, and ensure authorization remains independent of quota state. Repair target: Decision recomputed — Idempotency does not help because the requests are distinct. Enforce the shared quantity invariant with an atomic compare-and-reserve or serializable transaction: one reservation commits 1→0 and the other rechecks 0 and is rejected.",
-          "id": "surface-signal",
-          "label": "Reuse the original conclusion because the overall control family is unchanged",
+          "feedback": "The list catches a request that is sent twice. These are two real requests from two customers, so both numbers are new and both reservations would go through.",
+          "id": "answered-list",
+          "label": "Keep a list of the request numbers that were already answered",
           "repairStateId": "changed-decision"
         },
         {
           "correct": true,
-          "feedback": "Correct. Idempotency does not help because the requests are distinct. Enforce the shared quantity invariant with an atomic compare-and-reserve or serializable transaction: one reservation commits 1→0 and the other rechecks 0 and is rejected.",
-          "id": "evidence-action",
-          "label": "Idempotency does not help because the requests are distinct",
-          "repairStateId": "changed-evidence"
+          "feedback": "Right. While one reservation checks and lowers the number, the other has to wait its turn. It then finds nothing left and is refused, so one customer gets the item.",
+          "id": "one-step",
+          "label": "Check and lower the number in stock in a single step",
+          "repairStateId": "changed-decision"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: One inventory unit remains. Two different customers submit distinct authorized reservation requests, each with a different request identifier; both workers read quantity 1 before either commits. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Use atomic or transactional enforcement, define timeout and retry behavior, test concurrency and failure, monitor abuse, and ensure authorization remains independent of quota state. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-          "id": "unbounded-action",
-          "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-          "repairStateId": "changed-evidence"
+          "feedback": "This makes the gap shorter but does not close it. Both reservations can read again at the same moment, both see one item, and both are saved.",
+          "id": "read-again",
+          "label": "Read the number in stock again just before each one is saved",
+          "repairStateId": "changed-fact"
         }
       ],
-      "prompt": "One inventory unit remains. Two different customers submit distinct authorized reservation requests, each with a different request identifier; both workers read quantity 1 before either commits."
+      "prompt": "One item is left in stock. Two customers each send their own reservation, with its own request number. Both reservations read “1 left” before either one is saved. Which design keeps the shop from promising the item twice?"
     },
     "treatmentDispositions": [
       {

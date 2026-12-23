@@ -416,92 +416,91 @@
     }
   ],
   "prediction": {
-    "id": "d7-o07-preventive-detective-control-operations-prediction",
-    "prompt": "Where should each boundary control operate and how does it fail safely?",
+    "id": "d7-o07-preventive-detective-control-operations-prediction-v2",
+    "prompt": "An emergency rule on a web application firewall (WAF) stops automated abuse. It also blocks an approved partner, whose software sends requests that look similar. What should the team do now?",
     "options": [
       {
-        "id": "relation",
-        "label": "Verify the partner path, then narrow or roll back the emergency block",
+        "id": "narrow-rule",
+        "label": "Confirm which requests are the partner’s, and narrow the rule so that they can pass",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. It may add application context, but secure code, identity, authorization, and data controls remain necessary.",
-        "repairStateId": "failure-exposed"
+        "feedback": "Right. The rule was written in a hurry and catches two things that look alike. Once you know which requests are the partner’s, the rule can let them pass and still stop the abuse.",
+        "repairStateId": "control-enforced"
       },
       {
-        "id": "misconception",
-        "label": "A next-generation firewall replaces application security.",
+        "id": "partner-changes",
+        "label": "Keep the rule that stops the abuse, and have the partner change its software",
         "correct": false,
-        "feedback": "Incorrect: It may add application context, but secure code, identity, authorization, and data controls remain necessary.",
+        "feedback": "The partner did nothing wrong, and changing software takes time. Until they are done, an approved connection stays down because of a rule that your own team wrote.",
         "repairStateId": "case-observed"
       },
       {
-        "id": "overclaim",
-        "label": "Keep the emergency WAF block because stopping suspicious traffic proves the control worked.",
+        "id": "route-around",
+        "label": "Check the partner’s approval, and route its traffic around the firewall",
         "correct": false,
-        "feedback": "Incorrect: the same rule disrupted an approved partner path. Correlate preventive and detective evidence, assess business impact, apply bounded exception or rollback authority, and validate the revised rule.",
+        "feedback": "The partner could work again, but nobody would check its web requests for attacks any more. Not all the blocked requests may come from the partner either, and nobody has looked at that.",
         "repairStateId": "constraint-applied"
       }
     ],
     "conceptIds": [
-      "next-generation-firewall",
       "firewall",
       "web-application-firewall"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "The rule matched a pattern. What does it not know about the sender, and who could settle that?"
   },
   "transfer": {
-    "id": "d7-o07-preventive-detective-control-operations-transfer",
-    "prompt": "An IPS blocks a high-volume backup transfer every night, causing missed recovery points.",
+    "id": "d7-o07-preventive-detective-control-operations-transfer-v2",
+    "prompt": "An intrusion prevention system (IPS) blocks traffic that looks harmful. Every night it stops the very large backup transfer, so there is no recent copy to recover from. What should the team do about it?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: An IPS blocks a high-volume backup transfer every night, causing missed recovery points. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Keep the block bounded to the attack pattern and verify partner identity, source range, and business impact. Repair target: Decision recomputed — Validate the transfer identity and destination, create a narrow authenticated exception or alternate path, monitor it, and retain the threat-detection coverage. A preventive control can create a business continuity failure when its context and exception design are incomplete.",
+        "id": "allow-one",
+        "label": "Check where the transfer comes from and goes to, then allow that one transfer",
+        "correct": true,
+        "feedback": "Right. First make sure that this really is your backup and that it goes to the right place. Then open a small gap for it, and the IPS goes on blocking other traffic that looks harmful.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "evidence-action",
-        "label": "Validate the transfer identity and destination, create a narrow authenticated exception or alternate path",
-        "correct": true,
-        "feedback": "Correct. Validate the transfer identity and destination, create a narrow authenticated exception or alternate path, monitor it, and retain the threat-detection coverage. A preventive control can create a business continuity failure when its context and exception design are incomplete.",
+        "id": "alert-mode",
+        "label": "Check the IPS for errors, then let it raise alerts in place of blocks at backup time",
+        "correct": false,
+        "feedback": "The backup would get through, and so would an attack in the same hours. One wrongly blocked transfer is no reason to open the door to all the other traffic.",
         "repairStateId": "changed-evidence"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "move-to-weekend",
+        "label": "Check that the last good copy can be restored, then move the job to weekends",
         "correct": false,
-        "feedback": "Changed fact: An IPS blocks a high-volume backup transfer every night, causing missed recovery points. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Keep the block bounded to the attack pattern and verify partner identity, source range, and business impact. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "It is good to know that the last copy works. But the rule reacts to this large transfer on any day, so the weekend job would be blocked too, and there would still be no recent copy.",
+        "repairStateId": "changed-fact"
       }
     ],
     "conceptIds": [
       "ips"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "The IPS noticed that a lot of data was moving. What does it not know about this transfer, and who could find out?"
   },
   "retry": {
-    "id": "d7-o07-preventive-detective-control-operations-retry-v2",
-    "prompt": "A WAF virtual patch blocks one exploit pattern, but the vulnerable backend remains reachable through an unmonitored internal route. What is required?",
+    "id": "d7-o07-preventive-detective-control-operations-retry-v3",
+    "prompt": "A rule on a web application firewall (WAF), used as a virtual patch, stops attacks on a flaw in a web system. The system can also be reached by an internal route that does not pass the WAF, and nobody watches that route. What must the team do before it can call the flaw closed?",
     "options": [
       {
-        "id": "waf-closes",
-        "label": "Mark the vulnerability closed because the public exploit pattern is blocked",
+        "id": "more-patterns",
+        "label": "Test the WAF rule against more forms of the attack and watch its alerts",
         "correct": false,
-        "feedback": "The backend remains vulnerable and another reachable path bypasses the WAF.",
-        "repairStateId": "failure-exposed"
+        "feedback": "The rule would get better at the public side. Somebody on the internal route never meets the WAF, so even a perfect rule would not see them.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "open-internal",
-        "label": "Leave the internal route unmonitored because internal traffic is already trusted",
-        "correct": false,
-        "feedback": "Network location does not establish trustworthy identity, intent, or exploit absence.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "close-bypass",
-        "label": "Keep the WAF rule, close the bypass path, and verify backend remediation",
+        "id": "repair-and-test",
+        "label": "Repair the flaw in the system and test the repair on both routes",
         "correct": true,
-        "feedback": "Correct. The virtual patch does not remove the vulnerability or protect a bypass path.",
+        "feedback": "Right. The repair removes the flaw, so the system no longer depends on a rule in front of it. The test shows that an attack fails on either route. Until then, the open internal route has to be closed or watched.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "rule-on-both",
+        "label": "Watch the internal route and put the same WAF rule in front of it as well",
+        "correct": false,
+        "feedback": "Both routes would be guarded and watched, which is better than today. The flaw would still be in the system, and a new form of the attack could get past the rule on either route.",
         "repairStateId": "evidence-accepted"
       }
     ],
@@ -510,7 +509,7 @@
       "firewall",
       "ids"
     ],
-    "hint": "A compensating control covers only the paths and patterns it can actually enforce."
+    "hint": "List each way to reach the system with the flaw. Then ask what would be left if somebody switched the WAF off."
   },
   "takeaway": "Keep the block bounded to the attack pattern and verify partner identity, source range, and business impact.",
   "assumptions": [

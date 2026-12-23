@@ -56,7 +56,7 @@
         "value": "Multi-factor authentication: asking for a second kind of proof, such as a code"
       }
     ],
-    "task": "Which overall design lets all these people and devices connect, and still gives administrators the stronger, separate path they need?"
+    "task": "Which design checks who connects, limits what they reach, records it, ends the connection, and also covers what the administrators need?"
   },
   "steps": {
     "case-observed": {
@@ -92,110 +92,45 @@
       "text": "Disable a test account while it has an active VPN session, and check that the session really ends. Practice this for people leaving and for security incidents. The session and revocation evidence should show when the account was disabled and when the session stopped."
     }
   },
-  "ask": {
-    "transfer": "The account is off, but what can this person still do, and how should the design handle it?",
-    "retry": "TACACS+ signs administrators in to network equipment. Sign-ins still work, but the records of their commands have stopped. What does that tell you?"
-  },
-  "hints": {
-    "prediction": "Go through each option and list the jobs it covers: checking identity, deciding access, recording it and ending it. Which jobs are missing?",
-    "transfer": "Think about when the directory gets asked. Is it asked again while a connection is already open?",
-    "retry": "AAA stands for three jobs. For which of them do you still have proof?"
-  },
   "why": {
     "prediction": {
-      "central-aaa": "Yes. This design covers every job: checking people and devices, limiting what they reach, keeping records and ending connections. Administrators get a stronger check and their own path, as the company asked.",
-      "radius-everything": "One shared path is tidy, but administrators would get the same check as everybody else. The old equipment may also be too limited to protect their sign-ins well.",
-      "directory-only": "An enabled account does not show which device is connecting or who is behind it. Opening the whole network also gives everyone far more than they need, with no plan for ending the connection."
+      "one-path": "MFA, limits for each group and ended sessions are good choices. But administrators need a path of their own that is watched separately, and here they share one with everybody else. The old RADIUS equipment is also too limited for their sign-ins.",
+      "enabled-accounts": "An enabled account says nothing about the device, or about how much of the network the person needs. Here nothing decides what employees and contractors may reach once they are in.",
+      "access-by-group": "Right. Every job is covered: checking people and devices, deciding what they reach, keeping records and ending connections. Administrators get the stronger check and the separate path that they need."
     },
     "transfer": {
-      "surface-signal": "The first design checked people on their way in. This person is already in, and nothing asks the directory again while the session runs. They could keep working for up to eight hours.",
-      "unbounded-action": "A permanent block for everyone would stop staff who should be connected, and nobody responsible would have agreed to it. The gap is narrower: disabling an account does not yet end its open sessions.",
-      "evidence-action": "Turning off the account now ends the open session too, or makes the person sign in again, which they cannot do. Testing both ways shows that the gap is really closed."
+      "second-proof": "A second proof makes signing in safer. This person signed in hours ago with a valid account, and nobody asks them for anything again while that session runs.",
+      "signal-vpn": "Right. The account was disabled in time, but the open session never heard about it. When the directory passes the news on, the session ends too, and a new sign-in is refused.",
+      "earlier-notice": "The account was already disabled at the moment the person left. Earlier notice would not change what happened next: the open session kept running for hours."
     },
     "retry": {
-      "auth-proves-all": "Signing in is only one of the three jobs. An administrator could change a device this minute, and nobody could say later who did it.",
-      "restore-accounting": "The command records stopped when the collector changed. Until they arrive again and match the sign-ins, nobody can show who ran which command, so access should stay limited.",
-      "switch-radius": "The records stopped after the collector changed, not because of TACACS+. With another protocol they could still get lost on the way, and it may record less about each command."
+      "permissions-gone": "Authorization decides which commands are allowed, and nothing here shows that this stopped. What is missing are the records of commands, and keeping those is a different job.",
+      "identity-gone": "Administrators still sign in as before, and nothing suggests that this check has become weaker. The trouble starts after the sign-in: what they do is no longer recorded.",
+      "records-gone": "Right. Accounting is the job of recording what was done. Until the records arrive again and match the sign-ins, nobody can show who ran which command."
     }
   },
   "show": {
     "prediction": {
-      "radius-everything": "control-enforced",
-      "directory-only": "constraint-applied",
-      "central-aaa": "evidence-accepted"
+      "one-path": "control-enforced",
+      "enabled-accounts": "failure-exposed",
+      "access-by-group": "evidence-accepted"
     },
     "transfer": {
-      "evidence-action": "changed-decision",
-      "surface-signal": "changed-fact",
-      "unbounded-action": "changed-fact"
+      "second-proof": "changed-fact",
+      "signal-vpn": "changed-decision",
+      "earlier-notice": "changed-fact"
     },
     "retry": {
-      "auth-proves-all": null,
-      "restore-accounting": null,
-      "switch-radius": null
+      "permissions-gone": null,
+      "identity-gone": null,
+      "records-gone": null
     }
   },
   "words": {
-    "prediction": [
-      {
-        "word": "architecture",
-        "means": "The overall plan: which parts there are and how they work together."
-      },
-      {
-        "word": "managed devices",
-        "means": "Laptops and phones that the company sets up and controls."
-      },
-      {
-        "word": "legacy",
-        "means": "Old, but still in use."
-      },
-      {
-        "word": "policy-based MFA",
-        "means": "Asking for a second proof when a rule says it is needed."
-      },
-      {
-        "word": "revocation tests",
-        "means": "Trying out whether access really ends when it should."
-      }
-    ],
     "transfer": [
       {
-        "word": "reauthentication",
-        "means": "Making someone prove again who they are."
-      },
-      {
-        "word": "disablement",
-        "means": "Turning off the person’s account."
-      },
-      {
-        "word": "control family",
-        "means": "A group of protections of the same kind."
-      },
-      {
-        "word": "normal owner",
-        "means": "The person who is responsible for this and may decide about it."
-      },
-      {
-        "word": "broad restriction",
-        "means": "A block that affects many people or systems at once."
-      }
-    ],
-    "retry": [
-      {
-        "word": "command accounting",
-        "means": "A record of every command that an administrator runs."
-      },
-      {
-        "word": "collector",
-        "means": "The system that receives those records and stores them."
-      },
-      {
-        "word": "correlated records",
-        "means": "Records from different systems that match each other."
-      },
-      {
-        "word": "retention path",
-        "means": "The way records travel to the place where they are kept."
+        "word": "Active Directory",
+        "means": "Microsoft’s directory service, used here as the central store of accounts."
       }
     ]
   },

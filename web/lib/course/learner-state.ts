@@ -84,6 +84,21 @@ export const emptyDraft = (): AnswerDraft => ({
   guess: false,
   hintUsed: false,
 });
+/** A rewritten question keeps the start of its ID and gets a new version and hash. */
+export const questionStem = (id: string) =>
+  id.replace(/-[0-9a-f]{12}$/, '').replace(/-v\d+$/, '');
+
+/** What the learner did with earlier wordings of a question. */
+export function rewrittenSince(position: UnitPosition, id: string) {
+  const earlier = Object.entries(position.checks)
+    .filter(([other]) => other !== id && questionStem(other) === questionStem(id))
+    .map(([, draft]) => draft);
+  return {
+    answered: earlier.some((d) => d.submittedAttemptId),
+    seen: earlier.some((d) => d.submittedAttemptId || d.outcomeViewed),
+  };
+}
+
 export function recordCourseAnswer(
   state: LearnerState,
   unitId: string,
@@ -97,6 +112,10 @@ export function recordCourseAnswer(
   const draft = position.checks[check.id];
   const option = check.options.find((o) => o.id === draft?.selected);
   if (!draft || !option || draft.submittedAttemptId) return state;
+  // A new wording of a case they know the end of is help. A review is always from memory.
+  const outcomeViewed =
+    !!draft.outcomeViewed ||
+    (kind !== 'retry' && rewrittenSince(position, check.id).seen);
   const attempt: CourseAttempt = {
     id,
     unitId,
@@ -106,7 +125,7 @@ export function recordCourseAnswer(
     correct: option.correct,
     guess: draft.guess,
     hintUsed: draft.hintUsed,
-    outcomeViewed: !!draft.outcomeViewed,
+    outcomeViewed,
     at: now,
     releaseId,
     conceptIds: check.conceptIds,
@@ -117,7 +136,7 @@ export function recordCourseAnswer(
   const review = scheduleReview(
     state.reviews[unitId],
     option.correct && !pendingRepair,
-    draft.guess || draft.hintUsed || !!draft.outcomeViewed,
+    draft.guess || draft.hintUsed || outcomeViewed,
     now,
   );
   return {
@@ -193,9 +212,12 @@ export function recommendCourseUnit(
   state: LearnerState,
   manifest: CourseManifest,
 ): { unit: UnitSummary; reason: string } | null {
-  const answered = new Set(state.attempts.map((attempt) => attempt.questionId));
+  // Rewriting a question does not undo the lesson it belongs to.
+  const answered = new Set(
+    state.attempts.map((attempt) => questionStem(attempt.questionId)),
+  );
   const candidate = manifest.units.find((unit) =>
-    (unit.checks || []).some((check) => !answered.has(check.id)),
+    (unit.checks || []).some((check) => !answered.has(questionStem(check.id))),
   );
   if (!candidate) return null;
   const encountered = new Set(

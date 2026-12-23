@@ -169,7 +169,7 @@
     "d7-o11-disaster-recovery-process-governance",
     "d7-o10-recovery-capability-operations"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Assessment identifies affected facilities, systems, data, identities, networks, suppliers, people, and evidence; it also tests whether the assumed recovery strategy is still available. Restore from a trustworthy source in an order that makes dependencies and security controls usable, such as identity, network, keys, management, data, application, and monitoring as appropriate to the service. Control emergency changes and access, record deviations, and protect original evidence. A restoration step is not complete merely because a host or process starts.",
@@ -201,7 +201,7 @@
       "title": "Validate security, business function, and return"
     }
   ],
-  "sourceHash": "872f6abc590b435300c09c73fa9d24424d2a79e99b625a7f3852f843b0cfcbd1",
+  "sourceHash": "48131106f79881442ddb17d5e5c29475c920dc2b18bebbd19e2541be96290fb5",
   "sourcePath": "knowledge/domains/d7-security-operations/units/d7-o11-disaster-recovery-restoration-validation.json",
   "sourceRefs": [
     {
@@ -388,36 +388,35 @@
     ],
     "prediction": {
       "conceptIds": [
-        "data-integrity",
         "restoration",
         "service-validation"
       ],
-      "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step.",
-      "id": "d7-o11-disaster-recovery-restoration-validation-prediction-8a1feb89c38b",
+      "hint": "Look at the signing key and the monitoring. What could go wrong for customers if they came back this minute?",
+      "id": "d7-o11-disaster-recovery-restoration-validation-prediction-v2-2fee8c46de4e",
       "options": [
         {
           "correct": false,
-          "feedback": "Incorrect: Identity, data integrity, keys, authorization, monitoring, dependencies, performance, and business workflow still require validation.",
-          "id": "misconception",
-          "label": "If the application responds, restoration is complete.",
+          "feedback": "The copy was clean, so the software itself is not the worry. The trouble sits around it: the portal cannot check logins with the new key, and nobody is watching it.",
+          "id": "same-as-copy",
+          "label": "That the rebuilt portal is identical to the clean copy it came from",
           "repairStateId": "case-observed"
         },
         {
           "correct": true,
-          "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Identity, data integrity, keys, authorization, monitoring, dependencies, performance, and business workflow still require validation.",
-          "id": "relation",
-          "label": "Keep the portal in controlled recovery status",
-          "repairStateId": "failure-exposed"
+          "feedback": "Right. The new key and the missing monitoring leave these two things open. Until both are settled and real customer tasks work, the portal stays in controlled recovery, closed to customers.",
+          "id": "logins-and-alarms",
+          "label": "That logins are genuine and that an attack would raise an alarm",
+          "repairStateId": "control-enforced"
         },
         {
           "correct": false,
-          "feedback": "Incorrect: in this payment-service scenario the changed signing key and missing monitoring enrollment leave identity and observability gates unresolved. Validate the declared dependencies and technical, security, and business acceptance gates before release.",
-          "id": "overclaim",
-          "label": "Resume customer traffic because the restored portal image is clean.",
-          "repairStateId": "constraint-applied"
+          "feedback": "A fast page is pleasant, but it shows only that the program runs. It does not tell you whether a login is genuine or whether anyone would notice an attack.",
+          "id": "page-speed",
+          "label": "That pages load as fast as they did before the disaster",
+          "repairStateId": "failure-exposed"
         }
       ],
-      "prompt": "In what dependency order can the service be restored, and which technical, security, and business gates must pass before traffic resumes?"
+      "prompt": "A customer portal was rebuilt from a clean copy and responds again. The sign-in service now uses a different signing key, and the portal is not connected to monitoring. Which result matters most before customers may use it?"
     },
     "question": "In what dependency order can the service be restored, and which technical, security, and business gates must pass before traffic resumes?",
     "representation": "state",
@@ -427,32 +426,32 @@
         "security-validation",
         "service-acceptance"
       ],
-      "hint": "One successful validation dimension does not satisfy the others.",
-      "id": "d7-o11-disaster-recovery-restoration-validation-retry-v2-2490c8968c82",
+      "hint": "The checksum answers one question. What does it not tell you about the people who can sign in?",
+      "id": "d7-o11-disaster-recovery-restoration-validation-retry-v3-277a5f50312b",
       "options": [
         {
+          "correct": false,
+          "feedback": "Unchanged is not the same as right. The list is as it was when the backup was made, and people have left since then. They could still sign in with powerful rights.",
+          "id": "list-unchanged",
+          "label": "The data and the access list are both unchanged, and the service can be accepted",
+          "repairStateId": "evidence-accepted"
+        },
+        {
           "correct": true,
-          "feedback": "Correct. Data integrity does not prove current identity and authorization state.",
-          "id": "constrain-correct",
-          "label": "Constrain service, remove stale roles, test controls, and obtain accountable acceptance",
+          "feedback": "Right. The checksum shows that the data is the same as when it was saved. Who can sign in is a separate question. Remove those accounts, check the list and then accept the service.",
+          "id": "remove-accounts",
+          "label": "The data came back unchanged, and the old accounts must go before the service is accepted",
           "repairStateId": "evidence-accepted"
         },
         {
           "correct": false,
-          "feedback": "Checksums support data integrity only; stale privileged roles remain a security failure.",
-          "id": "accept-checksum",
-          "label": "Accept it because matching checksums prove the restored service is trustworthy",
-          "repairStateId": "failure-exposed"
-        },
-        {
-          "correct": false,
-          "feedback": "The stated defect is authorization state; correct and validate it rather than destroying valid restored data.",
-          "id": "discard-restore",
-          "label": "Discard the restored data and repeat recovery even though the data is intact",
-          "repairStateId": "constraint-applied"
+          "feedback": "The checksum shows that the data came back as it was saved, so this copy is not damaged. An older backup would lose recent work, and its access list could hold even more people who have left.",
+          "id": "older-backup",
+          "label": "The old accounts show a bad copy, and the data must come from an older backup",
+          "repairStateId": "evidence-accepted"
         }
       ],
-      "prompt": "Restored data matches its checksum, but inherited access roles include departed administrators. Should the service be accepted?"
+      "prompt": "After a restore, the data matches its checksum, a code that changes when the data changes. The restored access list still contains administrators who have left the company. What should the owner of the service conclude?"
     },
     "scenario": "A portal is restored from a clean image, but the identity provider uses a changed signing key and the monitoring agent is not enrolled in the recovery environment.",
     "schemaVersion": 1,
@@ -561,32 +560,32 @@
         "service-acceptance",
         "recovery-evidence"
       ],
-      "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted.",
-      "id": "d7-o11-disaster-recovery-restoration-validation-transfer-02f829b87b2a",
+      "hint": "Meeting the time target answers one question. What questions do the old permissions and the missing alert raise?",
+      "id": "d7-o11-disaster-recovery-restoration-validation-transfer-v2-58410cebbf03",
       "options": [
         {
-          "correct": false,
-          "feedback": "Changed fact: The alternate service meets its RTO, but validation finds stale authorization roles and no alert when a recovery administrator changes them. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Keep the portal in controlled recovery status. Repair target: Decision recomputed — Keep the service constrained, correct and test authorization and monitoring, obtain acceptance, and document the RTO result and security delay separately. A fast but unauthorized or unobservable service is not a safe recovery.",
-          "id": "surface-signal",
-          "label": "Reuse the original conclusion because the overall control family is unchanged",
+          "correct": true,
+          "feedback": "Right. The service came back on time, but some people hold rights they should have lost, and nobody hears about changes. After the repair, the owner can decide how far to open it.",
+          "id": "limited-until-repaired",
+          "label": "Keep the service limited while the permissions and the alert are repaired and tested",
           "repairStateId": "changed-decision"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: The alternate service meets its RTO, but validation finds stale authorization roles and no alert when a recovery administrator changes them. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Keep the portal in controlled recovery status. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-          "id": "unbounded-action",
-          "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-          "repairStateId": "changed-evidence"
+          "feedback": "An older backup would bring back permissions that are at least as old. The missing alert would still be missing, and customers would wait for a second restore.",
+          "id": "older-copy",
+          "label": "Restore the service from an older backup and check the permissions again",
+          "repairStateId": "changed-fact"
         },
         {
-          "correct": true,
-          "feedback": "Correct. Keep the service constrained, correct and test authorization and monitoring, obtain acceptance, and document the RTO result and security delay separately. A fast but unauthorized or unobservable service is not a safe recovery.",
-          "id": "evidence-action",
-          "label": "Keep the service constrained, correct and test authorization and monitoring, obtain acceptance",
-          "repairStateId": "changed-evidence"
+          "correct": false,
+          "feedback": "The recovery time says how fast the service came back, not whether it is safe. While the ticket waits, people could use old rights, and nobody would see who changes them.",
+          "id": "accept-on-time",
+          "label": "Accept the service on its recovery time and open a ticket for both repairs",
+          "repairStateId": "changed-decision"
         }
       ],
-      "prompt": "The alternate service meets its RTO, but validation finds stale authorization roles and no alert when a recovery administrator changes them."
+      "prompt": "A stand-in service came back within its time target (RTO). Checks then found old permissions that people should no longer have. When an administrator changed those permissions, no alert appeared. What should the team do next?"
     },
     "treatmentDispositions": [
       {

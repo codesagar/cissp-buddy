@@ -10,6 +10,7 @@ import {
   optionOf,
   press,
   readSteps,
+  reworded,
 } from '../support/course.ts';
 
 const LESSON = 'd1-o06-policy-framework';
@@ -177,6 +178,41 @@ test('the explanation can come first, and its place is kept', async ({ course: p
   await expect(lesson.assisted).toBeVisible();
   await lesson.answer('prediction', true);
   await expect(lesson.feedback).toContainText('Explanation read first');
+});
+
+test('a rewritten question asks again and keeps the earlier answer', async ({ course: page }) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await expectSaved(page);
+
+  const old = lesson.content.model.prediction;
+  const next = reworded(old, 'What would you do now?');
+  await page.route('**/content/course/**/*.json', async (route) => {
+    const response = await route.fetch();
+    const text = (await response.text())
+      .replaceAll(JSON.stringify(old.id), JSON.stringify(next.id))
+      .replaceAll(JSON.stringify(old.prompt), JSON.stringify(next.prompt));
+    await route.fulfill({ response, body: text });
+  });
+  await page.reload();
+  await lesson.expectStage('Predict');
+  // The course map and the totals must not look as if the answer were lost.
+  await goTo(page, 'Today');
+  await expect(page.getByText('1 question you answered has been rewritten')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: `${lesson.content.title}. Some checks answered` }),
+  ).toBeAttached();
+  await lesson.open('predict');
+  await expect(lesson.question).toContainText(next.prompt);
+  await expect(lesson.question).toContainText('has been rewritten since you answered it');
+  await expect(lesson.question.getByRole('radio', { checked: true })).toHaveCount(0);
+  await press(lesson.question.getByRole('radio').first());
+  await press(page.getByRole('button', { name: 'Check my reasoning' }));
+  await expect(lesson.feedback).toContainText('Explanation read first');
+  await lesson.open('review');
+  await press(page.getByText('Inspect your saved attempts'));
+  await expect(page.locator('.saved-attempt h3')).toHaveText([old.prompt, next.prompt]);
 });
 
 test('the step that answers Transfer waits until Transfer is answered', async ({

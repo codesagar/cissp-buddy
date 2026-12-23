@@ -51,7 +51,7 @@
         "value": "The computers at both companies where people open the documents"
       }
     ],
-    "task": "What does encryption do here, what does a signature do, and what could make either of them fail?"
+    "task": "A signed and encrypted document arrives at the supplier. What should the supplier check to be sure that your company approved it and nobody changed it?"
   },
   "steps": {
     "case": {
@@ -79,114 +79,49 @@
       "text": "The encrypted backup set stays in storage, and the recovery keys move to a separate recovery-key vault. Someone with authority approves each recovery, and evidence shows when a key was released and what was restored. Now one stolen storage login no longer opens the backups."
     }
   },
-  "ask": {
-    "transfer": "The encrypted backups and the keys that open them now sit in one place. Are the backups still protected, and what should change?",
-    "retry": "“Ciphertext” is the encrypted file. Which part of this protection has failed?"
-  },
-  "hints": {
-    "prediction": "Take secrecy first, then approval. What has to stay safe, or be checked, for each one to hold?",
-    "transfer": "Picture an attacker who gets into that one repository. What do they now have?",
-    "retry": "Follow the file and the key on their way to the other person. Who else could pick them up?"
-  },
   "why": {
     "prediction": {
-      "correct": "Encryption covers secrecy and signatures cover approval. Either can fail when a key leaks, a certificate goes unchecked or the computer opening the document is taken over. So you check those as well as the method.",
-      "unit-specific-alternative": "Recipients would never lose access, but a thief would get in just as easily. Whoever gets the export would also get the key that opens it, so the encryption would protect nothing.",
-      "unit-specific-primary-misconception": "Encryption stops working for you once the document is opened, the key is copied or a recipient should no longer have access. Those moments need their own protection."
+      "shared-key": "The secret key keeps outsiders from reading. Everyone at both companies who holds it could have locked this document, so opening it does not show who approved the release.",
+      "certificate-check": "Right. The signature shows that the document is unchanged. An issuer that the supplier trusts vouches for whose key made it, with a certificate that is in date and not withdrawn. Together they show who approved this version.",
+      "enclosed-key": "An impostor could sign the document and attach their own public key. The two would fit perfectly, but nobody the supplier trusts has said whose key it is."
     },
     "transfer": {
-      "single-signal": "This is the arrangement that caused the problem. Whoever reaches the repository gets the locked backup and the key to it. Getting back in after a loss needs a separate, controlled recovery process.",
-      "unchanged-rule": "Encryption keeps out people who do not have the key. Here the key lies next to the backup, so one administrator login opens everything, however strong the cipher is.",
-      "recompute": "With the keys held elsewhere and each use approved and recorded, a person who reaches the backups cannot open them. Recovery is still possible, but only through a process someone can check."
+      "daily-log": "The manager would see the theft the next day. By then the attacker has copied the backups and the keys that open them, using one login.",
+      "split-storage": "Right. Somebody who gets into the repository now finds locked backups and nothing to open them with. Recovery still works, but it takes a second person, who can say no.",
+      "replace-keys": "Fresh keys limit how long an old copy is useful. The new ones would still lie next to the backups, so one stolen login would open everything as before."
     },
     "retry": {
-      "hash-key": "A hash is a short code worked out from the key. It can show that the key was not changed, but it hides nothing. The key itself is still there for anyone who has the link.",
-      "strong-cipher": "A strong cipher keeps out people who do not have the key. Think about who could have it here: anyone who opens the link.",
-      "key-channel": "Right. The encryption itself is fine, but the key was left where anyone with the link can take it. The key has to travel by its own protected route, and only to a person whose identity has been checked."
+      "other-route": "Right. The encryption is fine, but the key lies where anyone with the link can take it. When it travels separately to a person whose identity was checked, the link alone opens nothing.",
+      "sign-file": "A signature shows who sent the file and whether it changed. It hides nothing. Anyone with the link would still find the key next to the file and could read it.",
+      "expiring-link": "Until then, anyone with the link could still copy both the file and its key. A copy made in time stays readable long after the link has stopped working."
     }
   },
   "show": {
     "prediction": {
-      "correct": "decision",
-      "unit-specific-alternative": null,
-      "unit-specific-primary-misconception": "case"
+      "shared-key": "decision",
+      "certificate-check": "decision",
+      "enclosed-key": "decision"
     },
     "transfer": {
-      "single-signal": "co-custody-facts",
-      "unchanged-rule": "co-custody-facts",
-      "recompute": "co-custody-result"
+      "daily-log": "co-custody-facts",
+      "split-storage": "co-custody-result",
+      "replace-keys": "co-custody-facts"
     },
     "retry": {
-      "hash-key": null,
-      "strong-cipher": null,
-      "key-channel": null
+      "other-route": null,
+      "sign-file": null,
+      "expiring-link": null
     }
   },
   "words": {
     "prediction": [
       {
-        "word": "integrity",
-        "means": "Being unchanged since it was sent or approved."
+        "word": "public key",
+        "means": "The half of a key pair that others use to check a signature. It is not secret."
       },
       {
-        "word": "dependency",
-        "means": "Something the protection relies on, such as a key that stays secret."
-      },
-      {
-        "word": "invalidate each claim",
-        "means": "Make a promise such as “nobody else can read this” no longer true."
-      },
-      {
-        "word": "compose mechanisms by property",
-        "means": "Choose one tool for each goal, such as secrecy or approval, and use them together."
-      },
-      {
-        "word": "lifecycle state",
-        "means": "A stage in the life of a document or key, such as being stored, copied or deleted."
-      }
-    ],
-    "transfer": [
-      {
-        "word": "disk-encryption deployment",
-        "means": "A setup that keeps everything on the company’s computer disks encrypted."
-      },
-      {
-        "word": "administrator-accessible repository",
-        "means": "A shared storage place that the people who run the systems can open."
-      },
-      {
-        "word": "lifecycle state",
-        "means": "A stage in the life of a document or key, such as being stored, copied or deleted."
-      },
-      {
-        "word": "key custody",
-        "means": "Who holds the keys and looks after them."
-      },
-      {
-        "word": "audit",
-        "means": "Record and check each use."
-      }
-    ],
-    "retry": [
-      {
-        "word": "unauthenticated",
-        "means": "Open to anyone, without checking who they are."
-      },
-      {
-        "word": "hash",
-        "means": "A short code worked out from some data. The same data always gives the same code."
-      },
-      {
-        "word": "symmetric cipher",
-        "means": "An encryption method that uses one secret key to lock and to unlock."
-      },
-      {
-        "word": "key establishment",
-        "means": "The way both sides come to have the key they will use."
-      },
-      {
-        "word": "confidential delivery",
-        "means": "Sending something so that only the right person can read it."
+        "word": "issuer",
+        "means": "An organization that signs certificates, after finding out who is asking."
       }
     ]
   },

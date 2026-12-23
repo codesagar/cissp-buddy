@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test as base } from '@playwright/test';
-import type { BrowserContext, Page, Route } from '@playwright/test';
+import type { BrowserContext, Page, Request, Route } from '@playwright/test';
 import {
   APP_AUTH_ORIGIN,
   authEmulator,
@@ -19,6 +19,18 @@ export type Problems = string[];
 const isLocal = (url: URL) =>
   !/^(https?|wss?):$/.test(url.protocol) || url.hostname === '127.0.0.1';
 
+/** The page a request comes from. Firefox can send one before its window is known to the test. */
+function asker(request: Request) {
+  try {
+    return request.frame().url();
+  } catch {
+    return request.headers().referer || '';
+  }
+}
+/** WebKit's words for a request to the database that ended because its page was left. */
+const cutOff =
+  /127\.0\.0\.1:8080\/google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel\S* due to access control checks\.$/;
+
 /** Give the browser the emulator configuration and nothing outside this machine. */
 export async function guard(
   context: BrowserContext,
@@ -31,10 +43,12 @@ export async function guard(
     if (url.startsWith('https://apis.google.com/js/api.js'))
       return route.fulfill({ contentType: 'text/javascript', body: gapiStub });
     // The emulator's own account chooser links decorative styles and fonts.
-    const fromChooser =
-      !request.isNavigationRequest() &&
-      request.frame().url().startsWith(`${APP_AUTH_ORIGIN}/emulator/`);
-    if (fromChooser) return route.fulfill({ body: '' });
+    if (!request.isNavigationRequest() && asker(request).startsWith(`${APP_AUTH_ORIGIN}/`))
+      return route.fulfill({
+        // WebKit reports a stylesheet that does not say it is one.
+        contentType: request.resourceType() === 'stylesheet' ? 'text/css' : 'text/plain',
+        body: '',
+      });
     problems.push(`The app tried to reach ${url}`);
     return route.abort();
   });
@@ -56,9 +70,16 @@ export async function guard(
   context.on('page', (page) => watch(page, problems));
 }
 export function watch(page: Page, problems: Problems) {
-  page.on('pageerror', (error) =>
-    problems.push(`Uncaught error at ${page.url()}: ${error.message}`),
-  );
+  let leaving = false;
+  page.on('request', (request) => {
+    if (request.isNavigationRequest() && request.url().split('#')[0] === page.url().split('#')[0])
+      leaving = true;
+  });
+  page.on('load', () => (leaving = false));
+  page.on('pageerror', (error) => {
+    if (leaving && cutOff.test(error.message)) return;
+    problems.push(`Uncaught error at ${page.url()}: ${error.message}`);
+  });
   page.on('console', (message) => {
     if (message.type() === 'error')
       problems.push(`Console error at ${page.url()}: ${message.text()}`);

@@ -451,29 +451,29 @@
     }
   ],
   "prediction": {
-    "id": "revocation-predict",
-    "prompt": "Can the role change be closed after the directory group is removed?",
+    "id": "revocation-predict-v2",
+    "prompt": "A finance approver has moved to an audit job. Their approver group is gone from the central directory. The payment application still stores an approval permission of its own for them, and a session from before the move is still open. What still has to happen before this job change is finished?",
     "options": [
       {
-        "id": "p-yes",
-        "label": "Yes; the authoritative directory is the only state that matters",
-        "correct": false,
-        "feedback": "The directory is authoritative for intent, but the application and session can retain effective authority independently.",
-        "repairStateId": "partial"
-      },
-      {
-        "id": "p-no",
-        "label": "No; reconcile the app entitlement and session, then verify effective access",
+        "id": "remove-in-place",
+        "label": "The old rights are removed in the application, and the open session is ended",
         "correct": true,
-        "feedback": "Correct. The lifecycle event must become controlled changes across each downstream subject and a verified runtime outcome.",
+        "feedback": "Right. Two places still carry the old power. Change both, then try to approve a payment and see it refused.",
         "repairStateId": "reconcile"
       },
       {
-        "id": "p-wait",
-        "label": "Yes after the session eventually expires, without checking",
+        "id": "next-review",
+        "label": "The old rights are compared with the new job in the yearly access review",
         "correct": false,
-        "feedback": "Unmeasured expiry leaves a period of unauthorized authority and no evidence that the entitlement itself was removed.",
-        "repairStateId": "verify"
+        "feedback": "A review finds access that should not be there. Here everybody already knows about it. Until the review takes place, somebody in an audit job could go on approving payments.",
+        "repairStateId": "partial"
+      },
+      {
+        "id": "sign-in-again",
+        "label": "The person signs in again, and the application takes over the new groups",
+        "correct": false,
+        "feedback": "The application keeps a permission of its own for this person, apart from the directory groups. After a new sign-in it would still be there, and it would still allow approvals.",
+        "repairStateId": "partial"
       }
     ],
     "conceptIds": [
@@ -482,32 +482,32 @@
       "desired-state",
       "access-review"
     ],
-    "hint": "List every place that can still authorize the old action."
+    "hint": "List every place that could still let this person approve a payment. What would change each of them?"
   },
   "transfer": {
-    "id": "revocation-transfer",
-    "prompt": "For the departed service owner, which action proves the old administrative authority is removed?",
+    "id": "revocation-transfer-v2",
+    "prompt": "The owner of a service account, an account used by a program, has left. The records now name a new owner. The former owner still has the account’s password and an active administrator token, a kind of digital pass. What would best show that their power over the account is gone?",
     "options": [
       {
-        "id": "t-owner",
-        "label": "Update the service owner field and retain the existing runtime credential",
-        "correct": false,
-        "feedback": "Ownership metadata does not invalidate copied secrets, tokens, or privileges.",
-        "repairStateId": "transfer-partial"
-      },
-      {
-        "id": "t-ticket",
-        "label": "Close the departure after automation reports success without access testing",
-        "correct": false,
-        "feedback": "Workflow success is administrative evidence; it must be reconciled with effective configuration and runtime access.",
-        "repairStateId": "verify"
-      },
-      {
-        "id": "t-all",
-        "label": "Rotate the credential, revoke tokens, reconcile entitlement, and run a negative access test",
+        "id": "failed-attempt",
+        "label": "A failed attempt to sign in with the old password and the old token",
         "correct": true,
-        "feedback": "Correct. Each authority-bearing subject reaches desired state and the outcome is tested.",
+        "feedback": "Right. Replace the password and cancel the token, then try the old ones. When both are refused, somebody has seen that the old power no longer works.",
         "repairStateId": "transfer-verified"
+      },
+      {
+        "id": "work-order",
+        "label": "A finished work order for replacing the password and canceling the token",
+        "correct": false,
+        "feedback": "The work order says that the steps were carried out. It does not say whether they worked. The old token might still be accepted, and nobody has tried it.",
+        "repairStateId": "transfer-verified"
+      },
+      {
+        "id": "owner-review",
+        "label": "A signed statement in which the new owner takes over the account",
+        "correct": false,
+        "feedback": "The statement settles who is responsible from now on. It does not touch what the former owner still holds, so the password and the token would go on working.",
+        "repairStateId": "transfer-partial"
       }
     ],
     "conceptIds": [
@@ -515,31 +515,31 @@
       "deprovisioning",
       "configuration-baseline"
     ],
-    "hint": "Distinguish the desired owner record from every credential and session that still carries authority."
+    "hint": "If you were the person who left, what would you still be holding, and would it work?"
   },
   "retry": {
-    "id": "revocation-retry",
-    "prompt": "A third review confirms the user entitlement and browser session are gone, but a scheduled API token issued under the old role still approves payments. Is the mover complete?",
+    "id": "revocation-retry-v2",
+    "prompt": "Someone moved from approving payments to an audit job. Their permission and their open session are gone. A scheduled job still uses an API token, a key for programs, that was issued under their old role. It can still approve payments. What does the team have to do to finish the move?",
     "options": [
       {
-        "id": "r-token",
-        "label": "No; revoke the token, reconcile every credential subject, and verify payment denial",
+        "id": "cancel-token",
+        "label": "Cancel the token, and check that it can no longer approve a payment",
         "correct": true,
-        "feedback": "Correct. Effective authority remains until the old-role token is removed and the protected action is tested.",
+        "feedback": "Right. The old role lives on in that token. Cancel it, look for others like it, and then see a payment approval refused.",
         "repairStateId": "retry-token-response"
       },
       {
-        "id": "r-ticket",
-        "label": "Yes; removing the interactive entitlement and session completes the mover event",
+        "id": "new-job-owner",
+        "label": "Give the scheduled job a new owner, and record the change",
         "correct": false,
-        "feedback": "The surviving API token is another configuration and credential subject carrying the old authority.",
+        "feedback": "A new name in the records does not change what the token can do. It was issued under the old role, and it would go on approving payments with those rights.",
         "repairStateId": "retry-token-gap"
       },
       {
-        "id": "r-wait",
-        "label": "Yes; leave the token active until its normal expiry because directory state is correct",
+        "id": "test-sign-in",
+        "label": "Try the person’s own sign-in again, and check that an approval is refused",
         "correct": false,
-        "feedback": "Waiting preserves prohibited effective access and does not meet the changed desired state.",
+        "feedback": "The person’s own access is already gone, so this attempt would be refused as it should be. The job uses the token instead, and the token could still approve payments.",
         "repairStateId": "retry-token-gap"
       }
     ],
@@ -549,7 +549,7 @@
       "desired-state",
       "service-account-management"
     ],
-    "hint": "Inventory every runtime credential and entitlement that can exercise the old role, not only interactive sessions."
+    "hint": "Compare what the new job allows with what still works today. What makes it work?"
   },
   "takeaway": "Identity lifecycle events define desired access. Configuration management operationalizes the change across directory, application, credentials, and sessions; verification establishes the effective result.",
   "assumptions": [

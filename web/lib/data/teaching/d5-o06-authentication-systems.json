@@ -349,29 +349,29 @@
     }
   ],
   "prediction": {
-    "id": "d5-o06-authentication-systems-prediction",
-    "prompt": "Employees, contractors, and managed devices need VPN access; administrators require a stronger separate path. Which architecture fits?",
+    "id": "d5-o06-authentication-systems-prediction-v2",
+    "prompt": "Employees, contractors, company devices and administrators will all use the new VPN. It has to check who connects, limit what they reach, keep a record and end the connection. Administrators also need a stronger check and their own monitored path. Which design does all of this?",
     "options": [
       {
-        "id": "radius-everything",
-        "label": "Route every user and administrator through the same legacy RADIUS policy because it centralizes login.",
+        "id": "one-path",
+        "label": "Check person and device with MFA, open what each group needs, log and end sessions, and keep everyone on one RADIUS path",
         "correct": false,
-        "feedback": "Centralization alone does not supply stronger administrator assurance, safe protocol capabilities, or separate monitoring.",
+        "feedback": "MFA, limits for each group and ended sessions are good choices. But administrators need a path of their own that is watched separately, and here they share one with everybody else. The old RADIUS equipment is also too limited for their sign-ins.",
+        "repairStateId": "control-enforced"
+      },
+      {
+        "id": "enabled-accounts",
+        "label": "Let in accounts the directory lists as enabled, log and end sessions, and give administrators MFA on a separate path",
+        "correct": false,
+        "feedback": "An enabled account says nothing about the device, or about how much of the network the person needs. Here nothing decides what employees and contractors may reach once they are in.",
         "repairStateId": "failure-exposed"
       },
       {
-        "id": "directory-only",
-        "label": "Check only whether the directory account is enabled, then grant the full VPN network.",
-        "correct": false,
-        "feedback": "An enabled account omits device state, factor, role, network scope, session limits, and downstream revocation.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "central-aaa",
-        "label": "Use protected central AAA, policy-based MFA, separate administrator controls, accounting, and revocation tests.",
+        "id": "access-by-group",
+        "label": "Check person and device, open what each group needs, log and end sessions, and give administrators MFA on a separate path",
         "correct": true,
-        "feedback": "Correct. The gateway enforces a scoped result while identity, factor, session, accounting, and revocation controls remain attributable.",
-        "repairStateId": "control-enforced"
+        "feedback": "Right. Every job is covered: checking people and devices, deciding what they reach, keeping records and ending connections. Administrators get the stronger check and the separate path that they need.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -380,63 +380,63 @@
       "radius",
       "session-management"
     ],
-    "hint": "Trace the request from gateway to policy decision and back to a bounded session."
+    "hint": "Take the needs one by one and look for each of them in every design. Which need does a design leave out, or answer with something weaker?"
   },
   "transfer": {
-    "id": "d5-o06-authentication-systems-transfer",
-    "prompt": "An organization disables an employee in the directory, but active VPN sessions remain valid for eight hours.",
+    "id": "d5-o06-authentication-systems-transfer-v2",
+    "prompt": "An employee left the company at noon, and IT disabled their account in Active Directory at once. The VPN asks the directory only at sign-in. A session that this person opened in the morning stays valid for eight hours. Which change to the design closes the gap?",
     "options": [
       {
-        "id": "evidence-action",
-        "label": "Tie session revocation or reauthentication to disablement and test both paths",
-        "correct": true,
-        "feedback": "Correct. Add session revocation or bounded reauthentication tied to disablement and test the control during offboarding and incident response.",
-        "repairStateId": "changed-evidence"
+        "id": "second-proof",
+        "label": "Have the VPN require MFA, such as a code, before it opens a session for a person",
+        "correct": false,
+        "feedback": "A second proof makes signing in safer. This person signed in hours ago with a valid account, and nobody asks them for anything again while that session runs.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: An organization disables an employee in the directory, but active VPN sessions remain valid for eight hours. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Use a central identity source and a supported authentication service with protected transport and MFA where consequence requires it. Repair target: Decision recomputed — Add session revocation or bounded reauthentication tied to disablement and test the control during offboarding and incident response.",
+        "id": "signal-vpn",
+        "label": "Have the directory tell the VPN to end a person’s open sessions once the account is disabled",
+        "correct": true,
+        "feedback": "Right. The account was disabled in time, but the open session never heard about it. When the directory passes the news on, the session ends too, and a new sign-in is refused.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "earlier-notice",
+        "label": "Have HR tell IT about departures a day ahead, with the time to disable the account",
         "correct": false,
-        "feedback": "Changed fact: An organization disables an employee in the directory, but active VPN sessions remain valid for eight hours. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Use a central identity source and a supported authentication service with protected transport and MFA where consequence requires it. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "The account was already disabled at the moment the person left. Earlier notice would not change what happened next: the open session kept running for hours.",
+        "repairStateId": "changed-fact"
       }
     ],
     "conceptIds": [
       "active-directory"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Put the events of that day in order. At which moment does the VPN ask the directory, and at which moment does the answer change?"
   },
   "retry": {
-    "id": "d5-o06-authentication-systems-retry-v2",
-    "prompt": "Network authentication succeeds through TACACS+, but command accounting records stopped arriving after a collector change. What should operations conclude?",
+    "id": "d5-o06-authentication-systems-retry-v3",
+    "prompt": "A company’s network equipment uses TACACS+, a protocol with three jobs: authentication (who is it), authorization (what may they do) and accounting (what did they do). The server that stores its logs was replaced last week. Administrators still sign in and change settings, but no new records of their commands arrive. What does this show?",
     "options": [
       {
-        "id": "auth-proves-all",
-        "label": "Treat successful logins as proof that authorization and accounting are functioning",
+        "id": "permissions-gone",
+        "label": "Authorization has failed, and administrators can now run commands beyond their own role",
         "correct": false,
-        "feedback": "Authentication proves identity handling for the login; it does not prove command authorization or accounting evidence.",
-        "repairStateId": "failure-exposed"
-      },
-      {
-        "id": "restore-accounting",
-        "label": "Keep access bounded, restore command accounting, and verify correlated records before claiming full AAA coverage",
-        "correct": true,
-        "feedback": "Correct. Successful authentication does not prove that privileged commands are attributable or retained.",
+        "feedback": "Authorization decides which commands are allowed, and nothing here shows that this stopped. What is missing are the records of commands, and keeping those is a different job.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "switch-radius",
-        "label": "Replace TACACS+ with RADIUS immediately without diagnosing the collector and retention path",
+        "id": "identity-gone",
+        "label": "Authentication has failed, and people who sign in may not be who they claim",
         "correct": false,
-        "feedback": "Changing protocols does not by itself repair a broken accounting pipeline and may lose command-level evidence.",
-        "repairStateId": "constraint-applied"
+        "feedback": "Administrators still sign in as before, and nothing suggests that this check has become weaker. The trouble starts after the sign-in: what they do is no longer recorded.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "records-gone",
+        "label": "Accounting has failed, and commands run after the change cannot be tied to a person",
+        "correct": true,
+        "feedback": "Right. Accounting is the job of recording what was done. Until the records arrive again and match the sign-ins, nobody can show who ran which command.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -444,7 +444,7 @@
       "accounting",
       "aaa"
     ],
-    "hint": "Authentication, authorization, and accounting provide different evidence."
+    "hint": "Match each fact to one of the three jobs. Which jobs still leave signs that they work?"
   },
   "takeaway": "Use a central identity source and a supported authentication service with protected transport and MFA where consequence requires it.",
   "assumptions": [

@@ -1,5 +1,5 @@
 import { createLearner, expect, guard, savedRecords, signIn, test } from '../support/fixtures.ts';
-import { expectSaved, goTo, Lesson, manifest, openMenu, press } from '../support/course.ts';
+import { expectSaved, goTo, Lesson, manifest, openMenu, optionOf, press } from '../support/course.ts';
 
 test('search finds a lesson by one of its concepts', async ({ course: page }) => {
   await press(page.getByRole('button', { name: 'Find a concept' }));
@@ -93,6 +93,32 @@ test('another Google account cannot open the owner’s course', async ({ page })
   await signIn(page, await createLearner('e2e-stranger-'));
   await expect(page.getByText('This Google account is not enabled')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeHidden();
+});
+
+test('an answer is saved although the database refuses the connection that carries it', async ({
+  page,
+  learner,
+}) => {
+  await page.goto('./');
+  await signIn(page, learner);
+  const lesson = new Lesson(page, 'd1-o06-policy-framework');
+  await lesson.open('predict');
+  await expectSaved(page);
+  // The next message to be saved goes to a connection that the database does not know.
+  let refused = 0;
+  await page.route(/\/Write\/channel\?.*SID=/, (route) => {
+    const request = route.request();
+    const carries = request.method() === 'POST' && request.postData()?.includes('courseAttempts');
+    if (!carries || refused) return route.continue();
+    refused += 1;
+    return route.continue({ url: request.url().replace(/([?&]SID=)[^&]+/, '$1lost') });
+  });
+  await lesson.answer('prediction', true);
+  await expect.poll(() => refused).toBe(1);
+  await expectSaved(page);
+  expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(1);
+  await page.reload();
+  await lesson.expectResult(optionOf(lesson.content.model.prediction, true).id, true);
 });
 
 test('a dropped database connection repairs itself while the course opens', async ({

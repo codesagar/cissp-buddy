@@ -257,64 +257,29 @@
     }
   ],
   "prediction": {
-    "id": "d1-o07-business-continuity-requirements-prediction-v1",
-    "prompt": "Can a service meet its RTO yet fail its RPO or MTD/MAD constraint because a dependency or usable-data checkpoint is late?",
+    "id": "d1-o07-business-continuity-requirements-prediction-v2",
+    "prompt": "A claims service stops. Staff can use it again after 3.5 hours. The newest usable copy of its data was saved one hour before it stopped. The business may lose at most fifteen minutes of data (RPO). Staff should be able to work again within four hours (RTO), and after six hours the harm becomes unacceptable (MTD). Which limits did the recovery keep?",
     "options": [
       {
-        "id": "correct",
-        "label": "Test data loss, restore time, tolerable disruption, and dependencies separately.",
+        "id": "time-kept",
+        "label": "It kept both time limits, the RTO and the MTD, but it broke the RPO",
         "correct": true,
-        "feedback": "A restored server may meet elapsed-time target while the data is too old or the process remains unusable.",
+        "feedback": "Right. Staff could use the service again after 3.5 hours, inside both time limits. But the newest copy was an hour old, and the business had agreed to lose at most fifteen minutes of data.",
         "repairStateId": "decision"
       },
       {
-        "id": "unit-specific-alternative",
-        "label": "Declare recovery successful from zero data loss without checking elapsed restoration or tolerable disruption.",
+        "id": "rto-broken",
+        "label": "It kept the RPO and the MTD, but it came back too late for the RTO",
         "correct": false,
-        "feedback": "Zero data loss can meet RPO while service restoration still misses RTO and maximum tolerable disruption.",
+        "feedback": "The wait was 3.5 hours, and the RTO allows four. The lost hour of data does not count as waiting time. It belongs next to the RPO, and it is four times what that limit allows.",
         "repairStateId": "consequence"
       },
       {
-        "id": "unit-specific-primary-misconception",
-        "label": "Treat a zero-loss restore as proof that RPO, RTO, MTD, and dependency targets all passed.",
+        "id": "three-kept",
+        "label": "It kept each of the three limits, the RPO, the RTO and the MTD",
         "correct": false,
-        "feedback": "Zero loss addresses RPO; elapsed restoration and tolerable disruption still require separate RTO and MTD/MAD checks.",
+        "feedback": "Both time limits were kept. But cases that came in during the last hour are not in the copy, so they are lost. The business had agreed to lose at most fifteen minutes of data.",
         "repairStateId": "decision"
-      }
-    ],
-    "conceptIds": [
-      "recovery-time-objective",
-      "recovery-point-objective",
-      "maximum-tolerable-downtime",
-      "external-dependency",
-      "recovery-priority"
-    ],
-    "hint": "Compare data loss with RPO and usable business acceptance with RTO; restoration alone is not acceptance."
-  },
-  "transfer": {
-    "id": "d1-o07-business-continuity-requirements-transfer-v1",
-    "prompt": "The service is usable seven hours after disruption with zero data loss; its RTO is four hours and MTD/MAD is six hours.",
-    "options": [
-      {
-        "id": "recompute",
-        "label": "RPO is met, but RTO is missed and the six-hour maximum tolerable disruption is exceeded",
-        "correct": true,
-        "feedback": "RPO is met, but RTO is missed and the six-hour maximum tolerable disruption is exceeded; zero loss does not rescue the time failures.",
-        "repairStateId": "changed-case"
-      },
-      {
-        "id": "single-signal",
-        "label": "Declare full recovery success because zero data loss meets RPO, without checking the seven-hour acceptance time.",
-        "correct": false,
-        "feedback": "Zero data loss can meet RPO while service restoration still misses RTO and maximum tolerable disruption. Recompute the decision from Observed recovery time is 7 hours. Observed data loss is 0 hours. RTO is 4 hours and MTD/MAD is 6 hours.",
-        "repairStateId": "consequence"
-      },
-      {
-        "id": "unchanged-rule",
-        "label": "Treat zero-loss restoration as passing every objective even though usable service arrives after RTO and MTD.",
-        "correct": false,
-        "feedback": "Zero loss addresses RPO; elapsed restoration and tolerable disruption still require separate RTO and MTD/MAD checks. In this case, observed recovery time is 7 hours; observed data loss is 0 hours; rTO is 4 hours and MTD/MAD is 6 hours.",
-        "repairStateId": "changed-case"
       }
     ],
     "conceptIds": [
@@ -322,39 +287,72 @@
       "recovery-point-objective",
       "maximum-tolerable-downtime"
     ],
-    "hint": "Recompute the data-loss and elapsed-time tests separately from the changed timestamps."
+    "hint": "Put the age of the copy next to one limit, and the waiting time next to the other two."
   },
-  "retry": {
-    "id": "d1-o07-business-continuity-requirements-retry-v1",
-    "prompt": "A cloud application has replicas but depends on a single external identity provider. What should the continuity review highlight?",
+  "transfer": {
+    "id": "d1-o07-business-continuity-requirements-transfer-v2",
+    "prompt": "In another outage, no data is lost. The technical parts run again after six hours, and staff can use the whole service after seven. The business may lose at most fifteen minutes of data (RPO). Staff should be able to work again within four hours (RTO). After six hours without a service that staff can use, the harm becomes unacceptable (MTD). Which limits did this recovery keep?",
     "options": [
       {
-        "id": "evidence-based",
-        "label": "Treat the identity provider as an end-to-end recovery dependency",
+        "id": "data-kept",
+        "label": "It kept the RPO, but it broke the RTO and the MTD",
         "correct": true,
-        "feedback": "Correct. Service recovery depends on the end-to-end chain, not only application replicas.",
+        "feedback": "Right. No data was lost, so the data limit is met. But staff waited seven hours. That is three hours past the RTO and one hour past the MTD.",
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "mtd-kept",
+        "label": "It kept the RPO and the MTD, but it broke the RTO by two hours",
+        "correct": false,
+        "feedback": "After six hours the technical parts ran, but staff could not take claims yet. The clock stops when people can use the whole service. That was at seven hours, one hour past the MTD.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "time-kept",
+        "label": "It kept the RTO and the MTD, but it broke the RPO by seven hours",
+        "correct": false,
+        "feedback": "This turns the terms around. The RPO is about lost data, and nothing was lost. The RTO and the MTD are about waiting, and seven hours is longer than both of them allow.",
+        "repairStateId": "variant-result"
+      }
+    ],
+    "conceptIds": [
+      "recovery-time-objective",
+      "recovery-point-objective",
+      "maximum-tolerable-downtime"
+    ],
+    "hint": "Answer the data question first. Then decide which of the two times is the one that counts for the business."
+  },
+  "retry": {
+    "id": "d1-o07-business-continuity-requirements-retry-v2",
+    "prompt": "A cloud application runs as three copies at different sites, and each copy can serve all the users. One outside provider checks the users’ sign-ins. Another one prepares usage reports at night. Which event should the continuity review report as a gap in this setup?",
+    "options": [
+      {
+        "id": "largest-site",
+        "label": "An outage at the site that serves most users today",
+        "correct": false,
+        "feedback": "This is what the copies are for. If the busiest site fails, either of the other two can serve all the users, so people can go on working.",
         "repairStateId": "consequence"
       },
       {
-        "id": "misconception",
-        "label": "Treat the application replicas and database backup as a complete continuity plan without identity recovery.",
+        "id": "report-provider",
+        "label": "An outage at the provider that prepares the nightly reports",
         "correct": false,
-        "feedback": "Recovery also needs priorities, people, procedures, dependencies, communication, and tested restoration capability.",
-        "repairStateId": "decision"
+        "feedback": "The reports would come late, and that is a nuisance. The users could still sign in and work, so this outage does much less harm and can wait.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "shortcut",
-        "label": "Declare the service recoverable from replica health alone and leave external identity-provider recovery untested.",
-        "correct": false,
-        "feedback": "That shortcut ignores the decisive changed fact. Service recovery depends on the end-to-end chain, not only application replicas.",
-        "repairStateId": "changed-case"
+        "id": "sign-in-provider",
+        "label": "An outage at the provider that checks the sign-ins",
+        "correct": true,
+        "feedback": "Right. People reach the application after this provider has checked them. If it is down, all three copies can be running while nobody gets in. So its recovery has to be planned and tested too.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
       "external-dependency",
       "business-impact-analysis"
     ],
-    "hint": "A current recovery point can pass RPO while late service acceptance still misses RTO and MTD."
+    "hint": "Go through the events one by one. After which of them could the users no longer do their work?"
   },
   "takeaway": "Use the case evidence to apply this relation: RTO measures service-restoration elapsed time forward from disruption; RPO measures recoverable-data age backward from disruption; MTD/MAD bounds tolerable disruption; end-to-end capability also requires named dependencies.",
   "assumptions": [

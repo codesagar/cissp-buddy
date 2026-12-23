@@ -137,7 +137,7 @@
     "d3-o03-control-selection",
     "d3-o04-system-security-capabilities"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Confidentiality prevents unauthorized disclosure for a defined data state. Integrity detects unauthorized change in a defined verification context. Authenticity supports confidence in an identity or origin, while nonrepudiation requires a broader evidentiary and process context. Symmetric cryptography efficiently protects bulk data using shared secret material. Asymmetric cryptography supports key exchange and public verification patterns. Hashes produce fixed-length integrity values but do not make data secret. Signatures use private-key operations and a validation context to support origin and integrity evidence.",
@@ -181,7 +181,7 @@
       "title": "State the residual limits honestly"
     }
   ],
-  "sourceHash": "107f0683b2c2809debcd74a55b0ba5e7ce23674059dbe4dabaf0d54a2649f73d",
+  "sourceHash": "cc78dcd4df6a9ad31b48e48fd990a9a2e2359fdc829ec01ddbafb7e4f368d027",
   "sourcePath": "knowledge/domains/d3-security-architecture-engineering/units/d3-o06-cryptographic-primitives.json",
   "sourceRefs": [
     {
@@ -327,32 +327,32 @@
         "confidentiality",
         "integrity"
       ],
-      "hint": "Ask what the artifact proves: change detection, shared-key possession, confidentiality, or individual origin.",
-      "id": "d3-o06-cryptographic-primitives-prediction-v1-80310a3df333",
+      "hint": "For each check, ask who holds the key that was used. How many people could have produced what the customer sees?",
+      "id": "d3-o06-cryptographic-primitives-prediction-v2-8dacb238cbd2",
       "options": [
         {
           "correct": true,
-          "feedback": "A hash does not hide content or identify an origin; encryption does not prove authorship; a valid signature does not prove safe content.",
-          "id": "correct",
-          "label": "Match the required property to the primitive and key relationship.",
-          "repairStateId": "decision"
-        },
-        {
-          "correct": false,
-          "feedback": "Any holder of the shared key can generate the MAC, so it cannot distinguish one holder from another.",
-          "id": "unit-specific-alternative",
-          "label": "Use a shared MAC as proof that one named employee approved the record.",
+          "feedback": "Right. Authorized release staff alone may use the private signing key. If the check succeeds, that key approved this package and nobody has changed the package since.",
+          "id": "signature-check",
+          "label": "The digital signature, checked with the publisher’s public key",
           "repairStateId": "consequence"
         },
         {
           "correct": false,
-          "feedback": "Confidentiality does not by itself establish origin, signer identity, or individual accountability.",
-          "id": "unit-specific-primary-misconception",
-          "label": "Encryption proves who created a protected file.",
+          "feedback": "A valid tag shows that the package is unchanged and that somebody with the shared key made the tag. Several employees hold that key, so it does not point to the release staff.",
+          "id": "mac-check",
+          "label": "The MAC tag, checked with the key that the employees share",
           "repairStateId": "decision"
+        },
+        {
+          "correct": false,
+          "feedback": "Opening the package shows that it was locked with the matching key, which kept outsiders from reading it. It does not tell the customer who put it together or who approved it.",
+          "id": "decryption-check",
+          "label": "The encryption, opened with the key the customer received",
+          "repairStateId": "case"
         }
       ],
-      "prompt": "What may a recipient infer from each artifact, and which key, validation, endpoint, or protocol dependency limits that inference?"
+      "prompt": "A customer receives a release package. It is encrypted, and it carries a MAC tag and a digital signature. Several employees share the key for the MAC. Which check shows the customer that authorized release staff approved this exact package?"
     },
     "question": "What may a recipient infer from each artifact, and which key, validation, endpoint, or protocol dependency limits that inference?",
     "representation": "comparison",
@@ -362,32 +362,32 @@
         "digital-signature",
         "authenticity"
       ],
-      "hint": "Use individually attributable evidence when the decision must name one approver.",
-      "id": "d3-o06-cryptographic-primitives-retry-v1-0adc4fc7895f",
+      "hint": "Imagine that the attacker controls the page. Which of these could they replace or produce themselves?",
+      "id": "d3-o06-cryptographic-primitives-retry-v2-1ff20b00a549",
       "options": [
         {
+          "correct": false,
+          "feedback": "A stronger hash is harder to fool, but this attacker does not have to fool it. They can calculate a new hash for the harmful installer and show that one on the page.",
+          "id": "stronger-hash",
+          "label": "A longer hash of the installer, made with a stronger method",
+          "repairStateId": "consequence"
+        },
+        {
           "correct": true,
-          "feedback": "Correct. An attacker can replace both; use an authenticated trust or signature process and validate it before relying on the integrity value.",
-          "id": "evidence-based",
-          "label": "Verify the installer through an authenticated signature or trusted channel",
+          "feedback": "Right. The attacker can change the page but cannot sign with the publisher’s private key. The customer checks with the publisher’s public key, which they got earlier and not from this page.",
+          "id": "publisher-signature",
+          "label": "A signature checked with a key the customer already trusts",
           "repairStateId": "consequence"
         },
         {
           "correct": false,
-          "feedback": "Encryption primarily addresses confidentiality; origin evidence requires an appropriate authenticated or signature process and protected keys.",
-          "id": "misconception",
-          "label": "Encrypting a file proves who created it",
-          "repairStateId": "decision"
-        },
-        {
-          "correct": false,
-          "feedback": "That shortcut ignores the decisive changed fact. An attacker can replace both; use an authenticated trust or signature process and validate it before relying on the integrity value.",
-          "id": "shortcut",
-          "label": "Use a shared MAC as proof that one named employee approved the record",
-          "repairStateId": "changed-case"
+          "feedback": "This protects the download on its way. If the page has been changed, the customer receives the attacker’s installer over a perfectly protected connection.",
+          "id": "encrypted-connection",
+          "label": "A protected connection from the customer’s browser to the website",
+          "repairStateId": "consequence"
         }
       ],
-      "prompt": "A team sends a hash beside a downloaded installer over the same unauthenticated channel. What is missing?"
+      "prompt": "A website offers an installer, a file that sets up a program, and shows its hash on the same page. An attacker may be able to change that page. What would let a customer notice a replaced installer?"
     },
     "scenario": "Signed release archive: A company wants customers to detect altered release packages and verify the approving publisher.",
     "schemaVersion": 1,
@@ -489,32 +489,32 @@
         "integrity",
         "authenticity"
       ],
-      "hint": "When two people share a MAC key, either can create the same valid tag.",
-      "id": "d3-o06-cryptographic-primitives-transfer-v1-48512cceedad",
+      "hint": "For each option, count the people who could have made it.",
+      "id": "d3-o06-cryptographic-primitives-transfer-v2-4506fcf8164f",
       "options": [
         {
           "correct": false,
-          "feedback": "Changed fact: Two administrators share the same MAC key and later dispute which one approved a change. Why this answer fails: “Use one shared MAC key for all approvers and treat any valid tag as proof of the individual approver.” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Encryption supports confidentiality; hash supports change detection without origin; MAC supports integrity/authenticity among shared-key holders; signature supports signer-key evidence with validation; ECC is a mathematical family used within mechanisms, not a separate security property. Repair target: Both holders can make the same evidence — Administrators A and B share one MAC key, so either can produce a valid tag for the release change.",
-          "id": "single-signal",
-          "label": "Use one shared MAC key for all approvers and treat any valid tag as proof of the individual approver.",
+          "feedback": "A longer key is harder to guess, but both administrators would still hold it. Either of them could have made the tag, so the dispute would look the same.",
+          "id": "longer-key",
+          "label": "A longer MAC key that both administrators keep in a vault",
           "repairStateId": "mac-facts"
         },
         {
           "correct": true,
-          "feedback": "A MAC can show possession of the shared key and integrity, but cannot attribute the act between holders; use individual authenticated signing or another accountable approval record.",
-          "id": "recompute",
-          "label": "Use individual authenticated signing or another approval record that supports attribution",
+          "feedback": "Right. When each person approves with a key that nobody else holds, the approval points to one of them. The MAC tag still shows that the change is intact.",
+          "id": "own-signatures",
+          "label": "A signature from each administrator, made with a key of their own",
           "repairStateId": "mac-result"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: Two administrators share the same MAC key and later dispute which one approved a change. Why this answer fails: “Use a shared checksum stored beside the record and treat a match as attributable approval evidence.” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Encryption supports confidentiality; hash supports change detection without origin; MAC supports integrity/authenticity among shared-key holders; signature supports signer-key evidence with validation; ECC is a mathematical family used within mechanisms, not a separate security property. Repair target: Both holders can make the same evidence — Administrators A and B share one MAC key, so either can produce a valid tag for the release change.",
-          "id": "unchanged-rule",
-          "label": "Use a shared checksum stored beside the record and treat a match as attributable approval evidence.",
-          "repairStateId": "mac-facts"
+          "feedback": "The hash shows whether the change is still the same, and the time shows when it was approved. Neither needs a secret key, so neither shows which of the two did it.",
+          "id": "dated-hash",
+          "label": "A hash of each change, saved with the date and time of the approval",
+          "repairStateId": "decision"
         }
       ],
-      "prompt": "Two administrators share the same MAC key and later dispute which one approved a change."
+      "prompt": "Two administrators hold the same MAC key. A change arrives with a valid MAC tag, and each of them says that the other one approved it. What would settle such a dispute the next time?"
     },
     "treatmentDispositions": [
       {

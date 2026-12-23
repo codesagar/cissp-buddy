@@ -347,62 +347,61 @@
     }
   ],
   "prediction": {
-    "id": "d7-o11-disaster-recovery-restoration-validation-prediction",
-    "prompt": "In what dependency order can the service be restored, and which technical, security, and business gates must pass before traffic resumes?",
+    "id": "d7-o11-disaster-recovery-restoration-validation-prediction-v2",
+    "prompt": "A customer portal was rebuilt from a clean copy and responds again. The sign-in service now uses a different signing key, and the portal is not connected to monitoring. Which result matters most before customers may use it?",
     "options": [
       {
-        "id": "misconception",
-        "label": "If the application responds, restoration is complete.",
+        "id": "same-as-copy",
+        "label": "That the rebuilt portal is identical to the clean copy it came from",
         "correct": false,
-        "feedback": "Incorrect: Identity, data integrity, keys, authorization, monitoring, dependencies, performance, and business workflow still require validation.",
+        "feedback": "The copy was clean, so the software itself is not the worry. The trouble sits around it: the portal cannot check logins with the new key, and nobody is watching it.",
         "repairStateId": "case-observed"
       },
       {
-        "id": "relation",
-        "label": "Keep the portal in controlled recovery status",
+        "id": "logins-and-alarms",
+        "label": "That logins are genuine and that an attack would raise an alarm",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Identity, data integrity, keys, authorization, monitoring, dependencies, performance, and business workflow still require validation.",
-        "repairStateId": "failure-exposed"
+        "feedback": "Right. The new key and the missing monitoring leave these two things open. Until both are settled and real customer tasks work, the portal stays in controlled recovery, closed to customers.",
+        "repairStateId": "control-enforced"
       },
       {
-        "id": "overclaim",
-        "label": "Resume customer traffic because the restored portal image is clean.",
+        "id": "page-speed",
+        "label": "That pages load as fast as they did before the disaster",
         "correct": false,
-        "feedback": "Incorrect: in this payment-service scenario the changed signing key and missing monitoring enrollment leave identity and observability gates unresolved. Validate the declared dependencies and technical, security, and business acceptance gates before release.",
-        "repairStateId": "constraint-applied"
+        "feedback": "A fast page is pleasant, but it shows only that the program runs. It does not tell you whether a login is genuine or whether anyone would notice an attack.",
+        "repairStateId": "failure-exposed"
       }
     ],
     "conceptIds": [
-      "data-integrity",
       "restoration",
       "service-validation"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "Look at the signing key and the monitoring. What could go wrong for customers if they came back this minute?"
   },
   "transfer": {
-    "id": "d7-o11-disaster-recovery-restoration-validation-transfer",
-    "prompt": "The alternate service meets its RTO, but validation finds stale authorization roles and no alert when a recovery administrator changes them.",
+    "id": "d7-o11-disaster-recovery-restoration-validation-transfer-v2",
+    "prompt": "A stand-in service came back within its time target (RTO). Checks then found old permissions that people should no longer have. When an administrator changed those permissions, no alert appeared. What should the team do next?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: The alternate service meets its RTO, but validation finds stale authorization roles and no alert when a recovery administrator changes them. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Keep the portal in controlled recovery status. Repair target: Decision recomputed — Keep the service constrained, correct and test authorization and monitoring, obtain acceptance, and document the RTO result and security delay separately. A fast but unauthorized or unobservable service is not a safe recovery.",
+        "id": "limited-until-repaired",
+        "label": "Keep the service limited while the permissions and the alert are repaired and tested",
+        "correct": true,
+        "feedback": "Right. The service came back on time, but some people hold rights they should have lost, and nobody hears about changes. After the repair, the owner can decide how far to open it.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "older-copy",
+        "label": "Restore the service from an older backup and check the permissions again",
         "correct": false,
-        "feedback": "Changed fact: The alternate service meets its RTO, but validation finds stale authorization roles and no alert when a recovery administrator changes them. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Keep the portal in controlled recovery status. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "An older backup would bring back permissions that are at least as old. The missing alert would still be missing, and customers would wait for a second restore.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "evidence-action",
-        "label": "Keep the service constrained, correct and test authorization and monitoring, obtain acceptance",
-        "correct": true,
-        "feedback": "Correct. Keep the service constrained, correct and test authorization and monitoring, obtain acceptance, and document the RTO result and security delay separately. A fast but unauthorized or unobservable service is not a safe recovery.",
-        "repairStateId": "changed-evidence"
+        "id": "accept-on-time",
+        "label": "Accept the service on its recovery time and open a ticket for both repairs",
+        "correct": false,
+        "feedback": "The recovery time says how fast the service came back, not whether it is safe. While the ticket waits, people could use old rights, and nobody would see who changes them.",
+        "repairStateId": "changed-decision"
       }
     ],
     "conceptIds": [
@@ -410,32 +409,32 @@
       "service-acceptance",
       "recovery-evidence"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Meeting the time target answers one question. What questions do the old permissions and the missing alert raise?"
   },
   "retry": {
-    "id": "d7-o11-disaster-recovery-restoration-validation-retry-v2",
-    "prompt": "Restored data matches its checksum, but inherited access roles include departed administrators. Should the service be accepted?",
+    "id": "d7-o11-disaster-recovery-restoration-validation-retry-v3",
+    "prompt": "After a restore, the data matches its checksum, a code that changes when the data changes. The restored access list still contains administrators who have left the company. What should the owner of the service conclude?",
     "options": [
       {
-        "id": "constrain-correct",
-        "label": "Constrain service, remove stale roles, test controls, and obtain accountable acceptance",
-        "correct": true,
-        "feedback": "Correct. Data integrity does not prove current identity and authorization state.",
+        "id": "list-unchanged",
+        "label": "The data and the access list are both unchanged, and the service can be accepted",
+        "correct": false,
+        "feedback": "Unchanged is not the same as right. The list is as it was when the backup was made, and people have left since then. They could still sign in with powerful rights.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "accept-checksum",
-        "label": "Accept it because matching checksums prove the restored service is trustworthy",
-        "correct": false,
-        "feedback": "Checksums support data integrity only; stale privileged roles remain a security failure.",
-        "repairStateId": "failure-exposed"
+        "id": "remove-accounts",
+        "label": "The data came back unchanged, and the old accounts must go before the service is accepted",
+        "correct": true,
+        "feedback": "Right. The checksum shows that the data is the same as when it was saved. Who can sign in is a separate question. Remove those accounts, check the list and then accept the service.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "discard-restore",
-        "label": "Discard the restored data and repeat recovery even though the data is intact",
+        "id": "older-backup",
+        "label": "The old accounts show a bad copy, and the data must come from an older backup",
         "correct": false,
-        "feedback": "The stated defect is authorization state; correct and validate it rather than destroying valid restored data.",
-        "repairStateId": "constraint-applied"
+        "feedback": "The checksum shows that the data came back as it was saved, so this copy is not damaged. An older backup would lose recent work, and its access list could hold even more people who have left.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -443,7 +442,7 @@
       "security-validation",
       "service-acceptance"
     ],
-    "hint": "One successful validation dimension does not satisfy the others."
+    "hint": "The checksum answers one question. What does it not tell you about the people who can sign in?"
   },
   "takeaway": "Keep the portal in controlled recovery status.",
   "assumptions": [

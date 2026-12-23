@@ -1,5 +1,6 @@
 import type { CourseAttempt, LearnerState } from './learner-state';
 import type { CourseManifest } from './types';
+import { questionStem } from './learner-state.ts';
 
 export type LatestCheckEvidence = {
   checkId: string;
@@ -10,6 +11,8 @@ export type LatestCheckEvidence = {
   status: 'unanswered' | 'correct-unassisted' | 'needs-review';
   latest: CourseAttempt | null;
   responses: number;
+  /** Unanswered as it stands, but the learner answered an earlier wording. */
+  rewritten: boolean;
 };
 export type EvidenceAction = {
   unitId: string;
@@ -27,6 +30,8 @@ export type LearningEvidence = {
   correctUnassisted: number;
   needsReview: number;
   unanswered: number;
+  /** How many of the unanswered checks were answered in an earlier wording. */
+  rewritten: number;
   repeatedResponses: number;
   conceptsWithoutUnitCheck: number;
   explainedConcepts: number;
@@ -75,6 +80,9 @@ export function learningEvidence(
     attempts.push(attempt);
     byQuestion.set(attempt.questionId, attempts);
   }
+  const earlierWordings = new Set(
+    state.attempts.map((a) => `${a.unitId} ${questionStem(a.questionId)}`),
+  );
   const checks = manifest.units.flatMap((unit) =>
     (unit.checks || []).map((check, index): LatestCheckEvidence => {
       const kind = checkKinds[index] || null;
@@ -112,6 +120,9 @@ export function learningEvidence(
             : 'needs-review',
         latest,
         responses: attempts.length,
+        rewritten:
+          !byQuestion.has(check.id) &&
+          earlierWordings.has(`${unit.id} ${questionStem(check.id)}`),
       };
     }),
   );
@@ -181,7 +192,9 @@ export function learningEvidence(
         label: check.kind
           ? `Try the ${checkNames[check.kind]}`
           : 'Open this unit',
-        reason: `No response is saved for this ${check.kind ? checkNames[check.kind] : 'check'}. A lesson visit is separate from answer evidence.`,
+        reason: check.rewritten
+          ? 'This question has been rewritten since you answered it. Your earlier answer is kept in the lesson’s review.'
+          : `No response is saved for this ${check.kind ? checkNames[check.kind] : 'check'}. A lesson visit is separate from answer evidence.`,
         latest: null,
       });
       if (actions.length === 3) break;
@@ -198,6 +211,7 @@ export function learningEvidence(
     needsReview: checks.filter((check) => check.status === 'needs-review')
       .length,
     unanswered: checks.filter((check) => check.status === 'unanswered').length,
+    rewritten: checks.filter((check) => check.rewritten).length,
     repeatedResponses: checks.reduce(
       (total, check) => total + Math.max(0, check.responses - 1),
       0,

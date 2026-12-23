@@ -352,28 +352,28 @@
     }
   ],
   "prediction": {
-    "id": "d3-o04-system-security-capabilities-prediction-v1",
-    "prompt": "Which management or key path can defeat the expected isolation between two workloads despite secure boot, a TPM, or encryption?",
+    "id": "d3-o04-system-security-capabilities-prediction-v2",
+    "prompt": "A payment application shares one server with less trusted services, each in its own virtual machine. Secure boot passed, a security chip called a TPM recorded the start-up, and the disks are encrypted. Which event could still break the separation between the virtual machines?",
     "options": [
       {
-        "id": "correct",
-        "label": "Bound each capability to its layer and inspect shared management, key, configuration, and response dependencies.",
-        "correct": true,
-        "feedback": "A TPM or encryption can anchor specific claims; neither makes the entire platform or every administrator action trustworthy.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "unit-specific-alternative",
-        "label": "Keep recovery keys beside the administrator workstation and infer that rapid recovery makes shared custody acceptable.",
+        "id": "altered-start",
+        "label": "An attacker swaps the start-up software for an altered copy",
         "correct": false,
-        "feedback": "Co-location collapses key separation and lets one compromise defeat both data and recovery protection.",
+        "feedback": "This is what secure boot is for. It lets only approved start-up software run, so an altered copy would be refused at the next start.",
         "repairStateId": "consequence"
       },
       {
-        "id": "unit-specific-primary-misconception",
-        "label": "Treat TPM measurements as proof that software, configuration, privileged administrators, and recovery paths are trustworthy.",
+        "id": "console-control",
+        "label": "An attacker gains control of the administrator console",
+        "correct": true,
+        "feedback": "Right. The console controls the hypervisor, and the hypervisor keeps the virtual machines apart. Secure boot, the TPM and disk encryption do nothing against someone who uses that console.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "stolen-disk",
+        "label": "An attacker steals a disk and reads it elsewhere",
         "correct": false,
-        "feedback": "The TPM supports bounded measurement or key-use claims; software, configuration, identity, management, and response remain separate dependencies.",
+        "feedback": "This is what disk encryption is for. The data stays unreadable without a key. A missing disk would also not connect one virtual machine with another.",
         "repairStateId": "decision"
       }
     ],
@@ -384,31 +384,31 @@
       "key-management",
       "hardware-root-of-trust"
     ],
-    "hint": "Keep hypervisor isolation, privileged management, startup evidence, and key custody as separate claims."
+    "hint": "Take each event in turn. Which of the server’s features is there to deal with it, and when does that feature work?"
   },
   "transfer": {
-    "id": "d3-o04-system-security-capabilities-transfer-v1",
-    "prompt": "The encrypted storage recovery keys are kept on the same administrator workstation used to manage the storage.",
+    "id": "d3-o04-system-security-capabilities-transfer-v2",
+    "prompt": "One workstation is used to manage the encrypted disks. The recovery keys that unlock those disks are saved on the same workstation. Which change would best protect the data if an attacker takes over the running workstation?",
     "options": [
       {
-        "id": "single-signal",
-        "label": "Keep disk recovery keys on the administrator workstation because rapid recovery outweighs shared compromise exposure.",
+        "id": "harden-start",
+        "label": "Let the workstation load approved start-up software and record each start",
         "correct": false,
-        "feedback": "Changed fact: The encrypted storage recovery keys are kept on the same administrator workstation used to manage the storage. Why this answer fails: “Keep disk recovery keys on the administrator workstation because rapid recovery outweighs shared compromise exposure.” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Each capability protects a particular layer or state under configuration and operational assumptions; shared hypervisor, administration, key, update, and logging paths bound the claim. Repair target: One compromise reaches both controls — The storage administrator workstation holds the recovery keys for the storage it manages, collapsing the intended separation.",
+        "feedback": "These checks happen while the computer starts. An attacker who takes over the running workstation could still read the keys saved on it and open the storage.",
         "repairStateId": "key-custody-facts"
       },
       {
-        "id": "recompute",
-        "label": "Move keys into separately controlled custody with least privilege, dual control or equivalent approval, audit, backup",
+        "id": "separate-vault",
+        "label": "Move the keys to a separate vault and have a second person approve each use",
         "correct": true,
-        "feedback": "Move keys into separately controlled custody with least privilege, dual control or equivalent approval, audit, backup, rotation, and tested recovery.",
+        "feedback": "Right. A takeover of the workstation no longer opens the storage. The keys are somewhere else, and nobody can use them alone. A tested recovery keeps them available in an emergency.",
         "repairStateId": "key-custody-result"
       },
       {
-        "id": "unchanged-rule",
-        "label": "Treat TPM-backed startup evidence as protection for administrator credentials, recovery secrets, and every later software action.",
+        "id": "second-factor",
+        "label": "Require two sign-in factors at the workstation and log each use of the keys",
         "correct": false,
-        "feedback": "Changed fact: The encrypted storage recovery keys are kept on the same administrator workstation used to manage the storage. Why this answer fails: “Treat TPM-backed startup evidence as protection for administrator credentials, recovery secrets, and every later software action.” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Each capability protects a particular layer or state under configuration and operational assumptions; shared hypervisor, administration, key, update, and logging paths bound the claim. Repair target: One compromise reaches both controls — The storage administrator workstation holds the recovery keys for the storage it manages, collapsing the intended separation.",
+        "feedback": "A second factor makes a takeover harder, and a log helps afterwards. Once an attacker is in control, though, the keys are still there, next to the storage they unlock.",
         "repairStateId": "key-custody-facts"
       }
     ],
@@ -417,31 +417,31 @@
       "key-management",
       "privileged-account-management"
     ],
-    "hint": "Co-locating recovery keys with the admin workstation creates one compromise path."
+    "hint": "Imagine that the attacker is already in control of that computer. List what they can reach before and after each change."
   },
   "retry": {
-    "id": "d3-o04-system-security-capabilities-retry-v1",
-    "prompt": "Measured boot succeeds, but a broad hypervisor administrator can still alter guest networking and snapshots. Which assurance conclusion is defensible?",
+    "id": "d3-o04-system-security-capabilities-retry-v2",
+    "prompt": "Software called a hypervisor keeps the virtual machines on a server apart. The server passed measured boot this morning, so there is a record of the software it started with. One administrator has full control of the hypervisor. An auditor asks whether the virtual machines are still separated. What should the auditor look at?",
     "options": [
       {
-        "id": "boot-proves",
-        "label": "Measured boot proves the running workloads remain isolated from every privileged administrator",
+        "id": "start-signatures",
+        "label": "The signatures on the software that the server loaded at the start",
         "correct": false,
-        "feedback": "Startup measurement addresses a specific boot claim; it does not remove later hypervisor management authority.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "manage-path",
-        "label": "Treat the hypervisor management path as a separate high-impact control and evidence boundary",
-        "correct": true,
-        "feedback": "Correct. Isolation depends on privileged management, configuration, logging, and response after boot as well as startup evidence.",
+        "feedback": "Measured boot has already covered this. Those signatures say what started this morning, and nothing about what the administrator did to the virtual machines afterwards.",
         "repairStateId": "consequence"
       },
       {
-        "id": "encrypt-guests",
-        "label": "Encrypt each guest disk and assume the administrator can no longer alter virtual networking",
+        "id": "settings-and-log",
+        "label": "The virtual machines’ network settings and the log of changes",
+        "correct": true,
+        "feedback": "Right. Whoever controls the hypervisor can connect two virtual machines at any time. The settings show how things are now, and the log shows what was changed. The start-up record was finished before any of that.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "user-rights",
+        "label": "The access rights of the users inside each virtual machine",
         "correct": false,
-        "feedback": "Storage encryption does not remove hypervisor authority over networking, snapshots, or runtime configuration.",
+        "feedback": "These rights decide what people may do inside one virtual machine. The wall between two of them is set outside, in the hypervisor, so it could be open while the users’ rights look perfect.",
         "repairStateId": "decision"
       }
     ],
@@ -452,7 +452,7 @@
       "privileged-account-management",
       "logging"
     ],
-    "hint": "The repair must separate key custody and prove a controlled recovery, not merely attest boot state."
+    "hint": "The start-up check finished this morning. Where would something that was done at noon leave a trace?"
   },
   "takeaway": "Use the case evidence to apply this relation: Each capability protects a particular layer or state under configuration and operational assumptions; shared hypervisor, administration, key, update, and logging paths bound the claim.",
   "assumptions": [

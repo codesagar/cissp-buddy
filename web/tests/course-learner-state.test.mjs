@@ -13,6 +13,7 @@ import {
   courseEvidence,
   currentCourseEvidence,
   recommendCourseUnit,
+  rewrittenSince,
 } from '../lib/course/learner-state.ts';
 import { validateBackup } from '../lib/study-state.ts';
 const now = 1789791000000;
@@ -551,4 +552,49 @@ test('mixed prerequisite references resolve exact units separately from concepts
     recommendCourseUnit(state, manifest).reason,
     /opened the lessons it builds on, which is not the same as knowing them/,
   );
+});
+
+const versioned = (version, hash) => ({ ...check, id: `unit-1-transfer${version}-${hash}` });
+const published = versioned('', '0123456789ab'),
+  rewritten = versioned('-v2', 'ba9876543210');
+const answeredBefore = () => {
+  const s = draft();
+  s.units['unit-1'].checks = {
+    [published.id]: { selected: 'deny', guess: false, hintUsed: false },
+  };
+  return recordCourseAnswer(s, 'unit-1', published, 'transfer', 'release-a', now, 'a1');
+};
+
+test('a rewritten question asks again, keeps the old answer, and counts its known case as help', () => {
+  let s = answeredBefore();
+  assert.equal(s.attempts[0].outcomeViewed, false);
+  const position = s.units['unit-1'];
+  assert.deepEqual(rewrittenSince(position, published.id), { answered: false, seen: false });
+  assert.deepEqual(rewrittenSince(position, rewritten.id), { answered: true, seen: true });
+  position.checks[rewritten.id] = { selected: 'deny', guess: false, hintUsed: false };
+  s = recordCourseAnswer(s, 'unit-1', rewritten, 'transfer', 'release-b', now + 1, 'a2');
+  assert.deepEqual(s.attempts.map((a) => a.questionId), [published.id, rewritten.id]);
+  assert.deepEqual(s.attempts[0].snapshot, published);
+  // They had already read how this case ends, so the answer is not independent evidence.
+  assert.equal(s.attempts[1].outcomeViewed, true);
+  assert.deepEqual(validateLearnerState(JSON.parse(JSON.stringify(s))), s);
+});
+
+test('a rewritten review question is a fresh try from memory, like any repeated review', () => {
+  let s = answeredBefore();
+  s.units['unit-1'].checks[rewritten.id] = { selected: 'deny', guess: false, hintUsed: false };
+  s = recordCourseAnswer(s, 'unit-1', rewritten, 'retry', 'release-b', now + 1, 'a2');
+  assert.equal(s.attempts[1].outcomeViewed, false);
+});
+
+test('rewriting a question does not send the learner back to a lesson they answered', () => {
+  const unit = (id, checks) => ({ id, title: id, conceptIds: [id], prerequisites: [], checks });
+  const manifest = {
+    units: [
+      unit('unit-1', [{ id: rewritten.id, conceptIds: [] }]),
+      unit('unit-2', [{ id: 'unit-2-transfer-aaaaaaaaaaaa', conceptIds: [] }]),
+    ],
+  };
+  assert.equal(recommendCourseUnit(answeredBefore(), manifest).unit.id, 'unit-2');
+  assert.equal(recommendCourseUnit(emptyLearnerState(), manifest).unit.id, 'unit-1');
 });

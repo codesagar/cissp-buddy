@@ -60,7 +60,7 @@
         "value": "“So many alerts tonight. Our monitoring must be working well.”"
       }
     ],
-    "task": "How should you decide whether this alert gets escalated, closed, or used to adjust the rule?"
+    "task": "On what should you base the decision to escalate this alert or close it?"
   },
   "steps": {
     "case-observed": {
@@ -96,112 +96,39 @@
       "text": "The noisy failed-login alert should stay quiet during the approved job. An alert should still fire when the same account fails from another machine or at another time. The scoped expiring exception records those limits, the owner and the end date."
     }
   },
-  "ask": {
-    "transfer": "A service account belongs to software, not to a person. What should the team do about the noisy alerts?",
-    "retry": "The tool says that this account behaves strangely, but important facts are missing. What should the analyst do next?"
-  },
-  "hints": {
-    "prediction": "Look at what the alert tells you and what it leaves out. What could the other records in the case add?",
-    "transfer": "Imagine someone is guessing this account’s password tonight. Which alerts would you still want to see?",
-    "retry": "What would you want to know about this account and that night before you could call the activity normal or harmful?"
-  },
   "why": {
     "prediction": {
-      "relation": "The alert says the sign-in is unusual and nothing more. The VPN record, the device, the ticket and the commands together show whether this was approved work or a stolen account.",
-      "misconception": "A long list of alerts can come from one noisy rule, or from the same event counted twice. It says nothing about this administrator, so the two sign-ins would still be unexplained.",
-      "overclaim": "A VPN can make a person appear to be elsewhere, and maintenance was approved for this time. Raising the alarm without looking at either could lock out an administrator who is doing planned work."
+      "ticket-times": "The times may match perfectly. An attacker who uses the account during the maintenance would match them too, because the ticket says when work was planned and not who did what.",
+      "alert-score": "The score says how unusual the sign-ins are. The administrator on the VPN and a thief with the password could both get the same high score.",
+      "work-done": "Right. The device helps to show who signed in, and the commands show what they did. If both fit the planned work and the extra sign-in step was passed, close the alert and write down why. If not, escalate it."
     },
     "transfer": {
-      "surface-signal": "The administrator’s alert was one event with a ticket to compare it to. Here someone wants to silence a whole type of alert. The new question is what would go unseen if every failed sign-in disappeared.",
-      "unbounded-action": "The noise comes from one maintenance job. A wide, permanent block made without the account’s owner could stop that job, and you still would not know which failed sign-ins matter.",
-      "evidence-action": "Failed sign-ins are expected only from certain machines at certain times. If only those are silenced, somebody who tries to break into the account from elsewhere still sets off an alert."
+      "limit-hours": "A tighter account is a good thing, but it does not touch the noise. The failed sign-ins happen in exactly those hours, so the analysts would get the same alerts tomorrow night.",
+      "scoped-silence": "Right. The failed sign-ins are expected in one place and at one time. If just those are silenced, somebody who tries the account from elsewhere still sets off an alert.",
+      "morning-check": "The nights would be quiet, but an attacker who guesses the password from another machine would set off nothing. They could work with the account for hours before anybody reads the list."
     },
     "retry": {
-      "auto-isolate": "The score says “unusual” and no more. Cutting off a machine for that reason alone could stop a system the business needs, and you still would not know whether anything was wrong.",
-      "enrich-triage": "Once you know what the machine is for, whether work was planned and which commands ran, the score starts to mean something. Then you can close the alert or escalate it, and say why.",
-      "ignore-service": "It is true that software accounts behave differently from people. But they can be taken over too, and a silenced alert would mean that nobody notices."
+      "compare-scores": "You would learn how unusual this account is next to the others. You still would not know what it did, or whether somebody had planned it.",
+      "role-and-work": "Right. Once you know what the server does, whether work was planned and which commands ran, the score starts to mean something. Then you can close the alert or escalate it, and say why.",
+      "disconnect-server": "Nobody knows yet what this server does. If the business depends on it, you would cause an outage over a score that says “unusual” and no more."
     }
   },
   "show": {
     "prediction": {
-      "misconception": "case-observed",
-      "overclaim": "constraint-applied",
-      "relation": "control-enforced"
+      "ticket-times": "constraint-applied",
+      "alert-score": "case-observed",
+      "work-done": "control-enforced"
     },
     "transfer": {
-      "evidence-action": "changed-decision",
-      "surface-signal": "changed-fact",
-      "unbounded-action": "changed-fact"
+      "limit-hours": "changed-fact",
+      "scoped-silence": "changed-decision",
+      "morning-check": "changed-evidence"
     },
     "retry": {
-      "auto-isolate": null,
-      "enrich-triage": null,
-      "ignore-service": null
+      "compare-scores": null,
+      "role-and-work": null,
+      "disconnect-server": null
     }
-  },
-  "words": {
-    "prediction": [
-      {
-        "word": "signal",
-        "means": "Here, an alert or another sign that something may be wrong."
-      },
-      {
-        "word": "model score",
-        "means": "The number the tool gives to show how unusual something is."
-      },
-      {
-        "word": "confirmed compromise",
-        "means": "Being certain that an attacker has taken over the account."
-      },
-      {
-        "word": "change window",
-        "means": "The agreed time for planned work on a system."
-      }
-    ],
-    "transfer": [
-      {
-        "word": "suppressing",
-        "means": "Silencing alerts so that nobody sees them."
-      },
-      {
-        "word": "exception",
-        "means": "A stated situation in which a rule does not apply."
-      },
-      {
-        "word": "host, window, and source",
-        "means": "The machine, the time, and the place that the sign-ins come from."
-      },
-      {
-        "word": "control family",
-        "means": "A group of safeguards of the same kind."
-      },
-      {
-        "word": "broad restriction",
-        "means": "A block that affects many people or systems at once."
-      }
-    ],
-    "retry": [
-      {
-        "word": "behavior model",
-        "means": "The part of the tool that has learned what is normal for each account."
-      },
-      {
-        "word": "anomaly score",
-        "means": "A number that shows how unusual something is."
-      },
-      {
-        "word": "asset",
-        "means": "A machine, system or set of data that the company depends on."
-      },
-      {
-        "word": "isolate",
-        "means": "Cut a machine off from the rest of the network."
-      },
-      {
-        "word": "context",
-        "means": "The facts around an event that help you understand it."
-      }
-    ]
   },
   "arrows": {
     "base": {

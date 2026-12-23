@@ -33,7 +33,7 @@ A capable adult who works near IT and has never studied for this exam. Often rea
 | `case.facts` | 2 to 5 label and value pairs. Everything needed to reason about the question, including any number it mentions. |
 | `case.task` | The first question in plain words, ending with a question mark. |
 | `steps` | A title and 14 to 75 words for every step ID, in the worked case and in each changed case. Talk about the boxes highlighted in that step, because the diagram shows them at the same time. Use the names on the boxes. Changed cases usually have their own boxes; the brief lists them as CHANGED BOX. |
-| `ask` | One or two plain sentences under the changed-case and retry questions. Ask the question simply, and explain any word in it that this lesson has not explained yet. |
+| `ask` | Optional. One or two plain sentences under the changed-case or retry question, when the published wording is hard to follow. Needed when a prompt does not end with a question. |
 | `hints` | A real nudge wherever the source hint is a template. Point at what to compare. Do not answer. |
 | `why` | A plain reason for every option of all three questions: what goes wrong in this case if you pick it, or why the right one is right. The learner sees it instead of the source feedback. |
 | `show` | For every option, the ID of the step whose picture shows the reason in `why`, or `null` when no picture does. The retry question is usually a different case, so its answer is mostly `null`. A first-question option may only point at a worked step. |

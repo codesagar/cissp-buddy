@@ -338,29 +338,29 @@
     }
   ],
   "prediction": {
-    "id": "d7-o07-detection-tuning-response-automation-prediction",
-    "prompt": "When may a detection or automated response be changed without creating a new blind spot or harm?",
+    "id": "d7-o07-detection-tuning-response-automation-prediction-v2",
+    "prompt": "A tool isolates computers by itself when it sees the ransomware pattern. Today a backup administrator’s maintenance tool set it off on the recovery server. What should the tool be allowed to do by itself from now on?",
     "options": [
       {
-        "id": "misconception",
-        "label": "Machine-learning detection removes the need for rule tuning.",
-        "correct": false,
-        "feedback": "Incorrect: Models also need data quality, drift monitoring, threshold decisions, validation, and response governance.",
-        "repairStateId": "case-observed"
-      },
-      {
-        "id": "relation",
-        "label": "Use context, bounded authority, owner notice, evidence, and tested rollback",
+        "id": "person-for-critical",
+        "label": "It may isolate ordinary computers, but for critical servers a person looks at the case first",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Models also need data quality, drift monitoring, threshold decisions, validation, and response governance.",
-        "repairStateId": "failure-exposed"
+        "feedback": "Right. The tool stays fast where a mistake costs little. Where it costs a lot, a person first checks what the server does and whether work is planned.",
+        "repairStateId": "control-enforced"
       },
       {
-        "id": "overclaim",
-        "label": "Always isolate a host when the ransomware model fires, including the recovery server.",
+        "id": "approve-rules",
+        "label": "It may isolate any machine, but a person approves each change to its rules",
         "correct": false,
-        "feedback": "Incorrect: guarded automation needs confidence, asset criticality, exceptions, timeout, human escalation, rollback, and evidence. The maintenance false positive is a case for narrow tuning, not unconditional isolation or broad suppression.",
+        "feedback": "It is good that people check what the tool learns. That does not stop a wrong guess today, and the next one could again cut off the server that brings other systems back.",
         "repairStateId": "constraint-applied"
+      },
+      {
+        "id": "skip-this-tool",
+        "label": "It may isolate the same machines, but not while this maintenance tool is running",
+        "correct": false,
+        "feedback": "This one mistake would not happen again. Another harmless job could still look like ransomware tomorrow, and real ransomware could strike unseen while the maintenance runs.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -368,71 +368,70 @@
       "detection-tuning",
       "response-automation"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "Think about the next wrong guess by the tool. On which machines would it do the most damage, and what would stop it in time?"
   },
   "transfer": {
-    "id": "d7-o07-detection-tuning-response-automation-transfer",
-    "prompt": "A tuning review proposes raising an alert threshold because analysts are overloaded, but the last incident was detected below the proposed threshold.",
+    "id": "d7-o07-detection-tuning-response-automation-transfer-v2",
+    "prompt": "Analysts get more alerts than they can handle. One proposal is to raise the threshold, the score at which an alert appears. The last real incident scored below the proposed level. What should the team do?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: A tuning review proposes raising an alert threshold because analysts are overloaded, but the last incident was detected below the proposed threshold. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: The action should require asset criticality and maintenance context, capture the triggering events, notify the owner, and provide a tested rollback or alternate console path. Repair target: Decision recomputed — Reject a volume-only change; test alternative enrichment, routing, asset-based thresholds, and staffing, and document residual risk if scope changes. Reducing analyst workload by discarding low-volume high-impact signals can increase false negatives.",
+        "id": "more-context",
+        "label": "Keep the level, and add facts that make each alert quicker to judge",
+        "correct": true,
+        "feedback": "Right. A real attack with a low score still shows up. With facts such as what the system does and who works on it, the analysts need less time for each alert.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "highest-first",
+        "label": "Keep the level, and have the analysts work on the highest scores first",
         "correct": false,
-        "feedback": "Changed fact: A tuning review proposes raising an alert threshold because analysts are overloaded, but the last incident was detected below the proposed threshold. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: The action should require asset criticality and maintenance context, capture the triggering events, notify the owner, and provide a tested rollback or alternate console path. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "The last real incident had a low score. It would have waited at the bottom of a list that the analysts already cannot finish, so it might never have been read.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "evidence-action",
-        "label": "Reject a volume-only change; test alternative enrichment, routing, asset-based thresholds, and staffing",
-        "correct": true,
-        "feedback": "Correct. Reject a volume-only change; test alternative enrichment, routing, asset-based thresholds, and staffing, and document residual risk if scope changes. Reducing analyst workload by discarding low-volume high-impact signals can increase false negatives.",
+        "id": "small-steps",
+        "label": "Raise the level in small steps, and stop once the analysts can keep up",
+        "correct": false,
+        "feedback": "This measures how busy the analysts are, not which attacks they miss. The level could pass the score of the last incident, and nobody would notice that such attacks had gone quiet.",
         "repairStateId": "changed-evidence"
       }
     ],
     "conceptIds": [
       "detection-tuning"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Picture the last incident under each plan. Would the analysts have seen it, and how soon?"
   },
   "retry": {
-    "id": "d7-o07-detection-tuning-response-automation-retry-v2",
-    "prompt": "An automation playbook isolates a production database after one low-confidence anomaly and has no rollback action. What should change?",
+    "id": "d7-o07-detection-tuning-response-automation-retry-v3",
+    "prompt": "An automatic set of steps, called a playbook, cuts a live customer database off the network after one signal. The tool itself rates that signal as doubtful. The playbook has no step to connect the database again. What should change?",
     "options": [
       {
-        "id": "gate-automation",
-        "label": "Require corroboration or approval for disruptive isolation, add health checks and rollback, and log each decision",
-        "correct": true,
-        "feedback": "Correct. High-impact automation needs bounded triggers, authority, observable effects, and recovery.",
+        "id": "more-training",
+        "label": "Train the model with more examples of normal work, and log each decision it makes",
+        "correct": false,
+        "feedback": "A better model may make fewer mistakes one day, and a log shows them afterwards. Until then, one doubtful signal can still take the database away, with no prepared way back.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "keep-fast",
-        "label": "Keep immediate isolation because false positives are acceptable whenever security is involved",
-        "correct": false,
-        "feedback": "An unsafe false positive can create major harm; response speed does not remove impact controls.",
-        "repairStateId": "failure-exposed"
+        "id": "person-approves",
+        "label": "Have a person approve the step first, and give them a tested way to connect the database again",
+        "correct": true,
+        "feedback": "Right. One doubtful signal is too little to cut off a live database. A person can look for a second sign before saying yes, and a tested way back keeps a mistake short.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "disable-all",
-        "label": "Disable every automated response and require manual handling for all detections",
+        "id": "timed-return",
+        "label": "Have the playbook connect the database again after a tested waiting time, and tell its owner",
         "correct": false,
-        "feedback": "Automation can remain useful when actions are tiered by confidence and impact with escalation and rollback.",
-        "repairStateId": "constraint-applied"
+        "feedback": "One doubtful signal would still cut the database off. And when the time is up, the playbook would connect it again although nobody has looked at whether there really was an attack.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
       "response-automation",
-      "escalation-boundary",
-      "control-health"
+      "escalation-boundary"
     ],
-    "hint": "Match the action’s business impact to confidence, authority, and reversal evidence."
+    "hint": "Two things are weak here: what starts the action, and what happens after it. Which plan deals with both?"
   },
   "takeaway": "The action should require asset criticality and maintenance context, capture the triggering events, notify the owner, and provide a tested rollback or alternate console path.",
   "assumptions": [

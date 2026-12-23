@@ -349,36 +349,29 @@
     }
   ],
   "prediction": {
-    "id": "d6-o03-predict",
-    "prompt": "Which statement is supported by 98 known patched, 2 known unpatched, and 20 unknown active assets?",
+    "id": "d6-o03-predict-v2",
+    "prompt": "Of 120 active devices, 98 are known to be patched and 2 are known not to be. Nobody has checked the other 20. The dashboard shows 98%, counting managed devices only. Which statement about all 120 devices do these counts support?",
     "options": [
       {
-        "id": "exact98",
-        "label": "Exactly 98% of all active assets are patched.",
+        "id": "from-98",
+        "label": "At least 98% are patched, and slightly more if the 20 unchecked devices turn out well",
         "correct": false,
-        "feedback": "98% uses the managed-only denominator of 100 and omits 20 active assets.",
+        "feedback": "98% is right only for the 100 devices that the company manages. If none of the 20 others are patched, then 98 of 120 devices have their fixes, and that is well below 98%.",
         "repairStateId": "filtered"
       },
       {
-        "id": "unknown-fail",
-        "label": "Exactly 81.7% are patched because unknown means failed.",
-        "correct": false,
-        "feedback": "81.7% is the lower bound. Unknown is not an observed failure.",
-        "repairStateId": "lower-bound"
-      },
-      {
-        "id": "bounded",
-        "label": "Managed is 98%; fleet is bounded from 81.7% to 98.3%",
+        "id": "range",
+        "label": "At least 81.7% are patched, and up to 98.3% if the 20 unchecked devices all turn out well",
         "correct": true,
-        "feedback": "Correct. The subset rate and whole-fleet bounds use explicit denominators and preserve missingness.",
+        "feedback": "Right. The lowest possible count is 98 of 120, and the highest is 118 of 120. The real figure lies somewhere in that range until someone checks the other 20.",
         "repairStateId": "upper-bound"
       },
       {
-        "id": "lowrisk",
-        "label": "The fleet has low patch risk.",
+        "id": "rest-missing",
+        "label": "81.7% are patched, and the other 22 devices are still missing fixes that they need",
         "correct": false,
-        "feedback": "The measure lacks asset criticality, exposure, patch age, exception ownership, and a decision threshold.",
-        "repairStateId": "action-context"
+        "feedback": "Only 2 devices are known to be unpatched. Nobody has looked at the other 20, so some of them may well be patched. 81.7% is the lowest the real figure could be, not the figure itself.",
+        "repairStateId": "census"
       }
     ],
     "conceptIds": [
@@ -386,31 +379,31 @@
       "evidence",
       "data-quality"
     ],
-    "hint": "Write each claim as numerator divided by a named population, then keep unknown observations visible."
+    "hint": "Work it out twice for all 120 devices: once as if none of the 20 were patched, and once as if they all were."
   },
   "transfer": {
-    "id": "d6-o03-transfer",
-    "prompt": "Incidents fell from 50 to 20 after migration, but only 12 of 20 expected log sources are confirmed. What can you conclude?",
+    "id": "d6-o03-transfer-v2",
+    "prompt": "Now a different number. After a system move, the count of security incidents on a dashboard fell from 50 to 20. The company expects records from 20 log sources, the systems that report events. Only 12 of them are confirmed to be reporting. What do these numbers say about risk?",
     "options": [
       {
-        "id": "verify",
-        "label": "Withhold the trend until source coverage and detection behavior are reconciled",
-        "correct": true,
-        "feedback": "Correct. Validate the telemetry population and comparability before drawing a risk conclusion.",
-        "repairStateId": "comparison-restored"
-      },
-      {
-        "id": "fell60",
-        "label": "Risk fell 60% because observed incidents fell 60%.",
+        "id": "sources-explain",
+        "label": "The 8 unconfirmed sources explain the drop, and risk is the same as before",
         "correct": false,
-        "feedback": "The observed count changed along with source coverage, so it is not yet a comparable risk measure.",
+        "feedback": "The 8 sources may have gone silent, but nobody has checked yet. Even if they have, nobody knows how many incidents they would have reported, so “the same as before” is a guess.",
         "repairStateId": "observed-drop"
       },
       {
-        "id": "scaleup",
-        "label": "Scale 20 alerts by 20/12 and treat the estimate as the true comparable count.",
+        "id": "fell-for-twelve",
+        "label": "Risk fell for the 12 sources that report, and is unknown for the other 8",
         "correct": false,
-        "feedback": "That assumes equal source contribution and representative missingness without evidence.",
+        "feedback": "Nobody has said how many of the earlier 50 incidents came from these 12 systems. Without that, there is no before and after to compare, not even for them.",
+        "repairStateId": "trend-withheld"
+      },
+      {
+        "id": "no-direction",
+        "label": "The two counts do not yet show whether risk rose or fell",
+        "correct": true,
+        "feedback": "Right. The two counts may come from different sets of systems. Once the sources, the time periods and the detection rules match, compare again.",
         "repairStateId": "trend-withheld"
       }
     ],
@@ -419,32 +412,32 @@
       "continuous-monitoring",
       "kri"
     ],
-    "hint": "Ask whether the observation system stayed comparable when the count changed."
+    "hint": "A count can drop when fewer incidents happen, or when fewer systems report them. What would you need to know to tell the two apart?"
   },
   "retry": {
-    "id": "d6-o03-retry",
-    "prompt": "A backup dashboard reports 100% job success for 40 systems, but only 15 had restore tests this quarter. Which metric statement is defensible?",
+    "id": "d6-o03-retry-v2",
+    "prompt": "A backup dashboard shows 100% success for 40 systems, which means that a copy was made of each one. This quarter, the team tested bringing a copy back on 15 of them, and it worked each time. Which statement can the team defend?",
     "options": [
       {
-        "id": "recoverable",
-        "label": "All 40 systems are proven recoverable.",
+        "id": "method-confirmed",
+        "label": "The 40 systems can be restored, and 15 tests show that the method works",
         "correct": false,
-        "feedback": "Job completion is activity evidence; only 15 systems have the stated restore-test evidence.",
-        "repairStateId": "census"
-      },
-      {
-        "id": "tested15",
-        "label": "Separate 40/40 job success from 15/40 restore evidence",
-        "correct": true,
-        "feedback": "Correct. Separate the measures and retain each denominator instead of turning job success into a recovery outcome.",
+        "feedback": "A finished backup job shows that a copy was made. For 25 of the systems, nobody tried this quarter to bring that copy back, and a copy can be damaged or incomplete.",
         "repairStateId": "action-context"
       },
       {
-        "id": "fail25",
-        "label": "The 25 untested systems have failed restoration.",
+        "id": "two-totals",
+        "label": "The 40 systems have a backup copy, and restoring has worked on 15 of them",
+        "correct": true,
+        "feedback": "Right. These are two different facts, so each keeps its own total. For the other 25, nobody knows yet.",
+        "repairStateId": "action-context"
+      },
+      {
+        "id": "rest-has-problem",
+        "label": "The backups work on 15 systems, and the other 25 still have a problem",
         "correct": false,
-        "feedback": "Untested is an evidence gap, not a failed result.",
-        "repairStateId": "lower-bound"
+        "feedback": "Nobody tried to restore those 25 systems, so there is no result at all, good or bad. An exam you have not taken is not an exam you failed.",
+        "repairStateId": "action-context"
       }
     ],
     "conceptIds": [
@@ -453,7 +446,7 @@
       "evidence",
       "data-quality"
     ],
-    "hint": "Keep activity evidence and outcome evidence as separate fractions."
+    "hint": "One number counts copies that were made. The other counts systems where a copy was brought back. What does each one leave open?"
   },
   "takeaway": "A rate is only as sound as its population, denominator, observation quality, time window, and decision context; missing data creates bounds, not permission to impute success or failure.",
   "assumptions": [

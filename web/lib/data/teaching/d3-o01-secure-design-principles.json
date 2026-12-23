@@ -214,28 +214,28 @@
     }
   ],
   "prediction": {
-    "id": "d3-o01-secure-design-principles-prediction-v1",
-    "prompt": "Which independent failure path does each proposed layer constrain, and which design principle explains that choice?",
+    "id": "d3-o01-secure-design-principles-prediction-v2",
+    "prompt": "A platform takes in files from partner companies. Colleagues suggest one safeguard after another, and the team cannot use them all. How should the team choose, so that a single problem does not expose the documents?",
     "options": [
       {
-        "id": "unit-specific-alternative",
-        "label": "Permit the transaction because availability is more important than authorization during an outage.",
-        "correct": false,
-        "feedback": "Availability priority does not silently erase authorization; any emergency path must be explicitly bounded and accountable.",
+        "id": "different-failures",
+        "label": "Aim each safeguard at a different kind of failure",
+        "correct": true,
+        "feedback": "Right. The file check, the limited account and the separate administrator each stop something different. When one of them fails, the others still stand in the way.",
         "repairStateId": "consequence"
       },
       {
-        "id": "unit-specific-primary-misconception",
-        "label": "Defense in depth means stacking several products on the same failure path.",
+        "id": "several-scanners",
+        "label": "Protect the riskiest step with scanners from several makers",
         "correct": false,
-        "feedback": "Useful layers constrain different credible paths and have independent owners and operating evidence.",
+        "feedback": "All of the scanners look at the same files and can miss the same trick. None of them helps if the administrator role is stolen or the permission service goes down.",
         "repairStateId": "decision"
       },
       {
-        "id": "correct",
-        "label": "Choose layers that constrain different credible failure paths and assign operating evidence and ownership to each.",
-        "correct": true,
-        "feedback": "Several products or a SASE label do not create least privilege, safe failure, or independent defense by themselves.",
+        "id": "keep-working",
+        "label": "Choose those that keep uploads going when another service is down",
+        "correct": false,
+        "feedback": "Keeping uploads going matters, but it is a different goal. If the permission service is down and requests go through anyway, nobody knows who is asking, and the documents are open to them.",
         "repairStateId": "decision"
       }
     ],
@@ -245,32 +245,32 @@
       "fail-securely",
       "privacy-by-design"
     ],
-    "hint": "Trace privilege and trust across each boundary; a convenient shared service may widen both."
+    "hint": "For each safeguard, name the thing that goes wrong. What have you gained if three of them answer the same “what if”?"
   },
   "transfer": {
-    "id": "d3-o01-secure-design-principles-transfer-v1",
-    "prompt": "The partner upload validator is unavailable, and the processor proposes accepting every queued file directly into storage.",
+    "id": "d3-o01-secure-design-principles-transfer-v2",
+    "prompt": "The service that checks partner files is down, and uploads are waiting. The company has promised to take in a few of them today. Someone suggests writing all the files straight into normal storage. What should the platform team do?",
     "options": [
       {
-        "id": "recompute",
-        "label": "Fail closed or use a narrow emergency intake path with isolated storage, minimum privilege, approval, logging, and later validation.",
+        "id": "open-by-hand",
+        "label": "Have an administrator open the urgent files, and store those that look harmless",
+        "correct": false,
+        "feedback": "A person cannot see what is hidden in a file. Opening it with the administrator’s account also gives a harmful file the most powerful account on the platform.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "signed-in-partners",
+        "label": "Store files from partners who have signed in, and log them for a later check",
+        "correct": false,
+        "feedback": "Signing in shows who sent a file. It does not show what is inside. A partner can pass on a harmful file and not know it, and until the later check it would sit among trusted documents.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "hold-and-separate",
+        "label": "Take in urgent files with approval, and keep them apart until they are checked",
         "correct": true,
-        "feedback": "Correct. The failed validation boundary requires fail-secure behavior or a separately approved, isolated, auditable emergency path.",
-        "repairStateId": "changed-case"
-      },
-      {
-        "id": "single-signal",
-        "label": "Write every queued partner file into production storage because intake availability outweighs failed validation.",
-        "correct": false,
-        "feedback": "Availability does not erase validation and authorization; untrusted files need bounded isolation and accountable handling.",
-        "repairStateId": "consequence"
-      },
-      {
-        "id": "unchanged-rule",
-        "label": "Let the processor bypass validation because its scoped storage permission also proves the uploaded content is safe.",
-        "correct": false,
-        "feedback": "A scoped storage permission does not establish that partner content is safe or authorized for processing.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. Without the check, nobody knows whether a file is safe, so the normal way in stays shut. An administrator can approve a small route for the promised ones, and nobody uses them before they are checked.",
+        "repairStateId": "variant-result"
       }
     ],
     "conceptIds": [
@@ -279,39 +279,39 @@
       "secure-defaults",
       "fail-securely"
     ],
-    "hint": "When a dependency changes, recheck least privilege, fail-safe behavior, and complete mediation."
+    "hint": "The check exists because these files come from outside. What does anyone know about the waiting files right now?"
   },
   "retry": {
-    "id": "d3-o01-secure-design-principles-retry-v1",
-    "prompt": "The partner-upload service uses the same privileged role to validate untrusted files and administer deployment. Which redesign most directly reduces the combined failure path?",
+    "id": "d3-o01-secure-design-principles-retry-v2",
+    "prompt": "One powerful account checks files from partners and also puts new versions of the platform into use. A harmful file could take over this account while it is being checked. Which change would most limit what the attacker can do next?",
     "options": [
       {
-        "id": "more-logging",
-        "label": "Keep the shared role and add more logs around every privileged action",
+        "id": "protected-log",
+        "label": "Record what the account does in a log that the account cannot change",
         "correct": false,
-        "feedback": "Logging may improve detection, but the same role can still turn an untrusted-file path into deployment authority.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "separate",
-        "label": "Separate upload validation, processing, and deployment administration into least-privilege roles",
-        "correct": true,
-        "feedback": "Correct. Separation of duties and least privilege prevent one compromised path from controlling validation and deployment.",
+        "feedback": "The log would help you to find out afterwards what happened. In the meantime, the attacker could go from the harmful file straight to changing the live platform, just as before.",
         "repairStateId": "consequence"
       },
       {
-        "id": "trust-partner",
-        "label": "Keep the shared role because authenticated partner files are trusted by default",
+        "id": "sign-in-code",
+        "label": "Require a password and a code from an app at each sign-in to the account",
         "correct": false,
-        "feedback": "Partner authentication does not make uploaded content safe or justify deployment privilege.",
-        "repairStateId": "decision"
+        "feedback": "This makes a stolen password less useful. Here the attacker does not sign in at all. The harmful file takes over an account that is already at work, with its full power.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "split-by-task",
+        "label": "Split it into several accounts, each with the rights for one task",
+        "correct": true,
+        "feedback": "Right. Whoever takes over the file check then gets only the file check. Changing the live platform needs another account, so one break-in reaches much less.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
       "separation-of-duties",
       "least-privilege"
     ],
-    "hint": "Select the design that keeps one compromise from becoming universal authority."
+    "hint": "Imagine that a harmful file has just taken over the account. Under each option, what could the attacker reach?"
   },
   "takeaway": "Use the case evidence to apply this relation: Least privilege, secure defaults, separation, fail behavior, simplicity, privacy, zero trust, and shared responsibility shape distinct boundaries; defense in depth requires independent failure coverage rather than product count.",
   "assumptions": [

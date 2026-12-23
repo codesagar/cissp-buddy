@@ -153,14 +153,13 @@ test('the checker rejects the ways a guide can fail a learner', () => {
   breaks((g) => {
     g.case.facts[1].value = 'Administrator passwords need a minimum length';
     g.case.task = 'Which type of document should hold the rule?';
-  }, /mentions "eight-character"/);
+  }, /mentions "fifteen characters"/);
   breaks(
     (g) =>
       (g.case.situation +=
-        ' Put the measurable minimum in a standard and treat any variance as a scoped, owned, expiring exception.'),
+        ` ${policy.teaching.prediction.options.find((o) => o.correct).label}.`),
     /gives away the first answer/,
   );
-  breaks((g) => delete g.ask.transfer, /ask\.transfer is needed/);
   breaks((g) => delete g.why.transfer, /say in plain words why/);
   breaks((g) => delete g.show.retry, /a step ID, or null when no picture fits/);
   breaks((g) => (g.show.prediction[policy.teaching.prediction.options[0].id] = 'no-such-step'), /unknown step/);
@@ -169,10 +168,20 @@ test('the checker rejects the ways a guide can fail a learner', () => {
     /which the question does not use/,
   );
   breaks((g) => (g.arrows = { base: { 99: 'leads to' } }), /has no arrow 99/);
+  const answer = policy.teaching.prediction.options.find((o) => o.correct).label;
+  const rest = `${policy.teaching.prediction.prompt} ${good.case.task} ${policy.teaching.prediction.options
+    .filter((o) => !o.correct)
+    .map((o) => o.label)
+    .join(' ')}`.toLowerCase();
+  const telling = answer.toLowerCase().match(/[a-z]{4,}/g).find((word) => !rest.includes(word));
   breaks(
-    (g) => (g.words.prediction = g.words.prediction.filter(({ word }) => word === 'scoped')),
+    (g) => (g.words = { prediction: [{ word: telling, means: 'a word that only the right option uses' }] }),
     /explains words of the right option only/,
   );
+  // A prompt that asks nothing needs a question in plain words next to it.
+  const silent = structuredClone(policy);
+  silent.teaching.transfer.prompt = 'The login screen changed, but the minimum did not.';
+  assert.match(guideProblems(good, silent).join('\n'), /ask\.transfer is needed/);
   breaks((g) => delete g.concepts, /concepts\.security-guideline is needed/);
   breaks((g) => (g.idea = 'Read this lesson.'), /idea has 3 words/);
 });

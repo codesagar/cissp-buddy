@@ -375,93 +375,92 @@
     }
   ],
   "prediction": {
-    "id": "d5-o03-federated-identity-prediction",
-    "prompt": "The vendor requests a broad directory-group claim and OAuth scopes covering every project. Which design is defensible?",
+    "id": "d5-o03-federated-identity-prediction-v2",
+    "prompt": "Staff sign in to a vendor’s portal with their work accounts, and the work concerns one project. The vendor asks for the full list of each person’s company groups and for access to the data of every project. What should your company agree to?",
     "options": [
       {
-        "id": "one-token",
-        "label": "Use one broad OAuth token for both sign-in and every project API.",
+        "id": "fit-the-work",
+        "label": "Proof of who signed in, and access to the project that the work is about",
+        "correct": true,
+        "feedback": "Right. The portal learns what it needs to know about the person, and its application reaches the project it works on. If something goes wrong on the vendor’s side, much less is exposed.",
+        "repairStateId": "control-enforced"
+      },
+      {
+        "id": "groups-under-contract",
+        "label": "The full group list under a strict contract, and access to one project",
         "correct": false,
-        "feedback": "OAuth delegation is not the sign-in assertion, and a broad reusable scope expands impact beyond the required action.",
+        "feedback": "A contract limits what the vendor may do with the list. It does not make the list useful: your groups describe roles in your company and do not decide who may do what in the portal.",
         "repairStateId": "failure-exposed"
       },
       {
-        "id": "trust-group",
-        "label": "Send the whole directory group and let the vendor decide local access.",
+        "id": "logged-projects",
+        "label": "The few groups that matter here, and logged access to each project",
         "correct": false,
-        "feedback": "A home-directory label is not a vendor authorization decision. Minimize claims and govern the relying party’s local mapping.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "constrain",
-        "label": "Limit audience, claims, group mapping, token lifetime, and API scopes to the required project.",
-        "correct": true,
-        "feedback": "Correct. The relying party receives only the identity and delegation needed for this vendor and project.",
+        "feedback": "Sending fewer groups is sensible, but the access is still too wide. The log shows only later what was read. Until then, a stolen token could open projects that this work never touches.",
         "repairStateId": "control-enforced"
       }
     ],
     "conceptIds": [
       "federated-assertion",
-      "trust-validation",
       "oauth"
     ],
-    "hint": "Distinguish the sign-in assertion from delegated API scope and local authorization."
+    "hint": "Compare each request with what the work needs. Which part is about signing in, and which part is about reaching data?"
   },
   "transfer": {
-    "id": "d5-o03-federated-identity-transfer",
-    "prompt": "A vendor's IdP outage would block all administrator access to a critical cloud service.",
+    "id": "d5-o03-federated-identity-transfer-v2",
+    "prompt": "Administrators sign in to a critical cloud service through a vendor’s identity provider. If that provider goes down, none of them can get in. What should the company prepare?",
     "options": [
       {
-        "id": "evidence-action",
-        "label": "Document resilient break-glass access, provider dependencies, notification and recovery commitments",
-        "correct": true,
-        "feedback": "Correct. Document resilient break-glass access, provider dependencies, notification and recovery commitments, and test the path without weakening normal federation controls.",
-        "repairStateId": "changed-evidence"
-      },
-      {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
+        "id": "compensation",
+        "label": "A contract that pays the company for each hour the provider is down",
         "correct": false,
-        "feedback": "The changed fact is “A vendor's IdP outage would block all administrator access to a critical cloud service.” Reusing the earlier conclusion skips the changed condition and the model’s authenticates using the home identity process relation.",
+        "feedback": "The money may help later. On the morning of the outage, administrators would still be locked out of a service that the company cannot do without.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "emergency-login",
+        "label": "A guarded emergency login that works without the provider",
+        "correct": true,
+        "feedback": "Right. Administrators can still do the essential work during an outage. The login is locked away and watched, so on ordinary days everybody goes through the normal checks.",
+        "repairStateId": "changed-decision"
+      },
+      {
+        "id": "daily-local-login",
+        "label": "A second, everyday login for each administrator in the cloud service",
         "correct": false,
-        "feedback": "This bypasses the named decision owner and leaves Project data unverified. Document resilient break-glass access, provider dependencies, notification and recovery commitments, and test the path without weakening normal federation controls.",
-        "repairStateId": "changed-evidence"
+        "feedback": "Administrators could get in during an outage. But on ordinary days there would be many extra logins that go around the normal checks and stay open when somebody leaves.",
+        "repairStateId": "changed-decision"
       }
     ],
     "conceptIds": [
       "identity-provider"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Picture the morning when the provider is down. Then picture an ordinary day. What should each option change on those two days?"
   },
   "retry": {
-    "id": "d5-o03-federated-identity-retry-v2",
-    "prompt": "A federation assertion has a valid signature and issuer, but its audience names a different application. What should the relying party do?",
+    "id": "d5-o03-federated-identity-retry-v3",
+    "prompt": "A service receives a sign-in message from an identity provider that it trusts. The signature is genuine and the message is in date. The audience named in it is a different application. What should the service do?",
     "options": [
       {
-        "id": "accept-signature",
-        "label": "Accept it because a trusted identity provider signed the assertion",
+        "id": "lowest-access",
+        "label": "Accept the message and give the user the lowest level of access",
         "correct": false,
-        "feedback": "Signature validation does not override an audience mismatch. Trust validation includes issuer, audience, time, and replay checks.",
-        "repairStateId": "failure-exposed"
-      },
-      {
-        "id": "reject-audience",
-        "label": "Reject the assertion, log the audience mismatch, and obtain a token issued for this relying party",
-        "correct": true,
-        "feedback": "Correct. Audience validation prevents a valid assertion for one service from being replayed at another.",
+        "feedback": "A little access is still access. The message was made for another application, and somebody may have stolen it there and be trying it here.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "rewrite-audience",
-        "label": "Replace the audience locally and continue so the user does not need to authenticate again",
+        "id": "ask-provider",
+        "label": "Send the message back to the provider to have the signature checked",
         "correct": false,
-        "feedback": "Changing the assertion destroys its signed meaning and invents authority the issuer did not grant.",
-        "repairStateId": "constraint-applied"
+        "feedback": "The signature is genuine, and the provider would say so. That does not change who the message was meant for, which is the one thing that does not fit.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "refuse",
+        "label": "Refuse the message and request one made for this service",
+        "correct": true,
+        "feedback": "Right. If services accepted messages meant for each other, one stolen message could open them all. A real user can quickly get a new one that names this service.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -469,7 +468,7 @@
       "trust-validation",
       "relying-party"
     ],
-    "hint": "A valid signature proves origin and integrity; another field limits where the assertion may be used."
+    "hint": "The signature shows who wrote the message. Now look at who it was written for."
   },
   "takeaway": "The organization should constrain the audience, claims, group mapping, token lifetime, scopes, and privileged role assignment.",
   "assumptions": [

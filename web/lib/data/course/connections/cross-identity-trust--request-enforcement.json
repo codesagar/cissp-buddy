@@ -133,32 +133,32 @@
         "policy-decision-point",
         "network-segmentation"
       ],
-      "hint": "Separate the component that decides from the component on the request path that can stop execution.",
-      "id": "request-predict-69ebdc970d7d",
+      "hint": "Picture the write traveling to the database. Which parts does it pass through on the way, and which parts does it not?",
+      "id": "request-predict-v2-1953f6014459",
       "options": [
         {
-          "correct": true,
-          "feedback": "Correct. The PDP decides; the PEP prevents the denied action from reaching the protected resource.",
-          "id": "p-pep",
-          "label": "At the gateway policy enforcement point before database execution",
+          "correct": false,
+          "feedback": "The policy service answers a question and nothing more. If the gateway ignored a deny, the write would still arrive, because the traffic never passes through the policy service.",
+          "id": "policy-service",
+          "label": "The policy service, when it answers that the write is not allowed",
           "repairStateId": "enforce"
         },
         {
           "correct": false,
-          "feedback": "The PDP produces a decision. It does not directly block the network request or database action.",
-          "id": "p-pdp",
-          "label": "At the policy service, because generating deny also enforces the deny",
-          "repairStateId": "evaluate"
+          "feedback": "The sign-in is correct: this is a real payroll analyst who needs to read reports. The trouble is one action, and it was asked for after the sign-in was over.",
+          "id": "sign-in",
+          "label": "The sign-in check, when the analyst’s session is given its rights",
+          "repairStateId": "request"
         },
         {
-          "correct": false,
-          "feedback": "The analyst’s identity is valid. The forbidden element is the production write action, which requires authorization at its boundary.",
-          "id": "p-login",
-          "label": "At login, because authentication should reject this forbidden action",
-          "repairStateId": "request"
+          "correct": true,
+          "feedback": "Right. Every request passes through the gateway, so it can refuse to send the write on. The policy service supplies the answer that the gateway acts on.",
+          "id": "gateway",
+          "label": "The gateway, when it acts on the answer it was given",
+          "repairStateId": "enforce"
         }
       ],
-      "prompt": "Where must the forbidden write be stopped?"
+      "prompt": "A payroll analyst is signed in and asks to write to the live payroll database. The policy does not allow this. Which part of the setup has to actually stop the write, and when?"
     },
     "question": "A valid identity requests a forbidden write across a network boundary. Where is the request stopped, and what decision and enforcement evidence must be recorded?",
     "representation": "sequence",
@@ -169,32 +169,32 @@
         "event-context",
         "log-integrity"
       ],
-      "hint": "Bind the decision to the subject, object, action, and context that the enforcement point actually forwards.",
-      "id": "request-retry-6a75cc6f56c5",
+      "hint": "Compare three things: what was asked for, what was permitted and what was sent. Where does the difference first appear?",
+      "id": "request-retry-v2-f36ed21b9676",
       "options": [
         {
           "correct": false,
-          "feedback": "The permit was bound to a read action. It cannot authorize a different action created after the decision.",
-          "id": "r-pdp-only",
-          "label": "The permit record alone proves the forwarded production write was authorized",
-          "repairStateId": "retry-action-drift"
-        },
-        {
-          "correct": false,
-          "feedback": "Authentication identifies the subject; it does not erase the action and object bound to authorization.",
-          "id": "r-login",
-          "label": "The login record proves any later action by the authenticated analyst is authorized",
+          "feedback": "The policy service said yes to reading a report, and that is what the policy allows. A tighter rule would not help while the gateway changes what it sends.",
+          "id": "tighten-policy",
+          "label": "The policy service permitted a write, and its payroll rule has to be tightened",
           "repairStateId": "retry-action-drift"
         },
         {
           "correct": true,
-          "feedback": "Correct. The PEP must enforce the exact decided request and record the actual downstream outcome.",
-          "id": "r-actionbind",
-          "label": "Correlate the permitted read with the forwarded write, stop the write, and investigate PEP drift",
+          "feedback": "Right. The yes was for reading a report, and nobody approved a write. Stop it first, then find out why the gateway changed the action and repair the gateway.",
+          "id": "stop-write",
+          "label": "The gateway turned a permitted read into a write, and that write has to be stopped",
           "repairStateId": "retry-action-response"
+        },
+        {
+          "correct": false,
+          "feedback": "The analyst asked to read a report, and that was permitted. Closing the session would take away proper access, and the gateway could change the next person’s request too.",
+          "id": "close-session",
+          "label": "The analyst went further than the permit, and their session has to be closed",
+          "repairStateId": "retry-action-drift"
         }
       ],
-      "prompt": "In a third request, the PDP permits a report read, but the gateway rewrites the forwarded action as a production write. Which evidence and response are decisive?"
+      "prompt": "An analyst asks to read a payroll report. The policy service logs “permit: read report”. For the same request, the gateway logs “sent: write to the live payroll database”. The database has not carried it out yet. What went wrong, and what has to be done now?"
     },
     "scenario": "A payroll analyst has a valid session on the corporate network and attempts to write to the production payroll database. Policy permits the analyst to read reports but forbids production writes. The application gateway is the policy enforcement point and calls a policy decision service before forwarding the request.",
     "schemaVersion": 1,
@@ -282,32 +282,32 @@
         "log-architecture",
         "event-context"
       ],
-      "hint": "Compare the recorded policy result with the action that actually reached the resource.",
-      "id": "request-transfer-9713dd05eb80",
+      "hint": "Follow the request in order: who asked, what the answer was, and what was done with that answer.",
+      "id": "request-transfer-v2-ce4cc7141b24",
       "options": [
         {
           "correct": false,
-          "feedback": "The subject identity can be valid while enforcement of a forbidden action fails.",
-          "id": "t-authn",
-          "label": "Identity proofing failed before the request reached policy evaluation",
-          "repairStateId": "request"
+          "feedback": "The analyst is still a known person with a valid session. Nothing went wrong with who was asking. The write went through even though it had been refused.",
+          "id": "sign-in-check",
+          "label": "In the way the system checks who somebody is at sign-in",
+          "repairStateId": "transfer-diverge"
         },
         {
           "correct": true,
-          "feedback": "Correct. The decision was deny; forwarding and execution show that enforcement failed.",
-          "id": "t-enforcement",
-          "label": "Gateway enforcement failed after it received the deny decision",
+          "feedback": "Right. The answer was deny and it reached the gateway. The gateway passed the write on anyway, so the part that acts on answers is the part that failed.",
+          "id": "gateway-action",
+          "label": "In the way the gateway acts on an answer it receives",
           "repairStateId": "transfer-investigate"
         },
         {
           "correct": false,
-          "feedback": "The PDP returned the required deny. Evidence shows the downstream PEP did not apply it.",
-          "id": "t-decision",
-          "label": "Policy decision logic failed by returning deny for this request",
+          "feedback": "Deny is exactly what the policy requires for this request. The policy service did its job, and the trouble came afterwards.",
+          "id": "policy-comparison",
+          "label": "In the way the policy service compares requests with the policy",
           "repairStateId": "transfer-diverge"
         }
       ],
-      "prompt": "In the changed case, the PDP denies but the database commits the write. Which control failed?"
+      "prompt": "This time the policy service answers deny to the analyst’s write, and the gateway logs that it received this answer. The gateway is the only way to the live payroll database. Yet a moment later the database saves the change. Where should the team look for the fault?"
     },
     "treatmentDispositions": [
       {
@@ -605,7 +605,7 @@
     "rel-d4-o01-to-d5-o04-network-authorization",
     "rel-d5-o04-to-d7-o02-authorization-audit"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "title": "A write request from a valid identity",
   "unitIds": [
     "d4-o01-network-segmentation-trust-zones",

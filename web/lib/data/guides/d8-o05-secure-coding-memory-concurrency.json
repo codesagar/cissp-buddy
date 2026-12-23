@@ -56,7 +56,7 @@
         "value": "A word for work done as one step that nothing else can interrupt"
       }
     ],
-    "task": "Can both requests pass their own check and still break the rule about the balance?"
+    "task": "Both requests read $100 before either one saves. What does the program do with them?"
   },
   "steps": {
     "case-observed": {
@@ -108,116 +108,39 @@
       "text": "The owner corrects the rule and has it reviewed again. It returns to the Policy promotion gate and a new small group, while Deny and error telemetry is watched. The Immutable policy v42 rollback stays ready in case it is needed."
     }
   },
-  "ask": {
-    "transfer": "Both customers were told that one item is left. Which statement about their two requests is true?",
-    "retry": "A new blocking rule went to thousands of machines at once, with no small trial and no way back. What should the team do?"
-  },
-  "hints": {
-    "prediction": "Follow both requests in time order. What balance does each one see, and is it still true when it saves?",
-    "transfer": "A retry record recognizes a request it has already answered. Has it seen either of these before?",
-    "retry": "A canary is a small group that gets a change first. This change reaches thousands of machines at once. How would you notice a mistake, and how would you undo it?"
-  },
   "why": {
     "prediction": {
-      "yes": "Yes. Each request sees $100 and passes, so $120 is spent from $100. Nobody broke a permission rule. The check and the save have to happen as one step, so the second request sees what is really left.",
-      "no": "Authorization says that each person may spend from the account. It does not make one request wait for the other, so both can rely on the same $100.",
-      "runtime": "A managed runtime looks after memory. It does not know that these two requests share a balance, so it will not stop them from overlapping."
+      "refuse-second": "That is what should happen. But the second request looked at the balance before the first was saved, so it saw $100 as well and had no reason to be refused.",
+      "approve-both": "Right. Each request sees $100 and passes its own check. Nobody broke a permission rule, but the rule about the balance is broken, because checking and saving are separate steps.",
+      "make-wait": "Nothing in this program does that. The managed runtime looks after memory. It does not know that these two requests depend on the same balance."
     },
     "transfer": {
-      "surface-signal": "Look at which part of the earlier design does the work here. The retry record only recognizes repeats, and these are two different requests. It is the one-step check that protects the last item.",
-      "evidence-action": "Both requests are new, so a record of past ones lets both through. What protects the last item is checking and reducing the stock in one step, so the second customer is refused.",
-      "unbounded-action": "Blocking all reservations would stop honest customers and leave the fault in place. The problem is a small gap between checking the stock and saving it, so close that gap."
+      "answered-list": "The list catches a request that is sent twice. These are two real requests from two customers, so both numbers are new and both reservations would go through.",
+      "one-step": "Right. While one reservation checks and lowers the number, the other has to wait its turn. It then finds nothing left and is refused, so one customer gets the item.",
+      "read-again": "This makes the gap shorter but does not close it. Both reservations can read again at the same moment, both see one item, and both are saved."
     },
     "retry": {
-      "repeat-misconception": "A managed runtime does not judge whether a security rule is right. If the new rule blocks the wrong people, every machine will block them, however well memory is handled.",
-      "accept-without-evidence": "An update that installs without errors can still lock people out. If nobody looks until later, thousands of machines may be blocking the wrong people by then.",
-      "scoped-repair": "Review and signing show the rule is the one that was agreed. Releasing in stages limits a mistake to a few machines, and the kept older version gives you a way back."
+      "second-expert": "A second look may find a mistake, but some show up only on real machines. If one is left, it still reaches thousands of machines at the same moment.",
+      "quiet-hours": "In the quiet hours fewer people notice at first, but the rule still reaches thousands of machines. The support team could be locked out themselves, just when they are needed.",
+      "small-group": "Right. A mistake then shows up on a few machines, and the old rule can be put back. The other machines never receive the bad version."
     }
   },
   "show": {
     "prediction": {
-      "yes": null,
-      "no": null,
-      "runtime": null
+      "refuse-second": "case-observed",
+      "approve-both": "constraint-applied",
+      "make-wait": "failure-exposed"
     },
     "transfer": {
-      "surface-signal": "changed-decision",
-      "evidence-action": "changed-decision",
-      "unbounded-action": "changed-fact"
+      "answered-list": "changed-decision",
+      "one-step": "changed-decision",
+      "read-again": "changed-fact"
     },
     "retry": {
-      "repeat-misconception": null,
-      "accept-without-evidence": null,
-      "scoped-repair": "policy-canary"
+      "second-expert": null,
+      "quiet-hours": null,
+      "small-group": "policy-canary"
     }
-  },
-  "words": {
-    "prediction": [
-      {
-        "word": "individually authorized",
-        "means": "Each request was allowed when you look at it on its own."
-      },
-      {
-        "word": "business invariant",
-        "means": "A rule that must always stay true, here that the balance never goes below zero."
-      },
-      {
-        "word": "stale reads",
-        "means": "Reading a number that is already out of date when it is used."
-      },
-      {
-        "word": "debit",
-        "means": "Taking money out of an account."
-      },
-      {
-        "word": "logical concurrency failure",
-        "means": "A mistake in the order of steps when several things happen at once."
-      }
-    ],
-    "transfer": [
-      {
-        "word": "inventory unit",
-        "means": "One item in stock."
-      },
-      {
-        "word": "request identifier",
-        "means": "A number that belongs to one request only."
-      },
-      {
-        "word": "workers",
-        "means": "Copies of the program that handle requests side by side."
-      },
-      {
-        "word": "idempotency",
-        "means": "Recognizing a request that was already handled, so that repeating it changes nothing."
-      },
-      {
-        "word": "control family",
-        "means": "A group of safeguards of the same kind."
-      }
-    ],
-    "retry": [
-      {
-        "word": "policy agent",
-        "means": "A small program on each machine that decides what to block."
-      },
-      {
-        "word": "deny behavior",
-        "means": "What the rule blocks, and for whom."
-      },
-      {
-        "word": "canary",
-        "means": "A small first group that gets a change before everybody else."
-      },
-      {
-        "word": "denial-of-service",
-        "means": "An attack or a fault that makes a service stop answering."
-      },
-      {
-        "word": "immutable previous versions",
-        "means": "Older versions that are kept and that nobody can alter."
-      }
-    ]
   },
   "arrows": {
     "base": {

@@ -409,3 +409,26 @@ test('compact summary is absent without attempts', () => {
   );
   assert.equal(html, '');
 });
+
+test('answers to earlier wordings are counted apart, never as answers to the new ones', () => {
+  const state = answer();
+  const next = structuredClone(manifest);
+  next.units[0].checks[0].id = 'prediction-1-v2-0123456789ab';
+  const evidence = learningEvidence(state, next, now);
+  assert.equal(evidence.checks[0].status, 'unanswered');
+  assert.equal(evidence.checks[0].rewritten, true);
+  assert.equal(evidence.rewritten, 1);
+  assert.equal(evidence.unanswered, evidence.totalChecks);
+  assert.equal(learningEvidence(state, manifest, now).rewritten, 0);
+  const scheduled = structuredClone(state);
+  scheduled.reviews = {};
+  const action = learningEvidence(scheduled, next, now).actions.find((a) => a.checkId === next.units[0].checks[0].id);
+  assert.match(action.reason, /rewritten since you answered it/);
+  assert.doesNotMatch(action.reason, /No response is saved/);
+  for (const compact of [true, false]) {
+    const html = (outline) =>
+      renderToStaticMarkup(React.createElement(CourseLearningEvidence, { state, manifest: outline, now, compact }));
+    assert.match(html(next), /1 question you answered has been rewritten/);
+    assert.doesNotMatch(html(manifest), /rewritten/);
+  }
+});

@@ -22,6 +22,12 @@ const local = process.env.FIRESTORE_EMULATOR_HOST
     ]
   : [];
 const executablePath = fs.existsSync(preinstalled) ? preinstalled : undefined;
+/** Firefox and WebKit cannot remap ports, so run-e2e.mjs gives them the fixed ones the app names. */
+const elsewhere = {
+  launchOptions: {},
+  // Nothing listens there, so a request that slips past interception cannot leave.
+  proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' },
+};
 const desktop = {
   ...devices['Desktop Chrome'],
   viewport: { width: 1280, height: 800 },
@@ -57,6 +63,17 @@ export default defineConfig({
   projects: [
     { name: 'desktop', testMatch: 'journeys/**/*.spec.ts', use: desktop },
     { name: 'phone', testMatch: 'journeys/**/*.spec.ts', use: phone },
+    {
+      name: 'firefox',
+      testMatch: 'journeys/**/*.spec.ts',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 }, ...elsewhere },
+    },
+    // The engine inside Safari, at the size and with the touch input of an iPhone.
+    {
+      name: 'iphone',
+      testMatch: 'journeys/**/*.spec.ts',
+      use: { ...devices['iPhone 15'], ...elsewhere },
+    },
     { name: 'lessons', testMatch: 'lessons.spec.ts', use: desktop, timeout: 240_000 },
     { name: 'smoke', testMatch: 'smoke.spec.ts', use: desktop },
   ],

@@ -193,7 +193,7 @@
     "d3-o01-secure-design-principles",
     "d3-o06-cryptographic-solutions"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "The OSI model is a troubleshooting and control vocabulary; TCP/IP groups those functions differently for implementation. IPv4/IPv6 addressing and unicast, broadcast, multicast, and anycast shape reachability. Document north-south and east-west flows, data/control/management planes, and transport choices such as store-and-forward versus cut-through. Capacity decisions require bandwidth, throughput, latency, jitter, and signal-to-noise context because availability and security controls can affect each other.",
@@ -252,7 +252,7 @@
       "title": "Select a channel control from its protection boundary"
     }
   ],
-  "sourceHash": "6a763fb2e0d15e4f739eadb237e420d19c518763b303adfb1cf01cdf49d50d56",
+  "sourceHash": "1cac1a87c82a33c11a6c5d57f7b9c44316cbc461da3fa9640044eb1f3e3861b6",
   "sourcePath": "knowledge/domains/d4-communication-network-security/units/d4-o01-architecture-and-segmentation.json",
   "sourceRefs": [
     {
@@ -526,37 +526,34 @@
     "prediction": {
       "conceptIds": [
         "network-segmentation",
-        "micro-segmentation",
-        "traffic-flows",
-        "network-planes",
-        "network-observability"
+        "traffic-flows"
       ],
-      "hint": "Mark exactly where protected traffic terminates and where a new trust hop begins.",
-      "id": "d4-o01-architecture-and-segmentation-prediction-v1-4a0ce5a263df",
+      "hint": "Follow each one from where it starts to where it ends. Does its path go through the front door?",
+      "id": "d4-o01-architecture-and-segmentation-prediction-v2-9492faed43d8",
       "options": [
         {
           "correct": false,
-          "feedback": "Transport protection ends where TLS terminates; the next hop needs its own protection and authentication decision.",
-          "id": "unit-specific-alternative",
-          "label": "Treat the backend hop as end-to-end protected because clients use TLS to reach the gateway.",
-          "repairStateId": "consequence"
-        },
-        {
-          "correct": false,
-          "feedback": "A channel claim ends at its termination point; each onward hop needs an explicit protection and trust decision.",
-          "id": "unit-specific-primary-misconception",
-          "label": "Client-to-gateway TLS also protects cleartext traffic after the gateway terminates it.",
-          "repairStateId": "decision"
+          "feedback": "Where the customer connects from makes no difference. The request still has to come in at the edge, so the gateway sees it, checks it and can refuse it.",
+          "id": "public-wifi",
+          "label": "A request sent to the website from a phone on public Wi-Fi",
+          "repairStateId": "case"
         },
         {
           "correct": true,
-          "feedback": "Perimeter protection or an encrypted link covers only the paths and endpoints it actually intercepts and validates.",
-          "id": "correct",
-          "label": "Evaluate every relevant flow and its actual enforcement and termination points, including management and telemetry.",
+          "feedback": "Right. This call starts and ends inside, so it never comes near the front door. It needs a rule of its own that says which service may talk to the database.",
+          "id": "api-to-database",
+          "label": "A request sent to the database by the API behind the website",
           "repairStateId": "decision"
+        },
+        {
+          "correct": false,
+          "feedback": "The customer’s encryption ends at the gateway, which decrypts the message before passing it on. The gateway can therefore look at this request like any other that comes in.",
+          "id": "encrypted-attack",
+          "label": "An attack sent to the website inside a TLS connection",
+          "repairStateId": "consequence"
         }
       ],
-      "prompt": "Does protecting public ingress also constrain internal service traffic, administrators, wireless clients, control-plane changes, and telemetry?"
+      "prompt": "The gateway at the edge checks requests and decrypts them. The project lead says that this protected front door covers the inside too. Which of these would the gateway not see at all?"
     },
     "question": "Does protecting public ingress also constrain internal service traffic, administrators, wireless clients, control-plane changes, and telemetry?",
     "representation": "comparison",
@@ -564,36 +561,34 @@
       "conceptIds": [
         "network-segmentation",
         "traffic-flows",
-        "network-planes",
-        "network-observability",
-        "wireless-security"
+        "network-observability"
       ],
-      "hint": "Do not carry the client-side security claim across an unprotected internal segment.",
-      "id": "d4-o01-architecture-and-segmentation-retry-v1-b26f239a82cd",
+      "hint": "Two outsiders must cross for different reasons. For each design, ask what they could reach and how fast the data would arrive.",
+      "id": "d4-o01-architecture-and-segmentation-retry-v2-84a4c4efbe76",
       "options": [
         {
           "correct": false,
-          "feedback": "East-west movement, cloud paths, wireless, and compromised insiders require internal boundaries and monitoring.",
-          "id": "misconception",
-          "label": "Rely on the perimeter firewall while leaving internal management paths, east-west flows, and privileged crossings unsegmented.",
-          "repairStateId": "decision"
+          "feedback": "This network would be well closed off, but the emergency center needs its data within minutes. A person walking across with a drive is too slow when a patient is waiting.",
+          "id": "carry-by-hand",
+          "label": "A full disconnect, with staff carrying updates and patient data across on drives",
+          "repairStateId": "consequence"
         },
         {
           "correct": false,
-          "feedback": "That shortcut ignores the decisive changed fact. Use separated management and data paths, explicit brokered access, strong authentication, narrowly defined flows, monitoring, and tested break-glass procedures.",
-          "id": "shortcut",
-          "label": "Treat the backend hop as protected by client TLS even though the gateway terminates that channel before forwarding.",
-          "repairStateId": "changed-case"
+          "feedback": "The hospital would know who came in. Once inside, the vendor could reach patient data and the emergency center could reach the device, and neither has a reason to.",
+          "id": "one-sign-in",
+          "label": "One strongly checked and recorded sign-in that opens the network to both",
+          "repairStateId": "consequence"
         },
         {
           "correct": true,
-          "feedback": "Correct. Use separated management and data paths, explicit brokered access, strong authentication, narrowly defined flows, monitoring, and tested break-glass procedures.",
-          "id": "evidence-based",
-          "label": "Use separated management and data paths, explicit brokered access, strong authentication, narrowly defined flows",
+          "feedback": "Right. Both needs are met, and trouble on one path cannot spread through the whole network. The records show whether each visitor stayed where they belong.",
+          "id": "two-paths",
+          "label": "A separate and recorded path for each, leading to the one system it needs",
           "repairStateId": "consequence"
         }
       ],
-      "prompt": "A hospital wants an isolated clinical network but still needs controlled vendor maintenance and emergency data exchange. What should the security owner decide?"
+      "prompt": "A hospital wants to isolate the network that its patient care systems use. A vendor must still service one device there, and an emergency center needs certain patient data within minutes. Which design fits these needs?"
     },
     "scenario": "Multi-tier customer platform: A public web tier, internal API, database, administrative plane, and analytics workers share a cloud VPC.",
     "schemaVersion": 1,
@@ -708,32 +703,32 @@
         "network-observability",
         "physical-logical-boundary"
       ],
-      "hint": "If the gateway terminates TLS, the backend hop needs its own protection or justified boundary.",
-      "id": "d4-o01-architecture-and-segmentation-transfer-v1-77b477572a2b",
+      "hint": "Put your finger on the point where the message is decrypted. What protects it after that?",
+      "id": "d4-o01-architecture-and-segmentation-transfer-v2-c83be185e22c",
       "options": [
         {
           "correct": true,
-          "feedback": "Mark the gateway as the termination boundary and protect and authenticate the backend hop or place it within an explicitly justified trusted boundary.",
-          "id": "recompute",
-          "label": "Treat the gateway as the boundary; authenticate and protect the backend hop explicitly",
-          "repairStateId": "changed-case"
+          "feedback": "Right. The customer’s encryption stops at the gateway, so the next stretch is a new connection. It needs its own encryption and its own check of who is at each end.",
+          "id": "encrypt-next-hop",
+          "label": "Encrypt the link behind the gateway and have both ends check each other",
+          "repairStateId": "variant-result"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: The client-to-gateway channel is protected. The gateway-to-backend channel is not. Why this answer fails: “Treat the backend hop as end-to-end protected because clients use TLS to reach the gateway” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Models locate functions; real flows cross physical/logical boundaries and planes; segmentation requires enforcement and evidence; protocol claims end at configured termination; observability and management are protected paths too. Repair target: Control and evidence consequence — East–west service path records east–west identity and flow evidence in Network evidence. Protocol and layer model locates functions and channel termination for analysis of North–south ingress.",
-          "id": "single-signal",
-          "label": "Treat the backend hop as end-to-end protected because clients use TLS to reach the gateway",
-          "repairStateId": "consequence"
+          "feedback": "The company would know its customers better, but nothing changes behind the gateway. Another system on the shared network could still read the request in plain text.",
+          "id": "customer-certificate",
+          "label": "Require a certificate from customers before the gateway lets them in",
+          "repairStateId": "variant-facts"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: The client-to-gateway channel is protected. The gateway-to-backend channel is not. Why this answer fails: “Client-to-gateway TLS also protects cleartext traffic after the gateway terminates it” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Models locate functions; real flows cross physical/logical boundaries and planes; segmentation requires enforcement and evidence; protocol claims end at configured termination; observability and management are protected paths too. Repair target: Changed fact, recomputed result — Client TLS terminates at the API gateway, which sends cleartext requests over a shared backend network. Mark the gateway as the termination boundary and protect and authenticate the backend hop or place it within an explicitly justified trusted boundary.",
-          "id": "unchanged-rule",
-          "label": "Client-to-gateway TLS also protects cleartext traffic after the gateway terminates it",
-          "repairStateId": "changed-case"
+          "feedback": "Inspection can stop a harmful request. A normal one would still cross the shared network in plain text, where another system could read it.",
+          "id": "inspect-content",
+          "label": "Let the gateway inspect requests for attacks before passing them on",
+          "repairStateId": "variant-facts"
         }
       ],
-      "prompt": "Client TLS terminates at the API gateway, which sends cleartext requests over a shared backend network."
+      "prompt": "A customer’s encrypted connection ends at the gateway. The gateway then sends the request in plain text over an internal network that other systems share. What should the team do about this last stretch?"
     },
     "treatmentDispositions": [
       {
