@@ -169,6 +169,11 @@ test('the checker rejects the ways a guide can fail a learner', () => {
     /which the question does not use/,
   );
   breaks((g) => (g.arrows = { base: { 99: 'leads to' } }), /has no arrow 99/);
+  breaks(
+    (g) => (g.words.prediction = g.words.prediction.filter(({ word }) => word === 'scoped')),
+    /explains words of the right option only/,
+  );
+  breaks((g) => delete g.concepts, /concepts\.security-guideline is needed/);
   breaks((g) => (g.idea = 'Read this lesson.'), /idea has 3 words/);
 });
 

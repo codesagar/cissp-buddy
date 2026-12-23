@@ -25,6 +25,8 @@ type Props = {
   takeaway?: string;
   /** Concept to light wherever the diagram uses it. */
   highlight?: string;
+  /** Off while the comparison table would give away a question still to be answered. */
+  showTable?: boolean;
   detailSlot?: HTMLElement | null;
   onInspect?: (part: Element) => void;
 };
@@ -78,12 +80,8 @@ function Relationships({ model, state, complete }: Props) {
 }
 function Sequence({ model, state, complete }: Props) {
   const id = useId().replaceAll(':', '');
-  // Phones get narrower columns and shorter label lines, so a message fits on screen.
-  const tight = useMedia(phone);
-  const width = tight
-    ? model.nodes.length * 128
-    : Math.max(640, model.nodes.length * 152);
-  const nameWidth = tight ? 14 : 17;
+  const width = Math.max(640, model.nodes.length * 152);
+  const nameWidth = 17;
   const gap = width / model.nodes.length;
   const names = Object.fromEntries(
     model.nodes.map((n, i) => [n.id, { ...n, x: gap * (i + 0.5) }]),
@@ -107,9 +105,7 @@ function Sequence({ model, state, complete }: Props) {
       to = names[edge.to];
     return wrap(
       edge.label,
-      tight
-        ? 22
-        : Math.max(24, Math.floor(Math.abs((to?.x ?? 0) - (from?.x ?? 0)) / 8)),
+      Math.max(24, Math.floor(Math.abs((to?.x ?? 0) - (from?.x ?? 0)) / 8)),
     );
   });
   const messageY = messageLabels.map(
@@ -123,14 +119,11 @@ function Sequence({ model, state, complete }: Props) {
   const height = (messageY.at(-1) ?? actorHeight + 60) + 46;
   return (
     <>
-      <p className="figure-scroll-hint">
-        Scroll the figure sideways when needed. A complete text version follows.
-      </p>
       <div
         className="sequence-scroll"
         role="region"
         tabIndex={0}
-        aria-label="Sequence diagram. Scroll horizontally if needed; the complete text equivalent follows."
+        aria-label="Sequence diagram. The complete text equivalent follows."
       >
         {/* Inline SVG needs an image role for its accessible title and description. */}
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
@@ -275,6 +268,7 @@ function Sequence({ model, state, complete }: Props) {
   );
 }
 export function CourseFigure({
+  showTable = true,
   model,
   state,
   complete,
@@ -284,6 +278,8 @@ export function CourseFigure({
   onInspect,
 }: Props) {
   const [detail, setDetail] = useState(false);
+  // A wide message chart would hide the names it talks about, so phones get boxes and arrows.
+  const narrow = useMedia(phone);
   return (
     <figure
       className={`course-figure figure-${model.representation}`}
@@ -307,7 +303,7 @@ export function CourseFigure({
           Highlighting directs attention; it does not prove an event occurred.
           Solid arrows lead to the next thing, dashed arrows show evidence or a
           dependency, and a barred arrow is a blocked path.{' '}
-          {model.representation === 'sequence'
+          {model.representation === 'sequence' && !narrow
             ? 'Vertical spacing is reading order, not elapsed time.'
             : ''}
         </p>
@@ -316,7 +312,7 @@ export function CourseFigure({
         <SpatialPlan plan={model.spatialPlan} />
       ) : model.quantitative ? (
         <RecoveryTimeline data={model.quantitative} />
-      ) : model.representation === 'sequence' ? (
+      ) : model.representation === 'sequence' && !narrow ? (
         <Sequence model={model} state={state} complete={complete} />
       ) : (
         <VisualStage
@@ -328,9 +324,9 @@ export function CourseFigure({
           onInspect={onInspect}
         />
       )}
-      {model.matrix && <ReasoningMatrix matrix={model.matrix} state={state} />}
+      {model.matrix && showTable && <ReasoningMatrix matrix={model.matrix} state={state} />}
       {model.evidenceRecord && <EvidenceRecord record={model.evidenceRecord} />}
-      {model.representation !== 'sequence' && (
+      {(model.representation !== 'sequence' || narrow) && (
         <details className="figure-equivalent">
           <summary>Every entity and relationship as text</summary>
           <div className="node-grid">

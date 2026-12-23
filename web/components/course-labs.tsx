@@ -13,6 +13,8 @@ const upright = '(max-width: 620px)';
 type Props = {
   position: UnitPosition;
   update: (patch: Partial<UnitPosition>) => void;
+  /** Settings that act out the changed case wait until it is answered. */
+  caseOpen?: boolean;
 };
 export const hasLab = (id: string) =>
   [
@@ -65,9 +67,9 @@ const labTasks: Record<string, { try: string; watch: string }> = {
       'See what the sample can now say, and how many accounts nobody has tested at all.',
   },
   'd7-o02-logging-architecture-evidence': {
-    try: 'Set the database offset to 0, then back to 240 seconds. Then choose “Offset unknown”.',
+    try: 'Set the database offset to 0, then back to 240 seconds. Then raise the uncertainty to 40 seconds.',
     watch:
-      'The database event moves in time. See when you can still say which event came first, and when you cannot.',
+      'The database event moves in time, and its bar gets wider. See when you can still say which event came first, and when you cannot.',
   },
   'd5-o04-authorization-mechanisms': {
     try: 'Set both conditions to “Yes”. Then change only the patient assignment to “No”.',
@@ -188,7 +190,9 @@ function DenominatorLab({ position, update }: Props) {
               <p>
                 {scope === 'known'
                   ? `${data.unknown} unknown assets excluded from this denominator.`
-                  : 'Unknowns remain in the denominator. This is the verified minimum, not an exact all-asset patch rate.'}
+                  : data.unknown === 0
+                    ? 'Every asset has been checked, so this is the exact patch rate.'
+                    : 'The unknown assets are counted below the line. This is the lowest the patch rate can be, not the exact rate.'}
               </p>
             </div>
             <div>
@@ -308,17 +312,17 @@ const uprightPolicy: PolicyDrawing = {
   answer: 'M342 290V174H166',
   answerText: [254, 164, 'middle'],
 };
-function AuthorizationLab({ position, update }: Props) {
+function AuthorizationLab({ position, update, caseOpen }: Props) {
   const tall = useMedia(upright);
   const uid = useId().replaceAll(':', ''),
     inputs = position.exploration || {};
   const assignment = (
-    ['yes', 'no', 'unknown'].includes(String(inputs.assignment))
+    ['yes', 'no', ...(caseOpen ? ['unknown'] : [])].includes(String(inputs.assignment))
       ? inputs.assignment
       : 'yes'
   ) as PolicyFact;
   const device = (
-    ['yes', 'no', 'unknown'].includes(String(inputs.device))
+    ['yes', 'no', ...(caseOpen ? ['unknown'] : [])].includes(String(inputs.device))
       ? inputs.device
       : 'no'
   ) as PolicyFact;
@@ -467,7 +471,11 @@ function AuthorizationLab({ position, update }: Props) {
             >
               <option value="yes">Yes, supported by current evidence</option>
               <option value="no">No</option>
-              <option value="unknown">Evidence unknown / missing</option>
+              <option value="unknown" disabled={!caseOpen}>
+                {caseOpen
+                  ? 'Evidence unknown / missing'
+                  : 'Unknown (opens after the changed case)'}
+              </option>
             </select>
           </label>
         ))}

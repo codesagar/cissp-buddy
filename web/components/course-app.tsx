@@ -65,7 +65,7 @@ import {
 import { Clamped } from './clamped';
 import { CaseRecap, IdeaPicture, LessonOpening } from './lesson-opening';
 import type { Opening } from './lesson-opening';
-import { fallbackOpening, plainLimits, tellsChangedCase, withGuide } from '@/lib/course/guide';
+import { conceptMeaning, fallbackOpening, plainLimits, tellsChangedCase, withGuide } from '@/lib/course/guide';
 import type { LessonGuide } from '@/lib/course/guide';
 import { loadGuide } from '@/lib/course/guide-loader';
 import { docked, handheld, phone, useMedia } from './use-media';
@@ -953,13 +953,14 @@ function UnitView({
               tabIndex={-1}
             >
               <h3>{conceptName(asked.label)}</h3>
-              <p>{asked.definition}</p>
+              <p>{conceptMeaning(guide, asked)}</p>
             </article>
           )}
           <h2>Go deeper</h2>
           <p>
-            The full text, {unit.concepts.length} concepts and the sources open
-            here once you have answered the changed case, because they contain
+            The full text, {unit.concepts.length} concepts and the sources
+            {unit.teaching?.matrix ? ' (and a comparison table)' : ''} open here
+            once you have answered the changed case, because they contain
             the answers. If you read them now, your answers are saved as
             assisted.
           </p>
@@ -1030,7 +1031,7 @@ function UnitView({
                 key={c.id}
               >
                 <h3>{conceptName(c.label)}</h3>
-                <p>{c.definition}</p>
+                <p>{conceptMeaning(guide, c)}</p>
                 <p>
                   <strong>Decision cue.</strong> {c.decision}
                 </p>
@@ -1118,6 +1119,9 @@ function Understanding({
     (!predictionAnswered && !position.exploration?.workedOutcomeVisible);
   const variant = model.variants?.find((v) => v.id === position.variant);
   const effectiveModel = effectiveTeaching(model, variant);
+  // Tables, case names and some experiment settings give the changed case away.
+  const caseOpen =
+    transferAnswered || !!variant || !!position.checks[model.transfer.id]?.outcomeViewed;
   // Some worked cases end by answering the changed case; that step waits until it is answered.
   const states = (variant?.states || model.states).filter(
     (s) => variant || transferAnswered || !tellsChangedCase(s),
@@ -1259,6 +1263,14 @@ function Understanding({
       <ArrowRight size={18} />
     </button>
   );
+  // Authored names such as “Correct decision, failed enforcement” answer the changed case.
+  const caseName = (v: { id: string; label: string }) => {
+    const all = model.variants || [];
+    if (caseOpen && !/^reviewed changed case$/i.test(v.label)) return v.label;
+    return all.length > 1
+      ? `Changed case ${all.findIndex((one) => one.id === v.id) + 1}`
+      : 'Changed case';
+  };
   // On a phone the diagram comes first and its variations follow it.
   const variants = !!model.variants?.length && (
       <fieldset className="variant-switch">
@@ -1275,7 +1287,7 @@ function Understanding({
                 update({ variant: v.id, step: 0 });
               }}
             >
-              {/^reviewed changed case$/i.test(v.label) ? 'Changed case' : v.label}
+              {v.id === 'base' ? v.label : caseName(v)}
             </button>
           ),
         )}
@@ -1331,7 +1343,12 @@ function Understanding({
       )}
       {!guided ? (
         <>
-          <CourseLab unitId={model.unitId} position={position} update={update} />
+          <CourseLab
+            unitId={model.unitId}
+            position={position}
+            update={update}
+            caseOpen={caseOpen}
+          />
           <div className="stage-next">{onwardButton}</div>
         </>
       ) : checkpoint ? (
@@ -1367,6 +1384,7 @@ function Understanding({
                 model={effectiveModel}
                 state={current}
                 complete={complete}
+                showTable={caseOpen}
                 takeaway={lastStep && transferAnswered ? model.takeaway : ''}
                 highlight={concept}
                 detailSlot={compact ? detailSlot : null}
@@ -1460,10 +1478,18 @@ function Understanding({
                 ))}
               </ol>
               <ConceptLens
+                guide={opening}
                 concepts={concepts}
                 model={effectiveModel}
                 selected={concept}
-                onSelect={setConcept}
+                onSelect={(id) => {
+                  setConcept(id);
+                  // The card it lights up can be far above on a phone.
+                  requestAnimationFrame(() => {
+                    const card = lesson.current?.querySelector('.is-concept');
+                    if (id && card) uncover(card);
+                  });
+                }}
               />
               <details className="lesson-recall">
                 <summary>The idea and key terms again</summary>
@@ -1776,8 +1802,8 @@ function Assessment({
           <p>{(chosen && spoken?.why?.[kind]?.[chosen.id]) || chosen?.feedback}</p>
           {attempt.releaseId !== unit.releaseId && (
             <p>
-              This saved answer retains its original question and feedback from{' '}
-              {attempt.releaseId}.
+              You answered an earlier version of this question. Its original
+              wording and feedback are kept.
             </p>
           )}
           {(attempt.outcomeViewed || attempt.guess || attempt.hintUsed) && (
@@ -1847,6 +1873,9 @@ function Assessment({
         <ul>
           {check.conceptIds.map((id) => (
             <li key={id}>
+              {!attempt ? (
+                unit.concepts.find((c) => c.id === id)?.label || pretty(id)
+              ) : (
               <a
                 href={
                   unit.id.startsWith('cross-')
@@ -1866,6 +1895,7 @@ function Assessment({
               >
                 {unit.concepts.find((c) => c.id === id)?.label || pretty(id)}
               </a>
+              )}
             </li>
           ))}
         </ul>
@@ -1906,10 +1936,9 @@ function AnswerPicture({
   const frame = (variant?.states || model.states)[step];
   const near = closeUp(effectiveTeaching(model, variant), frame);
   return (
-    <div className="answer-picture">
-      <h4>{frame.title}</h4>
+    <div className="answer-picture" data-step={frame.id}>
+      <h4>In the picture</h4>
       <VisualStage model={near.model} state={near.state} onInspect={inspect} />
-      <p>{frame.caption}</p>
     </div>
   );
 }
@@ -1944,7 +1973,12 @@ function UnitReview({
   const [earlier] = useState(submitted);
   const due = !!review && (review.needsReview || review.dueAt <= now);
   const comeBack = due && !!submitted && submitted === earlier;
-  const answerAgain = () =>
+  const page = useRef<HTMLDivElement>(null);
+  const answerAgain = () => {
+    // The blank question starts above this button.
+    requestAnimationFrame(() =>
+      page.current?.querySelector('.assessment')?.scrollIntoView({ block: 'start' }),
+    );
     setState((s) => {
       const pos = s.units[unit.id];
       return {
@@ -1958,8 +1992,9 @@ function UnitReview({
         },
       };
     });
+  };
   return (
-    <div className="unit-review">
+    <div className="unit-review" ref={page}>
       <h2>Check what stayed with you</h2>
       <div className="review-evidence">
         <h3>Your evidence for this unit</h3>
@@ -1972,7 +2007,7 @@ function UnitReview({
           {!review
             ? 'Answer a prediction or changed case to start your review schedule.'
             : due
-              ? 'Ready to review now. Answer the question below from memory.'
+              ? 'Ready to review now. Answer the question below before you look back.'
               : `Next review: ${new Date(review.dueAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}. You can practice earlier.`}
         </p>
       </div>
@@ -2068,8 +2103,8 @@ function UnitReview({
                 ? ' · Assisted: outcome or explanation viewed before answer'
                 : ''}
             </p>
-            <small>
-              {new Date(a.at).toLocaleString()} · {a.releaseId}
+            <small title={`Lesson version ${a.releaseId}`}>
+              {new Date(a.at).toLocaleString()}
             </small>
           </article>
         ))}

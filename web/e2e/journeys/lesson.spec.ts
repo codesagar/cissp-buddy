@@ -343,3 +343,73 @@ test('all three clock events can be compared without scrolling sideways', async 
   for (const event of ['IdP authentication', 'Database query', 'Egress observation'])
     await expect(plot.locator('text', { hasText: event }).first()).toBeInViewport();
 });
+
+for (const [id, control] of [
+  ['d7-o02-logging-architecture-evidence', 'Database offset evidence'],
+  ['d5-o04-authorization-mechanisms', 'Current device compliance'],
+])
+  test(`the experiment in ${id} does not act out the changed case early`, async ({
+    course: page,
+  }) => {
+    const lesson = new Lesson(page, id);
+    const unknown = page.getByLabel(control).locator('option[value="unknown"]');
+    await lesson.open('predict');
+    await lesson.answer('prediction', true);
+    await press(lesson.explain);
+    await press(page.getByRole('button', { name: 'Try it yourself' }));
+    await expect(unknown).toHaveAttribute('disabled', '');
+    await lesson.open('transfer');
+    await expect(lesson.assisted).toBeHidden();
+    await lesson.answer('transfer', true);
+    await lesson.open('understand');
+    await expect(unknown).not.toHaveAttribute('disabled');
+  });
+
+test('the patch experiment says what its numbers mean', async ({ course: page }) => {
+  const lesson = new Lesson(page, 'd6-o03-process-data');
+  await lesson.open();
+  await press(lesson.explainFirst);
+  await press(page.getByRole('button', { name: 'Try it yourself' }));
+  const lab = page.getByRole('region', { name: 'Explore the denominator' });
+  await lab.getByLabel('Reporting scope').selectOption('census');
+  await expect(lab.getByText(/not the exact rate/)).toBeVisible();
+  await lab.getByLabel('Verified patched').fill('12');
+  await lab.getByLabel('Verified unpatched').fill('8');
+  await expect(lab.getByText(/not the exact rate/)).toBeHidden();
+  await expect(lab.getByText(/this is the exact patch rate/)).toBeVisible();
+  await lab.getByLabel('Verified unpatched').fill('30');
+  const refusal = lab.getByText(/cannot exceed the 20/);
+  await expect(refusal).toBeVisible();
+  await expect(refusal).toHaveCSS('display', 'block');
+});
+
+test('answering a review question again brings the question back into view', async ({
+  course: page,
+}) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open('review');
+  await lesson.answer('retry', true);
+  await press(page.getByRole('button', { name: 'Answer it again' }));
+  await expect(lesson.feedback).toBeHidden();
+  await expect(lesson.question.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
+});
+
+test('picking a concept brings its place in the picture into view', async ({ course: page }) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open();
+  await press(lesson.explainFirst);
+  const chips = page.locator('.concept-chips');
+  await press(chips.locator('.is-pictured').last());
+  await expect(page.locator('.stage-node.is-concept').first()).toBeInViewport({ ratio: 0.9 });
+});
+
+test('a question names what it checks without leading away from it', async ({ course: page }) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open('predict');
+  const scope = page.locator('.assessment-scope');
+  await press(scope.locator('summary'));
+  await expect(scope.getByRole('listitem').first()).toBeVisible();
+  await expect(scope.getByRole('link')).toHaveCount(0);
+  await lesson.answer('prediction', true);
+  await expect(scope.getByRole('link').first()).toBeVisible();
+});

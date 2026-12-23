@@ -10,13 +10,6 @@ import type { TeachingModel, TeachingState } from '../lib/course/types';
 import { NodeIcon } from './node-icon';
 
 type Selection = { kind: 'node' | 'edge'; key: string } | null;
-const kindNames = {
-  flow: 'Leads to',
-  dependency: 'Depends on',
-  evidence: 'Evidence for',
-  blocked: 'Blocked path',
-};
-/** Short states fit on a card; longer ones stay in the step panel and inspector. */
 /** A card has room for a short status only; longer ones appear with the caption. */
 export const cardStatus = (text?: string) => (text && text.length <= 44 ? text : '');
 
@@ -301,7 +294,9 @@ export function VisualStage({
     </>
   ) : edge ? (
     <>
-      <strong>{kindNames[edge.kind || 'flow']}</strong>
+      <strong>
+        {edge.kind === 'blocked' ? 'This path is blocked' : 'How these two connect'}
+      </strong>
       <span>
         {names.get(edge.from)} <b>{edge.label}</b> {names.get(edge.to)}
       </span>

@@ -19,6 +19,8 @@ import type {
 type Props = {
   position: UnitPosition;
   update: (patch: Partial<UnitPosition>) => void;
+  /** Settings that act out the changed case wait until it is answered. */
+  caseOpen?: boolean;
 };
 const resultLabels: Record<EvidenceResult, string> = {
   pass: 'Observed pass',
@@ -278,12 +280,12 @@ export function SamplingLab({ position, update }: Props) {
     </section>
   );
 }
-export function EventTimelineLab({ position, update }: Props) {
+export function EventTimelineLab({ position, update, caseOpen }: Props) {
   const uid = useId().replaceAll(':', ''),
     canvas = useRef<HTMLDivElement>(null),
     [visibleRange, setVisibleRange] = useState('start of timeline'),
     inputs = position.exploration || {},
-    measured = inputs.clockMeasured !== false,
+    measured = !caseOpen || inputs.clockMeasured !== false,
     offset = String(inputs.clockOffset ?? '240'),
     uncertainty = String(inputs.clockUncertainty ?? '2'),
     data = eventTimelineModel(offset, uncertainty, measured);
@@ -306,9 +308,9 @@ export function EventTimelineLab({ position, update }: Props) {
       <div className="lab-heading">
         <h3>Correct the clock; keep the uncertainty.</h3>
         <p>
-          All events are synthetic UTC observations. Offset means{' '}
-          <strong>device clock minus reference clock</strong>; corrected time
-          equals raw time minus that signed offset.
+          These events are made up, with times in UTC. The offset is{' '}
+          <strong>how many seconds a device’s clock runs ahead</strong> of the
+          correct time. Corrected time is the recorded time minus the offset.
         </p>
       </div>
       <div className="clock-inputs">
@@ -320,12 +322,14 @@ export function EventTimelineLab({ position, update }: Props) {
               set('clockMeasured', e.target.value === 'measured')
             }
           >
-            <option value="measured">Measured signed offset</option>
-            <option value="unknown">Offset unknown</option>
+            <option value="measured">Offset measured</option>
+            <option value="unknown" disabled={!caseOpen}>
+              {caseOpen ? 'Offset unknown' : 'Offset unknown (opens after the changed case)'}
+            </option>
           </select>
         </label>
         <label>
-          Database offset · signed seconds
+          Database offset · seconds ahead (+) or behind (−)
           <input
             type="number"
             min="-600"
@@ -525,9 +529,10 @@ export function EventTimelineLab({ position, update }: Props) {
             </svg>
           </div>
           <p className="lab-limit">
-            Bars are uncertainty intervals, not durations. The dotted unknown
-            strip is a missing time bound, not a measured interval spanning this
-            axis.
+            Each bar shows when the event could have happened, not how long it
+            lasted.{' '}
+            {!measured &&
+              'The dotted strip means the time is unknown, not that the event lasted that long.'}
           </p>
           <div
             className="clock-table-wrap"
@@ -537,14 +542,14 @@ export function EventTimelineLab({ position, update }: Props) {
           >
             <table>
               <caption>
-                Preserve raw time beside the correction · all times UTC
+                Keep the recorded time beside the corrected one · all times UTC
               </caption>
               <thead>
                 <tr>
                   <th scope="col">Event</th>
-                  <th scope="col">Raw time</th>
-                  <th scope="col">Signed offset</th>
-                  <th scope="col">Corrected interval</th>
+                  <th scope="col">Recorded</th>
+                  <th scope="col">Offset</th>
+                  <th scope="col">Corrected range</th>
                 </tr>
               </thead>
               <tbody>
@@ -568,7 +573,7 @@ export function EventTimelineLab({ position, update }: Props) {
             </table>
           </div>
           <div className="clock-conclusion" role="status">
-            <h4>Supported temporal precedence</h4>
+            <h4>What the times can support</h4>
             {data.precedence.length ? (
               <ul>
                 {data.precedence.map((p) => (
@@ -576,7 +581,7 @@ export function EventTimelineLab({ position, update }: Props) {
                 ))}
               </ul>
             ) : (
-              <p>No pair is strictly ordered by these intervals.</p>
+              <p>These times do not show which event came first in any pair.</p>
             )}
             {!measured ? (
               <p>
@@ -586,14 +591,14 @@ export function EventTimelineLab({ position, update }: Props) {
               </p>
             ) : data.precedence.length < 3 ? (
               <p>
-                Overlapping or touching intervals leave at least one pair
-                unresolved; the corrected center alone does not establish order.
+                At least two events overlap, so either one could have come first.
+                The middle of each bar does not settle it.
               </p>
             ) : null}
             <p>
-              Even nonoverlapping intervals establish only temporal order. They
-              do not prove actor intent, data causality, complete collection, or
-              custody.
+              Times can show only which event came first. They do not show that
+              one caused the other, what anyone intended, or that no records are
+              missing or altered.
             </p>
           </div>
           <details>

@@ -106,9 +106,9 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
     if (shows === null && (await picture.isVisible()))
       add('picture after an answer', `${kind} shows a picture of something else`);
     if (shows && (await picture.count())) {
-      const title = await picture.getByRole('heading').first().innerText();
-      if (title !== guide.steps[shows].title)
-        add('picture after an answer', `${kind} shows "${title}" instead of "${guide.steps[shows].title}"`);
+      const step = await picture.getAttribute('data-step');
+      if (step !== shows)
+        add('picture after an answer', `${kind} shows step "${step}" instead of "${shows}"`);
     }
     return reason;
   };
@@ -144,6 +144,11 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
   const changedCases = page.locator('.variant-switch');
   if (model.variants?.length && !/assisted/i.test(await changedCases.innerText({ timeout: 2_000 })))
     add('changed case warning', 'nothing says that a changed case shows the answer to Transfer');
+  for (const { label } of model.variants || [])
+    if (flat(label) !== 'changed case' && flat(await changedCases.innerText()).includes(flat(label)))
+      add('Transfer answer given away', `a button is called "${label}" before Transfer is answered`);
+  if (await page.locator('.reasoning-matrix').count())
+    add('Transfer answer given away', 'the comparison table is open before Transfer is answered');
 
   await visit('transfer');
   if (await lesson.assisted.isVisible())
@@ -166,6 +171,8 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
   await visit('understand');
   for (const { screen, text } of await page.evaluate(walkSteps, true)) checkText(screen, text);
   await checkWidths('the last explanation step', narrow, wide);
+  if (model.matrix && !(await page.locator('.reasoning-matrix').count()))
+    add('comparison table missing', 'it does not open after Transfer is answered');
 
   await visit('review');
   const review = page.locator('#course-main');

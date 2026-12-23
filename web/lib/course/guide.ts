@@ -32,6 +32,8 @@ export interface LessonGuide {
   words?: Partial<Record<CheckKind, { word: string; means: string }[]>>;
   /** Arrow labels that replace unclear ones. Keyed by “base” or changed case ID, then by the arrow number shown. */
   arrows?: Record<string, Record<string, string>>;
+  /** What the lesson's other concepts mean, by concept ID, for those that have no term card. */
+  concepts?: Record<string, string>;
   /** Card notes that replace unclear ones, keyed by step ID and box ID. */
   notes?: Record<string, Record<string, string>>;
   /** What a step lights up, where the source points at the wrong part of its picture. Arrows by the number shown. */
@@ -238,6 +240,18 @@ export function guideProblems(
         `words.${kind} explains "${word}", which the question does not use.`,
       );
     }
+    // Explaining only the right option's words would point at it.
+    const asked = same(`${model[kind].prompt} ${Object.values(guide.ask || {}).join(' ')} ${guide.case.task}`);
+    const owners = (guide.words?.[kind] || [])
+      .filter(({ word }) => !asked.includes(same(word)))
+      .map(({ word }) =>
+        model[kind].options.filter((o) => same(o.label).includes(same(word))),
+      );
+    need(
+      !owners.some((own) => own.length && own.every((o) => o.correct)) ||
+        owners.some((own) => own.some((o) => !o.correct)),
+      `words.${kind} explains words of the right option only, which points at it. Explain a word from a wrong option too.`,
+    );
     need((guide.words?.[kind] || []).length <= 5, `words.${kind} has more than 5 entries.`);
     for (const [id, text] of Object.entries(guide.why?.[kind] || {})) {
       need(options.has(id), `why.${kind}.${id} is not an option.`);
@@ -245,6 +259,21 @@ export function guideProblems(
     }
   }
   sized('takeaway', guide.takeaway, 8, 38);
+  const carded = new Set(guide.terms.map((t) => t.concept));
+  for (const concept of 'concepts' in lesson ? lesson.concepts : [])
+    need(
+      carded.has(concept.id) ||
+        guide.concepts?.[concept.id] ||
+        // Some source notes are shorthand, and some repeat the decision instead of a meaning.
+        (words(concept.definition).length >= 8 &&
+          !same(concept.decision).includes(same(concept.definition))),
+      `concepts.${concept.id} is needed: "${concept.definition}" does not explain it.`,
+    );
+  for (const [id, means] of Object.entries(guide.concepts || {})) {
+    need(known.has(id), `concepts.${id} is not in this lesson.`);
+    need(!carded.has(id), `concepts.${id} already has a term card.`);
+    sized(`concepts.${id}`, means, 7, 32);
+  }
   for (const [part, labels] of Object.entries(guide.arrows || {})) {
     const own = part === 'base' ? model : model.variants?.find((v) => v.id === part);
     need(own?.edges, `arrows.${part} is not a part with its own arrows.`);
@@ -295,6 +324,7 @@ export function guideProblems(
     ...Object.values(guide.why || {}).flatMap((o) => Object.values(o || {})),
     ...Object.values(guide.words || {}).flatMap((list) => list.map((w) => w.means)),
     ...Object.values(guide.arrows || {}).flatMap((o) => Object.values(o)),
+    ...Object.values(guide.concepts || {}),
     ...Object.values(guide.notes || {}).flatMap((o) => Object.values(o)),
     guide.takeaway,
   ];
@@ -380,6 +410,15 @@ export function withGuide(unit: CourseUnit, guide: LessonGuide | null): CourseUn
     },
   };
 }
+
+/** What a concept means in this lesson, in the plainest words we have for it. */
+export const conceptMeaning = (
+  guide: Pick<LessonGuide, 'terms' | 'concepts'> | null,
+  concept: { id: string; definition: string },
+) =>
+  guide?.terms.find((term) => term.concept === concept.id)?.means ||
+  guide?.concepts?.[concept.id] ||
+  concept.definition;
 
 /** Most lessons repeat notes written for course authors. Learners get two plain lines and the notes about this case. */
 export const plainLimits = (assumptions: string[]) => {

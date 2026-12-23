@@ -88,8 +88,18 @@ export function overflowing(): string[] {
       return true;
     },
   );
+  // Message charts and tables must fit; nobody should have to find a hidden column.
+  const cut = [
+    ...document.querySelectorAll<HTMLElement>('.sequence-scroll, .reasoning-matrix-scroll'),
+  ].filter((part) => part.checkVisibility() && part.scrollWidth > part.clientWidth + 1);
+  wide.push(...cut);
   const names = wide.slice(0, 3).map((element) => {
-    const by = Math.round(element.getBoundingClientRect().right - width);
+    const by = Math.round(
+      Math.max(
+        element.getBoundingClientRect().right - width,
+        element.scrollWidth - element.clientWidth,
+      ),
+    );
     return `<${element.localName} class="${element.getAttribute('class') || ''}"> by ${by}px`;
   });
   const page = document.documentElement.scrollWidth - width;
