@@ -1,0 +1,253 @@
+{
+  "id": "d7-o02-monitoring-detection-triage",
+  "idea": "Monitoring tools raise an alert when something looks odd. A person then works out how serious it could be and how sure we are, because those are two different things. The alert is then escalated (passed to the incident team), closed, or used to adjust the rule. A wrong call can miss an attack or lock out honest staff.",
+  "picture": {
+    "form": "chain",
+    "caption": "How one odd event becomes a decision, and what adjusting the rule can lead to."
+  },
+  "terms": [
+    {
+      "concept": "ueba",
+      "name": "UEBA",
+      "means": "User and entity behavior analytics. It learns what is normal for each person or system and flags anything unusual (an anomaly), usually with a score.",
+      "link": "raises alerts for"
+    },
+    {
+      "concept": "alert-triage",
+      "name": "Alert triage",
+      "means": "Sorting an alert. How serious would it be, how sure are we, and what do other records say?",
+      "link": "sometimes finds a"
+    },
+    {
+      "concept": "false-positive",
+      "name": "False positive",
+      "means": "An alert about something harmless, such as a staff member who really was working late.",
+      "link": "is a reason for"
+    },
+    {
+      "concept": "threshold-tuning",
+      "name": "Tuning",
+      "means": "Adjusting when a rule fires, to cut pointless alerts without losing the useful ones. To suppress alerts is to silence them.",
+      "link": "done badly can cause a"
+    },
+    {
+      "concept": "false-negative",
+      "name": "False negative",
+      "means": "A real problem that raised no alert, so nobody went to look."
+    }
+  ],
+  "case": {
+    "situation": "You are the analyst on duty. An administrator has signed in from two regions within ten minutes, faster than anyone can travel, so the UEBA tool raises an alert. The VPN, the protected connection staff use from outside, shows a company network address. A change ticket shows approved maintenance for this period.",
+    "facts": [
+      {
+        "label": "Alert",
+        "value": "One administrator, two regions, within ten minutes"
+      },
+      {
+        "label": "VPN record",
+        "value": "Shows a company network address. A VPN can make a person appear to be elsewhere"
+      },
+      {
+        "label": "Change ticket",
+        "value": "Approved maintenance work is planned for this time"
+      },
+      {
+        "label": "Not looked at yet",
+        "value": "The device used, the extra sign-in step (MFA) and the commands that were run"
+      },
+      {
+        "label": "A colleague says",
+        "value": "“So many alerts tonight. Our monitoring must be working well.”"
+      }
+    ],
+    "task": "How should you decide whether this alert gets escalated, closed, or used to adjust the rule?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "The alert opens a question",
+      "text": "The UEBA signal says this sign-in pattern is unusual for the administrator. That is all it says. The triage outcome is still open, because unusual does not always mean harmful."
+    },
+    "constraint-applied": {
+      "title": "Collect what the other records know",
+      "text": "An administrator account can do great damage, so look further even if you are not sure. The VPN session shows the network path. The managed device and MFA help show it was the real person. The maintenance ticket shows which work was approved. Together they feed the triage outcome."
+    },
+    "failure-exposed": {
+      "title": "Two shortcuts to avoid",
+      "text": "One shortcut is to treat the UEBA signal as if it were the triage outcome. The other is to count alerts and feel safe. A big number may only mean a noisy rule or one event reported twice. What counts is finding real problems in time."
+    },
+    "control-enforced": {
+      "title": "Compare the work with the ticket",
+      "text": "The maintenance ticket lists the approved task, system and time. The target command history shows what was actually done. If they match, the triage outcome is to close the alert and write down the harmless cause. If they differ, escalate it and protect the account."
+    },
+    "evidence-accepted": {
+      "title": "Write down why, then improve the rule",
+      "text": "The triage outcome records the reason for closing or escalating, so somebody else can check it. If the UEBA signal was a false alarm, the rule may be adjusted, with a date to look at that choice again."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "A service account, which software uses instead of a person, fails to sign in again and again during overnight maintenance. That sets off the noisy failed-login alert. The approved maintenance window explains why some of this is expected. An analyst is tired of the noise and wants to switch off every failed-login alert for this account."
+    },
+    "changed-decision": {
+      "title": "Quiet only the expected noise",
+      "text": "The approved maintenance window says which machines are involved, where the sign-ins come from and when. A scoped expiring exception silences failed logins inside those limits only, and only until a set date. Keep counting them. Activity outside the usual pattern is deviation evidence, and a separate alert should fire for it."
+    },
+    "changed-evidence": {
+      "title": "Check that real trouble still shows",
+      "text": "The noisy failed-login alert should stay quiet during the approved job. An alert should still fire when the same account fails from another machine or at another time. The scoped expiring exception records those limits, the owner and the end date."
+    }
+  },
+  "ask": {
+    "transfer": "A service account belongs to software, not to a person. What should the team do about the noisy alerts?",
+    "retry": "The tool says that this account behaves strangely, but important facts are missing. What should the analyst do next?"
+  },
+  "hints": {
+    "prediction": "Look at what the alert tells you and what it leaves out. What could the other records in the case add?",
+    "transfer": "Imagine someone is guessing this account’s password tonight. Which alerts would you still want to see?",
+    "retry": "What would you want to know about this account and that night before you could call the activity normal or harmful?"
+  },
+  "why": {
+    "prediction": {
+      "relation": "The alert says the sign-in is unusual and nothing more. The VPN record, the device, the ticket and the commands together show whether this was approved work or a stolen account.",
+      "misconception": "A long list of alerts can come from one noisy rule, or from the same event counted twice. It says nothing about this administrator, so the two sign-ins would still be unexplained.",
+      "overclaim": "A VPN can make a person appear to be elsewhere, and maintenance was approved for this time. Raising the alarm without looking at either could lock out an administrator who is doing planned work."
+    },
+    "transfer": {
+      "surface-signal": "The administrator’s alert was one event with a ticket to compare it to. Here someone wants to silence a whole type of alert. The new question is what would go unseen if every failed sign-in disappeared.",
+      "unbounded-action": "The noise comes from one maintenance job. A wide, permanent block made without the account’s owner could stop that job, and you still would not know which failed sign-ins matter.",
+      "evidence-action": "Failed sign-ins are expected only from certain machines at certain times. If only those are silenced, somebody who tries to break into the account from elsewhere still sets off an alert."
+    },
+    "retry": {
+      "auto-isolate": "The score says “unusual” and no more. Cutting off a machine for that reason alone could stop a system the business needs, and you still would not know whether anything was wrong.",
+      "enrich-triage": "Once you know what the machine is for, whether work was planned and which commands ran, the score starts to mean something. Then you can close the alert or escalate it, and say why.",
+      "ignore-service": "It is true that software accounts behave differently from people. But they can be taken over too, and a silenced alert would mean that nobody notices."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "failure-exposed",
+      "overclaim": "constraint-applied",
+      "relation": "control-enforced"
+    },
+    "transfer": {
+      "evidence-action": "changed-decision",
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact"
+    },
+    "retry": {
+      "auto-isolate": null,
+      "enrich-triage": null,
+      "ignore-service": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "signal",
+        "means": "Here, an alert or another sign that something may be wrong."
+      },
+      {
+        "word": "model score",
+        "means": "The number the tool gives to show how unusual something is."
+      },
+      {
+        "word": "confirmed compromise",
+        "means": "Being certain that an attacker has taken over the account."
+      },
+      {
+        "word": "change window",
+        "means": "The agreed time for planned work on a system."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "suppressing",
+        "means": "Silencing alerts so that nobody sees them."
+      },
+      {
+        "word": "exception",
+        "means": "A stated situation in which a rule does not apply."
+      },
+      {
+        "word": "host, window, and source",
+        "means": "The machine, the time, and the place that the sign-ins come from."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that affects many people or systems at once."
+      }
+    ],
+    "retry": [
+      {
+        "word": "behavior model",
+        "means": "The part of the tool that has learned what is normal for each account."
+      },
+      {
+        "word": "anomaly score",
+        "means": "A number that shows how unusual something is."
+      },
+      {
+        "word": "asset",
+        "means": "A machine, system or set of data that the company depends on."
+      },
+      {
+        "word": "isolate",
+        "means": "Cut a machine off from the rest of the network."
+      },
+      {
+        "word": "context",
+        "means": "The facts around an event that help you understand it."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "calls for a",
+      "2": "adds network and time records to the",
+      "3": "adds identity and device proof to the",
+      "4": "adds the approved task and time to the",
+      "5": "adds the commands that were run to the"
+    },
+    "changed-case": {
+      "1": "is reviewed before any",
+      "2": "adds a risk to weigh in the",
+      "3": "limits the machines covered by the",
+      "4": "limits the hours covered by the",
+      "5": "still raises alerts outside the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "an unusual sign-in, nothing more",
+      "n6": "still open"
+    },
+    "constraint-applied": {
+      "n2": "a company network address",
+      "n3": "company device, extra sign-in step done"
+    },
+    "failure-exposed": {
+      "n6": "a score alone cannot decide this"
+    },
+    "control-enforced": {
+      "n5": "do the commands match the ticket?",
+      "n6": "close or escalate, and say why"
+    },
+    "evidence-accepted": {
+      "n6": "reason written down, rule perhaps adjusted"
+    },
+    "changed-fact": {
+      "n1": "many failures during maintenance",
+      "n4": "explains some of the failures"
+    },
+    "changed-decision": {
+      "n6": "silences only the expected failures"
+    },
+    "changed-evidence": {
+      "n6": "has limits, an owner and an end date"
+    }
+  },
+  "takeaway": "An alert tells you where to look, not what happened. Check it against other records before you close it, escalate it or change the rule."
+}

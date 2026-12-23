@@ -1,0 +1,256 @@
+{
+  "id": "d3-o05-embedded-edge-industrial",
+  "idea": "Some computers run pumps and sensors, or do heavy calculations for many research teams at once. The small ones are often hard to update and have little memory to spare. A wrong command can hurt people or stop a service. So before adding any protection, find out what the system controls and what changes it can handle.",
+  "picture": {
+    "form": "parts",
+    "caption": "The first three ideas protect equipment that runs a physical process. The last two belong to a shared research cluster."
+  },
+  "terms": [
+    {
+      "concept": "industrial-control-systems",
+      "name": "Industrial control system",
+      "means": "Computers that run a physical process, such as treating water. A wrong command or an outage can harm people and equipment, not only data."
+    },
+    {
+      "concept": "secure-update",
+      "name": "Secure update",
+      "means": "A change that is approved, shown to come from the right source, checked for tampering before it installs, and recoverable if it fails."
+    },
+    {
+      "concept": "segmentation",
+      "name": "Segmentation",
+      "means": "Dividing a network into zones, so that trouble on an office laptop cannot travel freely to the equipment controls."
+    },
+    {
+      "concept": "scheduler-authority",
+      "name": "Scheduler authority",
+      "means": "The power to decide which jobs run where on a shared group of computers, called a cluster. It can affect every project there."
+    },
+    {
+      "concept": "shared-storage",
+      "name": "Shared storage",
+      "means": "Storage that many jobs and projects use together. One wrong permission can expose the data of all of them."
+    }
+  ],
+  "case": {
+    "situation": "Sensors at a water treatment site send readings to a small computer, the field gateway. The gateway also passes limited traffic into the zone where the equipment is run. The vendor sends it new firmware, the software built into a device, and support staff connect to it from elsewhere. Some older controllers in that zone can no longer be updated.",
+    "facts": [
+      {
+        "label": "At stake",
+        "value": "Safe water treatment. A wrong command can harm people or equipment"
+      },
+      {
+        "label": "Authority paths",
+        "value": "Ways to change the gateway: vendor firmware updates and remote support sessions"
+      },
+      {
+        "label": "Older controllers",
+        "value": "Cannot be patched. They were moved to an isolated network once"
+      },
+      {
+        "label": "A manager’s idea",
+        "value": "Install the office endpoint agent, a monitoring program for staff computers, on the controllers too"
+      },
+      {
+        "label": "Also under review",
+        "value": "A research cluster where one scheduler places every job and all projects share storage"
+      }
+    ],
+    "task": "One person or one change could reach far more than a single device here. What should the team do about it?"
+  },
+  "steps": {
+    "case": {
+      "title": "Start at the gateway",
+      "text": "The field telemetry gateway collects sensor readings, runs vendor firmware and passes limited traffic into the control system zone. So it is more than a data collector. Anyone who can change it may be able to affect the treatment equipment."
+    },
+    "decision": {
+      "title": "Follow a firmware update",
+      "text": "The firmware release authority approves and signs each update. The signature shows where the update came from and whether it was altered. Before anything installs, the device update validator checks the signature, the version and whether the update is meant for this gateway."
+    },
+    "consequence": {
+      "title": "Notice the second way in",
+      "text": "The device update validator checks each firmware update before the gateway installs it. The remote support path is another route: a person connects and works in the control system zone, where actions can affect live equipment. That zone should admit only approved maintenance work and record what was done."
+    },
+    "changed-case": {
+      "title": "Good updates, weak support access",
+      "text": "The validator still checks every firmware update, and that should stay. The remote support path is the problem: staff share one permanent login into the control system zone. Give each person a named login that expires, limit what it reaches, watch the sessions and be able to cancel it."
+    },
+    "variant-facts": {
+      "title": "One shared login that never expires",
+      "text": "The device update validator checks firmware signatures correctly. On the remote support path, however, all support staff use the same login. It never expires and it reaches the control system zone, so the records cannot show which person connected."
+    },
+    "variant-result": {
+      "title": "Repair the support path, keep the checks",
+      "text": "Firmware checks and support access protect different things, so each needs its own proof. Keep the device update validator as it is. On the remote support path, replace the shared login with named, time-limited access that reaches only what the job needs, is monitored and can be withdrawn."
+    },
+    "hpc-request": {
+      "title": "A researcher asks for computing time",
+      "text": "The research job request names its project, software, resources and data. It asks for one piece of work. Sending it gives the researcher no power over other projects or over the cluster itself."
+    },
+    "hpc-scheduler": {
+      "title": "The scheduler reaches every project",
+      "text": "The cluster scheduler decides where the job runs and which identity it uses, and it does this for everyone. The allocated compute nodes are the machines given to this job, and they limit what it can use. Shared project storage must still check for itself whether this project may open the dataset."
+    },
+    "hpc-admin": {
+      "title": "One control point above both",
+      "text": "The cluster administration and recovery plane is where trusted operators run the cluster. From there they can change both the scheduler and the shared storage. A mistake or a stolen login there could touch every project. Split the duties, log each change and practice restoring the cluster."
+    }
+  },
+  "ask": {
+    "transfer": "The firmware checks work. Is the support access acceptable, and what should change?",
+    "retry": "The vendor wants a connection to the controller that is always open. What could you offer instead?"
+  },
+  "hints": {
+    "prediction": "For each option, ask what it could do to this equipment, and which people or changes it would leave untouched.",
+    "transfer": "A valid signature tells you about an update file. What tells you about the person who connects?",
+    "retry": "The vendor needs to help quickly when something breaks. Does that require being connected all the time?"
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "An agent built for office computers may be unsafe or unsupported on a controller that runs a physical process. Using the same tool everywhere is convenient, but a stopped controller could stop the water treatment.",
+      "unit-specific-primary-misconception": "Isolation helps, but it wears away. Someone plugs in a laptop, opens a support link or adds a cable. It has to be checked again and again, with an owner and a plan to replace the controller.",
+      "correct": "Start where a wrong change would do the most harm: firmware, remote support, or the scheduler and storage that everyone shares. Then choose protection the equipment can tolerate."
+    },
+    "transfer": {
+      "single-signal": "A signature shows that an update file is genuine. It says nothing about who used the shared login, why they connected or when their access should end.",
+      "unchanged-rule": "Without the firmware check, a tampered update could install. A powerful shared login would not prevent that, and it would give an attacker a second way in.",
+      "recompute": "The update check was never the weak part, so it stays. Named access that ends shows who connected and why, and it limits what a stolen login could do."
+    },
+    "retry": {
+      "shortcut": "The vendor’s permanent connection would still be there. An office agent on the controller does not change that, and it may be unsafe or unsupported on equipment that runs a physical process.",
+      "evidence-based": "The vendor still gets in when help is needed, but an operator approves the session, someone watches it and it ends. A permanent connection would also be open to whoever stole it.",
+      "misconception": "A controller with a permanent outside connection is not isolated at all. Separation that was set up once also wears away as links and people change, so it cannot justify this request."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": "consequence",
+      "unit-specific-primary-misconception": "consequence",
+      "correct": "consequence"
+    },
+    "transfer": {
+      "recompute": "variant-result",
+      "single-signal": "variant-facts",
+      "unchanged-rule": "decision"
+    },
+    "retry": {
+      "evidence-based": null,
+      "misconception": null,
+      "shortcut": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "workload",
+        "means": "A job or program that runs on a computer."
+      },
+      {
+        "word": "enterprise endpoint agent",
+        "means": "A monitoring program made for a company’s office computers."
+      },
+      {
+        "word": "unpatchable",
+        "means": "Unable to receive fixes or updates any more."
+      },
+      {
+        "word": "authority path",
+        "means": "A route by which somebody can command or change a system."
+      },
+      {
+        "word": "uniform tooling",
+        "means": "Using the same program on every machine."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "firmware signatures",
+        "means": "Digital marks that show who released an update and that nobody altered it."
+      },
+      {
+        "word": "shared permanent credential",
+        "means": "One login that several people use and that never expires."
+      },
+      {
+        "word": "time-bound identities",
+        "means": "Logins that stop working after a set time."
+      },
+      {
+        "word": "constrained reach",
+        "means": "Access to a small part of the system only."
+      },
+      {
+        "word": "revocation",
+        "means": "Canceling an access so that it no longer works."
+      }
+    ],
+    "retry": [
+      {
+        "word": "defensible",
+        "means": "Something you can explain and justify afterwards."
+      },
+      {
+        "word": "industrial controller",
+        "means": "A small computer that runs a machine, such as a pump."
+      },
+      {
+        "word": "time-bounded",
+        "means": "Open only until a set time."
+      },
+      {
+        "word": "accountable operator authorization",
+        "means": "Approval from the person who runs the equipment and answers for it."
+      },
+      {
+        "word": "endpoint agent",
+        "means": "A monitoring program that is installed on a computer."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "approves and signs the",
+      "2": "first checks the",
+      "3": "must limit access to the",
+      "4": "installs, once checked, on the",
+      "5": "passes limited traffic to the"
+    },
+    "hpc-authority-paths": {
+      "1": "asks for computing time from",
+      "2": "assigns the job to",
+      "3": "cannot replace the checks at",
+      "4": "can change the rules of",
+      "5": "can change access to"
+    }
+  },
+  "notes": {
+    "decision": {
+      "Device update validator": "checks signature, version and target",
+      "Protected signing or approval authority": "signs only approved updates"
+    },
+    "consequence": {
+      "Remote support path": "a second way in, for people",
+      "Control-system zone": "should admit approved work only"
+    },
+    "changed-case": {
+      "Remote support path": "one shared login that never expires",
+      "Device update validator": "still checks every update"
+    },
+    "variant-facts": {
+      "Remote support path": "one shared login that never expires",
+      "Device update validator": "still checks every update"
+    },
+    "variant-result": {
+      "Remote support path": "replace the shared login",
+      "Device update validator": "keep as it is"
+    },
+    "hpc-scheduler": {
+      "scheduler": "decides for every project",
+      "storage": "makes its own check"
+    },
+    "hpc-admin": {
+      "admin": "can change both, so split the duties"
+    }
+  },
+  "takeaway": "Find the path that could do the most harm, then protect it in a way the equipment can tolerate."
+}

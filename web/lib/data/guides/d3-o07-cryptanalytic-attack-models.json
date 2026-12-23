@@ -1,0 +1,228 @@
+{
+  "id": "d3-o07-cryptanalytic-attack-models",
+  "idea": "Attacks on encryption differ in what the attacker has to work with. Some see only the scrambled data, called ciphertext. Some also know parts of the original, called plaintext. Others can send in data of their own and study the replies. Each starting point makes a different attack possible.",
+  "picture": {
+    "form": "compare",
+    "caption": "Three attackers side by side: one looks, one compares, and one asks questions."
+  },
+  "terms": [
+    {
+      "concept": "ciphertext-only-attack",
+      "name": "Ciphertext-only attack",
+      "means": "The attacker has captured scrambled data and nothing else. There is no confirmed original to compare it with."
+    },
+    {
+      "concept": "known-plaintext-attack",
+      "name": "Known-plaintext attack",
+      "means": "The attacker has some originals together with their scrambled versions. Files that always begin with the same header can give this away."
+    },
+    {
+      "concept": "chosen-ciphertext-attack",
+      "name": "Chosen-ciphertext attack",
+      "means": "The attacker picks scrambled data, sends it to a system that tries to unlock it, and learns from the answers or errors."
+    }
+  ],
+  "case": {
+    "situation": "Customers’ programs connect to your company’s API, a service that other software calls. They send an encrypted token, a sealed digital pass. The API unlocks it and checks that nobody altered it. A token that is badly formed gets one error. A token that fails the check for changes gets a different one.",
+    "facts": [
+      {
+        "label": "An attacker can",
+        "value": "Get hold of some encrypted tokens, and also send made-up tokens to the API"
+      },
+      {
+        "label": "The API replies with",
+        "value": "One error for a malformed token and another for an altered token"
+      },
+      {
+        "label": "TLS",
+        "value": "Encrypts the connection, so others cannot read the traffic on its way"
+      },
+      {
+        "label": "Password login",
+        "value": "Customers can also sign in to this service with a password, through the same TLS connection"
+      },
+      {
+        "label": "Online or offline",
+        "value": "Online guesses go through the live service. Offline guesses are tried on a stolen copy"
+      }
+    ],
+    "task": "What can an attacker see or send here, and how should the team choose a defense?"
+  },
+  "steps": {
+    "case": {
+      "title": "An attacker who can only look",
+      "text": "The ciphertext-only attacker has some captured ciphertexts, here the encrypted tokens, and nothing more. There is no original to compare with, and the API is not answering any questions. Success would depend on a weak method that leaves visible patterns."
+    },
+    "decision": {
+      "title": "An attacker who can compare",
+      "text": "The known-plaintext attacker has plaintext–ciphertext pairs: a few tokens whose content is known, next to their encrypted form. That is more to study than ciphertexts alone. Still, both attackers only examine what they already have. Neither one makes the API react."
+    },
+    "consequence": {
+      "title": "An attacker who can ask questions",
+      "text": "With chosen ciphertext input, the attacker sends altered tokens to the API. The observable endpoint response then acts as a small answer: badly formed, or changed. Plaintext–ciphertext pairs never reply like that. A system that leaks answers this way is called an oracle."
+    },
+    "changed-case": {
+      "title": "Stop the replies from helping",
+      "text": "Now look at the token errors again. Because chosen ciphertext input is possible, every different endpoint response is a clue. Check the whole token with an approved library, give callers the same error whatever went wrong, and limit repeated tries."
+    },
+    "variant-facts": {
+      "title": "A safe connection to an open door",
+      "text": "TLS is set up correctly, so outsiders cannot read the traffic. A remote password guesser can still use the application login endpoint like any customer. It accepts as many guesses as they send, and the credential verifier answers every one."
+    },
+    "variant-result": {
+      "title": "Slow the guessing down",
+      "text": "The guesses arrive at the application login endpoint, so that is where to act. Attempt and risk controls limit repeated tries, raise an alert and can lock or challenge the account. Stronger sign-in makes a correct guess less useful. TLS stays, but it does another job."
+    }
+  },
+  "ask": {
+    "transfer": "How well protected is this login, and what should the team do about it?",
+    "retry": "The service gives one error for a badly formed token and another for an altered one. What should the team change?"
+  },
+  "hints": {
+    "prediction": "Go through the facts. Which things can the attacker only watch, and which can they send?",
+    "transfer": "TLS looks after a guess while it travels. What happens to it when it arrives?",
+    "retry": "The attacker learns a little from each reply. Which option changes what they can learn?"
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "TLS hides the guess from people on the way. The login at the other end still unpacks it, checks it and answers, so guessing works just as well.",
+      "unit-specific-primary-misconception": "TLS protects the journey, not the destination. An attacker can open a perfectly good TLS connection and then try one password after another.",
+      "correct": "Right. An attacker who only looks, one who sends tokens and one who guesses passwords need different answers. Once you know which one you face, you can pick the control that takes that ability away."
+    },
+    "transfer": {
+      "single-signal": "The encrypted connection carries an attacker’s guesses as safely as a customer’s real password. The login still tests each one and replies, and nothing slows it down.",
+      "unchanged-rule": "By the time a password is checked, the connection has already done its work. The guessing happens at the login itself, which currently accepts unlimited tries.",
+      "recompute": "Right. The attacker’s advantage is unlimited tries at a live login. Limits, alerts and extra checks take that advantage away, which no change to the connection could do."
+    },
+    "retry": {
+      "oracle-controls": "Right. The attacker learns from the difference between the two errors. One error for every failure, a full check of the token and a limit on tries leave very little to learn.",
+      "larger-key": "This attacker is not guessing the key. They read the replies, and a longer key does nothing about what the replies give away.",
+      "tls-only": "TLS hides a token on its way to the API. Here the attacker is the one sending it, so the API opens the token and answers the attacker directly."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": null,
+      "unit-specific-primary-misconception": null,
+      "correct": "consequence"
+    },
+    "transfer": {
+      "single-signal": "variant-facts",
+      "unchanged-rule": "variant-facts",
+      "recompute": "variant-result"
+    },
+    "retry": {
+      "oracle-controls": "changed-case",
+      "larger-key": "consequence",
+      "tls-only": "consequence"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "capability",
+        "means": "Something that the attacker is able to do."
+      },
+      {
+        "word": "encrypted channel",
+        "means": "A connection that nobody on the way can read."
+      },
+      {
+        "word": "protected endpoint",
+        "means": "The service at the end of the TLS connection, here the login."
+      },
+      {
+        "word": "exact path",
+        "means": "The way in that the attacker uses, such as a login or a captured file."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "online guessing path",
+        "means": "A way to try passwords one after another on the live service."
+      },
+      {
+        "word": "protected endpoint",
+        "means": "The service at the end of the TLS connection, here the login."
+      },
+      {
+        "word": "rate limits",
+        "means": "A cap on how many tries are accepted in a certain time."
+      },
+      {
+        "word": "lockout",
+        "means": "Blocking an account for a while after too many wrong tries."
+      },
+      {
+        "word": "risk controls",
+        "means": "Extra checks when a sign-in looks unusual."
+      }
+    ],
+    "retry": [
+      {
+        "word": "integrity validation",
+        "means": "The check that nobody has altered the token."
+      },
+      {
+        "word": "normalize",
+        "means": "Make different things look the same."
+      },
+      {
+        "word": "approved construction",
+        "means": "A tested, accepted way of protecting data, not a homemade one."
+      },
+      {
+        "word": "distinguishable error behavior",
+        "means": "Errors that differ, so a caller can tell what went wrong."
+      },
+      {
+        "word": "chosen-input oracle",
+        "means": "A system whose replies give clues to whoever sends it data."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "2": "already has some",
+      "3": "may get a revealing"
+    },
+    "reviewed-transfer-variant": {
+      "1": "sends guesses over TLS to the",
+      "2": "passes each guess to the",
+      "3": "limit guessing at the"
+    }
+  },
+  "notes": {
+    "case": {
+      "Ciphertext-only attacker": "can look, but cannot ask",
+      "Ciphertexts": "encrypted tokens, no originals"
+    },
+    "decision": {
+      "Ciphertext-only attacker": "can look, but cannot ask",
+      "Ciphertexts": "encrypted tokens, no originals",
+      "Known-plaintext attacker": "can compare, but cannot ask",
+      "Plaintext–ciphertext pairs": "originals next to their encrypted form"
+    },
+    "consequence": {
+      "Known-plaintext attacker": "can compare, but cannot ask",
+      "Plaintext–ciphertext pairs": "never send a reply",
+      "Chosen-ciphertext input": "altered tokens sent to the API",
+      "Observable endpoint response": "the error tells what went wrong"
+    },
+    "changed-case": {
+      "Chosen-ciphertext input": "altered tokens sent to the API",
+      "Observable endpoint response": "every different error is a clue"
+    },
+    "variant-facts": {
+      "guesser": "tries one password after another",
+      "login": "accepts every try",
+      "verifier": "answers yes or no each time"
+    },
+    "variant-result": {
+      "guesser": "can no longer guess without limit",
+      "login": "now enforces the limits",
+      "attempt-control": "limits, alerts and extra checks"
+    }
+  },
+  "takeaway": "Before you choose a defense, ask what the attacker can see, what they can send, and what your system tells them in reply."
+}

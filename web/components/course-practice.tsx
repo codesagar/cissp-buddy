@@ -8,7 +8,8 @@ import { connectionCases } from '../lib/course/connection-cases';
 import { UnitGlyph } from './diagram-glyph';
 import { ReviewHorizon } from './review-horizon';
 
-const unitLink = (id: string, stage: string) => `#/unit/${id}/${stage}`;
+const unitLink = (id: string, stage?: string) =>
+  `#/unit/${id}${stage ? `/${stage}` : ''}`;
 
 /** The generated connection index is summary metadata, never lesson models. */
 export function CoursePractice({
@@ -96,9 +97,19 @@ export function CoursePractice({
           </p>
           <a
             className="course-primary"
-            href={nextUnanswered ? nextUnanswered.href : '#/curriculum'}
+            href={
+              !nextUnanswered
+                ? '#/curriculum'
+                : state.units[nextUnanswered.unitId]
+                  ? nextUnanswered.href
+                  : unitLink(nextUnanswered.unitId)
+            }
           >
-            {nextUnanswered ? nextUnanswered.label : 'Choose a unit'}
+            {!nextUnanswered
+              ? 'Choose a unit'
+              : state.units[nextUnanswered.unitId]
+                ? nextUnanswered.label
+                : 'Start this lesson'}
             <ArrowRight size={18} aria-hidden="true" />
           </a>
           {nextUnanswered && <p>{nextUnanswered.unitTitle}</p>}
@@ -118,12 +129,18 @@ export function CoursePractice({
             const next = unanswered || candidates[0];
             if (!next) return null;
             const hasPrediction = predictions.has(next.id);
-            const stage = unanswered
+            // Someone new to a lesson starts where it is taught, not at its question.
+            const unseen = !state.units[next.id];
+            const stage = unseen
+              ? 'understand'
+              : unanswered
               ? 'predict'
               : hasPrediction
                 ? 'review'
                 : 'understand';
-            const action = unanswered
+            const action = unseen
+              ? 'Start this lesson'
+              : unanswered
               ? 'Try an unanswered prediction'
               : hasPrediction
                 ? 'Revisit saved evidence'

@@ -1,0 +1,257 @@
+{
+  "id": "d8-o01-secure-requirements-design",
+  "idea": "“Make it secure” is not something anyone can build or test. Before writing code, a team turns each worry into a clear statement of what the system must do. It also agrees how that will be shown to work. What is agreed at the start shapes everything built afterwards.",
+  "picture": {
+    "form": "chain",
+    "caption": "How a worry becomes a design that people can check."
+  },
+  "terms": [
+    {
+      "concept": "integrated-product-team",
+      "name": "Integrated product team",
+      "means": "People from product, engineering, security, privacy, legal and operations who make the trade-offs together. Often shortened to IPT.",
+      "link": "works through"
+    },
+    {
+      "concept": "threat-modeling",
+      "name": "Threat modeling",
+      "means": "Listing what is worth attacking, who might try, where they could get in and how they could misuse the product.",
+      "link": "reveals the need for"
+    },
+    {
+      "concept": "security-requirements",
+      "name": "Security requirements",
+      "means": "Statements of what the system must do or prevent, clear enough to test. Example: “A repeated refund request is rejected and recorded.”",
+      "link": "shape the"
+    },
+    {
+      "concept": "secure-design",
+      "name": "Secure design",
+      "means": "The choice of protections, and where they go, so that each requirement is actually met.",
+      "link": "is checked against"
+    },
+    {
+      "concept": "acceptance-criteria",
+      "name": "Acceptance criteria",
+      "means": "What must be seen to work, agreed in advance, before the product is accepted. They cover misuse as well as normal use."
+    }
+  ],
+  "case": {
+    "situation": "Your company wants partner companies to send payments through its system. That means a new endpoint, an address that outside computers can call. It will handle personal and financial data. Nothing has been built yet, and nobody has agreed what “secure” means for it.",
+    "facts": [
+      {
+        "label": "New feature",
+        "value": "A payment endpoint that partners reach from outside the company"
+      },
+      {
+        "label": "Data",
+        "value": "Personal and financial data, with limits on how it is used, shared and kept"
+      },
+      {
+        "label": "What could happen",
+        "value": "Fraud, the same payment sent twice, leaked data, an outage or a hacked partner"
+      },
+      {
+        "label": "First suggestion",
+        "value": "Encrypt the connection with TLS and make users sign in"
+      },
+      {
+        "label": "Second suggestion",
+        "value": "Build it now and hold a security review at the end"
+      }
+    ],
+    "task": "How should the team turn these worries into something it can design, build and later show to be working?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Look at the data and the dangers",
+      "text": "The Partner payment endpoint is new, and partners reach it from outside the company. It handles Personal and financial data, which it must protect. The Threat and abuse cases are ways it could be misused or fail, such as one payment being sent twice."
+    },
+    "constraint-applied": {
+      "title": "Turn worries into tests",
+      "text": "Personal and financial data and the Threat and abuse cases both lead to Testable security requirements. “Keep payments safe” cannot be tested. “A repeated payment is refused and recorded” can, because anyone can send one twice and see what happens."
+    },
+    "failure-exposed": {
+      "title": "Why encryption first is a trap",
+      "text": "It is tempting to encrypt the Partner payment endpoint and review the rest at the end. That picks Design controls while the Testable security requirements are still blank. Encryption hides data on the way. It does not stop a partner from asking for a payment it should not make."
+    },
+    "control-enforced": {
+      "title": "Give every worry an answer",
+      "text": "The whole product team goes through the Threat and abuse cases one by one. Each becomes one of the Testable security requirements, and each requirement gets matching Design controls. Here those are permission checks, protection against repeats, limits on kept data, safe failure and good records."
+    },
+    "evidence-accepted": {
+      "title": "Show that it works",
+      "text": "For each of the Testable security requirements, the Acceptance evidence shows which Design controls meet it and which test passed. Product, engineering, privacy and operations review it, not just security. In this course, proof about design is called D3 and proof from tests D6, after the exam domains that cover them."
+    },
+    "changed-fact": {
+      "title": "Encrypted, but who holds the key?",
+      "text": "The Encrypted data flow is scrambled, and it now also waits in a queue between two systems. Nobody has said who owns the keys, who may use them or when they are replaced. The Key-loss and misuse cases ask what happens if a key is lost, stolen or too old."
+    },
+    "changed-decision": {
+      "title": "Write the missing rules for the keys",
+      "text": "Sensitive stored data is only as safe as the keys that unlock it. So the team adds Key lifecycle requirements before building: who owns each key, who may use it, when it changes and what happens if it fails. Access to the queue gets the same treatment."
+    },
+    "changed-evidence": {
+      "title": "Test the keys, not just the encryption",
+      "text": "Each of the Key lifecycle requirements is met by Key management controls and then tested. Lifecycle acceptance evidence shows, for example, that the wrong person cannot use a key, and that the data can still be read if a key is lost. Until then, the design is not accepted."
+    }
+  },
+  "ask": {
+    "transfer": "The data is encrypted. Is this design ready to build, and if not, what does it still need?",
+    "retry": "Is this requirement good enough to work with, and what should the team do next?"
+  },
+  "hints": {
+    "prediction": "Imagine you are the tester on the last day. Which option gives you something definite to check?",
+    "transfer": "Encrypted data is only as safe as its key. Look at what nobody has decided about that key.",
+    "retry": "Data states means stored, moving or in use. Pretend you must test “encrypt personal data”. What would you need to be told first?"
+  },
+  "why": {
+    "prediction": {
+      "misconception": "A late review can find the gap, but by then the design is built around it. Adding a missing permission check may mean changing how the whole endpoint works.",
+      "relation": "Yes. Each worry becomes a statement about the data, who may do what, what happens on failure and what gets recorded. The design can then be built to meet it, and a tester can check it.",
+      "overclaim": "TLS protects data while it travels, and sign-in shows who is calling. Neither says which payments a partner may make, what happens to a repeated request, or how long the data is kept."
+    },
+    "transfer": {
+      "surface-signal": "It is still encryption, but the earlier design had tested requirements behind it. This one says nothing about who holds the keys or what happens when one is lost, so the old conclusion does not carry over.",
+      "unbounded-action": "Locking everything down would not tell anyone who owns the keys or when they change. The gap would remain, and the people responsible for the product would have had no say.",
+      "evidence-action": "Yes. Encryption is only a tool. Until someone owns the keys, and the team agrees how access, key changes and failures will be tested, nobody can say the data is protected."
+    },
+    "retry": {
+      "make-testable": "Yes. Now a designer knows what to build and a tester knows what to check. They can see where the data is, who may unlock it, what happens on failure and how long it stays.",
+      "choose-algorithm": "“Encrypt” already asks for an algorithm, so naming one adds little. Someone who had to test this requirement tomorrow would still not know what to check.",
+      "defer-ops": "These details change how the system has to be built. If they wait until after release, the team may have to redesign it while real personal data is already inside."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "failure-exposed",
+      "relation": "control-enforced",
+      "overclaim": "failure-exposed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "make-testable": null,
+      "choose-algorithm": null,
+      "defer-ops": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "acceptance evidence",
+        "means": "Test results and reviews that show whether a requirement is met."
+      },
+      {
+        "word": "authorization",
+        "means": "Deciding who may do what, and to which records."
+      },
+      {
+        "word": "logging",
+        "means": "Keeping a record of what happened in the system."
+      },
+      {
+        "word": "TLS",
+        "means": "A common way to encrypt a connection, for example to a website."
+      },
+      {
+        "word": "user authentication",
+        "means": "Checking who somebody is, for example with a password."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "rotation",
+        "means": "Replacing a key with a new one from time to time."
+      },
+      {
+        "word": "lifecycle",
+        "means": "Everything that happens to a key, from creating it to retiring it."
+      },
+      {
+        "word": "D3/D6 evidence",
+        "means": "Proof about the design (D3) and from tests (D6), named after two exam domains."
+      },
+      {
+        "word": "control family",
+        "means": "A group of protections of the same kind."
+      },
+      {
+        "word": "normal owner",
+        "means": "The person who is responsible for this and may decide about it."
+      }
+    ],
+    "retry": [
+      {
+        "word": "data states",
+        "means": "Whether the data is stored, moving or being used."
+      },
+      {
+        "word": "failure behavior",
+        "means": "What the system does when something goes wrong."
+      },
+      {
+        "word": "retention",
+        "means": "How long the data is kept."
+      },
+      {
+        "word": "algorithm",
+        "means": "The mathematical method used to scramble the data."
+      },
+      {
+        "word": "operations",
+        "means": "The team that runs the system once it is in use."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "handles",
+      "2": "is examined for",
+      "3": "must be protected by",
+      "4": "are turned into",
+      "5": "decide the",
+      "6": "are tested to produce"
+    },
+    "changed-case": {
+      "1": "carries",
+      "2": "can go wrong in",
+      "3": "is only safe with",
+      "4": "are turned into",
+      "5": "are put into practice by",
+      "6": "are tested to produce"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "new, and open to partners",
+      "n3": "still being worked out"
+    },
+    "constraint-applied": {
+      "n4": "first draft, written so it can be tested"
+    },
+    "failure-exposed": {
+      "n5": "encryption alone is not enough"
+    },
+    "control-enforced": {
+      "n5": "one or more for every requirement"
+    },
+    "evidence-accepted": {
+      "n6": "the product team accepts the proof"
+    },
+    "changed-fact": {
+      "n1": "data now also waits in a queue",
+      "n3": "a new place where things can go wrong"
+    },
+    "changed-decision": {
+      "n4": "rules for keys and for the queue added"
+    },
+    "changed-evidence": {
+      "n6": "the changed design was tested again"
+    }
+  },
+  "takeaway": "Turn each risk into a statement someone can test, design to meet it, then show that it works. Encryption with no plan for its keys is only half a requirement."
+}

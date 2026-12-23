@@ -1,0 +1,232 @@
+{
+  "id": "cross-architecture-cryptography--supplier-boundary",
+  "idea": "Software from a supplier is a way into your systems, even when the supplier means well. How much harm it could do depends on what it can reach. So a security review looks at every permission the tool has, and not only at the supplier’s good name.",
+  "picture": {
+    "form": "parts",
+    "caption": "Who supplies the tool, what it can reach, where the design is weak, and the review that weighs all of them."
+  },
+  "terms": [
+    {
+      "concept": "supplier-risk",
+      "name": "Supplier risk",
+      "means": "The harm that could reach you through a company you depend on: its software, its updates, its support staff and the accounts it uses."
+    },
+    {
+      "concept": "database-security",
+      "name": "Database security",
+      "means": "Protecting stored records with a trust boundary: a line around them where checks decide which accounts get in, how much they read and where it may go."
+    },
+    {
+      "concept": "architecture-vulnerability",
+      "name": "Architecture weakness",
+      "means": "A weak spot in how systems are connected, not a bug in one program. Example: a print server that can also reach the staff files."
+    },
+    {
+      "concept": "third-party-assessment",
+      "name": "Supplier assessment",
+      "means": "The check you make before you trust a supplier. It looks at a named product doing a named job with named permissions."
+    }
+  ],
+  "case": {
+    "situation": "Your company uses an observability agent, a small program that watches applications and reports on their health. A supplier maintains it. Until now it could read only health metrics, such as error counts. An upgrade lets the agent’s own account, called its service identity, read the customer-record database too. The stated reason is to add more detail to its reports.",
+    "facts": [
+      {
+        "label": "Supplier",
+        "value": "Writes the agent’s code, signs its releases, sends its updates and gives support. None of that has changed"
+      },
+      {
+        "label": "Before the upgrade",
+        "value": "Could read low-sensitivity health metrics and send them to an approved service"
+      },
+      {
+        "label": "After the upgrade",
+        "value": "Can also read sensitive customer records"
+      },
+      {
+        "label": "Earlier approval",
+        "value": "Looked at an agent that read health metrics"
+      },
+      {
+        "label": "Attack or misuse",
+        "value": "Nobody has reported any"
+      }
+    ],
+    "task": "The same agent can now read customer records. What has really changed in the design?"
+  },
+  "steps": {
+    "before": {
+      "title": "Start with what was reviewed",
+      "text": "The supplier-controlled component is the agent, with the supplier’s code, updates and support behind it. The first review looked at one link, “Before: metrics read”. If the agent had failed or been misused then, it could have exposed health figures. Customer records were out of its reach."
+    },
+    "changed": {
+      "title": "One new line on the diagram",
+      "text": "Now there is a second link, “After: customer-record read”. The supplier and the way updates arrive are the same, but the agent’s account can reach sensitive records. Nobody has shown that anything was stolen. What has grown is the harm that a mistake, a stolen account or a bad update could do."
+    },
+    "reassess": {
+      "title": "Ask the old questions again",
+      "text": "“Assumptions to reopen” lists what the first review took for granted about the agent. Does it need customer records at all? How many, and where can it send them? Who signs its updates, who watches it, and how quickly can its access be cut off?"
+    },
+    "decide": {
+      "title": "Choose before it goes live",
+      "text": "The review ends in one of four ways: approve, reduce, isolate or reject. Reduce or isolate the permission unless there is proof that the agent needs these records and that the safeguards work. The decision comes before the permission reaches production, the live systems."
+    },
+    "transfer-edge": {
+      "title": "What changed",
+      "text": "This time the agent’s data access stays small. Instead, the supplier gets a standing remote support path: an always-open connection to the computer the agent runs on. The supplier’s support authority means the supplier chooses which of its staff may enter. So the remote administration assumptions need a fresh look. Who are these people, how do they sign in, and what gets recorded?"
+    },
+    "transfer-decision": {
+      "title": "Give support a door that closes",
+      "text": "What the team learns about the remote administration assumptions feeds the decision: approve, reduce, isolate or reject. A path that is always open, with no end date, is the thing to avoid. It is better to reduce it. Support staff ask for access, get it for an agreed time, and every action can be traced to a person."
+    },
+    "retry-provenance-gap": {
+      "title": "The seal does not match",
+      "text": "The next update asks for the same permissions, and the supplier update source shows the same supplier name. But the file’s digital signature, the seal that shows who made it, does not lead back to the key approved for that supplier. This is the provenance validation gap. Provenance means where a file came from, and here nothing proves it."
+    },
+    "retry-provenance-decision": {
+      "title": "Keep the update outside for now",
+      "text": "The deployment gate is the point where an update waits before anyone installs it. Hold this one there. Check the file’s digest, which is its fingerprint, then the chain of signatures, whether a key was canceled, and whether the file came by the approved route. Only when those checks close the provenance gap can the team consider installing it."
+    }
+  },
+  "ask": {
+    "transfer": "The agent’s data access stays the same, but supplier staff can now always connect to its computer. What should the new review look at?",
+    "retry": "The update asks for nothing new, but its signature, a seal showing who made it, does not match the supplier’s approved key. What should you do?"
+  },
+  "hints": {
+    "prediction": "Write down what the agent could read before the upgrade and what it can read now. Then ask whether anyone has seen it do something wrong.",
+    "transfer": "Who can now do something they could not do before, and on which machine?",
+    "retry": "A familiar name and a familiar request do not show who made this file. What would?"
+  },
+  "why": {
+    "prediction": {
+      "p-edge": "Right. The agent’s account now reaches past the line around sensitive data. If the supplier, an update or that account goes wrong, customer records are at stake, not just health figures.",
+      "p-breach": "Being able to do something is not the same as having done it. The new permission makes more harm possible, and that calls for a review. It is not evidence of an attack.",
+      "p-none": "The earlier approval looked at an agent that read health metrics. Nobody weighed the danger of it reading customer records, so that decision has not been made yet."
+    },
+    "transfer": {
+      "t-query": "A filter on the database limits what a query returns. It does nothing about a person who can control the computer the agent runs on.",
+      "t-admin": "Right. The new risk is about people: which support staff can get in, who approves it, what is recorded and how it ends. The database permission has not moved.",
+      "t-nochange": "The agent’s own permission is the same, but somebody outside the company can now control its computer. That is a new way in, and nobody has reviewed it."
+    },
+    "retry": {
+      "r-trust": "The name on the package and the permissions it asks for are easy to copy. Neither one shows who really built this file or whether somebody altered it.",
+      "r-deploy": "Watching a program after it starts can show odd behavior, but by then it is already running with trusted access. A bad update would have its chance first.",
+      "r-quarantine": "Right. Until the signature leads back to the approved key, you cannot say who made this file. Holding it costs some time and keeps a possible fake out of production."
+    }
+  },
+  "show": {
+    "prediction": {
+      "p-edge": "changed",
+      "p-breach": "changed",
+      "p-none": "before"
+    },
+    "transfer": {
+      "t-query": "transfer-edge",
+      "t-admin": "transfer-edge",
+      "t-nochange": "transfer-edge"
+    },
+    "retry": {
+      "r-trust": "retry-provenance-gap",
+      "r-deploy": null,
+      "r-quarantine": "retry-provenance-decision"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "architecture",
+        "means": "How the systems are arranged and which of them can reach which."
+      },
+      {
+        "word": "supplier identity",
+        "means": "The account that the supplier’s agent uses to sign in to your systems."
+      },
+      {
+        "word": "sensitive-data boundary",
+        "means": "The line around private records where access has to be checked."
+      },
+      {
+        "word": "compromised",
+        "means": "Taken over or misused by an attacker."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "standing remote support path",
+        "means": "A connection that the supplier’s support staff can use at any time, with no end date."
+      },
+      {
+        "word": "reassessment",
+        "means": "Looking at the risk again because something has changed."
+      },
+      {
+        "word": "Database filtering",
+        "means": "Limiting which records a database query may return."
+      },
+      {
+        "word": "administered path",
+        "means": "A way in that people use to manage a computer."
+      }
+    ],
+    "retry": [
+      {
+        "word": "chains to",
+        "means": "Can be traced back, signature by signature, to a key that was approved earlier."
+      },
+      {
+        "word": "runtime monitoring",
+        "means": "Watching a program while it runs."
+      },
+      {
+        "word": "Quarantine",
+        "means": "Hold something apart so that nothing can run or use it yet."
+      },
+      {
+        "word": "signing path",
+        "means": "The line of signatures that leads from a file back to its maker."
+      },
+      {
+        "word": "provenance",
+        "means": "Where a file came from and who made it."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "was first approved for",
+      "2": "has now gained",
+      "3": "creates",
+      "4": "must be checked before you"
+    },
+    "transfer-case": {
+      "1": "decides who may use the",
+      "2": "changes the",
+      "3": "must be checked before you"
+    },
+    "retry-case": {
+      "1": "now has a",
+      "2": "holds the update at the"
+    }
+  },
+  "notes": {
+    "before": {
+      "old-edge": "what the first review approved"
+    },
+    "changed": {
+      "new-edge": "can now read sensitive records"
+    },
+    "decide": {
+      "decision": "not decided yet"
+    },
+    "transfer-edge": {
+      "new-edge": "always open to support staff"
+    },
+    "retry-provenance-gap": {
+      "assumptions": "no proof of who made the file",
+      "supplier": "same supplier name as before"
+    },
+    "retry-provenance-decision": {
+      "decision": "the update waits until it is verified"
+    }
+  },
+  "takeaway": "When a supplier’s tool can reach something new, review that new reach. More reach means more possible harm, and it is not proof of an attack."
+}

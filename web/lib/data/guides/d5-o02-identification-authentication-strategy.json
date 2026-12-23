@@ -1,0 +1,256 @@
+{
+  "id": "d5-o02-identification-authentication-strategy",
+  "idea": "Anyone can type a username. A system needs a way to know that the person typing it is the real owner. That trust is built in steps: check the person, create the account, then ask for proof at each sign-in. It has to hold up on bad days too, when somebody loses their key.",
+  "picture": {
+    "form": "chain",
+    "caption": "From a real person to a trusted sign-in. Each step adds something the last one could not."
+  },
+  "terms": [
+    {
+      "concept": "identity",
+      "name": "Identity",
+      "means": "The person, device or service that an account stands for. Every account should lead back to one.",
+      "link": "is checked by"
+    },
+    {
+      "concept": "identity-proofing",
+      "name": "Identity proofing",
+      "means": "Collecting evidence that somebody really is who they say they are, before trusting them with an account.",
+      "link": "comes before"
+    },
+    {
+      "concept": "registration",
+      "name": "Registration",
+      "means": "Creating the account and tying it to that person, along with the key or other proof they will use.",
+      "link": "sets up the"
+    },
+    {
+      "concept": "identifier",
+      "name": "Identifier",
+      "means": "A label that points to an account, such as a username or an email address. Other people can know it or copy it.",
+      "link": "must be backed up by"
+    },
+    {
+      "concept": "authentication",
+      "name": "Authentication",
+      "means": "Showing that you control something tied to the account, such as a security key. It does not decide what you may do."
+    }
+  ],
+  "case": {
+    "situation": "An engineer with powerful administrator rights is traveling and has lost the hardware key used to sign in. A message reaches the help desk with the engineer’s username. It asks for the account to be reset with a code sent by email. The help desk knows the name and role but cannot see who is asking.",
+    "facts": [
+      {
+        "label": "The account",
+        "value": "Privileged, which means it can make high-impact changes"
+      },
+      {
+        "label": "The lost key",
+        "value": "A small physical device used for sign-in. Nobody knows who has it now"
+      },
+      {
+        "label": "What was offered",
+        "value": "A username, and access to the engineer’s mailbox"
+      },
+      {
+        "label": "What was asked",
+        "value": "Reset the account with an emailed code"
+      },
+      {
+        "label": "The other route",
+        "value": "A recovery process for powerful accounts, run by a separate team"
+      }
+    ],
+    "task": "Do a username and an emailed code prove that this is the engineer, and what should the help desk do?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "A request to get around the key",
+      "text": "The privileged engineer’s hardware key is lost, so it can no longer be trusted. The recovery authority is the team that may approve a replacement. It now has to find out whether the engineer is really the one asking."
+    },
+    "constraint-applied": {
+      "title": "A name only points to an account",
+      "text": "The username tells the recovery authority which engineer is meant. It does not show who typed it. The registration record is more useful, because it holds the facts collected when the engineer was first checked and enrolled."
+    },
+    "failure-exposed": {
+      "title": "The shortcut is weaker than the key",
+      "text": "The hardware key was strong proof. An emailed code shows only that somebody can open a mailbox. If the recovery authority accepted it, anyone who got into that mailbox could take over a powerful account just by saying the key was lost."
+    },
+    "control-enforced": {
+      "title": "Replace the key without lowering the bar",
+      "text": "The recovery authority checks the person against the registration record, as carefully as a powerful account deserves. It cancels the lost key so that a finder cannot use it. Then it ties a replacement authenticator to the engineer and records the event."
+    },
+    "evidence-accepted": {
+      "title": "Sign in again before any big change",
+      "text": "The engineer uses the replacement authenticator for a new multi-factor sign-in. That starts a fresh privileged session with a time limit. What the engineer may do in that session is still decided separately. That decision is authorization."
+    },
+    "changed-fact": {
+      "title": "An account with no person behind it",
+      "text": "This time software needs to sign in, not a person. The contractor integration is an application that cannot accept a personal login, so the contractor receives a service account for it. The problem is the missing accountable owner: nobody is named to answer for what the account does. The identity governance owner, who sets the rules for accounts, has to look into it."
+    },
+    "changed-decision": {
+      "title": "Give the account an owner and limits",
+      "text": "The credential, meaning the account’s secret, is held back for now. First the identity governance owner writes down who is responsible, the purpose, what the account may do and where the secret is kept. The record also says how often the secret changes, how use is watched and when the account ends. Then it can become a managed service identity."
+    },
+    "changed-evidence": {
+      "title": "Check that the promises are kept",
+      "text": "The managed service identity now has its credential, kept in controlled storage. Attributed service activity means that whatever the account does can be traced to its named owner. Check that monitoring is on, and that the record says when the account must end. If either is missing, the account is not ready for use."
+    }
+  },
+  "ask": {
+    "transfer": "A service account is used by software, not by a person. What does this one need before anyone relies on it?",
+    "retry": "MFA means signing in with two different kinds of proof, such as a password and a phone. What should decide this reset?"
+  },
+  "hints": {
+    "prediction": "Who else could know the username or get into the mailbox? What would this account let them do?",
+    "transfer": "Suppose this account is misused next year. Who would answer for it, and what would they need to know?",
+    "retry": "Which of these facts could a stranger find out or fake? What would show that the real employee is asking?"
+  },
+  "why": {
+    "prediction": {
+      "misconception": "A username only says which account is meant. An attacker can know it too, so it cannot approve a reset of a powerful account.",
+      "relation": "Right. A username or a mailbox can be in the wrong hands. The approved recovery route checks the person properly, and canceling the lost key stops whoever finds it from signing in.",
+      "overclaim": "Opening a mailbox shows control of the mailbox, and attackers get into mailboxes too. For an account this powerful, that is weaker proof than the key it would replace."
+    },
+    "transfer": {
+      "surface-signal": "The first case had a known person who lost a key. This account has no person and no owner, so checking somebody’s identity again would not fix what is missing.",
+      "unbounded-action": "A permanent block would stop an application that may be needed, and the account would still have no owner. Fix the gap itself: decide who is responsible and what the account may do.",
+      "evidence-action": "Right. An application needs an account that somebody answers for. The owner, purpose, limits, storage and changing of the secret make its use traceable and let you shut it down when it is no longer needed."
+    },
+    "retry": {
+      "authoritative-recovery": "Right. A reset hands over the account, so the caller has to be checked properly, against records the company trusts. A message to the phone or address already on file warns the real employee if somebody else is asking.",
+      "knowledge-enough": "Birthdays, job titles and old addresses can be found online or in leaked data. Somebody pretending to be the employee could give the same answers and take over the account.",
+      "manager-email": "Anyone can write an email that seems to come from a manager, and being urgent proves nothing. Nobody has checked this one, so it does not show who the caller is or what the manager really said."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "constraint-applied",
+      "relation": "control-enforced",
+      "overclaim": "failure-exposed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "authoritative-recovery": null,
+      "knowledge-enough": null,
+      "manager-email": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "asserted identity",
+        "means": "Who somebody says they are, before anyone has checked."
+      },
+      {
+        "word": "proofed",
+        "means": "Checked with evidence that the person is who they claim to be."
+      },
+      {
+        "word": "session-bound",
+        "means": "Tied to one period of being signed in, which ends after a while."
+      },
+      {
+        "word": "accountable",
+        "means": "Possible to trace back to the person who did it."
+      },
+      {
+        "word": "revoke",
+        "means": "Cancel something so that it no longer works."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind, such as everything about sign-in."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that covers far more than the problem itself."
+      },
+      {
+        "word": "nonhuman identity",
+        "means": "An account for software or a machine, not for a person."
+      },
+      {
+        "word": "credential location",
+        "means": "Where the account’s secret, such as its password or key, is stored."
+      },
+      {
+        "word": "rotation",
+        "means": "Replacing a secret regularly, so that an old copy stops working."
+      }
+    ],
+    "retry": [
+      {
+        "word": "recovery proofing path",
+        "means": "The approved steps for checking who somebody is before their sign-in is replaced."
+      },
+      {
+        "word": "authoritative records",
+        "means": "The records the company treats as correct, such as those made when somebody was enrolled."
+      },
+      {
+        "word": "enrolled channel",
+        "means": "The phone or address already registered for this employee."
+      },
+      {
+        "word": "biographical questions",
+        "means": "Questions about a person’s life, such as a birthday or an old address."
+      },
+      {
+        "word": "unsigned",
+        "means": "Without a digital signature, the mark that would show who sent it."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is checked against the",
+      "2": "is reported to the",
+      "3": "gives trusted facts to the",
+      "4": "cancels the old key and approves the",
+      "5": "is used to start a"
+    },
+    "changed-case": {
+      "1": "must not run with a",
+      "2": "must be reviewed by the",
+      "3": "must be resolved by the",
+      "4": "approves and limits the",
+      "5": "is watched through"
+    }
+  },
+  "notes": {
+    "constraint-applied": {
+      "n2": "facts checked at enrollment",
+      "n4": "has not checked the person yet"
+    },
+    "failure-exposed": {
+      "n3": "stronger proof than an emailed code",
+      "n4": "must refuse the weaker shortcut"
+    },
+    "control-enforced": {
+      "n3": "canceled",
+      "n5": "approved for the engineer"
+    },
+    "evidence-accepted": {
+      "n6": "new sign-in done, rights decided separately"
+    },
+    "changed-fact": {
+      "n1": "software, not a person",
+      "n2": "nobody is named"
+    },
+    "changed-decision": {
+      "n4": "records owner, purpose, limits, end",
+      "n5": "has no secret yet"
+    },
+    "changed-evidence": {
+      "n5": "secret kept in controlled storage",
+      "n6": "use is watched and the end is planned"
+    }
+  },
+  "takeaway": "A username is a claim. Proof comes from something tied to the account, and recovery after a loss must be as careful as the sign-in it replaces."
+}

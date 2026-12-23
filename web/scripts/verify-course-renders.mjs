@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { CourseFigure } from '../components/course-figure.tsx';
+import { LessonOpening } from '../components/lesson-opening.tsx';
 import { repairPosition } from '../lib/course/learner-state.ts';
 const rows = [];
 let renders = 0,
@@ -84,30 +85,29 @@ for (const dir of ['teaching', 'connections'])
           `${model.unitId}/${state.id} no duplicate element IDs`,
         );
         renders++;
-        const facts = renderToStaticMarkup(
-          React.createElement(CourseFigure, {
-            model: effective,
-            state,
-            complete: false,
-            beforePrediction: true,
-          }),
-        );
-        for (const edge of effective.edges)
-          assert.ok(
-            !facts.includes(escape(edge.label)),
-            `${model.unitId}/${c.id}/${state.id} does not reveal reasoning edges before prediction`,
-          );
-        assert.ok(
-          !facts.includes('outside-target'),
-          `${model.unitId}/${state.id} no quantitative verdict colors before prediction`,
-        );
-        assert.ok(
-          !facts.includes('within RTO and maximum disruption'),
-          `${model.unitId}/${state.id} no quantitative verdict before prediction`,
-        );
-        factualRenders++;
       }
     }
+    // Before the first question a timeline shows its times and never its verdict.
+    const guide = JSON.parse(
+      readFileSync(
+        new URL(`../lib/data/guides/${model.unitId}.json`, import.meta.url),
+        'utf8',
+      ),
+    );
+    const opening = renderToStaticMarkup(
+      React.createElement(LessonOpening, { opening: guide, model }),
+    );
+    for (const verdict of ['outside-target', 'within RTO and maximum disruption'])
+      assert.ok(
+        !opening.includes(verdict),
+        `${model.unitId} opening shows no quantitative verdict`,
+      );
+    for (const id of model.prediction.conceptIds)
+      assert.ok(
+        opening.includes(`data-concept="${id}"`),
+        `${model.unitId} explains ${id} before asking about it`,
+      );
+    factualRenders++;
     for (const phase of ['prediction', 'transfer', 'retry'])
       for (const option of model[phase].options) {
         const p = repairPosition(model, option.repairStateId);

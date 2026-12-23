@@ -2,6 +2,7 @@
 /* eslint-disable jsx-a11y/prefer-tag-over-role -- Editable SVG and count partitions expose complete image semantics with adjacent text equivalents. */
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex -- The wide UTC timeline is keyboard-scrollable and has an equivalent data table. */
 import { useId, useRef, useState } from 'react';
+import { phone, useMedia } from './use-media';
 import type { UnitPosition } from '@/lib/course/learner-state';
 import {
   accountEvidence,
@@ -288,10 +289,15 @@ export function EventTimelineLab({ position, update }: Props) {
     data = eventTimelineModel(offset, uncertainty, measured);
   const set = (key: string, value: string | boolean) =>
     update({ exploration: { ...inputs, [key]: value } });
+  // Phones draw all three events in one view, because comparing them is the point.
+  const compact = useMedia(phone),
+    plot = compact
+      ? { width: 330, left: 18, span: 294, ticks: 3, edge: 82 }
+      : { width: 880, left: 170, span: 660, ticks: 6, edge: 150 };
   const x = (seconds: number) =>
     data.valid
-      ? 170 + ((seconds - data.min) / (data.max - data.min)) * 660
-      : 170;
+      ? plot.left + ((seconds - data.min) / (data.max - data.min)) * plot.span
+      : plot.left;
   return (
     <section
       className="course-lab event-timeline-lab"
@@ -349,6 +355,7 @@ export function EventTimelineLab({ position, update }: Props) {
         </p>
       ) : (
         <>
+          {!compact && (<>
           <p className="figure-scroll-hint">
             One shared UTC scale. Scroll sideways if needed; exact values follow
             as a table.
@@ -377,6 +384,7 @@ export function EventTimelineLab({ position, update }: Props) {
               </button>
             </div>
           </div>
+          </>)}
           <div
             id={`${uid}-plot`}
             ref={canvas}
@@ -401,8 +409,9 @@ export function EventTimelineLab({ position, update }: Props) {
             }}
           >
             <svg
-              width="880"
-              viewBox="0 0 880 330"
+              width={plot.width}
+              viewBox={`0 0 ${plot.width} 330`}
+              className={compact ? 'is-compact' : undefined}
               role="img"
               aria-labelledby={`${uid}-title ${uid}-desc`}
             >
@@ -418,8 +427,9 @@ export function EventTimelineLab({ position, update }: Props) {
                 A temporal order does not prove causality.
               </desc>
               {Array.from(
-                { length: 6 },
-                (_, i) => data.min + ((data.max - data.min) * i) / 5,
+                { length: plot.ticks },
+                (_, i) =>
+                  data.min + ((data.max - data.min) * i) / (plot.ticks - 1),
               ).map((tick, i) => (
                 <g key={i}>
                   <line
@@ -432,7 +442,9 @@ export function EventTimelineLab({ position, update }: Props) {
                   <text
                     x={x(tick)}
                     y="298"
-                    textAnchor="middle"
+                    textAnchor={
+                      !compact || i === 1 ? 'middle' : i ? 'end' : 'start'
+                    }
                     className="clock-tick"
                   >
                     {utcClock(tick)}
@@ -443,26 +455,26 @@ export function EventTimelineLab({ position, update }: Props) {
                 const y = 62 + i * 84;
                 return (
                   <g key={event.id}>
-                    <text x="12" y={y + 4} className="clock-label">
+                    <text x="12" y={compact ? y - 20 : y + 4} className="clock-label">
                       {event.label}
                     </text>
                     {event.lower === null ? (
                       <>
                         <rect
-                          x="170"
+                          x={plot.left}
                           y={y - 13}
-                          width="660"
+                          width={plot.span}
                           height="26"
                           rx="5"
                           className="clock-unresolved"
                         />
                         <text
-                          x="500"
+                          x={plot.left + plot.span / 2}
                           y={y + 5}
                           textAnchor="middle"
                           className="clock-label"
                         >
-                          ? offset unknown · bounds unresolved ?
+                          {compact ? '? time not known ?' : '? offset unknown · bounds unresolved ?'}
                         </text>
                       </>
                     ) : (
@@ -495,7 +507,10 @@ export function EventTimelineLab({ position, update }: Props) {
                           className="clock-center"
                         />
                         <text
-                          x={Math.max(260, Math.min(730, x(event.corrected!)))}
+                          x={Math.max(
+                            plot.edge + (compact ? 0 : 110),
+                            Math.min(plot.width - plot.edge, x(event.corrected!)),
+                          )}
                           y={y + 30}
                           textAnchor="middle"
                           className="clock-value"

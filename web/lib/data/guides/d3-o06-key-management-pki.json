@@ -1,0 +1,268 @@
+{
+  "id": "d3-o06-key-management-pki",
+  "idea": "Two services that connect over a network need a way to recognize each other. A certificate does this by tying a name to a key, with a trusted issuer standing behind it. If somebody copies the private key, they can pretend to be that service, and the certificate still looks perfectly normal.",
+  "picture": {
+    "form": "chain",
+    "caption": "How trust reaches a certificate and is tested before anyone relies on it. The whole arrangement is called public key infrastructure (PKI)."
+  },
+  "terms": [
+    {
+      "concept": "trust-anchor",
+      "name": "Trust anchor",
+      "means": "A root issuer that your system has been told to trust. Every certificate it accepts must trace back to one through a chain of issuers.",
+      "link": "stands behind the"
+    },
+    {
+      "concept": "certificate-authority",
+      "name": "Certificate authority (CA)",
+      "means": "The issuer. It checks who is asking, then signs and manages certificates under set rules.",
+      "link": "issues the"
+    },
+    {
+      "concept": "certificate",
+      "name": "Certificate",
+      "means": "A digital ID card. It claims that a public key belongs to a certain name, such as a payment service. The matching private key must stay secret.",
+      "link": "is tested by"
+    },
+    {
+      "concept": "certificate-validation",
+      "name": "Certificate validation",
+      "means": "The check before relying on a certificate: right name, right purpose, in date, not withdrawn and traceable to a trusted issuer."
+    },
+    {
+      "concept": "key-recovery",
+      "name": "Key recovery",
+      "means": "An approved, recorded way to regain access to a key after loss or disruption. Without those limits it becomes a hidden way to copy keys."
+    }
+  ],
+  "case": {
+    "situation": "Two payment services talk to each other across a network. Each one shows a certificate and proves it holds the matching private key, so both know who is on the other end. Evidence now shows that the private key of one service has been compromised. Somebody else may be able to use it.",
+    "facts": [
+      {
+        "label": "What leaked",
+        "value": "The private key one service signs with to prove its identity"
+      },
+      {
+        "label": "Its certificate",
+        "value": "Still in date and issued by a trusted authority"
+      },
+      {
+        "label": "Who relies on it",
+        "value": "The other payment service and anyone else who accepts it, called relying parties"
+      },
+      {
+        "label": "Pressure",
+        "value": "Payments must keep running, so someone suggests switching the certificate checks off"
+      }
+    ],
+    "task": "One signing key has leaked. What must happen before the two payment services can trust each other again?"
+  },
+  "steps": {
+    "case": {
+      "title": "Find out what the leak touches",
+      "text": "Once a key compromise is detected, the team works out which key, certificate and services are affected, and who relies on them. That evidence goes to the authorized trust-status decision, where a person with the right authority decides what happens next."
+    },
+    "decision": {
+      "title": "Decide, then tell everyone",
+      "text": "The person in charge decides whether to suspend or withdraw the certificate. Withdrawing it early is called revocation. The status and containment are then published. Until relying parties see that news, they may keep accepting a certificate that still looks good."
+    },
+    "consequence": {
+      "title": "Replace it, then check the new one",
+      "text": "The replacement key and certificate are created and sent out under control. In relying-party validation, the other service checks the name, purpose, dates, issuer and current status. Service trust is restored only when both sides pass. A new certificate that nobody checks would prove nothing."
+    },
+    "changed-case": {
+      "title": "When the status check is down",
+      "text": "Relying-party validation cannot get the current status, and payments are urgent. A rule agreed beforehand says what may continue, for how long and for which payments, perhaps using a recent saved answer. Log every exception, bring the check back and then go over what was let through."
+    },
+    "variant-facts": {
+      "title": "The checking service is not answering",
+      "text": "Relying-party validation depends on a service that reports whether a certificate has been withdrawn. That service is unavailable. Some payments are urgent, and the two services cannot finish their normal check."
+    },
+    "variant-result": {
+      "title": "Allow a little, for a short time",
+      "text": "Use the plan that was approved before the outage. It may accept a recent saved status for certain payments, for a limited time, with every exception logged. When validation works again, check those payments afterwards. Only then is service trust fully restored."
+    }
+  },
+  "ask": {
+    "transfer": "The service that reports withdrawn certificates is down. How should the two services treat urgent payments until it is back?",
+    "retry": "The certificate has not expired, but it has been withdrawn. What should a service that receives it do?"
+  },
+  "hints": {
+    "prediction": "Think about both sides: the service that lost its key, and everyone who still accepts its certificate.",
+    "transfer": "Compare how long each option would last and how many payments it would put at risk.",
+    "retry": "Which tells you more about today: the end date printed on the certificate, or the status just published?"
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "With the checks off, the thief’s copy of the key works even better, and so does any fake certificate. A short interruption would become a permanent opening into the payment exchange.",
+      "correct": "The old certificate looks fine but can no longer be believed. Trust returns only when the leak is contained, the old key is withdrawn and replaced, and everyone who relied on it checks the new one.",
+      "unit-specific-primary-misconception": "This certificate is in date and properly issued, yet a thief may hold its key. A certificate ties a name to a key. It cannot show who is using that key now or what they may do."
+    },
+    "transfer": {
+      "single-signal": "The outage will end, but this choice would not. With checks switched off for good, a stolen or fake certificate could join the payment exchange at any time.",
+      "unchanged-rule": "A certificate can be genuine, in date and withdrawn an hour ago. With the status service down, that is exactly what nobody can see. It also never says which payments its holder may make.",
+      "recompute": "The rule was agreed before the pressure began, and it limits the time and the payments involved. Urgent work continues, the risk stays small, and each exception can be reviewed afterwards."
+    },
+    "retry": {
+      "validate-status": "Right. The issuer says the key is compromised, so the old certificate no longer proves anything. The replacement has to pass the same checks, including its status today, before anyone relies on it.",
+      "expiry-only": "The end date was printed before the key was compromised, so it cannot tell you what has happened since. A thief could go on using the certificate until that day.",
+      "rotate-server": "A new certificate on the server helps little if others still trust an old saved answer. They could go on accepting the compromised one without knowing it."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": "consequence",
+      "correct": "consequence",
+      "unit-specific-primary-misconception": "decision"
+    },
+    "transfer": {
+      "single-signal": "consequence",
+      "unchanged-rule": "variant-facts",
+      "recompute": "variant-result"
+    },
+    "retry": {
+      "validate-status": "consequence",
+      "expiry-only": "decision",
+      "rotate-server": "decision"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "inventories",
+        "means": "Lists of which keys and certificates you have and where they are used."
+      },
+      {
+        "word": "status",
+        "means": "Whether a certificate is still good or has been withdrawn."
+      },
+      {
+        "word": "CA outages",
+        "means": "Times when the certificate issuer’s service is not working."
+      },
+      {
+        "word": "distrust affected claims",
+        "means": "Stop believing anything that the leaked key was used to vouch for."
+      },
+      {
+        "word": "presenter",
+        "means": "Whoever shows the certificate."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "validation service",
+        "means": "The service that says whether a certificate is still good or has been withdrawn."
+      },
+      {
+        "word": "transaction window",
+        "means": "The limited time in which payments must go through."
+      },
+      {
+        "word": "fail policy",
+        "means": "A written rule for what to do when a check cannot run."
+      },
+      {
+        "word": "cached evidence",
+        "means": "A recent answer from the check that was saved."
+      },
+      {
+        "word": "constrain affected transactions",
+        "means": "Limit which payments may go through without the full check."
+      }
+    ],
+    "retry": [
+      {
+        "word": "revocation status",
+        "means": "The issuer’s notice that a certificate has been withdrawn early."
+      },
+      {
+        "word": "credential",
+        "means": "Something that proves identity. Here, the certificate and its key."
+      },
+      {
+        "word": "replacement chain",
+        "means": "The new certificate, together with the issuers that vouch for it."
+      },
+      {
+        "word": "Rotate",
+        "means": "Replace an old key or certificate with a new one."
+      },
+      {
+        "word": "cached status",
+        "means": "An earlier answer about a certificate that was saved and is used again."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "gives the facts for the",
+      "2": "leads to",
+      "3": "approves the",
+      "4": "gives the latest status to",
+      "5": "must pass",
+      "6": "must succeed before"
+    }
+  },
+  "notes": {
+    "case": {
+      "decision": "someone with authority decides",
+      "detect": "which key, and who relies on it"
+    },
+    "decision": {
+      "decision": "someone with authority decides",
+      "detect": "which key, and who relies on it",
+      "status": "certificate withdrawn, everyone told"
+    },
+    "consequence": {
+      "replacement": "new key, sent out under control",
+      "restored": "only when both sides pass",
+      "validation": "name, purpose, dates, issuer, status"
+    },
+    "changed-case": {
+      "restored": "only after the check works again",
+      "status": "the latest status cannot be fetched",
+      "validation": "cannot finish the status check"
+    },
+    "variant-facts": {
+      "validation": "cannot finish the status check",
+      "status": "the status service is down"
+    },
+    "variant-result": {
+      "restored": "after the missed checks are done",
+      "validation": "a short exception, agreed beforehand"
+    }
+  },
+  "focus": {
+    "changed-case": {
+      "boxes": [
+        "status",
+        "validation",
+        "restored"
+      ],
+      "arrows": [
+        4,
+        6
+      ]
+    },
+    "variant-facts": {
+      "boxes": [
+        "status",
+        "validation"
+      ],
+      "arrows": [
+        4
+      ]
+    },
+    "variant-result": {
+      "boxes": [
+        "validation",
+        "restored"
+      ],
+      "arrows": [
+        6
+      ]
+    }
+  },
+  "takeaway": "A certificate is a claim to check every time, not proof by itself. It can look perfect while a thief holds its key."
+}

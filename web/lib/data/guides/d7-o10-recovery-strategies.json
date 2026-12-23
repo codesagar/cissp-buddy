@@ -1,0 +1,253 @@
+{
+  "id": "d7-o10-recovery-strategies",
+  "idea": "Any important service can stop one day, so a company decides in advance how it will come back. The business sets two targets: how fast, and how much recent data it can afford to lose. A recovery strategy is the plan for meeting both. It has to cover everything the service leans on, including people.",
+  "picture": {
+    "form": "parts",
+    "caption": "Two targets set by the business, the plan that must meet them, and two ideas that shape the plan."
+  },
+  "terms": [
+    {
+      "concept": "rto",
+      "name": "RTO (recovery time objective)",
+      "means": "The longest a service should take to come back after it stops. A 30-minute RTO means working again within 30 minutes."
+    },
+    {
+      "concept": "rpo",
+      "name": "RPO (recovery point objective)",
+      "means": "How much recent data the business can afford to lose, measured in time. Near-zero means keeping data almost up to the moment of failure."
+    },
+    {
+      "concept": "recovery-strategy",
+      "name": "Recovery strategy",
+      "means": "The chosen way to meet both targets: which site, which data copies, which people, and which supporting services."
+    },
+    {
+      "concept": "trusted-recovery",
+      "name": "Trusted recovery",
+      "means": "Coming back to a state you can rely on, with a clean source, correct data and working security. A fast restore from a damaged copy fails this."
+    },
+    {
+      "concept": "fault-tolerance",
+      "name": "Fault tolerance",
+      "means": "Building a service so that it keeps running when one part breaks. It cannot help if bad data has been copied everywhere."
+    }
+  ],
+  "case": {
+    "situation": "A payment service has stopped at its main site. The company has a recovery site, a second place prepared to run it. The servers there are on and hold a copy of the payment data. They cannot reach the production sign-in service, the production network or the service that holds the encryption keys.",
+    "facts": [
+      {
+        "label": "Time target (RTO)",
+        "value": "Payments working again within 30 minutes"
+      },
+      {
+        "label": "Data target (RPO)",
+        "value": "Almost no payment data may be lost"
+      },
+      {
+        "label": "At the recovery site",
+        "value": "Running servers (“compute”) and an up-to-date copy of the data"
+      },
+      {
+        "label": "Not available there",
+        "value": "Production sign-in (“identity”), network connections and the key-management service"
+      },
+      {
+        "label": "What the keys do",
+        "value": "Unlock payment data, which is stored encrypted"
+      }
+    ],
+    "task": "The servers at the recovery site are running. Is the payment service recovered?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Set the targets beside the site",
+      "text": "The payment service objective asks for two things: back within 30 minutes, with almost no data lost. The recovery site offers replicated data, meaning a second copy, and recovery compute, meaning servers. Both exist, so the site looks ready at first glance."
+    },
+    "constraint-applied": {
+      "title": "Find what the servers still need",
+      "text": "The replicated data is current, which helps with the data target. The recovery compute can start the application. But the identity and key services are missing. Customers cannot sign in, and encrypted payment data stays locked. These are called trust dependencies, because nobody can safely use the service without them."
+    },
+    "failure-exposed": {
+      "title": "A second copy is not a whole plan",
+      "text": "It is tempting to say that a copy of production settles the matter. The recovery compute may start in time, yet nobody can pay, so the payment service objective is missed and business acceptance is refused. Copies can also carry damaged data across, or fail in the same regional outage."
+    },
+    "control-enforced": {
+      "title": "Add the missing pieces and test together",
+      "text": "Bring the identity and key services to the recovery site. Then the recovery team follows its written steps and tests everything as one service. That covers the replicated data, the network connections and DNS (which turns names into addresses), and whether the recovery compute can carry the load. Suppliers and contacts are part of the test too."
+    },
+    "evidence-accepted": {
+      "title": "Let the business say yes",
+      "text": "Business acceptance comes last. The owner sees results, not promises: the replicated data is correct, the recovery compute copes, and the identity and key services work. Only then do real payments flow, with any remaining limits written down."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "The payment service now runs in the cloud. One region, meaning a group of the provider’s data centers, has failed. The reported-healthy secondary region is another one, which the provider’s status page calls healthy. That report covers only the provider’s side. Nobody has checked the company’s own identity, keys, and network paths there, and the owner has not given business service acceptance."
+    },
+    "changed-decision": {
+      "title": "Check it from the customer’s side",
+      "text": "Before anyone says “recovered”, the company tests the second region for itself. Is the secondary-region data complete and up to date? Do the identity, keys, and network paths work there, with monitoring switched on? A status page answers none of this, so it cannot stand in for business service acceptance."
+    },
+    "changed-evidence": {
+      "title": "Collect the proof, then announce it",
+      "text": "The customer recovery team is the company’s own team, because the company is the provider’s customer. It records each result in the reported-healthy secondary region. The secondary-region data matches, the servers cope, people can sign in, the keys work and monitoring can see it all. Once the service owner has seen this, business service acceptance can follow."
+    }
+  },
+  "ask": {
+    "transfer": "What should happen before anyone tells customers that the service is back?",
+    "retry": "A backup brought the data back, but nobody tried name lookup (DNS), sign-in or the key service. What has this test shown?"
+  },
+  "hints": {
+    "transfer": "Who writes the status page, and what can they see? List what one customer payment needs that the page does not mention.",
+    "prediction": "Picture one customer trying to pay through the recovery site. What has to work for that payment to go through?",
+    "retry": "Make two lists: what this test tried, and what customers need before they can use the service."
+  },
+  "why": {
+    "transfer": {
+      "surface-signal": "The earlier decision was about a site with known gaps. Here you have only a status page, written by the provider. Nobody has checked whether your sign-in, data and keys work in the second region.",
+      "unbounded-action": "A lasting block, made without the service owner, would stop customers paying even if the second region turns out to be fine. What is missing is proof, so run the checks and let the owner accept the result.",
+      "evidence-action": "Right. The status page covers the provider’s side, not your service. Customers can pay only if your data is complete, sign-in and keys work and the network connects, so check each of these before you announce anything."
+    },
+    "prediction": {
+      "compute-enough": "The servers run, but nobody can sign in, and the payment data stays locked without the keys. Meeting the time target means that payments work again, not that computers are switched on.",
+      "not-yet": "Right. Running servers are only the first piece. Data, sign-in, keys, network and enough capacity all have to work together, and the business has to accept the result before real payments flow.",
+      "backup-enough": "The data target is about how much recent data may be lost. An up-to-date copy meets it, but that copy stays locked without the key service, and customers cannot sign in to use it."
+    },
+    "retry": {
+      "data-only": "Right. The test showed that the data comes back without losing too much, and that is worth knowing. Name lookup, sign-in and the keys were never tried, so nobody knows whether customers could use the service.",
+      "strategy-passes": "The data target covers one thing: how much recent data was lost. A recovery strategy promises more than that. Which of its parts did this test really try?",
+      "backup-useless": "The test did not cover everything, but it did show something real. Throwing the result away would lose that. Ask exactly what was tried and what came back."
+    }
+  },
+  "show": {
+    "prediction": {
+      "compute-enough": "failure-exposed",
+      "not-yet": "control-enforced",
+      "backup-enough": "constraint-applied"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "data-only": null,
+      "strategy-passes": null,
+      "backup-useless": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "alternate compute",
+        "means": "The servers at the second site."
+      },
+      {
+        "word": "trust dependencies",
+        "means": "Services such as sign-in and keys, which must work before anyone can safely use the rest."
+      },
+      {
+        "word": "capacity",
+        "means": "How much work the servers can handle at once."
+      },
+      {
+        "word": "monitoring",
+        "means": "Watching a service with tools that raise an alarm when something is wrong."
+      },
+      {
+        "word": "business acceptance",
+        "means": "The service’s owner agrees that it is ready for real customers."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "secondary region",
+        "means": "Another group of the provider’s data centers, used when the main one fails."
+      },
+      {
+        "word": "status page",
+        "means": "A web page where the provider reports whether its services are working."
+      },
+      {
+        "word": "data consistency",
+        "means": "All copies of the data agree, and nothing is half finished."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that covers far more than the problem itself."
+      }
+    ],
+    "retry": [
+      {
+        "word": "data-loss target",
+        "means": "How much recent data the business can afford to lose, also called the RPO."
+      },
+      {
+        "word": "exercised",
+        "means": "Tried out during the test."
+      },
+      {
+        "word": "end-to-end",
+        "means": "From the first step a customer takes to the last."
+      },
+      {
+        "word": "data objective",
+        "means": "Another name for the target on how much data may be lost."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sets the data target for the",
+      "2": "sets the time target for the",
+      "3": "are needed to safely use the",
+      "4": "starts and tests the",
+      "5": "must be correct before",
+      "6": "must handle the load before",
+      "7": "must work before"
+    },
+    "changed-case": {
+      "1": "set the data target for the",
+      "2": "set the time target for the",
+      "3": "must work in the",
+      "4": "tests the",
+      "5": "must be correct before",
+      "6": "must handle the load before",
+      "7": "must work before"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "30 minutes, almost no data lost",
+      "n3": "the servers are running"
+    },
+    "constraint-applied": {
+      "n2": "the copy is up to date",
+      "n4": "missing at the recovery site"
+    },
+    "failure-exposed": {
+      "n6": "refused, because nobody can pay"
+    },
+    "control-enforced": {
+      "n4": "now working at the recovery site",
+      "n5": "follows its written steps"
+    },
+    "evidence-accepted": {
+      "n6": "the owner has seen the results and agrees"
+    },
+    "changed-fact": {
+      "n3": "the provider says it is healthy",
+      "n4": "not checked by the company yet"
+    },
+    "changed-decision": {
+      "n6": "a status page is not enough"
+    },
+    "changed-evidence": {
+      "n6": "given after every check has passed"
+    }
+  },
+  "takeaway": "Servers that start are not a recovered service. Check data, sign-in, keys, network and people, then let the business accept the result."
+}

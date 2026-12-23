@@ -1,0 +1,238 @@
+{
+  "id": "d7-o07-detective-preventive-measures",
+  "idea": "Security controls do different jobs. Preventive ones stop a bad action, detective ones tell you that it happened, corrective ones repair the damage, and compensating ones stand in when the usual control is missing. What matters is the job a control really does today, not its product name or the fact that somebody installed it.",
+  "picture": {
+    "form": "parts",
+    "caption": "Three jobs a control can do, one tool that does several, and the upkeep they need."
+  },
+  "terms": [
+    {
+      "concept": "preventive-control",
+      "name": "Preventive control",
+      "means": "Stops a bad action or makes it harder, such as a firewall rule or a locked-down setting."
+    },
+    {
+      "concept": "detective-control",
+      "name": "Detective control",
+      "means": "Shows that something happened, so that somebody can respond. Examples are an alert or a log review."
+    },
+    {
+      "concept": "compensating-control",
+      "name": "Compensating control",
+      "means": "A stand-in, used when the preferred control is not available. Its worth depends on what it can really see or stop."
+    },
+    {
+      "concept": "endpoint-protection",
+      "name": "Endpoint protection",
+      "means": "Software on the computer itself, called an agent. It can block, spot and respond to trouble there, including things that never cross the network."
+    },
+    {
+      "concept": "security-control-tuning",
+      "name": "Control tuning",
+      "means": "Adjusting a tool’s rules so that it reports what matters and stays useful as systems and attacks change."
+    }
+  ],
+  "case": {
+    "situation": "A vendor’s tool does not work on a critical server while the security agent is running, so the agent has been switched off. A network sensor still watches the traffic going to and from the server. It is noisy: many of its alerts turn out to be nothing.",
+    "facts": [
+      {
+        "label": "Server",
+        "value": "Critical to the business and in live use"
+      },
+      {
+        "label": "Security agent",
+        "value": "Off, so that the vendor’s tool can run. Running without a normal safeguard like this is called an exception"
+      },
+      {
+        "label": "Network sensor (IDS)",
+        "value": "An intrusion detection system. It watches traffic and raises alerts, but does not block"
+      },
+      {
+        "label": "Alerts",
+        "value": "Many, and a lot of them are false alarms"
+      },
+      {
+        "label": "Two ideas so far",
+        "value": "Call the sensor a full replacement, or switch it off too until the vendor’s tool is gone"
+      }
+    ],
+    "task": "The agent is off for now. What is a sound way to look after this server in the meantime?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "One guard is down, the other is noisy",
+      "text": "The disabled endpoint agent used to block and report trouble on the critical server itself. Only the network sensor is left. It can report what crosses the network, but it cannot stop anything, and many of its alerts are false alarms."
+    },
+    "constraint-applied": {
+      "title": "Write the gap down and give it an owner",
+      "text": "A disabled endpoint agent means more risk, so somebody has to accept that openly. The vendor tool exception records why the agent is off, on which server and until when. The exception owner is the named person who answers for it."
+    },
+    "failure-exposed": {
+      "title": "Do not assume the stand-in is equal",
+      "text": "The network sensor sees traffic, and not all of it. Encrypted traffic and actions on the server itself can pass unseen. The compensating coverage test shows what it really catches. A sensor that is switched on is not the same as a server that is covered."
+    },
+    "control-enforced": {
+      "title": "Test what the sensor can really see",
+      "text": "Start from the attacks that matter for the critical server. In the compensating coverage test, try each one safely and note whether the network sensor notices. Adjust its rules around behavior that means something, and list what stays invisible."
+    },
+    "evidence-accepted": {
+      "title": "Set the date to switch it back on",
+      "text": "The compensating coverage test shows what is covered and what is not. The exception owner accepts the remaining gap until a fixed date. On that date the disabled endpoint agent goes back on, or the exception must be approved again."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "A firewall blocks a web domain known to be malicious. But the protected environment keeps no endpoint and DNS telemetry. That means no activity records from its computers, or from DNS, the service that looks up web addresses. Nobody can see which computer tried to reach the domain, or whether an attempt found another way."
+    },
+    "changed-decision": {
+      "title": "Keep the block and add eyes",
+      "text": "The block stops one known danger, so leave it on. Then add a separate way to see what is going on, by keeping endpoint and DNS telemetry where the risk justifies it. The coverage and bypass test should check what the block really covers and look for ways around it."
+    },
+    "changed-evidence": {
+      "title": "Show that attempts are now visible",
+      "text": "In the coverage and bypass test, make a harmless request to the blocked domain. This part passes if the request is stopped and also appears in the kept records. The control owner then knows that an attempt like this leaves a trace, and must fix or accept any gap the test found."
+    }
+  },
+  "ask": {
+    "transfer": "DNS looks up web addresses, and telemetry means records of activity. The block is working. What, if anything, should the team do next?",
+    "retry": "The tool saw harmful software running, but it was not set to block it or lock it away. What does the alert tell you?"
+  },
+  "hints": {
+    "prediction": "What can the sensor see, and what can it stop? Then ask what would protect the server under each option.",
+    "transfer": "Suppose a computer tried to reach the bad domain last night. How would anybody find out that it happened, and which computer it was?",
+    "retry": "Go back to the jobs a control can do: stop, show, repair. Which of them happened here?"
+  },
+  "why": {
+    "prediction": {
+      "equivalent": "The sensor sees only traffic on the network. Something that happens on the server itself, or inside encrypted traffic, could pass without an alert. And this sensor cannot block anything.",
+      "silence": "A critical server would then have nothing watching it at all. Too many false alarms is a reason to adjust the sensor’s rules, not to lose the last tool that could notice an attack.",
+      "test-gap": "The agent has to be off for now, so one named person answers for that until a set date. Tests show what the sensor misses, and then the real protection comes back."
+    },
+    "transfer": {
+      "evidence-action": "The block stops one known danger, so it stays. Records from the computers and from DNS would also show who tried to reach the domain, and whether something got around the block.",
+      "surface-signal": "On the server, the part that blocks was missing and a sensor was left. Here it is the other way around: something is blocked, but nothing is recorded. A plan for a missing agent does not fix missing records.",
+      "unbounded-action": "A wider permanent block, added without the owner, could stop normal browsing and would still leave no record of who tried what. The team is missing records here, not more blocking."
+    },
+    "retry": {
+      "prevention-proved": "Seeing the harmful software is not the same as stopping it. It was already running when the tool noticed it, and nothing got in its way.",
+      "detection-only": "The tool did one job: it noticed. The software still ran, so blocking it, locking it away and repairing the computer are jobs that somebody has to add or check.",
+      "logging-enough": "The harmful software is still on the computer and can go on doing damage. An alert that nobody acts on protects nothing."
+    }
+  },
+  "show": {
+    "prediction": {
+      "equivalent": "failure-exposed",
+      "silence": "case-observed",
+      "test-gap": "evidence-accepted"
+    },
+    "transfer": {
+      "evidence-action": "changed-decision",
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact"
+    },
+    "retry": {
+      "prevention-proved": null,
+      "detection-only": null,
+      "logging-enough": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "defensible",
+        "means": "Something you could explain and justify afterwards."
+      },
+      {
+        "word": "equivalent",
+        "means": "Equal in what it can do."
+      },
+      {
+        "word": "expire the exception",
+        "means": "Give the exception an end date."
+      },
+      {
+        "word": "coverage gaps",
+        "means": "Attacks or places that the remaining tools cannot see."
+      },
+      {
+        "word": "retired",
+        "means": "Taken out of use for good."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "malicious domain",
+        "means": "A web address that is used to do harm."
+      },
+      {
+        "word": "independent detection",
+        "means": "A separate way to notice trouble, apart from the firewall."
+      },
+      {
+        "word": "retention",
+        "means": "Keeping records for a set time."
+      },
+      {
+        "word": "where risk warrants",
+        "means": "Where the danger is big enough to justify the effort."
+      },
+      {
+        "word": "control family",
+        "means": "A group of similar safeguards."
+      }
+    ],
+    "retry": [
+      {
+        "word": "endpoint telemetry",
+        "means": "Records of what happens on a computer."
+      },
+      {
+        "word": "malware execution",
+        "means": "Harmful software starting to run."
+      },
+      {
+        "word": "quarantine",
+        "means": "Locking a harmful file away so that it cannot run."
+      },
+      {
+        "word": "containment",
+        "means": "Keeping trouble from spreading any further."
+      },
+      {
+        "word": "corrective response",
+        "means": "Action that repairs the damage."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is recorded as a",
+      "2": "is tried out in the",
+      "3": "decides which attacks matter in the",
+      "4": "reports coverage and gaps to the",
+      "5": "sets a date to restore the"
+    },
+    "changed-case": {
+      "1": "on its own leaves a",
+      "2": "is checked in the",
+      "3": "decides which attacks matter in the",
+      "4": "reports coverage and gaps to the",
+      "5": "must fix or accept gaps in the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n2": "switched off",
+      "n4": "many false alarms"
+    },
+    "constraint-applied": {
+      "n3": "needs an owner and an end date"
+    },
+    "failure-exposed": {
+      "n5": "can it really replace the agent?"
+    },
+    "control-enforced": {
+      "n5": "lists what the sensor sees and misses"
+    }
+  },
+  "takeaway": "Ask what a control really does today: stop, show, repair or stand in. Give a stand-in credit only for what you have tested, and give it an end date."
+}

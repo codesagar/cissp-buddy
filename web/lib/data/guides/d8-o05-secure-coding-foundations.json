@@ -1,0 +1,247 @@
+{
+  "id": "d8-o05-secure-coding-foundations",
+  "idea": "A passport proves who you are. It does not give you the key to every hotel room. Software has to keep the same questions apart. Who is calling? What may they touch? Is the text they sent safe to use, and safe to show to someone else?",
+  "picture": {
+    "form": "parts",
+    "caption": "Five checks on one request. Each answers its own question."
+  },
+  "terms": [
+    {
+      "concept": "authentication",
+      "name": "Authentication",
+      "means": "Proving who is calling, for example with a password, a certificate or a token given out at sign-in."
+    },
+    {
+      "concept": "authorization",
+      "name": "Authorization",
+      "means": "Deciding whether that caller may do this action on this record. Example: a clerk may view an order but not cancel it."
+    },
+    {
+      "concept": "input-validation",
+      "name": "Input validation",
+      "means": "Checking on the server that what arrives has an allowed type, length and format."
+    },
+    {
+      "concept": "database-data-warehouse-security",
+      "name": "Database security",
+      "means": "Protecting stored data. One tool is the parameterized query, which stops typed text from becoming part of a database command."
+    },
+    {
+      "concept": "output-encoding",
+      "name": "Output encoding",
+      "means": "Converting text for the exact place it will appear, so a browser displays it and does not run it."
+    }
+  ],
+  "case": {
+    "situation": "A customer signs in to an online service and opens an invoice. Behind the page, a request goes to the API, the part of the service that hands out data. That request contains the invoice number. The customer changes that number, sends the request again and receives an invoice that belongs to a different customer.",
+    "facts": [
+      {
+        "label": "Sign-in",
+        "value": "Genuine. This really is a customer of the service"
+      },
+      {
+        "label": "Invoice number",
+        "value": "A normal, valid number that the customer can edit in the request"
+      },
+      {
+        "label": "What came back",
+        "value": "Another customer’s invoice"
+      },
+      {
+        "label": "Ideas so far",
+        "value": "Hide the API’s address, or use parameterized database queries"
+      }
+    ],
+    "task": "Several checks could apply to this request. Which one would have kept the other customer’s invoice private?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "A real customer, a wrong number",
+      "text": "The Authenticated customer signed in correctly. Then came the Invoice request with changed ID. Neither looks suspicious alone: the person is genuine and the number is valid. The trouble is that this person and this number do not belong together."
+    },
+    "constraint-applied": {
+      "title": "Find the place that can compare them",
+      "text": "The Invoice request with changed ID passes through API policy enforcement on the server. That is the place to compare the caller with the Invoice object and owner, the record that says whose invoice it is. Checking the number’s format would not help, because the format is fine."
+    },
+    "failure-exposed": {
+      "title": "Two reasons that sound good",
+      "text": "“They are signed in” is true, but it says only who the Authenticated customer is. “Nobody knows the address” fails too, because this customer already used it. Only API policy enforcement, looking at the Invoice object and owner, can see the mismatch."
+    },
+    "control-enforced": {
+      "title": "Check the owner, then fetch",
+      "text": "API policy enforcement now looks at the owner before fetching the invoice, so the Invoice request with changed ID is refused. The Safe denial and audit event gives the caller a short message with no details, and leaves a record that someone tried."
+    },
+    "evidence-accepted": {
+      "title": "Look for side doors",
+      "text": "The same invoice may also be reached through an export, a mobile app or a saved copy. Those are the Equivalent endpoints and cache, and API policy enforcement must cover them all. Testers ask for another customer’s invoice on each route and expect a Safe denial and audit event."
+    },
+    "changed-fact": {
+      "title": "Every record is now at risk",
+      "text": "The Authenticated API customer sends a token, the digital pass given out at sign-in. The Caller-supplied object ID says which record they want. The Server object-authorization check only looks to see that a token exists, then trusts whatever ID came with it."
+    },
+    "changed-decision": {
+      "title": "Ask who owns the record",
+      "text": "The Server object-authorization check now looks at the Invoice object and owner and asks whether this caller may have that record. It asks this for every record and every action, not once at the start of the visit."
+    },
+    "changed-evidence": {
+      "title": "Test sideways and upwards",
+      "text": "Try to reach another customer’s record, called horizontal escalation. Then try something only a higher role may do, called vertical escalation. The Server object-authorization check should refuse both with a Safe deny and audit event, on all Equivalent endpoints and cache."
+    }
+  },
+  "ask": {
+    "transfer": "An object ID is the number of one record. Is signing in enough to make this API safe, and if not, what is missing?",
+    "retry": "The server sees that a token is there, then believes whatever account number the caller sends. What is the best response?"
+  },
+  "hints": {
+    "prediction": "Walk through the request in order. Which question did nobody ask before the invoice was handed over?",
+    "transfer": "The request contains a record number. Who chose that number, and who confirmed they may use it?",
+    "retry": "Who wrote the account ID in this request? Compare that with what the server already knows from the sign-in."
+  },
+  "why": {
+    "prediction": {
+      "misconception": "The customer in this case already knows the address, and anyone can copy a request and edit it. Hiding a door does not lock it.",
+      "overclaim": "A parameterized query stops typed text from changing the database command. This number changed nothing in the command. It simply asked for an invoice that belongs to someone else.",
+      "relation": "Yes. The server has to ask whose invoice this is before it fetches it. The sign-in was genuine and the number was valid, so no other check would have noticed the problem."
+    },
+    "transfer": {
+      "evidence-action": "Yes. The API knows who is calling but never asks whether the record is theirs. The server must check each one, and tests should try other customers’ records and higher roles’ powers.",
+      "surface-signal": "The flaw here is wider than one invoice. Every caller is signed in, yet any record number is accepted, so nothing in this API checks ownership at all.",
+      "unbounded-action": "Shutting the API for everyone would punish honest users and skip the people who run the service. The gap is one missing question about each record, and it can be repaired."
+    },
+    "retry": {
+      "repeat-misconception": "The caller has already found this service and is sending it an account ID. Keeping its address quiet does nothing about a made-up ID.",
+      "scoped-repair": "Yes. The sign-in already tells the server which account this is, so there is no need to believe what the caller typed. The server then checks each record against that account.",
+      "accept-without-evidence": "The success signal shows only that a token arrived. Any caller can put someone else’s account number in the request today and read their data, so checking later is too late."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "failure-exposed",
+      "overclaim": "constraint-applied",
+      "relation": "control-enforced"
+    },
+    "transfer": {
+      "evidence-action": "changed-evidence",
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-decision"
+    },
+    "retry": {
+      "repeat-misconception": null,
+      "scoped-repair": "changed-decision",
+      "accept-without-evidence": "changed-fact"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "untrusted text",
+        "means": "Anything a user or an outside program sends. It may be wrong or harmful."
+      },
+      {
+        "word": "object-authorization",
+        "means": "Deciding whether this caller may have this one record. The record is the object."
+      },
+      {
+        "word": "browser-interpreter",
+        "means": "The part of a browser that turns text into a page, or runs it as code."
+      },
+      {
+        "word": "Parameterize",
+        "means": "Keep the text a user typed separate from the database command."
+      },
+      {
+        "word": "API endpoint",
+        "means": "An address where programs can send requests to the service."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "server-side",
+        "means": "Done on the company’s own computers, where the caller cannot change it."
+      },
+      {
+        "word": "horizontal and vertical privilege escalation",
+        "means": "Reaching another customer’s records, or doing what only a higher role may do."
+      },
+      {
+        "word": "control family",
+        "means": "A group of protections of the same kind."
+      },
+      {
+        "word": "normal owner",
+        "means": "The person who is responsible for this and may decide about it."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that affects many people or systems at once."
+      }
+    ],
+    "retry": [
+      {
+        "word": "client-supplied",
+        "means": "Sent by the caller’s own program."
+      },
+      {
+        "word": "account context",
+        "means": "Which account a request is about."
+      },
+      {
+        "word": "trusted identity",
+        "means": "Who the server knows the caller to be, from the sign-in."
+      },
+      {
+        "word": "object-level authorization",
+        "means": "Checking permission for each single record."
+      },
+      {
+        "word": "defer",
+        "means": "Put off until a later time."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sends the",
+      "2": "must pass",
+      "3": "compares the caller with the",
+      "4": "refuses with a",
+      "5": "must also cover"
+    },
+    "changed-case": {
+      "1": "sends a",
+      "2": "must pass the",
+      "3": "compares the caller with the",
+      "4": "refuses with a",
+      "5": "must also cover"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "really signed in"
+    },
+    "constraint-applied": {
+      "n3": "has to check the owner"
+    },
+    "failure-exposed": {
+      "n1": "signing in is not enough"
+    },
+    "control-enforced": {
+      "n3": "refused: not the owner",
+      "n5": "short message, and a record of the try"
+    },
+    "evidence-accepted": {
+      "n6": "every route tested with a wrong owner"
+    },
+    "changed-fact": {
+      "n2": "any number the caller likes",
+      "n3": "checks only that a token is there"
+    },
+    "changed-decision": {
+      "n3": "now asks who owns the record"
+    },
+    "changed-evidence": {
+      "n6": "every route tested again"
+    }
+  },
+  "takeaway": "Signing in answers “who are you?”. The server must still ask “may you have this one?” for every record, on every route."
+}

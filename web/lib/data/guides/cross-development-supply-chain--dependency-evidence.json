@@ -1,0 +1,241 @@
+{
+  "id": "cross-development-supply-chain--dependency-evidence",
+  "idea": "Most software is put together from parts that other people wrote. Before a version goes out, a team tests it and somebody approves it. But tools can swap a part automatically, between the test and the release. The supplier’s name can stay the same while the contents change, so it helps to know exactly which version each result describes.",
+  "picture": {
+    "form": "chain",
+    "caption": "From the parts that come in to the decision to let a finished version go out."
+  },
+  "terms": [
+    {
+      "concept": "acquired-software",
+      "name": "Acquired software",
+      "means": "Code that you did not write yourself, such as a library: a ready-made part that is built into your own program.",
+      "link": "needs proof of origin from"
+    },
+    {
+      "concept": "supply-chain-assurance",
+      "name": "Supply chain assurance",
+      "means": "Reasons to trust where a part came from and that nobody altered it on the way. That history is called provenance.",
+      "link": "is easier with a"
+    },
+    {
+      "concept": "software-bill-of-materials",
+      "name": "Software bill of materials (SBOM)",
+      "means": "A list of every part inside one build, with version numbers, like the ingredients on a food label.",
+      "link": "shows what is inside for"
+    },
+    {
+      "concept": "verification-validation",
+      "name": "Verification and validation",
+      "means": "Verification asks whether a build meets its requirements. Validation asks whether it does the job people need. Both look at an actual build.",
+      "link": "give results to"
+    },
+    {
+      "concept": "security-acceptance",
+      "name": "Security acceptance",
+      "means": "The decision by a responsible person that a particular build may be released, made after looking at the evidence for each claim, such as “it passed the security tests”."
+    }
+  ],
+  "case": {
+    "situation": "A team runs a claims service. One finished version of the program, build 418, passed its tests and was approved for release. Before it went out, an automatic update replaced a library inside it with a newer version from the same supplier. That produced another version of the program, build 419.",
+    "facts": [
+      {
+        "label": "Build 418",
+        "value": "Contains library 3.4. Its parts and origin were checked, its security tests passed, and it was approved"
+      },
+      {
+        "label": "Build 419",
+        "value": "Contains library 3.5. It was created by the automatic update"
+      },
+      {
+        "label": "The same in both",
+        "value": "The library’s supplier and what the service is for"
+      },
+      {
+        "label": "Different",
+        "value": "The list of parts, and the digest: a fingerprint of the file that changes when the file changes"
+      },
+      {
+        "label": "Needed for release",
+        "value": "Known origin, a parts list, a check for weaknesses, security tests and a responsible person’s approval"
+      }
+    ],
+    "task": "May the team use build 418’s test results and approval to release build 419, just as they are?"
+  },
+  "steps": {
+    "bound": {
+      "title": "Build 418 has a full set",
+      "text": "The supplier and lifecycle requirements say what a release needs, and build 418 has all of it. The evidence binding ledger is a logbook that ties each result to one build. Every line in it names build 418, its digest and library 3.4."
+    },
+    "changed": {
+      "title": "One part is swapped",
+      "text": "A dependency is a part that a program needs in order to work. The dependency update to 3.5 changed what is inside, so the file has a new digest. The supplier’s name is the same, but build 419 is not the file that went through the tests."
+    },
+    "invalidated": {
+      "title": "Old results stay where they belong",
+      "text": "Nothing was wrong with the work on build 418, so its lines stay in the evidence binding ledger. They describe build 418 and no other file. For build 419 the ledger has no parts list, origin check, test result or approval yet, so its release is blocked."
+    },
+    "regenerate": {
+      "title": "Do the work for build 419",
+      "text": "Write a new SBOM, check where library 3.5 came from, and rerun the tests that the swap could affect. Then ask for a release decision on build 419. The new results go into the ledger under the new digest. Until they are there, build 419 waits."
+    },
+    "transfer-scope": {
+      "title": "What changed",
+      "text": "The deployment runbook is the written guide for putting the service live. Somebody edited it, but the executable build, the file that actually runs, is unchanged. Its digest is still that of build 418, so the test results in the evidence ledger still describe the file that will be released."
+    },
+    "transfer-review": {
+      "title": "Look at the part that changed",
+      "text": "The runbook governance requirement says that a changed runbook needs its own review and approval, because a wrong instruction can break a good program. So somebody reviews and approves the new version, and the evidence ledger records it. Running every test again on the same file would show nothing new."
+    },
+    "retry-build-gap": {
+      "title": "Same recipe, different oven",
+      "text": "The source code and the library versions are the same as in build 419. But the compiler image, the set of tools that turns code into a program, is a different one. The result is build 420, and it has a new digest. The evidence ledger ties each result to one build, and its lines for build 419 describe another file."
+    },
+    "retry-build-decision": {
+      "title": "Judge build 420 on its own",
+      "text": "The build 420 release requirements ask for new evidence. Check where the new compiler image came from, make a new SBOM and rerun the tests that it could affect. If an older result still applies, write down why. Then the evidence ledger can record a release decision that names build 420 and its digest."
+    }
+  },
+  "ask": {
+    "transfer": "The program file is exactly the same and only the runbook, the instructions for putting it live, is new. Which work has to be repeated?",
+    "retry": "The code is the same, but new tools built it and the digest changed. Which evidence is good enough to release build 420?"
+  },
+  "hints": {
+    "prediction": "Compare the two digests. Which file did the testers have in front of them?",
+    "transfer": "Name the one thing that is different. Then ask which checks were about that thing.",
+    "retry": "Follow the digest. Which file, made with which tools, did anybody examine?"
+  },
+  "why": {
+    "prediction": {
+      "p-supplier": "The supplier is only one of the facts. The library, the parts list and the file are all new, and a weakness could have arrived with any of them.",
+      "p-no": "The results are true for build 418, so they are kept. Build 419 is a different file with a different part inside, and nobody has examined it yet.",
+      "p-delete": "The results for build 418 are still true, and they show what was tested and when. Deleting them would destroy history without telling you anything about build 419."
+    },
+    "transfer": {
+      "t-all": "The file with this digest has already been tested. Testing it again because a document changed costs time and gives the same answer.",
+      "t-none": "The program is unchanged, but people will follow new instructions to put it live. A mistake there can still cause harm, and nobody has reviewed them.",
+      "t-doc": "The work follows the change. New instructions get a review and an approval, and results about an unchanged file stay true."
+    },
+    "retry": {
+      "r-rebind": "The tools changed and so did the file. The results that depend on them have to be about build 420, including where the compiler image came from.",
+      "r-same-source": "The same code can turn into a different program when different tools build it. The approval was given to a file with another digest.",
+      "r-sbom": "Changing the number on an old list makes it look right without anybody checking. Nobody would have looked at the new tools or at what they produced."
+    }
+  },
+  "show": {
+    "prediction": {
+      "p-supplier": "changed",
+      "p-no": "invalidated",
+      "p-delete": "invalidated"
+    },
+    "transfer": {
+      "t-all": "transfer-scope",
+      "t-none": "transfer-review",
+      "t-doc": "transfer-review"
+    },
+    "retry": {
+      "r-rebind": "retry-build-decision",
+      "r-same-source": "retry-build-gap",
+      "r-sbom": "retry-build-gap"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "supplier identity",
+        "means": "Who the supplier is: the company or group that provides the library."
+      },
+      {
+        "word": "authorize",
+        "means": "Give formal permission, here for a release."
+      },
+      {
+        "word": "regenerate",
+        "means": "Produce something again by doing the work again."
+      },
+      {
+        "word": "affected claims",
+        "means": "Statements about a build, such as “it passed the security tests”, that the change touches."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "deployment runbook",
+        "means": "The written instructions for putting a finished program into use."
+      },
+      {
+        "word": "dependencies",
+        "means": "The ready-made parts that a program needs in order to work."
+      },
+      {
+        "word": "executable bytes",
+        "means": "The exact contents of the program file that runs."
+      },
+      {
+        "word": "original scope",
+        "means": "The exact build that the results were about in the first place."
+      }
+    ],
+    "retry": [
+      {
+        "word": "compiler image",
+        "means": "The packaged set of tools that turns code written by people into a program file."
+      },
+      {
+        "word": "artifact digest",
+        "means": "The fingerprint of the finished file. It changes when the file changes."
+      },
+      {
+        "word": "compiler provenance",
+        "means": "Where the compiler came from, and proof that nobody altered it."
+      },
+      {
+        "word": "declared dependency versions",
+        "means": "The version numbers of ready-made parts that the project lists."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "say what proof is needed for",
+      "2": "is changed by the",
+      "3": "creates",
+      "4": "keeps its old results in the",
+      "5": "needs new results in the"
+    },
+    "transfer-case": {
+      "1": "asks for a review recorded in the",
+      "2": "keeps its test results in the"
+    },
+    "retry-case": {
+      "1": "say what proof is needed for",
+      "2": "needs new results in the"
+    }
+  },
+  "notes": {
+    "bound": {
+      "ledger": "every line is about build 418"
+    },
+    "changed": {
+      "build419": "a new file that nobody has tested"
+    },
+    "invalidated": {
+      "ledger": "nothing about build 419 yet"
+    },
+    "regenerate": {
+      "build419": "waiting for its own results"
+    },
+    "transfer-scope": {
+      "build418": "same file, same digest",
+      "ledger": "old test results still fit this file"
+    },
+    "retry-build-gap": {
+      "build419": "new tools, new digest",
+      "ledger": "older results are about build 419"
+    },
+    "retry-build-decision": {
+      "ledger": "needs results about build 420"
+    }
+  },
+  "takeaway": "Test results and approvals belong to one exact build. When a part changes, keep the old results as history and find out which ones you need again."
+}

@@ -1,0 +1,250 @@
+{
+  "id": "d3-o07-implementation-side-channel-attacks",
+  "idea": "A method can be sound on paper while the product that runs it gives things away. Its speed, its error messages, its power use or its effect on shared hardware may change with the secret inside. Someone may also disturb the device to make it go wrong. None of this breaks the mathematics.",
+  "picture": {
+    "form": "levels",
+    "caption": "From the broad idea down to one example, plus a design choice that can give fewer clues."
+  },
+  "terms": [
+    {
+      "concept": "implementation-attack",
+      "name": "Implementation attack",
+      "means": "An attack on how a method was built and how the product behaves, instead of on the mathematics.",
+      "link": "often makes use of a"
+    },
+    {
+      "concept": "side-channel",
+      "name": "Side channel",
+      "means": "Information that slips out while a device works, through timing, power use, electromagnetic signals, shared memory or errors.",
+      "link": "based on response time allows a"
+    },
+    {
+      "concept": "timing-attack",
+      "name": "Timing attack",
+      "means": "Working out a secret from how long something takes. Example: a check that stops at the first wrong character answers sooner."
+    },
+    {
+      "concept": "error-handling",
+      "name": "Error handling",
+      "means": "Deciding what a system says and does when something fails. Detailed errors help support staff, but they may help an outsider too."
+    }
+  ],
+  "case": {
+    "situation": "A company runs a signing service. Other systems send it a request and it returns a digital signature, made with a secret key held in special hardware. Remote callers have noticed that invalid requests come back with different error codes and after different lengths of time. Nobody knows yet whether those differences have anything to do with the key.",
+    "facts": [
+      {
+        "label": "Signing method",
+        "value": "Approved and considered strong"
+      },
+      {
+        "label": "Remote callers see",
+        "value": "Different error codes and different response times for invalid requests"
+      },
+      {
+        "label": "The hardware",
+        "value": "Shared with other programs. Technicians can also reach a maintenance port"
+      },
+      {
+        "label": "Evidence so far",
+        "value": "Nothing shows that a secret leaked or that any attack worked"
+      },
+      {
+        "label": "Sensitive state",
+        "value": "The secret key and anything the program works out from it"
+      }
+    ],
+    "task": "The method is strong, but errors and response times differ. What should the team do first?"
+  },
+  "steps": {
+    "intended-path": {
+      "title": "How the service is meant to work",
+      "text": "A request enters through the remote service interface, the signing computation uses the secret key, and a signature comes back. Approval of the method covers the mathematics. It does not cover what an outsider might notice while the computation runs."
+    },
+    "remote-observer": {
+      "title": "What a caller can notice",
+      "text": "The timing and error surface is everything a remote caller can compare: error codes and response times. The team sends controlled requests many times and checks whether the differences follow the secret key. Until that is shown, this is a question to answer, not a proven leak."
+    },
+    "other-observers": {
+      "title": "Other watchers, other clues",
+      "text": "A program on the same machine might measure the shared cache surface, a small fast memory that programs use together. Someone beside the device might measure the power and EM surface, its electricity use and electromagnetic signals. Calling the service over the network gives neither ability."
+    },
+    "disturbance": {
+      "title": "Disturbing is not the same as watching",
+      "text": "On the other paths, information comes out. A maintenance-port disturbance goes in: a technician with access to the port could make the signing computation go wrong. A disturbed device might skip a check or return a faulty result. Nobody has shown that happening here, and tidier error codes for callers would do nothing about it."
+    },
+    "assurance": {
+      "title": "Give each path its own protection",
+      "text": "On the timing and error surface, callers get one plain error, and response time should not depend on the key. Programs that share the cache are kept apart where needed. Power and EM signals matter if someone can get close, and the maintenance port is locked down. Then the team tests the real product."
+    },
+    "remote-focus": {
+      "title": "Only a network connection",
+      "text": "This observer can reach the remote service interface and nothing else. So the team measures the timing and error surface with controlled requests. The cache, the power signals and the maintenance port are not in reach, so claims about them do not belong in this review."
+    },
+    "cache-focus": {
+      "title": "A rebuilt program and a new neighbor",
+      "text": "The program was rebuilt, and another workload now runs on the same machine. That puts the shared cache surface in reach. The team measures it again for this build and checks how well the two are kept apart. Plain error messages do not answer this question, and a change is not yet proof of a leak."
+    },
+    "physical-focus": {
+      "title": "Hands on the device",
+      "text": "A technician can stand beside the device and use its port. That brings two paths into reach: measuring the power and EM surface, and causing a maintenance-port disturbance. Protect the port, and check that the signing computation still behaves safely after being disturbed."
+    }
+  },
+  "ask": {
+    "transfer": "Errors are fixed, but the rebuilt program uses shared memory differently, and another program on the same machine could watch it. What should the team do?",
+    "retry": "Somebody could use an unguarded port to change the device’s power while it signs. What needs to be reviewed now?"
+  },
+  "hints": {
+    "prediction": "Separate what the team has seen from what it is only assuming. Which options rest on an assumption?",
+    "transfer": "List what changed and who can now observe it. Did fixing the errors deal with that?",
+    "retry": "The earlier tests watched what comes out of the device. What does changing its voltage do?"
+  },
+  "why": {
+    "prediction": {
+      "physical-only": "Remote callers have already seen the different errors and times without touching anything. Being near the device matters for power signals or the maintenance port, but not for this.",
+      "swap-algorithm": "The differences come from how the service was built. A new method in the same service could show the same differences, and nobody would know whether the change helped.",
+      "measure-model": "Decide who is watching, measure under controlled conditions, and see whether the differences follow the secret. Only then does the team know if there is a leak and which part to fix."
+    },
+    "transfer": {
+      "reassess-cache": "The program changed and another workload can now watch the shared cache, so the old results no longer cover it. Testing finds out whether there is a leak instead of assuming one.",
+      "declare-leak": "Different cache behavior is a reason to look, not a result. Nobody has shown that it follows the key or that the other workload could read anything useful from it.",
+      "errors-settle": "Plain errors help against remote callers. The other workload never looks at error messages. It shares the hardware, so the cache has to be tested on its own."
+    },
+    "retry": {
+      "reuse-negative": "Those tests looked at what comes out of the service and found nothing. Nobody tried the port or changed the voltage, so their good result does not cover what can happen there.",
+      "fault-review": "Changing the voltage while the device signs could make it skip a check or return a faulty result. So the port has to be guarded and watched, and the device tested after a disturbance.",
+      "strong-primitive": "Approval covers the mathematics. It does not promise that the device notices a change in voltage, and it does nothing to keep people away from an unguarded port."
+    }
+  },
+  "show": {
+    "prediction": {
+      "physical-only": "remote-observer",
+      "swap-algorithm": "intended-path",
+      "measure-model": "remote-observer"
+    },
+    "transfer": {
+      "reassess-cache": "cache-focus",
+      "declare-leak": "cache-focus",
+      "errors-settle": "assurance"
+    },
+    "retry": {
+      "reuse-negative": "disturbance",
+      "fault-review": "physical-focus",
+      "strong-primitive": "disturbance"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "distinguishable errors",
+        "means": "Error messages that differ, so a caller can tell the cases apart."
+      },
+      {
+        "word": "assurance action",
+        "means": "A check that gives you good reason to trust the service."
+      },
+      {
+        "word": "local probes",
+        "means": "Measuring tools placed on the device or right beside it."
+      },
+      {
+        "word": "cryptographic algorithm",
+        "means": "The mathematical method used to make the signature."
+      },
+      {
+        "word": "sensitive-state dependence",
+        "means": "Whether the thing you can see changes together with the secret key."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "normalized",
+        "means": "Made to look the same to every caller."
+      },
+      {
+        "word": "compiler update",
+        "means": "A new version of the tool that turns source code into the running program."
+      },
+      {
+        "word": "cache",
+        "means": "A small, fast memory that programs on one machine use together."
+      },
+      {
+        "word": "co-resident workload",
+        "means": "Another program that runs on the same machine."
+      },
+      {
+        "word": "in scope",
+        "means": "Something the team has to take into account."
+      }
+    ],
+    "retry": [
+      {
+        "word": "sensitive-state dependence",
+        "means": "A link between what can be seen from outside and the secret key."
+      },
+      {
+        "word": "debug port",
+        "means": "A connector that technicians use to look inside a device and repair it."
+      },
+      {
+        "word": "clock voltage",
+        "means": "The electricity behind the signal that keeps a chip’s steps in time."
+      },
+      {
+        "word": "negative network tests",
+        "means": "Tests over the network that found nothing wrong."
+      },
+      {
+        "word": "fault-injection",
+        "means": "Disturbing a device on purpose so that it makes a mistake."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "passes the request to the",
+      "2": "returns the signature through the",
+      "3": "may give clues through the",
+      "4": "may leave traces in the",
+      "5": "may give off signals at the",
+      "6": "could disrupt the"
+    }
+  },
+  "notes": {
+    "intended-path": {
+      "computation": "method approved, product not tested yet"
+    },
+    "remote-observer": {
+      "timing-errors": "callers can compare it, no leak proven"
+    },
+    "other-observers": {
+      "cache": "matters if a program shares the machine",
+      "power-em": "matters if someone can get close"
+    },
+    "disturbance": {
+      "fault": "possible, but nobody has shown it here"
+    },
+    "assurance": {
+      "timing-errors": "one plain error, steady response time",
+      "cache": "programs kept apart where needed",
+      "power-em": "check what can be measured up close",
+      "fault": "port locked down and watched",
+      "computation": "test the real product"
+    },
+    "remote-focus": {
+      "timing-errors": "within reach: measure this",
+      "cache": "out of reach for this caller",
+      "power-em": "out of reach for this caller",
+      "fault": "out of reach for this caller"
+    },
+    "cache-focus": {
+      "cache": "within reach now, no leak proven",
+      "timing-errors": "earlier tests cover only this part"
+    },
+    "physical-focus": {
+      "fault": "within reach of the technician",
+      "power-em": "within reach of the technician"
+    }
+  },
+  "takeaway": "A sound method can still leak through the way it runs. Ask who can watch or disturb it, and measure before you claim a leak."
+}

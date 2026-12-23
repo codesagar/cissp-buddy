@@ -1,0 +1,256 @@
+{
+  "id": "d7-o03-configuration-management",
+  "idea": "Every important system should have a known, approved setup: which software versions it runs, which ports are open, which services are on. Over time real systems move away from that setup. Configuration management is how you notice the gap, find out why it is there and bring the system and its records back in line.",
+  "picture": {
+    "form": "chain",
+    "caption": "From the approved setup to a live system, and how the two can move apart."
+  },
+  "terms": [
+    {
+      "concept": "secure-baseline",
+      "name": "Secure baseline",
+      "means": "The approved, hardened settings a system should have, such as which ports are open and which versions are installed.",
+      "link": "is written down as the"
+    },
+    {
+      "concept": "desired-state",
+      "name": "Desired state",
+      "means": "The intended setup, recorded with a version number so that a real machine can be checked against it.",
+      "link": "can be packaged as a"
+    },
+    {
+      "concept": "golden-image",
+      "name": "Golden image",
+      "means": "A ready-made template for building machines. It holds the approved setup as it was on the day the image was made.",
+      "link": "is used to build a"
+    },
+    {
+      "concept": "configuration-item",
+      "name": "Configuration item",
+      "means": "Anything you track and manage, such as a server, a firewall or a cloud service, with a named owner.",
+      "link": "can slip into"
+    },
+    {
+      "concept": "configuration-drift",
+      "name": "Drift",
+      "means": "The gap between how a system is set up and how it should be. The cause may be approved, accidental or hostile. Deciding what happens next is its disposition."
+    }
+  ],
+  "case": {
+    "situation": "A live server runs your company’s public API, the entry point other software uses to talk to yours. It was built from an approved image. A check now finds two differences. A diagnostic port, used for troubleshooting, is open. One software package is newer than the approved version. Nobody on shift knows why.",
+    "facts": [
+      {
+        "label": "Server",
+        "value": "Live, open to the public, and has a named owner"
+      },
+      {
+        "label": "First difference",
+        "value": "A diagnostic port is open that the image keeps closed"
+      },
+      {
+        "label": "Second difference",
+        "value": "One package is newer than the version in the image"
+      },
+      {
+        "label": "Change record",
+        "value": "Nobody has read it yet. It lists who agreed to which change, and why"
+      },
+      {
+        "label": "Suggested quick fix",
+        "value": "Close the port and put the old package back at once"
+      }
+    ],
+    "task": "The server no longer matches its approved setup. How should the team decide whether to correct the differences, allow them for a while (an exception) or investigate them?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Two differences and no explanation",
+      "text": "The production host, your live server, does not match the approved secure baseline. The observed diagnostic port is open, and one package is newer than planned. This gap is drift. It tells you that something changed, not who did it or why."
+    },
+    "constraint-applied": {
+      "title": "Look for a reason",
+      "text": "The observed diagnostic port could be an approved test, a mistake or the work of an attacker. The change record is where an approved reason would be written. Until you look there, all three are possible."
+    },
+    "failure-exposed": {
+      "title": "Do not rebuild blindly",
+      "text": "It is tempting to let the configuration pipeline wipe the production host and start again from the image. That destroys the traces of what happened. Images also grow old as patches come out, so a newer package is not proof of an attack."
+    },
+    "control-enforced": {
+      "title": "Decide each difference on its own",
+      "text": "Save the evidence first. If the change record explains a difference, accept it or allow it until a set date. If it was never approved and is unsafe, correct the production host through the configuration pipeline. If it looks suspicious, investigate before touching it."
+    },
+    "evidence-accepted": {
+      "title": "Look at the server again",
+      "text": "Read the settings from the production host once more and set them beside the approved secure baseline. The verified resulting state is what you find there, linked to an approval or an exception. A closed ticket alone would not show it."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "During an outage, someone with urgent authority made an emergency rule change on the firewall, which allows or blocks network traffic. The service came back, but the usual review was skipped. The emergency change record is where the reason and the approval have to be written down."
+    },
+    "changed-decision": {
+      "title": "Write it down, then check it",
+      "text": "Fill in the emergency change record now: who decided, what they changed, why it could not wait and when the rule ends. The rule then goes through the validation and review path. There the team tests it, watches how it behaves, sets a date for the missed review and plans any clean-up."
+    },
+    "changed-evidence": {
+      "title": "Bring the records back in line",
+      "text": "Compare the production firewall, the live one, with the approved firewall baseline again. In a reconciled firewall state the two agree: the rule was either reviewed and added to the baseline, or removed. An emergency explains the speed, not a missing record."
+    }
+  },
+  "ask": {
+    "transfer": "The service is back. What should happen with this firewall rule now?",
+    "retry": "A start-up (bootstrap) script opens a firewall rule nobody approved, although the image itself is correct. What should the approved setup cover?"
+  },
+  "hints": {
+    "prediction": "What could explain an open port besides an attack? Where would you look to find out?",
+    "transfer": "Somebody will find this rule in six months. What will they need to know about it, and could they find that out today?",
+    "retry": "Picture one of these machines a minute after it starts. How is it different from the image it was built from?"
+  },
+  "why": {
+    "prediction": {
+      "relation": "Right. The open port and the newer package may have different causes. Checking the server against its approved setup and the change record tells you whether to accept, fix or investigate each one.",
+      "misconception": "The image was right on the day it was made. Since then, somebody may have installed the newer package for a good reason. Calling every difference an attack wastes time and can hide the real cause.",
+      "overclaim": "The open port may be an approved test, and the newer package may be a needed fix. Undoing both at once could break the API and wipe out the clues about who changed them."
+    },
+    "transfer": {
+      "surface-signal": "On the API server, nobody knew who had made the changes. Here the change is known and it helped, but it has no review and no record. Searching for a mystery cause again would miss that.",
+      "evidence-action": "Right. The rule helped, but nobody has reviewed it and the approved setup does not show it. A written reason, a check and some watching let the team keep the rule properly or remove it.",
+      "unbounded-action": "A permanent lockdown without the firewall’s owner could cut the service off again. It would also leave the real gap untouched: a live rule with no recorded reason and no check."
+    },
+    "retry": {
+      "image-passes": "A matching hash shows that nobody altered the image. The script runs after that and opens the firewall, so the running machines are not the same as the image you approved.",
+      "ignore-runtime": "The script changes the firewall at every startup, wherever it is stored. Leaving it out would mean that nobody looks after an open rule that every one of these machines has.",
+      "include-bootstrap": "Right. What counts is how a machine is set up once it is running. The script opens the rule each time, so the rule has to be approved and recorded, or removed."
+    }
+  },
+  "show": {
+    "prediction": {
+      "relation": "control-enforced",
+      "misconception": "failure-exposed",
+      "overclaim": "constraint-applied"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "evidence-action": "changed-decision",
+      "unbounded-action": "changed-fact"
+    },
+    "retry": {
+      "image-passes": null,
+      "ignore-runtime": null,
+      "include-bootstrap": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "remediation",
+        "means": "Putting a problem right, for example by changing a setting back."
+      },
+      {
+        "word": "host",
+        "means": "Another word for the server."
+      },
+      {
+        "word": "disposition",
+        "means": "Decide what happens about something, and record it."
+      },
+      {
+        "word": "malicious",
+        "means": "Meant to do harm."
+      },
+      {
+        "word": "unauthorized",
+        "means": "Not approved by anybody with the right to approve it."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "firewall",
+        "means": "A guard that allows or blocks network traffic."
+      },
+      {
+        "word": "bypass",
+        "means": "Skip a step or a person that is normally required."
+      },
+      {
+        "word": "control family",
+        "means": "A group of safeguards of the same kind, such as everything about system settings."
+      },
+      {
+        "word": "normal owner",
+        "means": "The person who usually answers for this system."
+      },
+      {
+        "word": "resulting configuration",
+        "means": "The settings as they are now, after the change."
+      }
+    ],
+    "retry": [
+      {
+        "word": "bootstrap script",
+        "means": "A set of commands that runs by itself each time a machine starts."
+      },
+      {
+        "word": "image hash",
+        "means": "A fingerprint that shows whether the image has been altered."
+      },
+      {
+        "word": "startup automation",
+        "means": "Anything that runs by itself when a machine starts."
+      },
+      {
+        "word": "runtime configuration",
+        "means": "The settings a machine has while it is running."
+      },
+      {
+        "word": "remediate",
+        "means": "Put a problem right."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is compared with the",
+      "2": "is looked up in the",
+      "3": "approves what goes into the",
+      "4": "makes approved changes to the",
+      "5": "is checked again to confirm the",
+      "6": "is the standard for the"
+    },
+    "changed-case": {
+      "1": "is compared with the",
+      "2": "is written up in the",
+      "3": "goes through the",
+      "4": "applies the approved result to the",
+      "5": "is checked again to confirm the",
+      "6": "is the standard for the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n3": "the port is open, one package is newer"
+    },
+    "constraint-applied": {
+      "n4": "may hold an approved reason"
+    },
+    "failure-exposed": {
+      "n5": "rebuild waits, so the clues are kept"
+    },
+    "control-enforced": {
+      "n4": "approved, or allowed until a set date"
+    },
+    "evidence-accepted": {
+      "n6": "matches the approved setup"
+    },
+    "changed-fact": {
+      "n3": "added in a hurry and now live",
+      "n4": "the usual review was skipped"
+    },
+    "changed-decision": {
+      "n4": "reason and approver written down"
+    },
+    "changed-evidence": {
+      "n6": "rule reviewed, then added or removed"
+    }
+  },
+  "takeaway": "When a system stops matching its approved setup, find out why before you fix it. The cause decides whether you accept the difference, correct it or investigate it."
+}

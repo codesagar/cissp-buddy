@@ -268,6 +268,62 @@ export function connector(
 }
 const round = (n: number) => Math.round(n * 10) / 10;
 
+/** Go around cards in the way by running down the gap beside a column, instead of off the edge. */
+export function gutterConnector(from: Box, to: Box, x: number, endGap = 8) {
+  const down = to.y > from.y ? 1 : -1;
+  const near = (box: Box) => (x > box.x + box.w / 2 ? box.x + box.w - 24 : box.x + 24);
+  const start = { x: near(from), y: down > 0 ? from.y + from.h + 2 : from.y - 2 },
+    end = { x: near(to), y: down > 0 ? to.y - endGap : to.y + to.h + endGap };
+  const turn = Math.min(46, Math.abs(end.y - start.y) / 2);
+  const enter = { x, y: start.y + down * turn },
+    leave = { x, y: end.y - down * turn };
+  const curve = (a: P, b: P, t: number): P => {
+    const middle = (a.y + b.y) / 2;
+    const y =
+      (1 - t) ** 3 * a.y + 3 * (1 - t) ** 2 * t * middle + 3 * (1 - t) * t * t * middle + t ** 3 * b.y;
+    return { x: a.x + (b.x - a.x) * (3 * t * t - 2 * t ** 3), y };
+  };
+  const bend = (a: P, b: P) => {
+    const middle = round((a.y + b.y) / 2);
+    return `C${round(a.x)} ${middle} ${round(b.x)} ${middle} ${round(b.x)} ${round(b.y)}`;
+  };
+  return {
+    start,
+    end,
+    middle: curve(start, enter, 0.5),
+    angle: (down * Math.PI) / 2,
+    path: `M${round(start.x)} ${round(start.y)}${bend(start, enter)}L${round(x)} ${round(leave.y)}${bend(leave, end)}`,
+    samples: Array.from({ length: 21 }, (_, i): P => {
+      if (i < 6) return curve(start, enter, i / 6);
+      if (i > 14) return curve(leave, end, (i - 14) / 6);
+      return { x, y: enter.y + ((leave.y - enter.y) * (i - 6)) / 8 };
+    }),
+    /** Number badges fit where the arrow turns, not in the narrow gap. */
+    badges: [3, 4, 2, 17, 16, 18],
+  };
+}
+
+/** Arrows that cross halfway would stack their number badges, so each one slides along to a clear spot. */
+export function spreadBadges<R extends { middle: P; samples: P[]; badges?: number[] }>(routes: (R | null)[]) {
+  const taken: P[] = [];
+  const gap = 30;
+  const clear = (p: P) => Math.min(...taken.map((t) => Math.hypot(t.x - p.x, t.y - p.y)));
+  return routes.map((route) => {
+    if (!route) return route;
+    let spot = route.middle;
+    if (clear(spot) < gap) {
+      const along = (route.badges || [9, 11, 8, 12, 7, 13, 6, 14, 5, 15, 4]).map(
+        (k) => route.samples[k],
+      );
+      spot =
+        along.find((p) => clear(p) >= gap) ||
+        along.reduce((best, p) => (clear(p) > clear(best) ? p : best), spot);
+    }
+    taken.push(spot);
+    return { ...route, middle: spot };
+  });
+}
+
 /** Choose a bend for every edge that clears unrelated cards and separates pairs. */
 export function routeEdges(
   edges: { from: string; to: string; kind?: string }[],
@@ -291,6 +347,14 @@ export function routeEdges(
     );
   const widest = Math.max(...[...boxes.values()].map((b) => b.x + b.w), 0),
     lowest = Math.max(...[...boxes.values()].map((b) => b.y + b.h), 0);
+  const taken: { x: number; top: number; bottom: number }[] = [];
+  const columns = [...new Set([...boxes.values()].map((b) => b.x))].sort((a, b) => a - b);
+  const across = Math.max(...[...boxes.values()].map((b) => b.w), 0);
+  const gutters = [
+    ...columns.slice(1).map((left, i) => (columns[i] + across + left) / 2),
+    widest + 9,
+    (columns[0] ?? 0) - 9,
+  ];
   return edges.map((edge, i) => {
     const from = boxes.get(edge.from),
       to = boxes.get(edge.to);
@@ -313,7 +377,10 @@ export function routeEdges(
     const reversed =
       twins.length > 1 && edges.some((e, j) => twins.includes(j) && e.from !== edge.from);
     const first = reversed ? 26 : base;
-    let choice = connector(from, to, { bend: first, endGap }),
+    let choice: ReturnType<typeof connector> & { badges?: number[] } = connector(from, to, {
+        bend: first,
+        endGap,
+      }),
       score = Infinity;
     for (const bend of [first, 40, -40, 80, -80, 120, -120, 160, -160, 200, -200]) {
       const candidate = connector(from, to, { bend, endGap });
@@ -328,6 +395,29 @@ export function routeEdges(
         score = s;
         choice = candidate;
       }
+    }
+    // A bend that leaves the picture, or crosses a card, loses to a path between the columns.
+    const span = {
+      top: Math.min(from.y + from.h, to.y + to.h),
+      bottom: Math.max(from.y, to.y),
+    };
+    if (score >= 60 && span.bottom - span.top > 60) {
+      let lane = 0;
+      for (const x of gutters) {
+        if (x < 4) continue;
+        const candidate = gutterConnector(from, to, x, endGap);
+        const shared = taken.some(
+          (t) => t.x === x && t.top < span.bottom && t.bottom > span.top,
+        );
+        const s =
+          hits(candidate.samples, [edge.from, edge.to]) * 100 + (shared ? 40 : 0) + 25;
+        if (s < score) {
+          score = s;
+          choice = candidate;
+          lane = x;
+        }
+      }
+      if (lane) taken.push({ x: lane, ...span });
     }
     return choice;
   });

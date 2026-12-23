@@ -1,0 +1,263 @@
+{
+  "id": "d5-o05-provisioning-lifecycle",
+  "idea": "People join a company, change jobs and leave. Vendors and programs come and go too. Each change may call for access to be added, removed or both. Missing access gets noticed quickly, because somebody cannot work. Leftover access is quiet, so it stays until someone goes looking for it.",
+  "picture": {
+    "form": "chain",
+    "caption": "How access is given, piles up, gets noticed and is finally taken away."
+  },
+  "terms": [
+    {
+      "concept": "joiner-mover-leaver",
+      "name": "Joiner, mover, leaver",
+      "means": "The three events that should change access: someone starts, someone changes job or team, or someone’s work ends.",
+      "link": "can trigger"
+    },
+    {
+      "concept": "provisioning",
+      "name": "Provisioning",
+      "means": "Creating an account or granting access once it is approved, limited to what the job or task needs.",
+      "link": "without removals leads to"
+    },
+    {
+      "concept": "privilege-creep",
+      "name": "Privilege creep",
+      "means": "Access that builds up over time because permissions from earlier jobs were never taken back.",
+      "link": "can be found by"
+    },
+    {
+      "concept": "access-review",
+      "name": "Access review",
+      "means": "Comparing the access people really have with what their work needs today. It happens on a schedule and after important changes.",
+      "link": "finds leftovers that need"
+    },
+    {
+      "concept": "deprovisioning",
+      "name": "Deprovisioning",
+      "means": "Taking access away in every place it exists: app permissions, open sessions, keys and badges, as well as the directory, which is the central list of accounts."
+    }
+  ],
+  "case": {
+    "situation": "An engineer moves from building applications to running the live production systems. HR updates the job record, and an identity platform starts changing the engineer’s access. One of those changes fails. The engineer can still administer the code repository from the old job.",
+    "facts": [
+      {
+        "label": "Old job",
+        "value": "Application development, as an administrator of the code repository"
+      },
+      {
+        "label": "New job",
+        "value": "Production operations, which needs different access"
+      },
+      {
+        "label": "HR record",
+        "value": "Approved and up to date. It shows the new job"
+      },
+      {
+        "label": "What failed",
+        "value": "The platform did not take away the repository administrator permission"
+      },
+      {
+        "label": "Next access review",
+        "value": "A regular one is planned for later"
+      }
+    ],
+    "task": "The new job is on record, but one old permission still works. How should the company handle this engineer’s access now?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "A new job is an access event",
+      "text": "The transferred engineer has new duties. The authoritative HR mover event confirms the change and starts the identity governance workflow, the process that coordinates access. It knows both the old job and the new one, and access has to match the new one."
+    },
+    "constraint-applied": {
+      "title": "Two jobs for one workflow",
+      "text": "The identity governance workflow must take back the source repository administrator grant, because that work is over. It must also get approval for the JIT production role. JIT means just in time: access that is given when needed and then expires."
+    },
+    "failure-exposed": {
+      "title": "Updated in HR, still open in the repository",
+      "text": "It is tempting to stop once the HR record looks right. But the workflow tried to remove the source repository administrator grant and failed. Cleaning up the directory would not prove it was gone either, because each system keeps its own permissions."
+    },
+    "control-enforced": {
+      "title": "Take back the old, approve the new",
+      "text": "The workflow issues the JIT production role that was approved and keeps working on the old repository grant. Until that is gone, it is listed as an exception, an open problem with a named owner. Reconciliation evidence compares each system with what the new job should have."
+    },
+    "evidence-accepted": {
+      "title": "Finish when every system agrees",
+      "text": "The source repository administrator grant is confirmed as removed. The JIT production role shows when it will expire. Reconciliation evidence covers the directory, repository, cloud, VPN, production and physical access, so the move is now complete."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "A vendor’s contract ends on Friday. That vendor termination event starts the access reconciliation workflow, a search for everything the vendor can still use. It finds an unowned API key, a long secret that an automatic connection between systems sends to prove itself. The key stays valid for a long time, and no owner is listed for it."
+    },
+    "changed-decision": {
+      "title": "Find an owner, then deal with the key",
+      "text": "Ending a contract does not switch off the unowned API key. The access reconciliation workflow finds who is responsible for it and what still depends on it. Then the key is replaced or canceled. The integration service identity, which is the account the connection runs under, is disabled. Its logs are read for anything odd, and every action goes into the retirement evidence."
+    },
+    "changed-evidence": {
+      "title": "Show that nothing is left behind",
+      "text": "Confirm that the unowned API key no longer works, and that the integration service identity is disabled or has a named owner. The retirement evidence should include the logs that were reviewed, the systems that relied on the key and the date it was retired."
+    }
+  },
+  "ask": {
+    "transfer": "An API key is a secret that a program uses to sign in. What should happen to this one when the vendor leaves?",
+    "retry": "Nobody owns this emergency account, and nobody records who uses it. What should happen to it, given that it may be needed one day?"
+  },
+  "hints": {
+    "prediction": "Compare what the HR record says with what the repository still allows. Which of the two has not caught up yet?",
+    "transfer": "Ask whether a program notices that a contract has ended. Then ask who could tell you what still depends on it.",
+    "retry": "Think of two bad days: one when this account is misused, and one when it is needed and does not work."
+  },
+  "why": {
+    "prediction": {
+      "misconception": "The engineer is moving, not leaving, and the directory is only one place where access lives. Repositories, cloud roles, sessions, keys and badges each hold their own permissions and need their own check.",
+      "relation": "Yes. A job change has two halves: new duties need approved access, and old permissions have to be taken back on purpose. The failed repository change stays open until someone confirms the permission is gone.",
+      "overclaim": "The HR record proves the job changed. It does not prove the repository changed. Waiting would leave powerful access with someone whose job no longer needs it."
+    },
+    "transfer": {
+      "surface-signal": "The first case was about a person, and HR recorded the change. This is a program’s key that nobody owns. No HR record will end it, so it keeps working after Friday unless someone acts.",
+      "unbounded-action": "A permanent block without the people responsible could break a connection the company still needs. Find the owner and what depends on the key first, then replace or cancel that one key.",
+      "evidence-action": "The contract ends on Friday, but the key keeps working until somebody stops it. Finding who is responsible shows what relies on the key, before it is replaced or canceled and its account is closed."
+    },
+    "retry": {
+      "govern-emergency": "The company may need this account in a crisis, so it has to work, and somebody has to answer for it. An owner, a new password, a record of each use and a test cover both needs.",
+      "leave-available": "The password is shared and old, and nothing shows who has used it. If somebody misuses the account, nobody could tell who it was, and perhaps nobody would notice.",
+      "delete-now": "This may be the only way in when everything else fails. Removing it before anyone has looked at the recovery plan could lock staff out during a real emergency."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "failure-exposed",
+      "relation": "control-enforced",
+      "overclaim": "failure-exposed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-decision",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "govern-emergency": null,
+      "leave-available": null,
+      "delete-now": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "mover event",
+        "means": "A recorded change of job or team."
+      },
+      {
+        "word": "offboarding",
+        "means": "The steps that follow when somebody leaves the company."
+      },
+      {
+        "word": "directory",
+        "means": "The company’s central list of accounts."
+      },
+      {
+        "word": "repository-admin grant",
+        "means": "The permission to run the place where program code is kept."
+      },
+      {
+        "word": "periodic review",
+        "means": "A check on a fixed schedule."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "integration",
+        "means": "An automatic connection between two systems."
+      },
+      {
+        "word": "inventory owner",
+        "means": "The person listed as responsible for it."
+      },
+      {
+        "word": "rotate or revoke",
+        "means": "Replace the key with a new one, or cancel it."
+      },
+      {
+        "word": "service identity",
+        "means": "The account that a program uses, instead of a person."
+      },
+      {
+        "word": "control family",
+        "means": "A group of similar safeguards, here the ones about access."
+      }
+    ],
+    "retry": [
+      {
+        "word": "checkout record",
+        "means": "A note of who used the account, when and why."
+      },
+      {
+        "word": "credential",
+        "means": "The password or key that opens the account."
+      },
+      {
+        "word": "rotation period",
+        "means": "How often the password is supposed to be changed."
+      },
+      {
+        "word": "bounded response",
+        "means": "An action with clear limits."
+      },
+      {
+        "word": "recovery design",
+        "means": "The plan for getting systems back after a failure."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "changes jobs, recorded in the",
+      "2": "starts the",
+      "3": "must take back the",
+      "4": "sets up the approved",
+      "5": "has its removal result recorded in the",
+      "6": "has its use and expiry recorded in"
+    },
+    "changed-case": {
+      "1": "triggers the",
+      "2": "starts the",
+      "3": "finds an owner for the",
+      "4": "disables or reassigns the",
+      "5": "has its replacement or removal recorded in",
+      "6": "is shown as disabled in the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "changes jobs",
+      "n2": "new job approved"
+    },
+    "constraint-applied": {
+      "n4": "must be taken back",
+      "n5": "needs its own approval"
+    },
+    "failure-exposed": {
+      "n4": "removal failed; access still works"
+    },
+    "control-enforced": {
+      "n4": "listed as an open problem",
+      "n5": "given to the engineer",
+      "n6": "comparing each system"
+    },
+    "evidence-accepted": {
+      "n4": "old permission removed",
+      "n5": "end time confirmed",
+      "n6": "job move finished"
+    },
+    "changed-fact": {
+      "n4": "still works, nobody owns it"
+    },
+    "changed-decision": {
+      "n3": "finds the owner and what uses the key",
+      "n4": "to be replaced or canceled"
+    },
+    "changed-evidence": {
+      "n4": "confirmed as no longer working",
+      "n6": "logs, links and end date recorded"
+    }
+  },
+  "takeaway": "Every job change has two halves: approve what is needed now and take back what is not. Access is gone only when each system confirms it."
+}

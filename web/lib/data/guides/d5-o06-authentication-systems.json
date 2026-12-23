@@ -1,0 +1,253 @@
+{
+  "id": "d5-o06-authentication-systems",
+  "idea": "Letting people connect to a company network from outside takes several jobs. Something has to check who they are, something has to decide what they can reach, something has to keep a record, and something has to end the connection. A design that forgets one of these jobs leaves a gap.",
+  "picture": {
+    "form": "parts",
+    "caption": "The whole system first, then four of the pieces it is built from."
+  },
+  "terms": [
+    {
+      "concept": "authentication-system",
+      "name": "Authentication system",
+      "means": "Everything that works together to check a claimed identity, from the account and the sign-in to ending the connection and helping someone who is locked out."
+    },
+    {
+      "concept": "directory-service",
+      "name": "Directory",
+      "means": "The central store of accounts, their groups and whether each one is enabled. It is a source of identity facts."
+    },
+    {
+      "concept": "aaa",
+      "name": "AAA",
+      "means": "Authentication, authorization and accounting. In plain words: prove who it is, decide what they may do, and record what happened."
+    },
+    {
+      "concept": "radius",
+      "name": "RADIUS",
+      "means": "A long-used protocol that network equipment uses to pass AAA requests to a central server. How well the traffic is protected has to be checked."
+    },
+    {
+      "concept": "session-management",
+      "name": "Session management",
+      "means": "Looking after a connection once someone is signed in: how long it may last, and how it can be ended early, which is called revoking it."
+    }
+  ],
+  "case": {
+    "situation": "A company is planning its VPN, a protected connection into its network from outside. Employees, contractors and company-managed devices will all use it. Administrators need it too, and the company wants stronger checks and separate monitoring for them. Some of the network equipment is old.",
+    "facts": [
+      {
+        "label": "Who connects",
+        "value": "Employees, contractors and devices the company manages"
+      },
+      {
+        "label": "Administrators",
+        "value": "Need a stronger check and their own monitored path"
+      },
+      {
+        "label": "Old equipment",
+        "value": "Some of it uses RADIUS to pass on sign-in requests"
+      },
+      {
+        "label": "Account list",
+        "value": "One central directory shows which accounts are enabled"
+      },
+      {
+        "label": "MFA",
+        "value": "Multi-factor authentication: asking for a second kind of proof, such as a code"
+      }
+    ],
+    "task": "Which overall design lets all these people and devices connect, and still gives administrators the stronger, separate path they need?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Two claims arrive at one gateway",
+      "text": "The remote employee and the managed device both ask to come in at the VPN gateway. One is a claim about a person and the other is a claim about a machine. Neither has been checked, so nothing is open yet."
+    },
+    "constraint-applied": {
+      "title": "Keep the three jobs apart",
+      "text": "The VPN gateway passes a protected request to the network policy service. That service asks the central directory whether the account is enabled and which group it is in. Checking identity, deciding access and recording it work together, but each one is a separate job."
+    },
+    "failure-exposed": {
+      "title": "“The account is enabled” is not enough",
+      "text": "An enabled account says nothing about the device, or about how much of the network the person needs. So the VPN gateway does not open everything. The network policy service also finds that the old equipment is too limited for the administrator path."
+    },
+    "control-enforced": {
+      "title": "Match the check to the risk",
+      "text": "The central directory confirms the account. The MFA verifier asks for a second proof where a mistake would cost most. The network policy service applies either the employee policy or the stricter administrator policy. Old equipment stays only with extra safeguards and a plan to replace it."
+    },
+    "evidence-accepted": {
+      "title": "Open a limited session and record it",
+      "text": "The VPN gateway opens a session that reaches only what the network policy service allowed. The accounting and revocation monitor records when it started, when it stopped and what failed. The company can now show who connected and under which policy."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "An employee now has a disabled directory account, so a new sign-in will be refused. But the active VPN session was opened earlier and is still running. The session and revocation evidence, the record of open and ended connections, still shows it. Sessions here stay valid for eight hours."
+    },
+    "changed-decision": {
+      "title": "Make “disabled” reach the open session",
+      "text": "The directory was asked when the active VPN session began, and nothing asks it again. So disabling an account must also alert the revocation decision service, the part that can end a session early. It ends the session, or soon makes the person prove who they are again. The session and revocation evidence shows that this happened."
+    },
+    "changed-evidence": {
+      "title": "Try it before it matters",
+      "text": "Disable a test account while it has an active VPN session, and check that the session really ends. Practice this for people leaving and for security incidents. The session and revocation evidence should show when the account was disabled and when the session stopped."
+    }
+  },
+  "ask": {
+    "transfer": "The account is off, but what can this person still do, and how should the design handle it?",
+    "retry": "TACACS+ signs administrators in to network equipment. Sign-ins still work, but the records of their commands have stopped. What does that tell you?"
+  },
+  "hints": {
+    "prediction": "Go through each option and list the jobs it covers: checking identity, deciding access, recording it and ending it. Which jobs are missing?",
+    "transfer": "Think about when the directory gets asked. Is it asked again while a connection is already open?",
+    "retry": "AAA stands for three jobs. For which of them do you still have proof?"
+  },
+  "why": {
+    "prediction": {
+      "central-aaa": "Yes. This design covers every job: checking people and devices, limiting what they reach, keeping records and ending connections. Administrators get a stronger check and their own path, as the company asked.",
+      "radius-everything": "One shared path is tidy, but administrators would get the same check as everybody else. The old equipment may also be too limited to protect their sign-ins well.",
+      "directory-only": "An enabled account does not show which device is connecting or who is behind it. Opening the whole network also gives everyone far more than they need, with no plan for ending the connection."
+    },
+    "transfer": {
+      "surface-signal": "The first design checked people on their way in. This person is already in, and nothing asks the directory again while the session runs. They could keep working for up to eight hours.",
+      "unbounded-action": "A permanent block for everyone would stop staff who should be connected, and nobody responsible would have agreed to it. The gap is narrower: disabling an account does not yet end its open sessions.",
+      "evidence-action": "Turning off the account now ends the open session too, or makes the person sign in again, which they cannot do. Testing both ways shows that the gap is really closed."
+    },
+    "retry": {
+      "auth-proves-all": "Signing in is only one of the three jobs. An administrator could change a device this minute, and nobody could say later who did it.",
+      "restore-accounting": "The command records stopped when the collector changed. Until they arrive again and match the sign-ins, nobody can show who ran which command, so access should stay limited.",
+      "switch-radius": "The records stopped after the collector changed, not because of TACACS+. With another protocol they could still get lost on the way, and it may record less about each command."
+    }
+  },
+  "show": {
+    "prediction": {
+      "radius-everything": "control-enforced",
+      "directory-only": "failure-exposed",
+      "central-aaa": "control-enforced"
+    },
+    "transfer": {
+      "evidence-action": "changed-decision",
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-fact"
+    },
+    "retry": {
+      "auth-proves-all": null,
+      "restore-accounting": null,
+      "switch-radius": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "architecture",
+        "means": "The overall plan: which parts there are and how they work together."
+      },
+      {
+        "word": "managed devices",
+        "means": "Laptops and phones that the company sets up and controls."
+      },
+      {
+        "word": "legacy",
+        "means": "Old, but still in use."
+      },
+      {
+        "word": "policy-based MFA",
+        "means": "Asking for a second proof when a rule says it is needed."
+      },
+      {
+        "word": "revocation tests",
+        "means": "Trying out whether access really ends when it should."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "reauthentication",
+        "means": "Making someone prove again who they are."
+      },
+      {
+        "word": "disablement",
+        "means": "Turning off the person’s account."
+      },
+      {
+        "word": "control family",
+        "means": "A group of protections of the same kind."
+      },
+      {
+        "word": "normal owner",
+        "means": "The person who is responsible for this and may decide about it."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A block that affects many people or systems at once."
+      }
+    ],
+    "retry": [
+      {
+        "word": "command accounting",
+        "means": "A record of every command that an administrator runs."
+      },
+      {
+        "word": "collector",
+        "means": "The system that receives those records and stores them."
+      },
+      {
+        "word": "correlated records",
+        "means": "Records from different systems that match each other."
+      },
+      {
+        "word": "retention path",
+        "means": "The way records travel to the place where they are kept."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "ask to come in at the",
+      "2": "sends a protected request to the",
+      "3": "checks the account in the",
+      "4": "asks for a second proof from the",
+      "5": "sends its decision to the",
+      "6": "reports each session to the"
+    },
+    "changed-case": {
+      "1": "still has an",
+      "2": "must be checked again by the",
+      "3": "must learn about the",
+      "4": "can ask for a new sign-in through",
+      "5": "ends or rechecks the",
+      "6": "leaves a record in the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "a person and a device, not checked yet",
+      "n2": "request waiting, nothing open yet"
+    },
+    "constraint-applied": {
+      "n5": "decides what is allowed"
+    },
+    "failure-exposed": {
+      "n2": "does not open everything",
+      "n5": "old equipment too weak for administrators"
+    },
+    "control-enforced": {
+      "n4": "second proof accepted"
+    },
+    "evidence-accepted": {
+      "n2": "limited session open",
+      "n6": "recording, and ready to end sessions"
+    },
+    "changed-fact": {
+      "n3": "new sign-ins refused",
+      "n6": "shows the session still running"
+    },
+    "changed-decision": {
+      "n2": "has to end",
+      "n5": "gives the order to end it"
+    },
+    "changed-evidence": {
+      "n2": "ended",
+      "n6": "test passed: the session really ended"
+    }
+  },
+  "takeaway": "Checking who someone is only starts the work. A sound design also limits what they reach, records it and can end the connection."
+}

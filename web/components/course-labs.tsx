@@ -23,6 +23,26 @@ export const hasLab = (id: string) =>
     'd3-o07-implementation-side-channel-attacks',
   ].includes(id);
 export function CourseLab({ unitId, ...props }: Props & { unitId: string }) {
+  const task = labTasks[unitId];
+  return (
+    <>
+      {task && (
+        <dl className="lab-task">
+          <div>
+            <dt>Try this</dt>
+            <dd>{task.try}</dd>
+          </div>
+          <div>
+            <dt>Watch for</dt>
+            <dd>{task.watch}</dd>
+          </div>
+        </dl>
+      )}
+      <LabFor unitId={unitId} {...props} />
+    </>
+  );
+}
+function LabFor({ unitId, ...props }: Props & { unitId: string }) {
   if (unitId === 'd6-o02-control-testing') return <SamplingLab {...props} />;
   if (unitId === 'd7-o02-logging-architecture-evidence') return <EventTimelineLab {...props} />;
   if (unitId === 'd6-o03-process-data') return <DenominatorLab {...props} />;
@@ -32,6 +52,34 @@ export function CourseLab({ unitId, ...props }: Props & { unitId: string }) {
     return <SideChannelLab {...props} />;
   return null;
 }
+/** One concrete experiment, so nobody faces a panel of controls without knowing why. */
+const labTasks: Record<string, { try: string; watch: string }> = {
+  'd6-o03-process-data': {
+    try: 'Switch “Reporting scope” from known-status assets to all 120 assets. Then mark a few unknown assets as unpatched.',
+    watch:
+      'The assets never change, but the reported percentage does. Which number would you give a manager?',
+  },
+  'd6-o02-control-testing': {
+    try: 'Pick one sampled account and record a failed sign-in challenge for it.',
+    watch:
+      'See what the sample can now say, and how many accounts nobody has tested at all.',
+  },
+  'd7-o02-logging-architecture-evidence': {
+    try: 'Set the database offset to 0, then back to 240 seconds. Then choose “Offset unknown”.',
+    watch:
+      'The database event moves in time. See when you can still say which event came first, and when you cannot.',
+  },
+  'd5-o04-authorization-mechanisms': {
+    try: 'Set both conditions to “Yes”. Then change only the patient assignment to “No”.',
+    watch:
+      'The policy service (PDP) decides, and the API (PEP) enforces it. See where the request stops.',
+  },
+  'd3-o07-implementation-side-channel-attacks': {
+    try: 'Switch between the remote, co-resident and physical-access attackers.',
+    watch:
+      'Each one can observe different signals from the same correct algorithm. Which ones need the attacker to be nearby?',
+  },
+};
 function DenominatorLab({ position, update }: Props) {
   const inputs = position.exploration || {};
   const patched = String(inputs.patched ?? '0'),
@@ -50,8 +98,9 @@ function DenominatorLab({ position, update }: Props) {
       <div className="lab-heading">
         <h3>The assets stay. The denominator changes.</h3>
         <p>
-          One snapshot: 120 assets, with the same patch criterion and no
-          duplicates.
+          An asset here is one computer, and there are 120 of them. The
+          denominator is the number below the line: how many computers the
+          percentage is measured against.
         </p>
       </div>
       {data.valid && (
@@ -110,7 +159,7 @@ function DenominatorLab({ position, update }: Props) {
           Reporting scope
           <select value={scope} onChange={(e) => set('scope', e.target.value)}>
             <option value="known">Known-status assets only</option>
-            <option value="census">All 120 assets in the census</option>
+            <option value="census">All 120 assets</option>
           </select>
         </label>
         <label className="lab-checkbox">
@@ -119,9 +168,56 @@ function DenominatorLab({ position, update }: Props) {
             checked={censusKnown}
             onChange={(e) => set('censusKnown', e.target.checked)}
           />
-          The 120-asset census is complete
+          The list of 120 assets is complete
         </label>
       </div>
+      {!data.valid ? (
+        <output className="course-notice">{data.error}</output>
+      ) : (
+        <>
+          <output className="population-results">
+            <div>
+              <h4>
+                {scope === 'known'
+                  ? 'Known-status report'
+                  : 'Verified patched, out of all 120'}
+              </h4>
+              <strong>
+                {data.numerator} / {data.denominator} = {pct(data.rate)}
+              </strong>
+              <p>
+                {scope === 'known'
+                  ? `${data.unknown} unknown assets excluded from this denominator.`
+                  : 'Unknowns remain in the denominator. This is the verified minimum, not an exact all-asset patch rate.'}
+              </p>
+            </div>
+            <div>
+              <h4>Possible patch rate across all assets</h4>
+              {censusKnown ? (
+                <>
+                  <strong>
+                    {pct(data.lower!)} – {pct(data.upper!)}
+                  </strong>
+                  <p>
+                    {data.unknown === 0
+                      ? 'All statuses are known, so the range becomes one number.'
+                      : 'Lower: no unknown assets are patched. Upper: all unknown assets are patched.'}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <strong>Not established</strong>
+                  <p>
+                    An incomplete inventory leaves the fleet denominator
+                    unknown. These 120 observed assets cannot bound the rate
+                    across the whole fleet.
+                  </p>
+                </>
+              )}
+            </div>
+          </output>
+        </>
+      )}
       <div className="evidence-inputs">
         <p>
           <strong>Discover evidence</strong> among the 20 originally unknown
@@ -159,57 +255,9 @@ function DenominatorLab({ position, update }: Props) {
           Reset evidence
         </button>
       </div>
-      {!data.valid ? (
-        <output className="course-notice">{data.error}</output>
-      ) : (
-        <>
-          <output className="population-results">
-            <div>
-              <h4>
-                {scope === 'known'
-                  ? 'Known-status report'
-                  : 'Verified patched in the census'}
-              </h4>
-              <strong>
-                {data.numerator} / {data.denominator} = {pct(data.rate)}
-              </strong>
-              <p>
-                {scope === 'known'
-                  ? `${data.unknown} unknown assets excluded from this denominator.`
-                  : 'Unknowns remain in the denominator. This is the verified minimum, not an exact all-asset patch rate.'}
-              </p>
-            </div>
-            <div>
-              <h4>Possible patch rate across all assets</h4>
-              {censusKnown ? (
-                <>
-                  <strong>
-                    {pct(data.lower!)} – {pct(data.upper!)}
-                  </strong>
-                  <p>
-                    {data.unknown === 0
-                      ? 'All statuses are known, so the arithmetic interval collapses to one value.'
-                      : 'Lower: no unknown assets are patched. Upper: all unknown assets are patched.'}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <strong>Not established</strong>
-                  <p>
-                    An incomplete inventory leaves the fleet denominator
-                    unknown. These 120 observed assets cannot bound the rate
-                    across the whole fleet.
-                  </p>
-                </>
-              )}
-            </div>
-          </output>
-        </>
-      )}
       <p className="lab-limit">
-        The interval is arithmetic uncertainty, not a confidence interval or
-        attack probability. Asset criticality and patch urgency still need a
-        separate risk decision.
+        The range only shows what the unknown assets could change. It says
+        nothing about how likely an attack is, or which assets matter most.
       </p>
     </section>
   );

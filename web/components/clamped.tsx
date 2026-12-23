@@ -41,7 +41,7 @@ export function Clamped({
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Show less' : 'Read more'}
+          {open ? 'Show less' : cut || !children ? 'Read more' : 'What the parts are'}
         </button>
       )}
     </>

@@ -1,0 +1,285 @@
+{
+  "id": "d8-o05-secure-coding",
+  "idea": "Programs pass text from place to place, and each place reads it in its own way. A database may read it as a command. A browser may run it as code. Secure coding means asking, at every handover, how the next reader could misunderstand the text.",
+  "picture": {
+    "form": "parts",
+    "caption": "One common attack and four protections, each used at a different point."
+  },
+  "terms": [
+    {
+      "concept": "injection",
+      "name": "Injection",
+      "means": "An attack where text from outside is read as part of a command, so the attacker changes what the program does."
+    },
+    {
+      "concept": "input-validation",
+      "name": "Input validation",
+      "means": "The server checks that incoming text has the expected type, length and form before using it."
+    },
+    {
+      "concept": "authorization",
+      "name": "Authorization",
+      "means": "The server decides whether this user may do this action on this record. Authentication comes first and only proves who the user is."
+    },
+    {
+      "concept": "output-encoding",
+      "name": "Output encoding",
+      "means": "Rewriting text for the place that will show it, such as a web page, so that it is displayed and never run."
+    },
+    {
+      "concept": "error-handling",
+      "name": "Error handling",
+      "means": "What a program does when something fails: what the user is told, and what is kept in private records."
+    }
+  ],
+  "case": {
+    "situation": "A website has a search API, an address that web pages and other programs call to look things up. It takes whatever text the caller sends and pastes it into a command written in SQL, the language databases understand. If the database complains, its full error message goes back to the caller. The site uses a popular framework with some protections built in.",
+    "facts": [
+      {
+        "label": "Going in",
+        "value": "The caller’s text becomes part of the SQL command itself"
+      },
+      {
+        "label": "Coming out",
+        "value": "The caller sees the database’s own error, including internal details"
+      },
+      {
+        "label": "Support staff",
+        "value": "Use the detailed errors to find out what went wrong"
+      },
+      {
+        "label": "HTML encoding",
+        "value": "Rewrites characters so that a web browser shows them as text"
+      },
+      {
+        "label": "Binding",
+        "value": "Hands a value to the database separately from the command"
+      }
+    ],
+    "task": "There are two weak points: the command going to the database and the message coming back. Which pair of changes repairs both?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Start with who controls the text",
+      "text": "The Untrusted search input is written by the caller, every character of it. It could be an ordinary search or a piece of a database command. The program cannot tell which, so it must be built to stay safe either way."
+    },
+    "constraint-applied": {
+      "title": "Keep the text out of the command",
+      "text": "The Untrusted search input first meets the API validation boundary, which checks its type, length and form. The Parameterized query then keeps the command fixed and carries the text separately, which is what binding means. Whatever the caller typed, it is only something to search for."
+    },
+    "failure-exposed": {
+      "title": "What pasting makes possible",
+      "text": "When Untrusted search input is pasted in, a caller can rewrite the command. The Parameterized query stops that. The API validation boundary helps, but is not enough alone. The Safe response and context encoder replaces the database’s error with a short, plain message."
+    },
+    "control-enforced": {
+      "title": "The browser is a second reader",
+      "text": "The Authorized record set holds records this caller may see. A name stored in one of them could still contain web code. The Safe response and context encoder rewrites it for that exact spot on the page, so the Browser interpreter shows it instead of running it."
+    },
+    "evidence-accepted": {
+      "title": "Each protection has its own job",
+      "text": "The API validation boundary limits what comes in. The Parameterized query protects the command. The Authorized record set limits who sees what. The Safe response and context encoder protects the Browser interpreter and hides internal details. Each is tested for its own job."
+    },
+    "changed-fact": {
+      "title": "Signed in, asking for someone else’s",
+      "text": "The Authenticated API customer has signed in properly, then sends a Changed invoice ID request with another customer’s invoice number. The Server object policy should ask whose invoice it is. At the moment nothing asks, so the Other customer invoice comes back."
+    },
+    "changed-decision": {
+      "title": "Check the record, not only the person",
+      "text": "The Server object policy now checks each Changed invoice ID request before fetching anything, and refuses the Other customer invoice. Tests cover horizontal escalation, which means reaching another customer’s records, and vertical escalation, which means gaining powers of a higher role."
+    },
+    "changed-evidence": {
+      "title": "Try it again on every route",
+      "text": "Repeat the Changed invoice ID request. The caller should get a Safe authorization denial that reveals nothing, and an Object-access audit event should show who tried. Then look for other ways to the Other customer invoice, including saved copies."
+    },
+    "exception-defect": {
+      "title": "Name the fault and who answers for it",
+      "text": "The Discovered output defect is one name field on one administrator page, shown without output encoding. The full repair cannot ship today. First comes a Named exception owner, the person who answers for this one fault until it is closed."
+    },
+    "exception-bounds": {
+      "title": "Keep the exception small and short",
+      "text": "The Named exception owner writes down the Exact scope and expiry: this page, this field, until this date. Until then a Compensating control protects people in another way. The page is restricted, and risky text is held back or made safe."
+    },
+    "exception-repair": {
+      "title": "Repair, test again, close",
+      "text": "The Permanent remediation adds the right encoding for that spot. The Independent retest and closure step checks this page and others like it. The Named exception owner then closes the record and lifts the restriction, before the date in the Exact scope and expiry."
+    }
+  },
+  "ask": {
+    "transfer": "An object ID is the number of one record. A signed-in user can send any number they like. What should the team do?",
+    "retry": "The name came safely out of the database, but it goes straight onto an administrator’s web page. Which protection is missing?"
+  },
+  "hints": {
+    "prediction": "Ask who reads the text at each weak point. The database reads one, and the caller reads the other.",
+    "transfer": "The API knows who is calling. What has it not asked about the record they want?",
+    "retry": "The database read this name safely. Who reads it next, and what does that reader do with it?"
+  },
+  "why": {
+    "prediction": {
+      "encode-input": "HTML encoding makes text safe for a browser, but here the reader is a database. The text is still pasted into the command, and the caller still sees internal details.",
+      "parameterize-safe-error": "Yes. The database receives the text as a value and never as part of the command. The caller sees a short message, while support staff find the details in a private log.",
+      "hide-endpoint": "Callers can reach an address that is not on any menu. A framework’s built-in protection also does not help when the code pastes text into a command by itself."
+    },
+    "transfer": {
+      "surface-signal": "The earlier repair kept text out of the command. This request contains a perfectly normal number, so that repair would let it through and return someone else’s record.",
+      "unbounded-action": "Closing the API to everyone would stop honest customers too, and nobody responsible chose that. What is missing is one check: may this user have this record?",
+      "evidence-action": "Yes. Signing in shows who is calling, not what they may open. The server has to check each record, and tests should try both another customer’s data and a higher role’s powers."
+    },
+    "retry": {
+      "encode-output": "Yes. The name was safe for the database, but the browser is a different reader. Encoding it for its exact place on the page makes the browser show it and not run it.",
+      "query-enough": "The database treated the name as plain data, but the browser has its own rules. A name that contains web code can still run on the administrator’s page.",
+      "strip-symbols": "Removing a few characters breaks some honest names and still misses other places on a page, such as links and scripts, where different characters are dangerous."
+    }
+  },
+  "show": {
+    "prediction": {
+      "encode-input": "failure-exposed",
+      "parameterize-safe-error": "failure-exposed",
+      "hide-endpoint": "failure-exposed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-decision",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "encode-output": "control-enforced",
+      "query-enough": null,
+      "strip-symbols": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "concatenates",
+        "means": "Pastes pieces of text together into one."
+      },
+      {
+        "word": "interpreter boundaries",
+        "means": "Points where text is handed to something that reads it, such as a database."
+      },
+      {
+        "word": "bounded client error",
+        "means": "A short message to the caller that shows no internal details."
+      },
+      {
+        "word": "diagnostic context",
+        "means": "Details that help staff find the cause of a fault."
+      },
+      {
+        "word": "search route",
+        "means": "The address at which the search can be reached."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "authenticates",
+        "means": "Checks who the user is."
+      },
+      {
+        "word": "server-side",
+        "means": "Done on the company’s server, where the caller cannot change it."
+      },
+      {
+        "word": "object authorization",
+        "means": "Deciding whether this user may have this one record."
+      },
+      {
+        "word": "horizontal and vertical privilege escalation",
+        "means": "Reaching another user’s records, or gaining the powers of a higher role."
+      },
+      {
+        "word": "control family",
+        "means": "A group of similar safeguards."
+      }
+    ],
+    "retry": [
+      {
+        "word": "parameterized",
+        "means": "Built so that the text travels separately from the command."
+      },
+      {
+        "word": "HTML-context encoding",
+        "means": "Rewriting text for its exact place on a web page."
+      },
+      {
+        "word": "rendering",
+        "means": "Building the page that the browser shows."
+      },
+      {
+        "word": "stored and reflected script payloads",
+        "means": "Hidden web code that was saved earlier, or that comes straight back in a reply."
+      },
+      {
+        "word": "angle brackets",
+        "means": "The characters < and >, which mark the building blocks of a web page."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is checked at the",
+      "2": "passes the text as data to the",
+      "3": "returns only the",
+      "4": "sends any failure to the",
+      "5": "has its text encoded by the",
+      "6": "sends safe text to the"
+    },
+    "changed-case": {
+      "1": "sends a",
+      "2": "must pass the",
+      "3": "should block access to the",
+      "4": "turns a refusal into a",
+      "5": "is recorded in the",
+      "6": "is also recorded in the"
+    },
+    "exception-lifecycle": {
+      "1": "needs a",
+      "2": "writes down the",
+      "3": "allow only the agreed",
+      "4": "is responsible for the",
+      "5": "must pass the",
+      "6": "end only after the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "written by the caller",
+      "n2": "the server must check it here"
+    },
+    "failure-exposed": {
+      "n3": "no pasting of text into the command",
+      "n5": "caller sees only a short message"
+    },
+    "control-enforced": {
+      "n5": "text rewritten for this spot",
+      "n6": "shows the text, does not run it"
+    },
+    "evidence-accepted": {
+      "n3": "text stays out of the command",
+      "n6": "tested: text is shown, not run"
+    },
+    "changed-fact": {
+      "n1": "signed in properly",
+      "n2": "invoice number was swapped",
+      "n4": "belongs to someone else"
+    },
+    "changed-decision": {
+      "n2": "must be checked for this record"
+    },
+    "changed-evidence": {
+      "n5": "refused without details",
+      "n6": "other routes and saved copies checked"
+    },
+    "exception-defect": {
+      "defect": "name field shown without encoding",
+      "owner": "answers for this until it is closed"
+    },
+    "exception-bounds": {
+      "scope": "one page, one field, one end date"
+    },
+    "exception-repair": {
+      "remediation": "right encoding added"
+    }
+  },
+  "takeaway": "Ask who reads the text next. Bind values for the database, encode them for the browser, and keep error details in your own logs."
+}

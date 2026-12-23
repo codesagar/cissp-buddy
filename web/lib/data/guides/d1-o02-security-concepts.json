@@ -1,0 +1,234 @@
+{
+  "id": "d1-o02-security-concepts",
+  "idea": "Calling a system “secure” is too vague to test. So security is split into five properties: confidentiality, integrity, availability, authenticity and nonrepudiation, which means solid evidence of who did something. A system can pass one and fail another. Naming the one that was harmed tells you what to fix and how to check it.",
+  "picture": {
+    "form": "parts",
+    "caption": "Four of the five properties, which can fail separately, and the requirement that turns one into a test."
+  },
+  "terms": [
+    {
+      "concept": "confidentiality",
+      "name": "Confidentiality",
+      "means": "Only the right people can see the information. It fails when a stranger reads a private report."
+    },
+    {
+      "concept": "integrity",
+      "name": "Integrity",
+      "means": "The information stays correct and complete, and only approved changes are made. It fails when someone secretly edits a bank balance."
+    },
+    {
+      "concept": "availability",
+      "name": "Availability",
+      "means": "The people who need a service can use it when they need it. It fails when a help line goes dead."
+    },
+    {
+      "concept": "authenticity",
+      "name": "Authenticity",
+      "means": "A person or source really is who it claims to be. It fails when an impostor writes to you in your manager’s name."
+    },
+    {
+      "concept": "security-requirements",
+      "name": "Security requirement",
+      "means": "A written expectation that can be tested. It names what is protected, which property matters, who owns it and a measurable target."
+    }
+  ],
+  "case": {
+    "situation": "A city transit service shows live arrival times on a public web page. Anyone may read it, so nothing on it is secret. An attacker changes some of the times. The page keeps loading as usual, and riders and dispatchers act on what they see.",
+    "facts": [
+      {
+        "label": "Who may read it",
+        "value": "Everyone. The page is meant to be public"
+      },
+      {
+        "label": "Is it online?",
+        "value": "Yes. It could be reached the whole time"
+      },
+      {
+        "label": "What the attacker did",
+        "value": "Altered arrival times after the transit service had published them"
+      },
+      {
+        "label": "What is at stake",
+        "value": "Safety, because people act on the times they see"
+      },
+      {
+        "label": "Response goal",
+        "value": "Know about a problem with the page within five minutes"
+      }
+    ],
+    "task": "The page stayed online and holds no secrets, but its times are wrong. Which property failed, and which requirement would show that the fix works?"
+  },
+  "steps": {
+    "case": {
+      "title": "The page works, but it is wrong",
+      "text": "The Transit status publisher sends out signed updates, which means each one carries proof of where it came from. After that, someone altered the Arrival-time update shown on the page. It still loads and still looks official, so nothing seems broken."
+    },
+    "decision": {
+      "title": "Follow the harm to the property",
+      "text": "The altered Arrival-time update reaches the Rider decision, and a wrong time can lead to an unsafe choice. Nobody read a secret, so confidentiality held. Nobody was locked out, so availability held. The information stopped being correct, and that is a loss of integrity."
+    },
+    "consequence": {
+      "title": "Write a rule you can check",
+      "text": "The Integrity requirement allows only authorized changes to the Arrival-time update, and says any other change must be noticed within five minutes. Verification evidence shows whether that is true: a valid signature, a record of who approved the change and the time the monitor raised an alarm."
+    },
+    "changed-case": {
+      "title": "Correct times, unproven source",
+      "text": "A mirror page, which is a copy of the original, shows the same times as the official feed. That speaks for integrity. But nothing proves that the Transit status publisher stands behind the copy, so authenticity fails. The requirement now has to ask for a verified source too."
+    },
+    "variant-facts": {
+      "title": "A copy of the page appears",
+      "text": "A mirror page, meaning a copy, is showing arrival times to the public. Its values match the Arrival-time update in the official feed. The mirror has no way to confirm that the Transit status publisher is where they came from."
+    },
+    "variant-result": {
+      "title": "Right numbers do not name their author",
+      "text": "Because the values match, there is no sign that anybody altered them. What is missing is proof of who published them. Until the mirror can show that its updates come from the Transit status publisher, authenticity is not established. Add that check to the requirement and collect evidence for it."
+    }
+  },
+  "ask": {
+    "transfer": "A mirror is a copy of the page. Did a security property fail here, and if so, which one?",
+    "retry": "Which property failed for the clinicians, and so has to be restored first?"
+  },
+  "hints": {
+    "prediction": "Take the properties one by one. Did a secret leak? Did the page go down? Was the information still right?",
+    "transfer": "Ask two separate questions: are the values right, and do you know who put them there?",
+    "retry": "Ask what the clinicians could not do during the emergency. Then ask whether encryption had anything to do with it."
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "The page could be reached the whole time, so availability held. A rule about staying online would change nothing: riders would still open a page with wrong times and act on them.",
+      "correct": "Nobody read a secret and the page never went down. What broke was the truth of the times. The rule fits that harm, and “within five minutes” is something you can test.",
+      "unit-specific-primary-misconception": "Everyone may read this page, so there was no secret to leak. Locking it away would hide the times from the riders who need them, and a wrong time would still be wrong."
+    },
+    "transfer": {
+      "recompute": "The times match the official feed, so nothing suggests that they were altered. But the mirror cannot show that the transit service stands behind it, and proof of the source is what authenticity is about.",
+      "single-signal": "The times on the mirror match the official feed, so there is no sign of a change. Not knowing who published something does not prove that it was altered.",
+      "unchanged-rule": "Matching times only tell you that the values are right at the moment. Riders still cannot check who runs the mirror, so they are trusting a source that nobody has confirmed."
+    },
+    "retry": {
+      "authenticity-only": "An outage means that the portal stopped answering. Nothing here suggests that somebody set up a false portal or pretended to be the real one.",
+      "availability": "The clinicians needed the records in an emergency and could not get them, so access has to come back first. The records are still private, which is why the encryption stays on.",
+      "confidentiality-only": "The encryption worked, and nothing says that an outsider read a record. “Sensitive” describes the records. It does not describe what went wrong during the emergency."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": "case",
+      "correct": "consequence",
+      "unit-specific-primary-misconception": "decision"
+    },
+    "transfer": {
+      "recompute": "variant-result",
+      "single-signal": "variant-facts",
+      "unchanged-rule": "variant-result"
+    },
+    "retry": {
+      "authenticity-only": null,
+      "availability": null,
+      "confidentiality-only": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "discloses",
+        "means": "Shows information to people who should not see it."
+      },
+      {
+        "word": "continuous page reachability",
+        "means": "The page can be opened at any time, without a break."
+      },
+      {
+        "word": "encrypt",
+        "means": "Scramble information so that only somebody with the right key can read it."
+      },
+      {
+        "word": "authenticated riders",
+        "means": "Riders who have signed in and proved who they are."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "official feed",
+        "means": "The live list of times that the transit service itself sends out."
+      },
+      {
+        "word": "authenticate",
+        "means": "Check that somebody or something really is who it claims to be."
+      },
+      {
+        "word": "retain",
+        "means": "To keep something instead of losing it."
+      },
+      {
+        "word": "unauthenticated publisher",
+        "means": "A publisher whose identity nobody has checked."
+      }
+    ],
+    "retry": [
+      {
+        "word": "clinical portal",
+        "means": "A website where doctors and nurses open patient records."
+      },
+      {
+        "word": "clinicians",
+        "means": "Doctors, nurses and others who treat patients."
+      },
+      {
+        "word": "encrypts",
+        "means": "Scrambles information so that only somebody with the right key can read it."
+      },
+      {
+        "word": "outage",
+        "means": "A time when a service does not work."
+      },
+      {
+        "word": "service source",
+        "means": "Whoever really runs the service that you are connected to."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "approves and sends out the",
+      "2": "if altered, leads to an unsafe",
+      "3": "allows only approved changes to the",
+      "4": "shows whether the page meets the"
+    }
+  },
+  "notes": {
+    "case": {
+      "publisher": "sends out signed updates",
+      "update": "altered, but the page still loads"
+    },
+    "decision": {
+      "publisher": "sent out the correct times",
+      "update": "altered after it was published",
+      "rider": "relies on a wrong time"
+    },
+    "consequence": {
+      "requirement": "approved changes only, alarm in 5 minutes",
+      "update": "may change only with approval",
+      "evidence": "signature, approval record, alarm time"
+    },
+    "changed-case": {
+      "publisher": "not proven to be the source",
+      "update": "same times as the official feed",
+      "rider": "cannot check who runs the mirror",
+      "requirement": "must also ask for a verified source",
+      "evidence": "times compared, source not checked"
+    },
+    "variant-facts": {
+      "publisher": "runs the official feed",
+      "update": "the same times as the official feed",
+      "requirement": "approved changes only, alarm in 5 minutes",
+      "evidence": "covers the official page"
+    },
+    "variant-result": {
+      "publisher": "not proven to be the source",
+      "update": "matches, so no sign of a change",
+      "requirement": "must also ask for a verified source",
+      "evidence": "must show who published the times"
+    }
+  },
+  "takeaway": "Before you choose a fix, ask what was harmed. Secret, correct, usable and genuine are four different promises, and each needs its own test."
+}

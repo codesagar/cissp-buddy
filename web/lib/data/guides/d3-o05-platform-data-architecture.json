@@ -1,0 +1,248 @@
+{
+  "id": "d3-o05-platform-data-architecture",
+  "idea": "An application can check every user carefully and still lose its data by another route. Administrators, backups, copies and other programs all reach the same records in their own way. Each time control passes to a different person or system, the earlier check no longer protects you by itself.",
+  "picture": {
+    "form": "parts",
+    "caption": "A system made of many machines, the lines between them, and the limits on each login."
+  },
+  "terms": [
+    {
+      "concept": "distributed-system",
+      "name": "Distributed system",
+      "means": "Several machines that share work and data over a network. One can fail, fall behind or be taken over while the rest carry on."
+    },
+    {
+      "concept": "trust-boundary",
+      "name": "Trust boundary",
+      "means": "A point where a different person, system or level of power takes over, such as between a web page and the server behind it."
+    },
+    {
+      "concept": "service-account-management",
+      "name": "Service account management",
+      "means": "A service account is a login used by a program, not a person. Managing it means deciding what it may do, who owns it and when its password changes."
+    },
+    {
+      "concept": "least-privilege",
+      "name": "Least privilege",
+      "means": "Giving each person or program only the access its task needs. Example: a report tool may read claims but not delete them."
+    }
+  ],
+  "case": {
+    "situation": "Business partners submit claims through a web page. The page sends each claim to an API, a program that checks requests and passes them on. The API saves claims in a database, using a login that several programs share. The database is copied to a second system, which can take over if the first one fails (called failover). It is also backed up.",
+    "facts": [
+      {
+        "label": "What matters",
+        "value": "The claims, which partners expect to stay private and correct"
+      },
+      {
+        "label": "Database login",
+        "value": "One service account with wide access, shared by several programs"
+      },
+      {
+        "label": "Other people and tools",
+        "value": "Administrators, backup tools and the holders of the encryption keys"
+      },
+      {
+        "label": "Where it runs",
+        "value": "Two virtual hosts on a private network, each with its own IP address"
+      },
+      {
+        "label": "Virtual host",
+        "value": "A computer made of software. A program called the hypervisor runs several of them on one physical machine"
+      }
+    ],
+    "task": "Which routes to the claims could bypass the API’s checks, and what should the team look at?"
+  },
+  "steps": {
+    "case": {
+      "title": "The browser asks, the API checks",
+      "text": "The browser request names an action and a claim number. The partner is signed in, but someone could have changed that number. So API authorization checks the person, the claim and the action before anything is processed."
+    },
+    "decision": {
+      "title": "The program needs limits too",
+      "text": "After that check, the API uses its own service identity to work in the database. The database should allow it only the records and actions its task needs. With one powerful login shared by several programs, a fault in any of them could reach every claim."
+    },
+    "consequence": {
+      "title": "Follow the claims to the next system",
+      "text": "The database is not the last stop. The replication or backup path moves the claims into a data copy, in other storage with other administrators. The same sensitive claims now sit in two places, and losing either one would matter just as much."
+    },
+    "changed-case": {
+      "title": "The copy has its own administrators",
+      "text": "Each service now has a limited login to the live database, and the API still checks every browser request. The replication path puts the same claims into a backup account whose administrators have wider access. The data copy needs its own access rules, encryption, monitoring, retention and recovery plan."
+    },
+    "variant-facts": {
+      "title": "Tidy live access, a wider backup account",
+      "text": "The scoped API service identity has only the access it needs in the primary claims database. The replication and recovery path sends the same claims to the backup account data copy. The backup administration plane means the powers used to run that account. People who hold them have wider access, and can change who may open the copy and how it is restored."
+    },
+    "variant-result": {
+      "title": "Protect the backup as its own system",
+      "text": "Treat the backup account data copy as a second home for the claims. Encrypt it, limit who may open it and decide how long it is kept. Recovery key custody belongs with separate, authorized holders, so a backup administrator does not hold the keys as well. Watch what is done through the backup administration plane, test recovery and write down the risk that remains."
+    }
+  },
+  "ask": {
+    "transfer": "Each program now has its own limited login, but a copy sits where administrators have wider access. What would you do?",
+    "retry": "“Blast radius” means how much is lost when one thing is taken over. Which change would shrink it most?"
+  },
+  "hints": {
+    "prediction": "Follow the claims instead of the user. Who else can open them, copy them or bring them back?",
+    "transfer": "Ask who can open the backup account, and whether the new database logins limit those people.",
+    "retry": "What can that one account reach today, and how many programs use it?"
+  },
+  "why": {
+    "prediction": {
+      "correct": "Claims can be read or changed through an administrator, a shared login, a backup, a key or a failover system. None of those pass through the API, so each one has to be examined.",
+      "unit-specific-alternative": "Two addresses do not make two independent machines. Both virtual hosts may run on the same physical computer or share an administrator login, so one failure or theft could affect both.",
+      "unit-specific-primary-misconception": "A private network tells you where a system sits. It does not show who is connecting, what they are allowed to do or whether a machine has already been taken over."
+    },
+    "transfer": {
+      "single-signal": "The new logins protect the live database only. Administrators of the backup account never use them, so they can open the copied claims without meeting that control.",
+      "unchanged-rule": "Encryption hides the backup from people without the key. It does not decide who may change a claim in the live database, so removing that check opens a new gap.",
+      "recompute": "The claims now live in two places with different administrators. The limits on the live database stay useful, and the copy gets its own set, so neither one becomes the easy way in."
+    },
+    "retry": {
+      "shortcut": "A second host may help the service stay up, but both would still use the same unrestricted login. If that login is stolen, every record is exposed on either host.",
+      "evidence-based": "When each program has its own limited login, a stolen one exposes only what that program could reach. Checking every action at the server also shows which program did what.",
+      "misconception": "The account is just as powerful on a private network. Somebody who takes over the API is already inside that network and can use the account on every record."
+    }
+  },
+  "show": {
+    "prediction": {
+      "correct": "consequence",
+      "unit-specific-alternative": null,
+      "unit-specific-primary-misconception": null
+    },
+    "transfer": {
+      "single-signal": "variant-facts",
+      "unchanged-rule": "variant-facts",
+      "recompute": "variant-result"
+    },
+    "retry": {
+      "evidence-based": "decision",
+      "misconception": null,
+      "shortcut": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "data boundary",
+        "means": "The line around the claims that only checked requests should cross."
+      },
+      {
+        "word": "key",
+        "means": "A secret code that locks and unlocks encrypted data."
+      },
+      {
+        "word": "privileged and recovery path",
+        "means": "A route used by powerful accounts, or used to bring data back after a failure."
+      },
+      {
+        "word": "independent redundancy",
+        "means": "A second system that keeps working when the first one fails."
+      },
+      {
+        "word": "distributed service",
+        "means": "A service that is spread over several machines."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "per-service database identities",
+        "means": "Each program signs in to the database with its own login."
+      },
+      {
+        "word": "replication path",
+        "means": "The route by which data is copied to another system."
+      },
+      {
+        "word": "production",
+        "means": "The live system that people use every day."
+      },
+      {
+        "word": "scoped",
+        "means": "Limited to what the task needs."
+      },
+      {
+        "word": "retention",
+        "means": "How long something is kept before it is deleted."
+      }
+    ],
+    "retry": [
+      {
+        "word": "unrestricted",
+        "means": "Without any limit on what it can read or change."
+      },
+      {
+        "word": "workloads",
+        "means": "Programs or jobs that run on a system."
+      },
+      {
+        "word": "service identities",
+        "means": "Logins that belong to programs, not to people."
+      },
+      {
+        "word": "server boundary",
+        "means": "The point where a request arrives at the server and can be checked."
+      },
+      {
+        "word": "independent redundancy",
+        "means": "A second system that keeps working when the first one fails."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "is checked by",
+      "2": "gets limited access to the",
+      "3": "puts the claims into a"
+    },
+    "reviewed-transfer-variant": {
+      "1": "has limited access to the",
+      "2": "sends copies of the claims through the",
+      "3": "creates the separately managed",
+      "4": "controls who can unlock the",
+      "5": "can change who opens or restores the",
+      "6": "cannot get keys from"
+    }
+  },
+  "notes": {
+    "case": {
+      "Browser request": "the claim number could be altered",
+      "API authorization": "checks person, claim and action"
+    },
+    "decision": {
+      "Browser request": "the claim number could be altered",
+      "API authorization": "checks person, claim and action",
+      "API service identity": "the login that the API itself uses",
+      "Database": "should allow only what the task needs"
+    },
+    "consequence": {
+      "API service identity": "the login that the API itself uses",
+      "Database": "holds the live claims",
+      "Replication or backup path": "leads to other storage, other administrators",
+      "Data copy": "the same claims in a second place"
+    },
+    "changed-case": {
+      "Browser request": "every request still gets checked",
+      "API authorization": "still checks person, claim and action",
+      "API service identity": "each service has its own limited login",
+      "Database": "live claims, limited access",
+      "Replication or backup path": "leads to administrators with wider access",
+      "Data copy": "needs its own protection"
+    },
+    "variant-facts": {
+      "service": "a login limited to its own task",
+      "primary": "live claims, limited access",
+      "replication": "leads to a second set of administrators",
+      "backup": "same claims, wider administrator access",
+      "admin": "can change who opens or restores the copy"
+    },
+    "variant-result": {
+      "replication": "allowed and watched",
+      "backup": "has its own rules, encryption and checks",
+      "keys": "held by separate, authorized people",
+      "admin": "a separate role that is watched"
+    }
+  },
+  "takeaway": "Follow the data itself. Anyone or anything that can read, change, copy or restore it is part of what you must examine."
+}

@@ -19,7 +19,7 @@ npm run dev
 
 Open the URL Vite prints. Begin with **Start learning**, use **Curriculum** to search, or resume your saved unit from **Today**. Hash deep links work on reload and with browser back/forward navigation.
 
-Build and verify:
+Before every pull request run everything at once with `npm run check:pr`. It includes the end-to-end suite, which signs in against local Firebase emulators and studies lessons in a real browser. The individual checks are:
 
 ```sh
 npm run content:validate

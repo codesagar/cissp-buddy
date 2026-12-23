@@ -4,7 +4,7 @@ The main course has eight domains, 90 canonical units, 11 connection cases, and 
 
 ## Authoring and delivery
 
-The application is React, TypeScript, and plain Vite. Curriculum delivery is static. There is no runtime D1 database or custom server API. Optional owner-only Firebase Authentication and Firestore preserve learner records separately from the published curriculum.
+The application is React, TypeScript, and plain Vite. Curriculum delivery is static. The plain-language teaching around each lesson is described in [lesson-guides.md](lesson-guides.md) and checked by `npm run guides:check`. There is no runtime D1 database or custom server API. Optional owner-only Firebase Authentication and Firestore preserve learner records separately from the published curriculum.
 
 Main-course authoring inputs are sibling `knowledge/catalog/`, canonical `knowledge/domains/**/units/` and `visuals/`, plus `web/lib/data/teaching/` and `web/lib/data/connections/`. From `web/`:
 

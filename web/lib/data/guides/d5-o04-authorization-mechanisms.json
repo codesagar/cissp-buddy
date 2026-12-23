@@ -1,0 +1,225 @@
+{
+  "id": "d5-o04-authorization-mechanisms",
+  "idea": "Signing in proves who you are. It does not settle what you may do next. Authorization is that second decision, made for one request at a time: this person, this record, this action, right now. One component works out the answer and another one makes it stick. If either one fails, the wrong person can get through.",
+  "picture": {
+    "form": "chain",
+    "caption": "How one request turns into an answer, and where that answer takes effect."
+  },
+  "terms": [
+    {
+      "concept": "authorization",
+      "name": "Authorization",
+      "means": "Deciding whether this person may do this action on this thing. Authentication, which proves who they are, is a separate check that comes first.",
+      "link": "can be based on"
+    },
+    {
+      "concept": "abac",
+      "name": "Attributes (ABAC)",
+      "means": "Attribute-based access control decides from facts about the person, the thing, the action and the moment. Examples are care team, device and shift.",
+      "link": "are weighed by the"
+    },
+    {
+      "concept": "policy-decision-point",
+      "name": "Policy decision point (PDP)",
+      "means": "The component that compares those facts with the policy. It answers permit, deny or step-up, which means “ask for more proof first”.",
+      "link": "sends its answer to the"
+    },
+    {
+      "concept": "policy-enforcement-point",
+      "name": "Policy enforcement point (PEP)",
+      "means": "The component standing in the path to the protected thing. It receives the answer and lets the action through or stops it."
+    }
+  ],
+  "case": {
+    "situation": "Dr. Reyes is signed in on a hospital tablet during her scheduled shift. She asks to read the sensitive record of patient 1842. Her job role lets her read clinical records, but only for patients her care team looks after. At first she is assigned to this patient. Then the assignment ends.",
+    "facts": [
+      {
+        "label": "Sign-in",
+        "value": "Still valid. She has a token, a digital pass, that has not expired"
+      },
+      {
+        "label": "Care team",
+        "value": "Was assigned to patient 1842. Now it says none"
+      },
+      {
+        "label": "Everything else",
+        "value": "Same role, tablet, shift, patient and action as before"
+      },
+      {
+        "label": "How records open",
+        "value": "The screen asks the record API, a service that fetches the record from the database"
+      }
+    ],
+    "task": "Only her link to this patient has changed. Which component should reach a different answer, and which one must actually stop the read?"
+  },
+  "steps": {
+    "request-frozen": {
+      "title": "Write down the whole request",
+      "text": "Dr. Reyes is signed in, but that is only one part of her read request. The request also names patient 1842, the read action, the managed tablet and the active shift. Its care-team entry says she is assigned to this patient."
+    },
+    "current-inputs": {
+      "title": "Send every fact to be weighed",
+      "text": "The read request goes to the policy decision point with all of those facts. Her role is not enough alone, so the care-team assignment is checked as well. The answer comes from the current version of the policy, number 42."
+    },
+    "scoped-permit": {
+      "title": "Get a yes for one thing only",
+      "text": "She is assigned to this patient, so the policy decision point answers permit. That yes covers reading patient 1842 and nothing wider. It is passed to record API enforcement, which has to act on it."
+    },
+    "enforced-read": {
+      "title": "Open the record after the yes",
+      "text": "Record API enforcement stands in front of the patient record. It holds a current permit for exactly this read, so it lets the read go ahead. Every request has to come through here, whatever the screen shows."
+    },
+    "relationship-removed": {
+      "title": "Change a single fact",
+      "text": "Her care-team assignment ends. The token, role, tablet, shift, patient and action are the same as before. The read request now carries a different fact, so the policy decision point has to judge it again."
+    },
+    "deny-stops": {
+      "title": "Stop the read before the record",
+      "text": "The policy decision point answers deny, but an answer blocks nothing. Record API enforcement does the blocking, so the patient record is never reached. The decision evidence then stores who asked, for what, and why the answer was no."
+    },
+    "cache-detected": {
+      "title": "Spot what the old yes lacks",
+      "text": "The API enforcement point, which lets a read through or stops it, has a cached permit: a yes saved from earlier. The policy also wants proof that the device meets its security rules. This read request comes without device evidence, and the old yes does not supply it, so the API enforcement point rejects the cached permit."
+    },
+    "fresh-decision": {
+      "title": "Ask again with today’s facts",
+      "text": "The API enforcement point does not guess that the device is fine. It sends the read request, still without device evidence, for a fresh policy evaluation that weighs the facts as they are now. The answer will be deny, or step-up if the policy defines a way to give more proof."
+    },
+    "variant-stop": {
+      "title": "Keep the way closed until then",
+      "text": "The API enforcement point goes on blocking until the device proof or the step-up leads to a new permit. The authorization decision record shows that the old permit was rejected and that the read was stopped."
+    }
+  },
+  "ask": {
+    "transfer": "An earlier yes was saved, but today nothing shows whether the device meets the rules. What should happen before the record opens?",
+    "retry": "One engineer can now create a payment and also approve it. Which change would really stop that?"
+  },
+  "hints": {
+    "prediction": "One component gives answers and one stands in the path to the record. Match each option to the component that really does that job.",
+    "transfer": "A cached permit is an earlier yes that was kept. Compare the facts it was based on with the facts the policy needs now.",
+    "retry": "A second person approves so that nobody can pay out money alone. Which option still works if the engineer goes around the screen?"
+  },
+  "why": {
+    "prediction": {
+      "pdp-pep": "Right. The care-team fact changed, so the policy decision point reaches a new answer: deny. The enforcement point at the record API stands in front of the record and stops the read. Each part does its own job.",
+      "token-allows": "The token only proves that Dr. Reyes is signed in. She no longer looks after this patient, so letting the read through would show a private record to someone outside the care team.",
+      "ui-hides": "Hiding the record changes only what the screen shows. A program that asks the record API directly would still get the record, because nothing stops the request there.",
+      "pdp-blocks-db": "The policy decision point gives an answer and nothing more. It does not stand between the doctor and the record. If no other part acts on its deny, the read still happens."
+    },
+    "transfer": {
+      "reuse": "The end date of a token says how long a sign-in lasts. It says nothing about the device. The saved yes does not contain the proof that the policy asks for now.",
+      "fresh": "Right. The saved yes is missing a fact that the policy needs, so it cannot settle this request. A new decision weighs the facts as they are now, and the record stays closed until the answer allows it.",
+      "assume": "Missing proof is not good news. If the device is unsafe, nobody would notice until the next review, and the patient’s record would already have been opened on it."
+    },
+    "retry": {
+      "longer-password": "A longer password makes it harder for somebody else to sign in as this engineer. The engineer can still create a payment and approve it alone.",
+      "hide-button": "The button disappears for normal users, but this engineer is an administrator. A hidden button also does not stop a request that goes straight to the payment service.",
+      "split-actions": "Right. If the person who creates a payment can never be the one who approves it, nobody can pay out money alone. Checking this at each API makes it hold even when someone avoids the screen."
+    }
+  },
+  "show": {
+    "prediction": {
+      "pdp-pep": "deny-stops",
+      "token-allows": "relationship-removed",
+      "ui-hides": "enforced-read",
+      "pdp-blocks-db": "deny-stops"
+    },
+    "transfer": {
+      "reuse": "cache-detected",
+      "fresh": "variant-stop",
+      "assume": "fresh-decision"
+    },
+    "retry": {
+      "longer-password": null,
+      "hide-button": null,
+      "split-actions": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "reevaluates",
+        "means": "Works out the answer again from the facts as they are now."
+      },
+      {
+        "word": "context",
+        "means": "The facts around a request, such as the care team, the device and the shift."
+      },
+      {
+        "word": "UI",
+        "means": "User interface: the screens and buttons that a person sees."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "cached permit",
+        "means": "A yes from an earlier request that was saved for later use."
+      },
+      {
+        "word": "device-compliance context",
+        "means": "Current proof that the device meets the security rules."
+      },
+      {
+        "word": "defensible",
+        "means": "Easy to justify if somebody asks about it later."
+      }
+    ],
+    "retry": [
+      {
+        "word": "broad administrator role",
+        "means": "A set of rights that lets one person do a great many things."
+      },
+      {
+        "word": "conflicting permissions",
+        "means": "Rights that become dangerous when one person holds them together."
+      },
+      {
+        "word": "incompatible roles",
+        "means": "Sets of rights that the same person may not hold together."
+      },
+      {
+        "word": "API",
+        "means": "The service that carries out a request, whether it comes from a screen or a program."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "sends a",
+      "2": "gives the facts to the",
+      "3": "sends its answer to",
+      "4": "lets approved reads reach the",
+      "5": "writes the outcome to the"
+    },
+    "stale-cache": {
+      "1": "sends a",
+      "2": "is sent for a",
+      "3": "sends deny or step-up to the",
+      "4": "needs a new yes to open the",
+      "5": "writes the outcome to the"
+    }
+  },
+  "notes": {
+    "current-inputs": {
+      "pdp": "checking against policy version 42"
+    },
+    "scoped-permit": {
+      "pdp": "permit: read patient 1842 only",
+      "pep": "has a current yes"
+    },
+    "relationship-removed": {
+      "pdp": "has to decide again"
+    },
+    "cache-detected": {
+      "request": "no proof that the device meets the rules",
+      "pep": "does not accept the saved yes"
+    },
+    "fresh-decision": {
+      "pdp": "deny, or ask for more proof"
+    },
+    "variant-stop": {
+      "pep": "closed until there is a new yes"
+    }
+  },
+  "takeaway": "A sign-in says who is asking. A current decision says what they may do, and a check in front of the resource has to carry it out."
+}

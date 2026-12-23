@@ -1,0 +1,259 @@
+{
+  "id": "d3-o04-system-security-capabilities",
+  "idea": "Modern computers come with strong security features: chips that guard keys, checks at start-up, walls between programs, encrypted disks. Each one protects something specific. Trouble starts when people hear “encrypted” or “secure boot” and assume the whole system is safe. An encrypted disk, for example, does not hide data from someone who is already signed in.",
+  "picture": {
+    "form": "parts",
+    "caption": "Five platform features that each look after a different part of the system."
+  },
+  "terms": [
+    {
+      "concept": "process-isolation",
+      "name": "Process isolation",
+      "means": "Walls between running programs, so that one cannot read or change another’s memory, files or access rights."
+    },
+    {
+      "concept": "hardware-root-of-trust",
+      "name": "Hardware root of trust",
+      "means": "A chip that other checks can rely on, such as a TPM (trusted platform module). It guards keys and records what started up."
+    },
+    {
+      "concept": "secure-boot",
+      "name": "Secure boot",
+      "means": "A check during start-up that lets only approved start-up software run."
+    },
+    {
+      "concept": "encryption",
+      "name": "Encryption",
+      "means": "Scrambling data so that only someone with the key can read it. It protects chosen places, such as a disk that gets stolen."
+    },
+    {
+      "concept": "key-management",
+      "name": "Key management",
+      "means": "Looking after keys for their whole life: who holds them, called custody, where they are kept, and how they are replaced, recovered and destroyed."
+    }
+  ],
+  "case": {
+    "situation": "A payment application shares one physical server with less trusted services. Software called a hypervisor gives each of them its own virtual machine and keeps them apart. The server has a TPM, secure boot passed and the disks are encrypted. The team believes nothing can cross between the virtual machines.",
+    "facts": [
+      {
+        "label": "Payment application",
+        "value": "The other services must not be able to read or change it"
+      },
+      {
+        "label": "At start-up",
+        "value": "Only approved software loaded, and the TPM recorded it"
+      },
+      {
+        "label": "Administrator console",
+        "value": "One console controls the hypervisor, its networks and every virtual machine"
+      },
+      {
+        "label": "Recovery keys",
+        "value": "Can unlock the encrypted disks in an emergency"
+      },
+      {
+        "label": "A colleague suggests",
+        "value": "Keeping the recovery keys beside the administrator’s workstation, so that recovery is quick"
+      }
+    ],
+    "task": "The server started cleanly and its disks are encrypted. What could still break the separation between the payment application and its neighbors?"
+  },
+  "steps": {
+    "case": {
+      "title": "The wall between neighbors",
+      "text": "The hypervisor lets several guests, which are the virtual machines, share one server and keeps them apart. The guest workload boundaries give the payment application its own memory and its own space to run. Those walls are only as good as the hypervisor and the way it has been set up."
+    },
+    "decision": {
+      "title": "Who is able to move the wall",
+      "text": "The privileged management console can change the hypervisor configuration. It can alter networks, remove a virtual machine or take a snapshot, which is a saved copy of one. Someone who takes over the console does not have to break through the wall, because they can simply move it."
+    },
+    "consequence": {
+      "title": "What a clean start tells you",
+      "text": "The hardware root of trust, here the TPM, helps produce a signed record of which approved software started. Making that record is called measured boot, and the record is the startup measurement evidence. It is finished once the server is running. If the hypervisor configuration is changed through the console an hour later, the record looks just the same."
+    },
+    "changed-case": {
+      "title": "The key is next to the lock",
+      "text": "The same workstation manages the storage and holds its recovery keys. One break-in gives an attacker both, and the startup measurement evidence would look just the same. The keys belong with a separate keeper. Using them should need approval, leave a record and be practiced before an emergency."
+    },
+    "key-custody-facts": {
+      "title": "One workstation holds everything",
+      "text": "The storage administrator workstation manages the encrypted storage. The storage recovery keys, which can unlock that same storage, are saved on it too. Think about what someone would have if they took over this one computer."
+    },
+    "key-custody-result": {
+      "title": "Keep the keys somewhere else",
+      "text": "The recovery keys move to a separately controlled key vault. Someone other than the storage administrator gives recovery approval each time a key is needed. Every use is recorded. The team also tests a recovery, so it knows the encrypted storage can really be opened when it matters."
+    }
+  },
+  "ask": {
+    "transfer": "The keys that unlock the storage sit on the computer that manages it. Is that safe, and if not, what should change?",
+    "retry": "The server started with approved software, but one administrator can still change networks and snapshots. Which conclusion do the facts support?"
+  },
+  "hints": {
+    "prediction": "Take each feature in turn. What does it protect, and when? Then look for anything that has power over all the virtual machines.",
+    "transfer": "Imagine someone breaks into that workstation. List everything they can now reach.",
+    "retry": "The start-up check has already finished. Which later changes could it have seen, and which could it not?"
+  },
+  "why": {
+    "prediction": {
+      "correct": "Right. Secure boot, the TPM and encryption each do one job. The shared console, the keys, the settings and the way you respond to trouble sit outside those jobs, so each one has to be checked.",
+      "unit-specific-alternative": "Quick recovery is about getting data back after trouble. It does not tell you what keeps the payment application apart from its neighbors, and it leaves out the console that controls them all.",
+      "unit-specific-primary-misconception": "The TPM can show what loaded at start-up. It cannot tell you that an administrator’s account has been stolen since then, or that somebody has changed a network setting."
+    },
+    "transfer": {
+      "recompute": "Right. With the keys held elsewhere, a break-in at the workstation no longer opens the storage. Approval by a second person, called dual control, limits when a key is used. Records show who used it, and backup copies of the keys mean recovery still works.",
+      "single-signal": "Quick recovery is useful, but here one stolen workstation gives away the storage and the keys together. At that point the encryption stops nobody. A tested process can be quick and still keep the keys elsewhere.",
+      "unchanged-rule": "The TPM’s record is about what loaded at start-up. It does not guard recovery keys that are saved on this workstation, and it does not stop someone from using them later."
+    },
+    "retry": {
+      "boot-proves": "Measured boot records what started, and it was finished before any later change. So it cannot show that the virtual machines are still kept apart an hour or a month later.",
+      "manage-path": "Right. The start-up record and the administrator’s power are two different things. Whoever controls the hypervisor can change every virtual machine, so that control needs its own limits, records and checks.",
+      "encrypt-guests": "Disk encryption protects data stored on a disk. The administrator changes networks and takes snapshots through the hypervisor, and an encrypted disk does nothing to prevent that."
+    }
+  },
+  "show": {
+    "prediction": {
+      "correct": "decision",
+      "unit-specific-alternative": "decision",
+      "unit-specific-primary-misconception": "consequence"
+    },
+    "transfer": {
+      "single-signal": "key-custody-facts",
+      "recompute": "key-custody-result",
+      "unchanged-rule": "consequence"
+    },
+    "retry": {
+      "boot-proves": "consequence",
+      "manage-path": "consequence",
+      "encrypt-guests": "decision"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "workloads",
+        "means": "Programs or services running on a server. Here, the payment application and its neighbors."
+      },
+      {
+        "word": "management or key path",
+        "means": "A route to control: an administrator’s tools, or a key that unlocks data."
+      },
+      {
+        "word": "Bound each capability",
+        "means": "Say exactly which part of the system each feature protects, and no more."
+      },
+      {
+        "word": "shared custody",
+        "means": "Keeping keys in the same place, or with the same person, as the things they unlock."
+      },
+      {
+        "word": "TPM measurements",
+        "means": "The TPM’s record of which software started."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "shared compromise exposure",
+        "means": "The risk that one break-in reaches two things at once."
+      },
+      {
+        "word": "TPM-backed startup evidence",
+        "means": "The TPM’s record of which software loaded at start-up."
+      },
+      {
+        "word": "least privilege",
+        "means": "Each person gets only the access that the job needs."
+      },
+      {
+        "word": "dual control",
+        "means": "Two people must agree before something can be done."
+      },
+      {
+        "word": "audit",
+        "means": "Records of each use that somebody checks."
+      }
+    ],
+    "retry": [
+      {
+        "word": "Measured boot",
+        "means": "Recording which software started, so that it can be checked later."
+      },
+      {
+        "word": "guest",
+        "means": "A virtual machine that shares the server with others."
+      },
+      {
+        "word": "snapshots",
+        "means": "Saved copies of a virtual machine at one moment."
+      },
+      {
+        "word": "assurance conclusion",
+        "means": "What you may say is protected, based on proof."
+      },
+      {
+        "word": "evidence boundary",
+        "means": "The line around one part of a system that has its own records and checks."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "enforces the",
+      "2": "can change the",
+      "3": "helps produce the"
+    },
+    "recovery-key-custody": {
+      "1": "currently holds the",
+      "2": "can unlock the",
+      "3": "allows one key release from the",
+      "4": "releases a key to unlock the",
+      "5": "records each use in the"
+    }
+  },
+  "notes": {
+    "case": {
+      "Guest workload boundaries": "each guest has its own memory",
+      "Hypervisor": "keeps the guests apart"
+    },
+    "decision": {
+      "Guest workload boundaries": "each guest has its own memory",
+      "Hypervisor": "keeps the guests apart",
+      "Hypervisor configuration": "networks, separation and updates",
+      "Privileged management console": "can change every guest"
+    },
+    "consequence": {
+      "Hardware root of trust": "the TPM chip",
+      "Hypervisor configuration": "can change long after start-up",
+      "Privileged management console": "can make changes at any time",
+      "Startup measurement evidence": "covers the start and nothing later"
+    },
+    "changed-case": {
+      "Hypervisor configuration": "networks, separation and updates",
+      "Privileged management console": "one break-in here can reach a lot",
+      "Startup measurement evidence": "says nothing about where the keys are"
+    },
+    "key-custody-facts": {
+      "encrypted-storage": "opens with those recovery keys",
+      "keys": "saved on the same computer",
+      "workstation": "manages the storage"
+    },
+    "key-custody-result": {
+      "approval": "another person must agree each time",
+      "encrypted-storage": "opened only for an approved recovery",
+      "recovery-evidence": "shows that recovery really works",
+      "vault": "keys kept away from the workstation"
+    }
+  },
+  "focus": {
+    "changed-case": {
+      "boxes": [
+        "Privileged management console",
+        "Hypervisor configuration",
+        "Startup measurement evidence"
+      ],
+      "arrows": [
+        2
+      ]
+    }
+  },
+  "takeaway": "Every security feature protects one thing. Ask what it covers, then look for the administrator, the key or the setting that can go around it."
+}

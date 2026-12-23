@@ -1,0 +1,248 @@
+{
+  "id": "d7-o07-detection-tuning-response-automation",
+  "idea": "Security tools can act by themselves, for example by cutting a computer off the network within seconds. That is a great help when they are right and a new problem when they are wrong. The skill is deciding what a tool may do alone, and correcting it without making it blind.",
+  "picture": {
+    "form": "chain",
+    "caption": "How a tool’s guess turns into an action, and how correcting it can go too far."
+  },
+  "terms": [
+    {
+      "concept": "ml-detection",
+      "name": "Machine-learning detection",
+      "means": "A tool that learns patterns from past activity and scores new activity by how closely it matches.",
+      "link": "can set off"
+    },
+    {
+      "concept": "response-automation",
+      "name": "Response automation",
+      "means": "A tool that acts without waiting for a person, such as opening a case or cutting off a computer. Undoing the action is called rollback.",
+      "link": "may act on a"
+    },
+    {
+      "concept": "false-positive",
+      "name": "False positive",
+      "means": "A harmless event that the tool reports as an attack. If the tool also acts on it, honest work is interrupted.",
+      "link": "is a lesson for"
+    },
+    {
+      "concept": "detection-tuning",
+      "name": "Detection tuning",
+      "means": "Changing what sets off an alert: the rule, the model, the data it uses or the level it must reach.",
+      "link": "pushed too far can cause a"
+    },
+    {
+      "concept": "false-negative",
+      "name": "False negative",
+      "means": "A real attack that the tool misses. It is hard to notice, because the tool simply stays quiet."
+    }
+  ],
+  "case": {
+    "situation": "Your company uses a model that watches computers for ransomware, which locks files and demands money. When many files change in that way, it isolates the computer, which means cutting it off the network. Today the same pattern appears on a recovery server. The cause is a maintenance tool run by the backup administrator.",
+    "facts": [
+      {
+        "label": "The tool",
+        "value": "Isolates a computer (a host) automatically when it sees the ransomware pattern"
+      },
+      {
+        "label": "Recovery server",
+        "value": "Used to bring other systems back after a disaster"
+      },
+      {
+        "label": "Real cause",
+        "value": "A backup administrator’s maintenance tool, not an attack"
+      },
+      {
+        "label": "What the tool sees",
+        "value": "File changes only, not the server’s job or the planned work"
+      },
+      {
+        "label": "A colleague says",
+        "value": "“It is machine learning. It corrects itself, so leave it alone.”"
+      }
+    ],
+    "task": "When should this tool be allowed to isolate a computer by itself, and what must be in place first?"
+  },
+  "steps": {
+    "case-observed": {
+      "title": "Same pattern, different cause",
+      "text": "The endpoint model, which watches individual computers, gives these ransomware-like file changes a high score. It is doing what it was built to do. It cannot see that a maintenance tool made the changes, so the result is a false positive."
+    },
+    "constraint-applied": {
+      "title": "Add what the model does not know",
+      "text": "The recovery server context fills the gap: what the server is for, who is working on it and whether maintenance was planned. The endpoint model needs that before anyone trusts its score. Adding facts like these to an alert is called enrichment. Silence needs checking too, because a quiet tool may be switched off or blind."
+    },
+    "failure-exposed": {
+      "title": "Learning is not the same as being right",
+      "text": "The endpoint model still needs people to check its data, its trigger level and its mistakes. If the guarded isolation action fired on every high score, it would ignore the recovery server context. You could lose the machine you need most in a disaster."
+    },
+    "control-enforced": {
+      "title": "Put guards around the action",
+      "text": "The guarded isolation action now checks the recovery server context first. Is this a critical machine, and is work planned? It saves what triggered it, tells the owner and asks a person when unsure. The alternate console and rollback give a tested way in and a way to undo it."
+    },
+    "evidence-accepted": {
+      "title": "Teach the tool from this case",
+      "text": "The event goes into the labeled tuning evidence as a false positive, with its cause. The endpoint model is adjusted for this maintenance tool only. Then test again: ransomware-like file changes from anything else on that server must still raise an alert."
+    },
+    "changed-fact": {
+      "title": "What changed",
+      "text": "The analysts have more alerts than they can handle. A threshold is the score that activity must reach before an alert appears, so the proposed raised threshold would mean fewer alerts. But look at the labeled tuning evidence, the record of past events marked as real or harmless. The last real incident scored below the new level."
+    },
+    "changed-decision": {
+      "title": "Fix the workload, not the number",
+      "text": "The prior low-volume incident was a real attack that gave off few signs. With the proposed raised threshold, it would have set off no alert. The labeled tuning evidence makes that cost plain. So leave the level alone and try other help first: more context on each alert, better routing to the right person, different levels for different systems, or more staff."
+    },
+    "changed-evidence": {
+      "title": "Test before you touch the level",
+      "text": "Try the other kinds of help before the proposed raised threshold. If a change is still wanted, run known past incidents against it and see whether each one is still caught. The asset and threat context shows where a miss would hurt most. The labeled tuning evidence records the results and who accepted any risk that remains."
+    }
+  },
+  "ask": {
+    "transfer": "The threshold is the score that sets off an alert. Should it go up to give the analysts some relief?",
+    "retry": "An automatic set of steps (a playbook) cuts off a live database after one doubtful signal, with no way to undo it. What should change?"
+  },
+  "hints": {
+    "prediction": "Think about a wrong guess by the tool. What would limit the damage, and who would need to hear about it?",
+    "transfer": "Picture the last incident with the new level already in place. What would the analysts have seen?"
+  },
+  "why": {
+    "prediction": {
+      "misconception": "The model learned from past activity. It cannot know that this maintenance tool is harmless, and it will keep making the same mistake until somebody corrects it.",
+      "relation": "Right. The tool may act alone when it knows what it is acting on, stays within agreed limits, tells the owner, keeps a record and can be undone. Without those, one wrong score could take the recovery server away.",
+      "overclaim": "Here the model was wrong. Isolating the recovery server would cut off the machine that brings other systems back, all because of a maintenance tool your own administrator was running."
+    },
+    "transfer": {
+      "surface-signal": "Last time the tool was too eager, and the answer was to add checks before it acted. This time the danger is the opposite: a quieter tool that would have missed a real incident.",
+      "unbounded-action": "A wide, permanent limit set without the owner of this detection does not lighten the analysts’ work. It could hide more real signs or block normal activity, and nobody would have tested which.",
+      "evidence-action": "Right. The last real incident would have stayed below the new level, so nobody would have seen it. More facts on each alert, better routing or more staff can lighten the work without that risk."
+    },
+    "retry": {
+      "gate-automation": "Right. One doubtful signal is too little to cut off a live database. A second sign or a person’s yes, a tested way back and a record of each decision keep a mistake small.",
+      "keep-fast": "This database is in live use. Cutting it off by mistake stops everybody who depends on it, and being quick does not make a wrong decision harmless.",
+      "disable-all": "Some automatic steps, such as opening a case, do little harm even when the signal is wrong. Switching everything off loses those as well and leaves people to do all of it by hand."
+    }
+  },
+  "show": {
+    "prediction": {
+      "misconception": "evidence-accepted",
+      "relation": "control-enforced",
+      "overclaim": "failure-exposed"
+    },
+    "transfer": {
+      "surface-signal": "changed-fact",
+      "unbounded-action": "changed-evidence",
+      "evidence-action": "changed-decision"
+    },
+    "retry": {
+      "gate-automation": null,
+      "keep-fast": null,
+      "disable-all": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "blind spot",
+        "means": "Something that the tool can no longer see."
+      },
+      {
+        "word": "bounded authority",
+        "means": "Permission with clear limits on what the tool may do."
+      },
+      {
+        "word": "owner notice",
+        "means": "Telling the person who is responsible for the system."
+      },
+      {
+        "word": "model fires",
+        "means": "The model reports a match and sets off its action."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "volume-only change",
+        "means": "A change made only to get fewer alerts."
+      },
+      {
+        "word": "routing",
+        "means": "Deciding which person or team gets each alert."
+      },
+      {
+        "word": "asset-based thresholds",
+        "means": "Different alert levels for different systems, depending on how important they are."
+      },
+      {
+        "word": "control family",
+        "means": "A group of related safeguards. Here, alerts and automatic responses."
+      },
+      {
+        "word": "broad restriction",
+        "means": "A lasting block that covers a lot of people or systems."
+      }
+    ],
+    "retry": [
+      {
+        "word": "low-confidence anomaly",
+        "means": "Something unusual that the tool is not very sure about."
+      },
+      {
+        "word": "corroboration",
+        "means": "A second sign that points the same way."
+      },
+      {
+        "word": "disruptive isolation",
+        "means": "Cutting a system off in a way that stops people’s work."
+      },
+      {
+        "word": "health checks",
+        "means": "Regular tests that show whether the automatic steps still work properly."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "are scored by the",
+      "2": "needs to know the",
+      "3": "decides whether to allow the",
+      "4": "needs a tested",
+      "5": "are recorded, with their cause, in the",
+      "6": "is used to correct the"
+    },
+    "changed-case": {
+      "1": "scored below the",
+      "2": "must be weighed against the",
+      "3": "helps to choose",
+      "4": "are tried out through",
+      "5": "is kept as an example in the",
+      "6": "is used to test the"
+    }
+  },
+  "notes": {
+    "case-observed": {
+      "n1": "many files changed at once"
+    },
+    "constraint-applied": {
+      "n3": "recovery server, planned maintenance"
+    },
+    "failure-exposed": {
+      "n4": "must not fire on every high score"
+    },
+    "control-enforced": {
+      "n4": "acts within limits, or asks a person",
+      "n5": "another way in is ready"
+    },
+    "evidence-accepted": {
+      "n6": "marked as harmless, correction tested"
+    },
+    "changed-fact": {
+      "n6": "last real incident is below the new level"
+    },
+    "changed-decision": {
+      "n1": "a real attack, below the new level",
+      "n6": "shows what would be missed"
+    },
+    "changed-evidence": {
+      "n6": "other kinds of help tested first"
+    }
+  },
+  "takeaway": "Let a tool act alone only when its limits are set, its owner is told and its mistakes can be undone. A tool that learns still needs people to check it."
+}

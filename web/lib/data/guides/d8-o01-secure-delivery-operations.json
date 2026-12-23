@@ -1,0 +1,252 @@
+{
+  "id": "d8-o01-secure-delivery-operations",
+  "idea": "When attackers are already using a flaw, the fix has to go out fast. Rushing is also how teams break the service they were trying to save. An emergency release path makes each decision quicker. The hard part is knowing which safeguards can be shortened and which must stay.",
+  "picture": {
+    "form": "parts",
+    "caption": "Four ways of working that keep a fast change under control, and one way to rate them."
+  },
+  "terms": [
+    {
+      "concept": "change-management",
+      "name": "Change management",
+      "means": "The agreed way to alter a live system: who asks, who checks, who says yes, how it is tested and how it can be undone."
+    },
+    {
+      "concept": "devops",
+      "name": "DevOps",
+      "means": "The people who build a service and the people who run it work together, so trouble in live use quickly reaches someone who can fix it."
+    },
+    {
+      "concept": "devsecops",
+      "name": "DevSecOps",
+      "means": "DevOps with security built in. Tools run the repeatable checks. People still decide about design, exceptions and risk."
+    },
+    {
+      "concept": "operations-maintenance",
+      "name": "Operations and maintenance",
+      "means": "The work after release: watching the live service, patching it, recovering from trouble and one day switching it off safely."
+    },
+    {
+      "concept": "cmm",
+      "name": "Maturity model",
+      "means": "A scale for how repeatable and well managed a team’s process is. CMM rates development in general. SAMM rates software security practices."
+    }
+  ],
+  "case": {
+    "situation": "Several teams share one identity service, the system that signs people in, and they release changes to it every week. Attackers are now using a critical flaw in a library inside it. The fix has to reach the live service quickly, without waiting for the weekly release.",
+    "facts": [
+      {
+        "label": "Urgency",
+        "value": "Attackers are using the flaw right now"
+      },
+      {
+        "label": "Who depends on it",
+        "value": "Everyone who signs in through the shared service"
+      },
+      {
+        "label": "Release choices",
+        "value": "Everyone at once, or a canary: a small group that gets the change first"
+      },
+      {
+        "label": "Afterwards",
+        "value": "A rollback puts the old version back. A retrospective looks back at what happened and what to improve"
+      },
+      {
+        "label": "Being debated",
+        "value": "Whether the author can release the fix alone, and whether passing automated tests is enough"
+      }
+    ],
+    "task": "How can the team get this fix out quickly and still know who is answerable for each decision?"
+  },
+  "steps": {
+    "declare": {
+      "title": "Agree the limits before starting",
+      "text": "The Change owner and record box comes first. The owner writes down which versions are affected, the harm to the business, how far the emergency powers reach, and what result would mean undoing the change. Only then does the Fix author begin."
+    },
+    "author-review": {
+      "title": "One person writes, another checks",
+      "text": "The Fix author makes the smallest change that removes the flaw and says which attack it stops. The Independent reviewer, a different person, checks the code and the new library version. Urgency makes this check shorter. It does not remove it."
+    },
+    "build-test": {
+      "title": "Build a file you can trace",
+      "text": "After the Independent reviewer agrees, the Build and test pipeline turns the code into the exact file that will be released. It records what went in and which system built it, signs the file, and runs focused tests, including sign-in tests."
+    },
+    "approve": {
+      "title": "Decide what “going wrong” means first",
+      "text": "The Build and test pipeline hands over its results. The Release owner checks them and chooses the small first group. Three things are fixed in advance: what to watch, for how long, and which result stops the release."
+    },
+    "deploy-monitor": {
+      "title": "Start small and watch",
+      "text": "With a yes from the Release owner, the fix goes to only 10% of the Production service. Operations staff watch the signals chosen earlier. More users get the fix only while those signals stay healthy."
+    },
+    "close-learn": {
+      "title": "Write down how it ended",
+      "text": "Results from the Production service go back to the Change owner and record: what happened, which temporary access must end, and who does the follow-up. A high maturity score cannot stand in for this. It rates how the team works, not whether this release is safe."
+    },
+    "signal-crossed": {
+      "title": "Good news and bad news together",
+      "text": "The Canary production slice is the small group that has the fix. Fewer attacks on the flaw are being seen, but more sign-ins are failing than the agreed limit allows. The Canary release authority agreed to that limit before the release and now has to act on it."
+    },
+    "rollback": {
+      "title": "Use the way back",
+      "text": "The Canary release authority stops the fix from spreading. The Canary production slice returns to the previous version, and the logs are kept. The incident stays open, because the original flaw still needs a working fix."
+    },
+    "rework": {
+      "title": "Let the failure improve the fix",
+      "text": "Failure data from the Canary production slice goes to the Emergency change owner, who records the cause and names who acts next. The Smallest reviewed fix is then changed so that it closes the flaw without breaking sign-in."
+    }
+  },
+  "ask": {
+    "transfer": "The small first group sees fewer attacks, but more failed sign-ins than the agreed limit allows. What should the team do?",
+    "retry": "After incidents like these, what can a high score for the team’s way of working tell you?"
+  },
+  "hints": {
+    "prediction": "For each option, ask two things. Who could stop this release? How would anyone notice it going wrong?",
+    "transfer": "One signal looks good and one looks bad. Which of them did the team make a promise about before the release?",
+    "retry": "The score is about how the team works. The incidents are about what happened. Which one can tell you a release is safe?"
+  },
+  "why": {
+    "prediction": {
+      "bounded": "Yes. Every step is quick, but each still has a named person, a test result and a way back. If the fix breaks sign-in, only a small group is affected and someone is ready to undo it.",
+      "same-person": "The author is the person least likely to spot their own mistake, and releasing everywhere at once gives that mistake to every user. An active attack is a reason to hurry, not to skip a second person’s check.",
+      "all-automated": "Tests only find what they were written to look for. DevSecOps automates repeatable checks. People still decide how far a change may go and whether the remaining risk is acceptable."
+    },
+    "transfer": {
+      "expand": "Fewer attacks is good news, but the team agreed on a limit for failed sign-ins and it has been passed. Expanding now would lock out many more users.",
+      "rollback-option": "Yes. The limit was agreed for exactly this moment. Going back protects users, keeping the records shows what failed, and the flaw still gets a better fix.",
+      "ignore-users": "Handling failures by hand quietly drops the limit that everyone agreed on. More users would be locked out, and nobody with authority chose that."
+    },
+    "retry": {
+      "secure-proof": "The score rates how the team works. It says nothing about whether this product is safe, and the recent incidents show that something is not working.",
+      "ignore-incidents": "The incidents are what really happened. A score for the whole process cannot cancel them out when nobody could show how a release was undone or who owned it.",
+      "improvement": "Yes. A maturity score helps a team see where to improve. The incidents say where to begin: name owners, make going back possible, then check that later releases really go better."
+    }
+  },
+  "show": {
+    "prediction": {
+      "bounded": "deploy-monitor",
+      "same-person": "author-review",
+      "all-automated": "approve"
+    },
+    "transfer": {
+      "expand": "signal-crossed",
+      "rollback-option": "rollback",
+      "ignore-users": "signal-crossed"
+    },
+    "retry": {
+      "secure-proof": "close-learn",
+      "ignore-incidents": null,
+      "improvement": "close-learn"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "accountable speed",
+        "means": "Being fast while it stays clear who answers for each decision."
+      },
+      {
+        "word": "scoped approval",
+        "means": "Permission for one described change and nothing more."
+      },
+      {
+        "word": "attributable tests",
+        "means": "Test results that show which version was tested and by what."
+      },
+      {
+        "word": "exploitation",
+        "means": "Attackers making use of a flaw."
+      },
+      {
+        "word": "globally",
+        "means": "To every user at once."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "exploit attempts",
+        "means": "Attackers trying to use the flaw."
+      },
+      {
+        "word": "authentication failures",
+        "means": "Sign-ins that do not work."
+      },
+      {
+        "word": "declared rollback threshold",
+        "means": "A limit on failures that the team set before the release."
+      },
+      {
+        "word": "preserve evidence",
+        "means": "Keep the logs and results of what happened."
+      },
+      {
+        "word": "rework",
+        "means": "Change the fix and try again."
+      }
+    ],
+    "retry": [
+      {
+        "word": "mature pipeline",
+        "means": "A well-organized, repeatable way of building and releasing software."
+      },
+      {
+        "word": "rollback evidence",
+        "means": "Proof of how the old version was brought back."
+      },
+      {
+        "word": "named owners",
+        "means": "People listed as responsible for something."
+      },
+      {
+        "word": "outweighs",
+        "means": "Counts for more than something else."
+      },
+      {
+        "word": "validate outcomes",
+        "means": "Check the results in real use."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "gives a limited go-ahead to the",
+      "2": "explains and sends the fix to the",
+      "3": "clears the change for the",
+      "4": "hands file and test results to the",
+      "5": "allows a gradual release to the",
+      "6": "reports the outcome to the"
+    },
+    "canary-regression": {
+      "1": "approves and records the",
+      "2": "goes with a rollback plan to the",
+      "3": "clears the fix for the",
+      "4": "send the fix and limits to the",
+      "5": "releases the fix only to the",
+      "6": "triggers a stop and a report to the"
+    }
+  },
+  "notes": {
+    "declare": {
+      "incident-owner": "emergency route open, limits set"
+    },
+    "build-test": {
+      "pipeline": "file signed; key tests passed"
+    },
+    "approve": {
+      "release-owner": "small group first; who can undo is named"
+    },
+    "deploy-monitor": {
+      "production": "10% have the fix; signals watched"
+    },
+    "signal-crossed": {
+      "production": "too many sign-ins fail"
+    },
+    "rollback": {
+      "production": "old version back; flaw still open"
+    },
+    "rework": {
+      "incident-owner": "cause and next owner recorded"
+    }
+  },
+  "takeaway": "An emergency path makes decisions faster, not ownerless. Keep a second reviewer, a small first release, an agreed stop signal and a way back."
+}

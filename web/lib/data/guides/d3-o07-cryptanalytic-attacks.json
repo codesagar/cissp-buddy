@@ -1,0 +1,206 @@
+{
+  "id": "d3-o07-cryptanalytic-attacks",
+  "idea": "Protection based on encryption can fail while its mathematics stays unbroken. People may be led to the wrong server. A device may show something about its secrets as it works. A stolen login may simply be used again. These are different failures, even though each of them can expose protected data.",
+  "picture": {
+    "form": "compare",
+    "caption": "Three attacks that start from encrypted data, then two that target the device or program doing the work."
+  },
+  "terms": [
+    {
+      "concept": "ciphertext-only-attack",
+      "name": "Ciphertext-only attack",
+      "means": "Studying intercepted encrypted data by itself, hoping that a weak method has left a pattern behind."
+    },
+    {
+      "concept": "known-plaintext-attack",
+      "name": "Known-plaintext attack",
+      "means": "Comparing a message you already know, such as a standard template, with its encrypted form, to work out the key or other messages when the method is weak."
+    },
+    {
+      "concept": "chosen-ciphertext-attack",
+      "name": "Chosen-ciphertext attack",
+      "means": "Feeding specially made encrypted data to a system and watching how it behaves when it tries to decrypt it."
+    },
+    {
+      "concept": "timing-attack",
+      "name": "Timing attack",
+      "means": "Measuring how long an operation takes, because the time may depend on a secret the program is using."
+    },
+    {
+      "concept": "fault-injection",
+      "name": "Fault injection",
+      "means": "Disturbing a device on purpose, for example by changing its voltage, so that it skips a check or reveals something."
+    }
+  ],
+  "case": {
+    "situation": "Staff open a company application over public Wi-Fi. A warning says that the server’s certificate, its digital ID, cannot be trusted. They click past it because the application still loads. Someone on the same network could be sitting in the middle, posing as the server and passing messages along. That is called a man-in-the-middle attack.",
+    "facts": [
+      {
+        "label": "What staff do",
+        "value": "Ignore the certificate warning and carry on"
+      },
+      {
+        "label": "What the warning means",
+        "value": "The device could not confirm that this is the real server"
+      },
+      {
+        "label": "The network",
+        "value": "Public Wi-Fi, open to strangers"
+      },
+      {
+        "label": "The encryption",
+        "value": "Still switched on, with no sign that anyone broke it"
+      },
+      {
+        "label": "One suggestion",
+        "value": "Use longer encryption keys, which take more guesses to find"
+      }
+    ],
+    "task": "Where is the real weakness here, and how should the team go about choosing a fix?"
+  },
+  "steps": {
+    "case": {
+      "title": "Nobody confirmed the server",
+      "text": "Missing peer validation is the starting point: the staff member went on without knowing which server had answered. That creates the intermediary opportunity. An attacker can hold one connection to the user and another to the real server, and read what passes between them."
+    },
+    "decision": {
+      "title": "A device can also give clues",
+      "text": "Other failures start inside the device. Observable implementation behavior means things you can measure from outside while it works, such as power use or error messages. Side-channel analysis repeats those measurements to look for a link to a secret. The intermediary needs none of that, only a user who skips the peer validation."
+    },
+    "consequence": {
+      "title": "A stolen login needs no code breaking",
+      "text": "A stolen usable credential artifact is something a system accepts in place of a password: a password hash (its scrambled, stored form), a ticket or an open session. With it, the attacker gets in without knowing the password. That is authentication abuse. Side-channel analysis would not reveal it, because the device behaves normally."
+    },
+    "changed-case": {
+      "title": "Correct answers, uneven timing",
+      "text": "Decryption gives the right result, but the time it takes changes with a secret value. That is observable implementation behavior, so treat it as a possible timing side channel. Use side-channel analysis under realistic conditions, make the timing independent of the secret, and measure again."
+    },
+    "variant-facts": {
+      "title": "The answer is right, the timing is not steady",
+      "text": "The decryption method is sound and nobody has broken it. The program takes a different route depending on a secret value, so its response time varies. An outsider may be able to measure this observable behavior, though nobody has yet shown what they could learn."
+    },
+    "variant-result": {
+      "title": "Measure the timing, then even it out",
+      "text": "Side-channel analysis tests whether the delay really follows the secret, using many measurements and normal network noise. If it does, change the program so that the time no longer depends on the secret, a design called constant time. Then test the finished version again."
+    }
+  },
+  "ask": {
+    "transfer": "The result is correct, but the time it takes depends on a secret. What kind of problem is this, and what should happen next?",
+    "retry": "What went wrong on this connection, and so what should the team fix?"
+  },
+  "hints": {
+    "prediction": "Read what the warning means. Is it about how strong the encryption is, or about something else?",
+    "transfer": "The answer is always correct and only the delay changes. What could somebody learn from the delay?",
+    "retry": "What was the certificate warning trying to tell the user?"
+  },
+  "why": {
+    "prediction": {
+      "unit-specific-alternative": "The connection was encrypted, but to a server nobody had confirmed. A longer key would give staff a stronger connection to the wrong place.",
+      "correct": "The failure is a skipped identity check, and the attacker only needs to be on the same network. Knowing both leads to the right fix: check the server properly and make warnings hard to ignore.",
+      "unit-specific-primary-misconception": "A longer key slows down someone who tries every key. It does nothing about a disturbed device, a stolen login, an ignored warning or files that cannot be restored."
+    },
+    "transfer": {
+      "recompute": "The method is fine and the way it runs is the concern. Measuring first shows whether the delay really follows the secret, and steady timing removes the clue.",
+      "single-signal": "Nobody is trying to guess the key. The response time would still change with the secret after the key got longer, so anything it gives away would stay exposed.",
+      "unchanged-rule": "Key length only affects how many keys an attacker must try. The uneven delay comes from the way the program is written, and that is where it has to be corrected."
+    },
+    "retry": {
+      "peer-validation": "The warning said that the device could not confirm the server, and people went on anyway. A proper check of the server, clearer warnings and less room for someone in the middle repair that gap.",
+      "cipher-strength": "The warning says nothing about how strong the encryption is, and there is no sign that anyone broke it. With a longer key, the login details would still travel to whoever answered.",
+      "offline-brute": "That attack means guessing passwords against a stolen list. No list was stolen here. The users were online, typing into a page that could belong to a stranger."
+    }
+  },
+  "show": {
+    "prediction": {
+      "unit-specific-alternative": "case",
+      "correct": "case",
+      "unit-specific-primary-misconception": "consequence"
+    },
+    "transfer": {
+      "recompute": "variant-result",
+      "single-signal": "variant-facts",
+      "unchanged-rule": "variant-facts"
+    },
+    "retry": {
+      "peer-validation": "case",
+      "cipher-strength": null,
+      "offline-brute": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "failure surface",
+        "means": "The part of a system where the protection fails, such as a person, a device or a password."
+      },
+      {
+        "word": "attacker prerequisite",
+        "means": "What an attacker must have before the attack can work."
+      },
+      {
+        "word": "mitigation category",
+        "means": "The kind of fix to look for."
+      },
+      {
+        "word": "peer validation",
+        "means": "Checking who is at the other end of a connection."
+      },
+      {
+        "word": "availability attacks",
+        "means": "Attacks that stop people from using a system or its data."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "mathematically sound",
+        "means": "The method itself is correct and works as designed."
+      },
+      {
+        "word": "secret-dependent branch",
+        "means": "A point where the program takes a different route depending on a secret value."
+      },
+      {
+        "word": "side channel",
+        "means": "A clue that leaks out while a device works, such as time or power use."
+      },
+      {
+        "word": "constant-time design",
+        "means": "Writing a program so that a task always takes the same time."
+      },
+      {
+        "word": "leakage reduction",
+        "means": "Making a program give away fewer clues."
+      }
+    ],
+    "retry": [
+      {
+        "word": "peer validation",
+        "means": "Checking who is at the other end of a connection."
+      },
+      {
+        "word": "intermediary path",
+        "means": "The route that lets somebody sit between the user and the server."
+      },
+      {
+        "word": "bulk-encryption key",
+        "means": "The key that protects the main flow of data."
+      },
+      {
+        "word": "offline brute-force attack",
+        "means": "Guessing again and again on the attacker’s own computer."
+      },
+      {
+        "word": "password hashes",
+        "means": "The scrambled forms in which a system stores passwords."
+      }
+    ]
+  },
+  "arrows": {
+    "base": {
+      "1": "creates an",
+      "2": "can give clues to",
+      "3": "can be used for"
+    }
+  },
+  "takeaway": "Encryption can fail without being broken. Find out what gave way and what the attacker needed, then choose the fix."
+}
