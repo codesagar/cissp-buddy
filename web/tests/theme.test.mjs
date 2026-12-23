@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { revealOffset } from '../lib/course/reveal.ts';
+import { nearestOffset, revealOffset } from '../lib/course/reveal.ts';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const css = read('components/theme.css');
@@ -94,4 +94,13 @@ test('moving to a step scrolls only as far as its parts need', () => {
   assert.equal(revealOffset([at(1000), at(1100)], band), 840);
   // Too tall to fit: prefer the stretch holding the most whole parts.
   assert.equal(revealOffset([at(1000), at(1700), at(1850), at(2000)], band), 1700 - 60);
+  assert.equal(revealOffset([at(1000), at(1700), at(1800)], band), 1700 - 60 - 100, 'spare room is shared');
+});
+
+test('uncovering one part takes the shortest scroll', () => {
+  const band = { top: 60, bottom: 460 };
+  assert.equal(nearestOffset({ top: 100, bottom: 200 }, band), 0);
+  assert.equal(nearestOffset({ top: 420, bottom: 520 }, band), 60);
+  assert.equal(nearestOffset({ top: 20, bottom: 120 }, band), -40);
+  assert.equal(nearestOffset({ top: 300, bottom: 900 }, band), 240, 'tall parts are read from the top');
 });

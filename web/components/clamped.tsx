@@ -1,9 +1,17 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
-/** Text that small screens shorten to a few lines, with a button for the rest. */
-export function Clamped({ text, lines }: { text: string; lines: number }) {
+/** Text that small screens shorten to a few lines, with a button for the rest and any extra detail. */
+export function Clamped({
+  text,
+  lines,
+  children,
+}: {
+  text: string;
+  lines: number;
+  children?: ReactNode;
+}) {
   const paragraph = useRef<HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
@@ -25,14 +33,15 @@ export function Clamped({ text, lines }: { text: string; lines: number }) {
       >
         {text}
       </p>
-      {(cut || open) && (
+      {open && children}
+      {(cut || open || children) && (
         <button
           type="button"
           className="text-button clamp-more"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Show less' : 'Read all'}
+          {open ? 'Show less' : 'Read more'}
         </button>
       )}
     </>

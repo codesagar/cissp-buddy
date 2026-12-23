@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MousePointerClick, X } from 'lucide-react';
 import { gridLayout, routeEdges } from '../lib/course/stage-layout';
@@ -17,7 +17,8 @@ const kindNames = {
   blocked: 'Blocked path',
 };
 /** Short states fit on a card; longer ones stay in the step panel and inspector. */
-const cardStatus = (text?: string) => (text && text.length <= 44 ? text : '');
+/** A card has room for a short status only; longer ones appear with the caption. */
+export const cardStatus = (text?: string) => (text && text.length <= 44 ? text : '');
 
 export function stageGeometry(
   model: Pick<TeachingModel, 'nodes' | 'edges' | 'lanes'>,
@@ -185,6 +186,7 @@ export function VisualStage({
   highlight,
   initialWidth = 900,
   detailSlot,
+  onInspect,
 }: {
   model: TeachingModel;
   state: TeachingState;
@@ -193,6 +195,8 @@ export function VisualStage({
   initialWidth?: number;
   /** On small screens the details of a tapped card open here, beside the controls. */
   detailSlot?: HTMLElement | null;
+  /** Called with a card or arrow once its details are on screen. */
+  onInspect?: (part: Element) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialWidth);
@@ -222,6 +226,11 @@ export function VisualStage({
     observer.observe(element);
     return () => observer.disconnect();
   }, [initialWidth]);
+  const chosen = selection ? `${selection.kind}/${selection.key}` : '';
+  useEffect(() => {
+    const part = chosen && host.current?.querySelector('[aria-pressed="true"]');
+    if (part) onInspect?.(part);
+  }, [chosen, onInspect]);
   const statuses = state.statuses;
   const guided = useMemo(
     () => (complete ? model.edges.map((_, i) => i) : state.activeEdgeIndexes || []),

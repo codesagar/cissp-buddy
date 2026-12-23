@@ -2,6 +2,7 @@
 /* eslint-disable jsx-a11y/prefer-tag-over-role -- Inline SVG and count partitions expose authored image semantics; replacing them with img would discard the editable figure. */
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex -- Keyboard users must be able to focus and scroll these local figure regions; complete text equivalents follow. */
 import { useId, useState } from 'react';
+import { phone, useMedia } from './use-media';
 import { VisualStage } from './visual-stage';
 import { NodeIcon } from './node-icon';
 import { nodeIcon } from '../lib/course/node-icon';
@@ -26,6 +27,7 @@ type Props = {
   /** Concept to light wherever the diagram uses it. */
   highlight?: string;
   detailSlot?: HTMLElement | null;
+  onInspect?: (part: Element) => void;
 };
 /** Some authored relations use typed arrows ("a --allows--> b"). */
 const readableArrows = (text: string) =>
@@ -80,7 +82,12 @@ function Relationships({ model, state, complete }: Props) {
 }
 function Sequence({ model, state, complete }: Props) {
   const id = useId().replaceAll(':', '');
-  const width = Math.max(640, model.nodes.length * 152);
+  // Phones get narrower columns and shorter label lines, so a message fits on screen.
+  const tight = useMedia(phone);
+  const width = tight
+    ? model.nodes.length * 128
+    : Math.max(640, model.nodes.length * 152);
+  const nameWidth = tight ? 14 : 17;
   const gap = width / model.nodes.length;
   const names = Object.fromEntries(
     model.nodes.map((n, i) => [n.id, { ...n, x: gap * (i + 0.5) }]),
@@ -97,14 +104,16 @@ function Sequence({ model, state, complete }: Props) {
   }
   const actorHeight = Math.max(
     72,
-    ...model.nodes.map((node) => wrap(node.label, 17).length * 19 + 30),
+    ...model.nodes.map((node) => wrap(node.label, nameWidth).length * 19 + 30),
   );
   const messageLabels = model.edges.map((edge) => {
     const from = names[edge.from],
       to = names[edge.to];
     return wrap(
       edge.label,
-      Math.max(24, Math.floor(Math.abs((to?.x ?? 0) - (from?.x ?? 0)) / 8)),
+      tight
+        ? 22
+        : Math.max(24, Math.floor(Math.abs((to?.x ?? 0) - (from?.x ?? 0)) / 8)),
     );
   });
   const messageY = messageLabels.map(
@@ -179,7 +188,7 @@ function Sequence({ model, state, complete }: Props) {
                 rx={8}
                 className="sequence-actor"
               />
-              {wrap(n.label, 17).map((line, j) => (
+              {wrap(n.label, nameWidth).map((line, j) => (
                 <text
                   key={j}
                   x={gap * (i + 0.5)}
@@ -203,6 +212,7 @@ function Sequence({ model, state, complete }: Props) {
             return (
               <g
                 key={i}
+                data-toward={to.x < from.x ? 'left' : 'right'}
                 className={
                   active ? 'sequence-message is-focused' : 'sequence-message'
                 }
@@ -275,6 +285,7 @@ export function CourseFigure({
   beforePrediction = false,
   highlight,
   detailSlot,
+  onInspect,
 }: Props) {
   const [detail, setDetail] = useState(false);
   if (beforePrediction) {
@@ -416,6 +427,7 @@ export function CourseFigure({
           complete={complete}
           highlight={highlight}
           detailSlot={detailSlot}
+          onInspect={onInspect}
         />
       )}
       {model.matrix && <ReasoningMatrix matrix={model.matrix} state={state} />}

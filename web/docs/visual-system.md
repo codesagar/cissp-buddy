@@ -50,7 +50,8 @@ The switch saves the choice in the learner's preferences. A copy in the browser 
 ## Small screens
 
 - Below 1,180px the lesson guide docks at the bottom of an upright screen, or beside the diagram when the screen is on its side. Moving to a step scrolls its active parts into the space the dock leaves free; opening a page never scrolls.
-- Details of a tapped card or arrow open inside the dock, next to the controls.
+- Details of a tapped card or arrow open inside the dock, next to the controls. Status notes too long for a card sit under “Read more”.
+- Whatever the keyboard reaches or a tap selects is scrolled clear of the dock, and an answer's explanation is brought into view.
 - On phones the curriculum folds into its eight domains, and the variations of a case follow its diagram.
 - Where the course map is too narrow to draw links, Connections leads with the cases.
 - Touch targets are at least 44px.

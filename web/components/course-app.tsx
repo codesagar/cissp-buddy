@@ -1,7 +1,7 @@
 'use client';
 import { conceptName } from '../lib/course/concept-name';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -49,7 +49,7 @@ import type {
   UnitPosition,
 } from '@/lib/course/learner-state';
 import { CourseFigure } from './course-figure';
-import { VisualStage } from './visual-stage';
+import { cardStatus, VisualStage } from './visual-stage';
 import { LearnerAccountPanel, useAccount } from '@/lib/learner/account';
 import { useLearningDataset } from '@/lib/learner/hooks';
 import { CourseLab, hasLab } from './course-labs';
@@ -61,8 +61,8 @@ import {
   loadConnectionsIndex,
 } from '@/lib/course/static-loader';
 import { Clamped } from './clamped';
-import { docked, phone, useMedia } from './use-media';
-import { revealStep } from '../lib/course/reveal';
+import { docked, handheld, phone, useMedia } from './use-media';
+import { revealPart, revealStep } from '../lib/course/reveal';
 import { ThemeToggle, useTheme } from './theme-toggle';
 import './theme.css';
 import './course.css';
@@ -267,6 +267,15 @@ export default function CourseApp() {
           </a>
         </div>
       </aside>
+      {menu && (
+        <button
+          type="button"
+          className="course-scrim"
+          aria-label="Close navigation"
+          tabIndex={-1}
+          onClick={() => setMenu(false)}
+        />
+      )}
       <div
         className="course-workspace"
         onFocusCapture={(event) => {
@@ -463,7 +472,7 @@ function Curriculum({
 }) {
   const statuses = unitStatuses(state, manifest, now);
   // Ninety units is a long way to scroll with a thumb, so phones fold the other domains.
-  const folds = useMedia(phone) && !domain;
+  const folds = useMedia(handheld) && !domain;
   const openDomain =
     manifest.units.find((u) => u.id === state.lastUnitId)?.domainId || 1;
   const [query, setQuery] = useState('');
@@ -701,6 +710,12 @@ function UnitView({
   useEffect(() => {
     if (unit?.id === id && !error) update({ stage });
   }, [stage, update, id, unit, error]);
+  // Name the resumed stage in the address, so the browser's Back button can return to it.
+  const addressed = stages.includes(requestedStage as Stage);
+  useEffect(() => {
+    if (unit?.id === id && !addressed) window.location.replace(unitLink(id, stage));
+  }, [addressed, stage, id, unit]);
+  const repairing = useRef(false);
   useEffect(() => {
     if (
       !requestedConcept ||
@@ -800,6 +815,7 @@ function UnitView({
             !!position.checks[model.prediction.id]?.submittedAttemptId
           }
           onPredict={() => goStage('predict')}
+          revealOnOpen={repairing}
         />
       ) : stage === 'predict' || stage === 'transfer' ? (
         <Assessment
@@ -810,6 +826,7 @@ function UnitView({
           state={state}
           setState={setState}
           onRepair={(repair) => {
+            repairing.current = true;
             update({
               ...repairPosition(model, repair),
               exploration: {
@@ -829,6 +846,7 @@ function UnitView({
           setState={setState}
           now={now}
           onRepair={(repair) => {
+            repairing.current = true;
             update({
               ...repairPosition(model, repair),
               exploration: {
@@ -983,6 +1001,7 @@ function Understanding({
   setState,
   predictionAnswered,
   onPredict,
+  revealOnOpen,
 }: {
   model: TeachingModel;
   concepts: CourseConcept[];
@@ -992,6 +1011,8 @@ function Understanding({
   setState: Setter;
   predictionAnswered: boolean;
   onPredict: () => void;
+  /** Set when the learner arrives from an answer to look at one particular step. */
+  revealOnOpen: RefObject<boolean>;
 }) {
   const lab = hasLab(model.unitId);
   const guided =
@@ -1058,13 +1079,22 @@ function Understanding({
     );
     return () => clearTimeout(timer);
   }, [playing, reduced, step, states.length, preferences.pace, update]);
-  // After the learner moves, keep the part that changed in sight. Opening a page never scrolls.
+  // After the learner moves, keep the part that changed in sight. Opening a page never scrolls,
+  // except to show the step an answer pointed to.
   const shown = `${variant?.id}/${step}/${checkpoint}`;
   useEffect(() => {
-    if (!follow.current || !lesson.current || !shown) return;
-    follow.current = false;
-    revealStep(lesson.current, guide.current, reduced);
-  }, [shown, reduced]);
+    if (!shown || !(follow.current || revealOnOpen.current)) return;
+    const frame = requestAnimationFrame(() => {
+      follow.current = false;
+      revealOnOpen.current = false;
+      if (lesson.current) revealStep(lesson.current, guide.current, reduced);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [shown, reduced, revealOnOpen]);
+  const uncover = useCallback(
+    (part: Element) => revealPart(part, guide.current, reduced),
+    [reduced],
+  );
   const move = (n: number) => {
     setPlaying(false);
     follow.current = true;
@@ -1099,6 +1129,20 @@ function Understanding({
   const variantId = variant?.id || 'base';
   const statuses = Object.entries(current.statuses || {});
   const names = new Map(effectiveModel.nodes.map((n) => [n.id, n.label]));
+  // Longer notes do not fit on a card, so small screens offer them with the caption.
+  const unseen = statuses.filter(
+    ([, status]) => !cardStatus(status) && !current.caption.includes(status),
+  );
+  const statusList = (rows: [string, string][]) => (
+    <dl className="step-statuses">
+      {rows.map(([id, status]) => (
+        <div key={id}>
+          <dt>{names.get(id)}</dt>
+          <dd>{status}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   const lastStep = step === states.length - 1;
   const predictButton = (
     <button
@@ -1183,7 +1227,18 @@ function Understanding({
             {checkpoint ? <p>{model.scenario}</p> : <Clamped text={model.scenario} lines={2} />}
           </div>
           {!narrow && variants}
-          <div className="lesson-grid" ref={lesson}>
+          <div
+            className="lesson-grid"
+            ref={lesson}
+            onFocusCapture={(event) => {
+              // The dock must not hide what the keyboard has just reached.
+              if (
+                event.target.matches(':focus-visible') &&
+                !guide.current?.contains(event.target)
+              )
+                uncover(event.target);
+            }}
+          >
             <div className="lesson-stage">
               <CourseFigure
                 model={effectiveModel}
@@ -1192,6 +1247,7 @@ function Understanding({
                 beforePrediction={checkpoint}
                 highlight={concept}
                 detailSlot={compact ? detailSlot : null}
+                onInspect={compact ? uncover : undefined}
               />
             </div>
             {checkpoint ? (
@@ -1229,19 +1285,22 @@ function Understanding({
                     {lab ? 'Worked case: ' : ''}
                     {current.title}
                   </h3>
-                  <Clamped key={current.id} text={current.caption} lines={3} />
+                  <Clamped
+                    key={`${variantId}/${current.id}`}
+                    text={
+                      compact && variant && step === 0 && !current.caption.includes(variant.changedFact)
+                        ? `Changed fact: ${variant.changedFact} ${current.caption}`
+                        : current.caption
+                    }
+                    lines={3}
+                  >
+                    {compact && unseen.length > 0 && statusList(unseen)}
+                  </Clamped>
                 </div>
                 {statuses.length > 0 && !compact && (
                   <details className="step-changes" open>
                     <summary>In this step</summary>
-                    <dl>
-                    {statuses.map(([id, status]) => (
-                      <div key={id}>
-                        <dt>{names.get(id)}</dt>
-                        <dd>{status}</dd>
-                      </div>
-                    ))}
-                    </dl>
+                    {statusList(statuses)}
                   </details>
                 )}
                 <div className="teaching-controls">
@@ -1256,6 +1315,7 @@ function Understanding({
                     <button
                       aria-label={playing ? 'Pause' : 'Play'}
                       onClick={() => {
+                        follow.current = true;
                         if (lastStep) update({ step: 0 });
                         setPlaying(!playing);
                       }}
@@ -1401,6 +1461,27 @@ function Assessment({
   const chosen = displayedCheck.options.find(
     (o) => o.id === (attempt?.selected || draft.selected),
   );
+  // Checking an answer replaces the button that had focus, so move on to the explanation.
+  const section = useRef<HTMLElement>(null),
+    feedback = useRef<HTMLOutputElement>(null),
+    checking = useRef(false);
+  const answered = attempt?.id;
+  const still = state.preferences.reducedMotion;
+  const uncover = useCallback(
+    (part: Element) =>
+      revealPart(
+        part,
+        section.current?.querySelector<HTMLElement>('.feedback-actions') || null,
+        still || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      ),
+    [still],
+  );
+  useEffect(() => {
+    if (!answered || !checking.current || !feedback.current) return;
+    checking.current = false;
+    feedback.current.focus({ preventScroll: true });
+    uncover(feedback.current);
+  }, [answered, uncover]);
   function setDraft(patch: Partial<AnswerDraft>) {
     setState((s) => {
       const pos = s.units[unit.id] || newPosition(Date.now());
@@ -1423,7 +1504,19 @@ function Assessment({
     });
   }
   return (
-    <section className="assessment" aria-labelledby={`check-${check.id}`}>
+    <section
+      className="assessment"
+      aria-labelledby={`check-${check.id}`}
+      ref={section}
+      onFocusCapture={(event) => {
+        if (
+          event.target.matches(':focus-visible') &&
+          event.target !== feedback.current &&
+          !event.target.closest('.feedback-actions')
+        )
+          uncover(event.target);
+      }}
+    >
       <div className="assessment-heading">
         <span className="course-meta">
           {kind === 'prediction'
@@ -1489,7 +1582,8 @@ function Assessment({
           <button
             className="course-primary"
             disabled={!chosen}
-            onClick={() =>
+            onClick={() => {
+              checking.current = true;
               setState((s) =>
                 recordCourseAnswer(
                   s,
@@ -1500,8 +1594,8 @@ function Assessment({
                   Date.now(),
                   crypto.randomUUID(),
                 ),
-              )
-            }
+              );
+            }}
           >
             Check my reasoning
             <ArrowRight size={18} />
@@ -1509,6 +1603,8 @@ function Assessment({
         </>
       ) : (
         <output
+          ref={feedback}
+          tabIndex={-1}
           className={`assessment-feedback ${attempt.correct ? 'is-correct' : 'needs-repair'}`}
         >
           <h3>
