@@ -54,6 +54,11 @@ jobs:
           path: web/dist
   e2e:
     runs-on: ubuntu-latest
+    # Browsers and their system packages come with the image. Installing them on the runner once took
+    # longer than the whole job may. Keep the version equal to @playwright/test in web/package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001 --ipc=host
     timeout-minutes: 15
     defaults:
       run:
@@ -70,7 +75,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - name: Study the built course as a learner
         env:
           E2E_WORKERS: '4'
@@ -86,6 +90,9 @@ jobs:
           retention-days: 14
   browsers:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001 --ipc=host
     timeout-minutes: 15
     defaults:
       run:
@@ -102,7 +109,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
-      - run: npx playwright install --with-deps firefox webkit
       - name: Study the built course in Firefox and in the engine of Safari
         env:
           E2E_WORKERS: '4'
@@ -134,6 +140,9 @@ jobs:
         uses: actions/deploy-pages@v5.0.1
   verify-live:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001 --ipc=host
     needs: [build, deploy]
     timeout-minutes: 15
     defaults:
@@ -147,7 +156,6 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - name: Check the published site once this release has spread
         env:
           E2E_BASE_URL: ${{ needs.deploy.outputs.page_url }}
