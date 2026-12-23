@@ -1,0 +1,162 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test as base } from '@playwright/test';
+import type { BrowserContext, Page, Route } from '@playwright/test';
+import {
+  APP_AUTH_ORIGIN,
+  authEmulator,
+  firestoreEmulator,
+  LEARNER_PREFIX,
+  PROJECT_ID,
+} from './env.ts';
+import { gapiStub } from './gapi-stub.ts';
+
+export { expect };
+export type Learner = { uid: string; email: string; name: string };
+/** Everything that went wrong in the browser, whether or not the learner could see it. */
+export type Problems = string[];
+
+const isLocal = (url: URL) =>
+  !/^(https?|wss?):$/.test(url.protocol) || url.hostname === '127.0.0.1';
+
+/** Give the browser the emulator configuration and nothing outside this machine. */
+export async function guard(
+  context: BrowserContext,
+  problems: Problems,
+  ownerUid: string,
+) {
+  await context.route((url) => !isLocal(url), async (route: Route) => {
+    const request = route.request();
+    const url = request.url();
+    if (url.startsWith('https://apis.google.com/js/api.js'))
+      return route.fulfill({ contentType: 'text/javascript', body: gapiStub });
+    // The emulator's own account chooser links decorative styles and fonts.
+    const fromChooser =
+      !request.isNavigationRequest() &&
+      request.frame().url().startsWith(`${APP_AUTH_ORIGIN}/emulator/`);
+    if (fromChooser) return route.fulfill({ body: '' });
+    problems.push(`The app tried to reach ${url}`);
+    return route.abort();
+  });
+  await context.route('**/firebase-config.json', (route) =>
+    route.fulfill({
+      json: {
+        enabled: true,
+        firebase: {
+          apiKey: 'e2e-local-only',
+          authDomain: `${PROJECT_ID}.firebaseapp.com`,
+          projectId: PROJECT_ID,
+          appId: '1:1:web:e2e',
+        },
+        ownerUid,
+        emulators: true,
+      },
+    }),
+  );
+  context.on('page', (page) => watch(page, problems));
+}
+export function watch(page: Page, problems: Problems) {
+  page.on('pageerror', (error) =>
+    problems.push(`Uncaught error at ${page.url()}: ${error.message}`),
+  );
+  page.on('console', (message) => {
+    if (message.type() === 'error')
+      problems.push(`Console error at ${page.url()}: ${message.text()}`);
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400)
+      problems.push(`HTTP ${response.status()} for ${response.url()}`);
+  });
+  page.on('crash', () => problems.push(`The page crashed at ${page.url()}`));
+}
+
+/** Add a Google account to the emulator. The account chooser then offers it by name. */
+export async function createLearner(prefix = LEARNER_PREFIX): Promise<Learner> {
+  const id = randomUUID().slice(0, 12);
+  const learner = {
+    uid: `${prefix}${id}`,
+    email: `learner-${id}@example.test`,
+    name: `Learner ${id}`,
+  };
+  const response = await fetch(
+    `${authEmulator()}/identitytoolkit.googleapis.com/v1/projects/${PROJECT_ID}/accounts:batchCreate`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer owner',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        users: [
+          {
+            localId: learner.uid,
+            email: learner.email,
+            emailVerified: true,
+            displayName: learner.name,
+            providerUserInfo: [
+              {
+                providerId: 'google.com',
+                rawId: id,
+                email: learner.email,
+                displayName: learner.name,
+              },
+            ],
+          },
+        ],
+      }),
+    },
+  );
+  const result = (await response.json()) as { error?: unknown[] };
+  if (!response.ok || result.error?.length)
+    throw new Error(`The Auth emulator refused an account: ${JSON.stringify(result)}`);
+  return learner;
+}
+/** The learner's own path: the button in the header, then the account in Google's window. */
+export async function signIn(page: Page, learner: Learner) {
+  const chooser = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  const popup = await chooser;
+  const closed = popup.waitForEvent('close');
+  await popup.locator('.js-reuse-account', { hasText: learner.email }).click();
+  await closed;
+}
+/** Read what the database holds, independently of what the page says. */
+export async function savedRecords(
+  learner: Learner,
+  collection: 'courseUnits' | 'courseAttempts' | 'state',
+) {
+  const response = await fetch(
+    `${firestoreEmulator()}/v1/projects/${PROJECT_ID}/databases/(default)/documents/users/${learner.uid}/${collection}?pageSize=300`,
+    { headers: { Authorization: 'Bearer owner' } },
+  );
+  if (!response.ok) throw new Error(`Firestore answered ${response.status}`);
+  const { documents = [] } = (await response.json()) as {
+    documents?: { name: string; fields: Record<string, unknown> }[];
+  };
+  return documents;
+}
+
+export const test = base.extend<{
+  problems: Problems;
+  learner: Learner;
+  /** A signed-in learner on Today. */
+  course: Page;
+}>({
+  // oxlint-disable-next-line no-empty-pattern -- Playwright reads which fixtures are wanted from this pattern.
+  problems: async ({}, provide) => {
+    const problems: Problems = [];
+    await provide(problems);
+    expect(problems, 'Nothing failed quietly in the browser').toEqual([]);
+  },
+  // oxlint-disable-next-line no-empty-pattern -- As above.
+  learner: async ({}, provide) => provide(await createLearner()),
+  context: async ({ context, problems, learner }, provide) => {
+    await guard(context, problems, learner.uid);
+    await provide(context);
+  },
+  course: async ({ page, learner }, provide) => {
+    await page.goto('./');
+    await signIn(page, learner);
+    await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+    await provide(page);
+  },
+});

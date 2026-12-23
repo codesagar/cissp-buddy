@@ -1,0 +1,345 @@
+import { expect, savedRecords, test } from '../support/fixtures.ts';
+import {
+  answersTransfer,
+  connectionIndex,
+  expectSaved,
+  goTo,
+  Lesson,
+  lessonContent,
+  manifest,
+  optionOf,
+  press,
+  readSteps,
+} from '../support/course.ts';
+
+const LESSON = 'd1-o06-policy-framework';
+
+for (const right of [true, false]) {
+  test(`a new learner predicts ${right ? 'correctly' : 'wrongly'}, reads on, and finds it all after a reload`, async ({
+    course: page,
+    learner,
+  }) => {
+    const start = page.getByRole('link', { name: 'Start learning' });
+    const id = (await start.getAttribute('href'))!.split('/')[2];
+    const lesson = new Lesson(page, id);
+    await press(start);
+    await lesson.expectTitle();
+    await lesson.expectStage('Understand');
+    await expect(lesson.opening).toBeVisible();
+
+    await press(lesson.start);
+    await lesson.expectStage('Predict');
+    const predicted = await lesson.answer('prediction', right);
+    await expect(lesson.bestAnswer()).toHaveCount(1);
+    await expect(lesson.bestAnswer().getByRole('radio')).toHaveValue(
+      optionOf(lesson.content.model.prediction, true).id,
+    );
+
+    await press(lesson.explain);
+    await lesson.expectStage('Understand');
+    await readSteps(lesson);
+    await press(lesson.guide.getByRole('button', { name: 'Try the changed case' }));
+    await lesson.expectStage('Transfer');
+    await expect(lesson.assisted).toBeHidden();
+    const transferred = await lesson.answer('transfer', true);
+
+    await press(lesson.onward);
+    await lesson.expectStage('Review');
+    await expect(page.getByText('2 distinct questions attempted')).toBeVisible();
+    await press(page.getByRole('switch', { name: 'Dark mode' }));
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    await expectSaved(page);
+    expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(2);
+    await page.reload();
+
+    await lesson.expectStage('Review');
+    await expect(page.getByText('2 distinct questions attempted')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await lesson.open('predict');
+    await lesson.expectResult(predicted.id, right);
+    await lesson.open('transfer');
+    await lesson.expectResult(transferred.id, true);
+    await goTo(page, 'Today');
+    await expect(page.getByRole('link', { name: 'Resume learning' })).toHaveAttribute(
+      'href',
+      `#/unit/${id}`,
+    );
+  });
+}
+
+test('a finished lesson hands over to the next one', async ({ course: page }) => {
+  const lesson = new Lesson(page, LESSON);
+  const units = manifest().units;
+  const following = units[units.findIndex(({ id }) => id === LESSON) + 1];
+  const done = page.locator('.learning-stages .is-passed');
+  // Looking ahead is allowed and is not progress.
+  await lesson.open('review');
+  await expect(done).toHaveCount(0);
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await press(lesson.onward);
+  await lesson.answer('transfer', true);
+  await press(lesson.onward);
+  await lesson.expectStage('Review');
+  await expect(done).toHaveCount(3);
+  await lesson.answer('retry', true);
+  await expect(done).toHaveCount(4);
+
+  await goTo(page, 'Today');
+  await expect(page.getByRole('link', { name: 'Start next lesson' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Resume learning' })).toBeHidden();
+
+  await lesson.open('review');
+  const onward = page.getByRole('link', { name: /^Next lesson:/ });
+  await expect(onward).toHaveCount(1);
+  await press(onward);
+  const next = new Lesson(page, following.id);
+  await next.expectTitle();
+  await expect(next.opening).toBeVisible();
+});
+
+test('a wrong answer comes back in Practice, blank, until its retry is right', async ({
+  course: page,
+}) => {
+  const lesson = new Lesson(page, LESSON);
+  const queue = page.locator('.review-queue-row');
+  await goTo(page, 'Practice and review');
+  await expect(page.getByRole('heading', { name: 'No reviews due.' })).toBeVisible();
+  await lesson.open('predict');
+  await lesson.answer('prediction', false);
+
+  await goTo(page, 'Practice and review');
+  await expect(queue).toHaveCount(1);
+  await expect(queue).toContainText(lesson.content.title);
+  await press(queue);
+  await lesson.expectStage('Review');
+  const wrong = await lesson.answer('retry', false);
+  await expect(lesson.question.locator('.is-best')).toHaveCount(0);
+  await expect(lesson.question.getByText('Best answer', { exact: true })).toBeHidden();
+
+  // A later visit asks again without showing what was answered before.
+  await expectSaved(page);
+  await page.reload();
+  await goTo(page, 'Practice and review');
+  await press(queue);
+  await expect(page.getByRole('heading', { name: 'Time to try this one again' })).toBeVisible();
+  await expect(lesson.feedback).toBeHidden();
+  await expect(page.getByText(wrong.label.replace(/\.$/, '')).filter({ visible: true })).toHaveCount(0);
+  await press(page.getByRole('button', { name: 'Answer it again' }));
+  await expect(lesson.question.getByRole('radio')).not.toHaveCount(0);
+  await expect(lesson.question.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(lesson.option(wrong.id)).toBeEnabled();
+  await lesson.answer('retry', true);
+
+  await goTo(page, 'Practice and review');
+  await expect(page.getByRole('heading', { name: 'No reviews due.' })).toBeVisible();
+  await expect(page.getByText('Your saved reviews are scheduled for later.')).toBeVisible();
+});
+
+test('a wrong answer leads to the step that explains it', async ({ course: page }) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open('predict');
+  await lesson.answer('prediction', false);
+  await press(lesson.explain);
+  await lesson.expectStage('Understand');
+  await expect(lesson.guide.getByText(/^Step 1 of/)).toBeVisible();
+  await expect(lesson.guide.getByRole('heading', { level: 3 })).toBeInViewport();
+
+  await lesson.open('transfer');
+  const { id, repairStateId } = await lesson.answer('transfer', false);
+  await press(lesson.explain);
+  await lesson.expectStage('Understand');
+  const { model, guide } = lesson.content;
+  const target = guide.show?.transfer?.[id] || repairStateId;
+  const step =
+    [model, ...(model.variants || [])]
+      .map(({ states }) => states.findIndex((state) => state.id === target) + 1)
+      .find(Boolean) || 0;
+  if (step) await expect(lesson.guide.getByText(`Step ${step} of`)).toBeVisible();
+  await expect(lesson.guide.getByRole('heading', { level: 3 })).toBeInViewport();
+});
+
+test('the explanation can come first, and its place is kept', async ({ course: page }) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open();
+  await press(lesson.explainFirst);
+  await expect(lesson.guide.getByText(/^Step 1 of/)).toBeVisible();
+  await press(lesson.guide.getByRole('button', { name: 'Next' }));
+  await expect(lesson.guide.getByText(/^Step 2 of/)).toBeVisible();
+
+  await expectSaved(page);
+  await page.reload();
+  await readSteps(lesson, 2);
+  await press(lesson.guide.getByRole('button', { name: 'Make a prediction' }));
+  await lesson.expectStage('Predict');
+  // Reading first is allowed, and the answer is labelled for what it is.
+  await expect(lesson.assisted).toBeVisible();
+  await lesson.answer('prediction', true);
+  await expect(lesson.feedback).toContainText('Explanation read first');
+});
+
+test('the step that answers Transfer waits until Transfer is answered', async ({
+  course: page,
+}) => {
+  const id = manifest()
+    .units.map((unit) => unit.id)
+    .find((unit) => lessonContent(unit).model.states.some(answersTransfer))!;
+  const lesson = new Lesson(page, id);
+  const all = lesson.content.model.states.length;
+  const steps = page.getByRole('list', { name: 'Explanation steps' }).getByRole('listitem');
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await press(lesson.explain);
+  await expect(steps).toHaveCount(all - 1);
+  expect(await readSteps(lesson)).toBe(all - 1);
+  await press(lesson.guide.getByRole('button', { name: 'Try the changed case' }));
+  await lesson.expectStage('Transfer');
+  await expect(lesson.assisted).toBeHidden();
+  await lesson.answer('transfer', true);
+  await lesson.open('understand');
+  await expect(steps).toHaveCount(all);
+});
+
+test('opening a changed case early is allowed and marks Transfer as assisted', async ({
+  course: page,
+}) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await press(lesson.explain);
+  const cases = page.getByRole('group', { name: 'Change one fact' });
+  await expect(cases).toContainText(/assisted/i);
+  await press(cases.getByRole('button').nth(1));
+  await expect(cases.getByText('Changed fact.')).toBeVisible();
+  await lesson.open('transfer');
+  await expect(lesson.assisted).toBeVisible();
+});
+
+test('the full text waits for the answers, and reading it first counts as help', async ({
+  course: page,
+}) => {
+  const lesson = new Lesson(page, LESSON);
+  const gate = page.getByRole('region', { name: 'Go deeper' });
+  const full = page.getByText(/^Go deeper: explanation/);
+  await lesson.open();
+  await expect(gate).toBeVisible();
+  await expect(full).toBeHidden();
+  // A concept opened from the finder shows its meaning and nothing that answers a question.
+  const concept = lesson.content.model.prediction.conceptIds[0];
+  await lesson.open(`understand/${concept}`);
+  await expect(page.locator(`#concept-${concept}`)).toBeInViewport();
+  await expect(page.getByText('Decision cue.')).toBeHidden();
+
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await expect(gate).toBeVisible();
+  await press(gate.getByRole('button', { name: 'Read it now' }));
+  await expect(full).toBeVisible();
+  await lesson.open('transfer');
+  await expect(lesson.assisted).toBeVisible();
+});
+
+test('the full text opens without a penalty once both cases are answered', async ({
+  course: page,
+}) => {
+  const lesson = new Lesson(page, LESSON);
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await press(lesson.onward);
+  await expect(lesson.assisted).toBeHidden();
+  await lesson.answer('transfer', true);
+  await expect(page.getByRole('region', { name: 'Go deeper' })).toBeHidden();
+  await expect(page.getByText(/^Go deeper: explanation/)).toBeVisible();
+});
+
+test('the browser’s Back button retraces the lesson', async ({ course: page }) => {
+  const start = page.getByRole('link', { name: 'Start learning' });
+  const lesson = new Lesson(page, (await start.getAttribute('href'))!.split('/')[2]);
+  await press(start);
+  await expect(lesson.opening).toBeVisible();
+  await press(lesson.start);
+  await lesson.expectStage('Predict');
+  await page.goBack();
+  await lesson.expectStage('Understand');
+  await expect(lesson.opening).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+});
+
+test('a cross-domain case works from start to review', async ({ course: page }) => {
+  await goTo(page, 'Connections');
+  const card = page.locator('.connection-card').first();
+  const lesson = new Lesson(page, (await card.getAttribute('href'))!.split('/')[2]);
+  await press(card);
+  await lesson.expectTitle();
+  await expect(lesson.opening).toBeVisible();
+  await press(lesson.start);
+  await lesson.answer('prediction', true);
+  await press(lesson.onward);
+  await lesson.answer('transfer', false);
+  await press(lesson.onward);
+  await lesson.expectStage('Review');
+  await expectSaved(page);
+  await page.reload();
+  await lesson.expectTitle();
+  await expect(page.getByText('2 distinct questions attempted')).toBeVisible();
+});
+
+test('one cross-domain case leads to the next', async ({ course: page }) => {
+  const [first, second] = connectionIndex().cases;
+  const lesson = new Lesson(page, first.id);
+  await lesson.open('review');
+  await lesson.answer('retry', true);
+  await press(page.getByRole('link', { name: /^Next case/ }));
+  await new Lesson(page, second.id).expectTitle();
+});
+
+test('an interactive lab recalculates and keeps its inputs', async ({ course: page }) => {
+  const lesson = new Lesson(page, 'd6-o03-process-data');
+  await lesson.open();
+  const explore = page.getByRole('button', { name: 'Try it yourself' });
+  await expect(lesson.opening).toBeVisible();
+  await expect(explore).toBeHidden();
+  await press(lesson.explainFirst);
+  await press(explore);
+  for (const part of ['Try this', 'Watch for'])
+    await expect(page.getByText(part, { exact: true }).locator('xpath=following-sibling::dd')).toHaveText(
+      /\w+ \w+ \w+/,
+    );
+  const lab = page.getByRole('region', { name: 'Explore the denominator' });
+  const picture = lab.getByRole('img', { name: /known patched/ });
+  await expect(picture).toHaveAccessibleName(/20 unknown, total 120 assets/);
+  await lab.getByLabel('Verified patched').fill('5');
+  await lab.getByLabel('Reporting scope').selectOption('census');
+  await expect(picture).toHaveAccessibleName(/15 unknown, total 120 assets/);
+  await expect(lab.getByRole('heading', { name: 'Verified patched, out of all 120' })).toBeVisible();
+
+  await expectSaved(page);
+  await page.reload();
+  await expect(lab.getByLabel('Verified patched')).toHaveValue('5');
+  await expect(lab.getByLabel('Reporting scope')).toHaveValue('census');
+  // On a phone the number that changes must sit next to the control that changes it.
+  const scope = lab.getByLabel('Reporting scope');
+  await scope.selectOption('known');
+  const result = lab.getByRole('heading', { name: 'Known-status report' });
+  await expect(result).toBeVisible();
+  const [control, number] = await Promise.all([scope.boundingBox(), result.boundingBox()]);
+  expect(number!.y - (control!.y + control!.height)).toBeLessThan(200);
+  await expect(picture).toHaveAccessibleName(/15 unknown, total 120 assets/);
+});
+
+test('all three clock events can be compared without scrolling sideways', async ({
+  course: page,
+}) => {
+  const lesson = new Lesson(page, 'd7-o02-logging-architecture-evidence');
+  await lesson.open();
+  await press(lesson.explainFirst);
+  await press(page.getByRole('button', { name: 'Try it yourself' }));
+  const plot = page.locator('.clock-canvas');
+  await plot.scrollIntoViewIfNeeded();
+  const wide = await plot.evaluate((box) => box.scrollWidth - box.clientWidth);
+  if (page.viewportSize()!.width < 761) expect(wide).toBeLessThanOrEqual(1);
+  for (const event of ['IdP authentication', 'Database query', 'Egress observation'])
+    await expect(plot.locator('text', { hasText: event }).first()).toBeInViewport();
+});
