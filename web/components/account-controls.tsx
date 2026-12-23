@@ -11,6 +11,7 @@ export type AccountPhase =
   | 'setup';
 export type AccountSaveStatus =
   | 'local'
+  | 'unsaved'
   | 'loading'
   | 'saving'
   | 'saved'
@@ -36,7 +37,8 @@ export type AccountControlsProps = {
   onCopyAccountId?: () => void;
 };
 const labels: Record<AccountSaveStatus, string> = {
-  local: 'Sign in to save your learning',
+  local: 'Saved in this browser only',
+  unsaved: 'This browser does not keep your progress',
   loading: 'Restoring account progress…',
   saving: 'Saving to your account…',
   saved: 'Saved to your account',
@@ -72,6 +74,10 @@ export function AccountControls({
       : signedIn
         ? 'Account access'
         : 'Save your learning';
+  const inBrowser =
+    status === 'unsaved'
+      ? 'This browser does not keep your answers.'
+      : 'Your answers are saved in this browser only.';
   const needsAttention =
     attention ||
     phase === 'guest' ||
@@ -112,9 +118,6 @@ export function AccountControls({
         {checking && (
           <output>Restoring your identity and saved progress…</output>
         )}
-        {phase === 'guest' && (
-          <span className="account-save-status">Sign in to save your learning</span>
-        )}
         {phase === 'owner' && (
           <output className="account-save-status">{labels[status]}</output>
         )}
@@ -132,14 +135,14 @@ export function AccountControls({
           {phase === 'guest' && (
             <p>
               {configured
-                ? 'Sign in with Google to save and resume your learning across devices.'
-                : 'Google sign-in is currently unavailable. Please try again later.'}
+                ? `${inBrowser} Sign in with Google to keep them in your account and continue on any device.`
+                : `${inBrowser} Google sign-in is currently unavailable. Please try again later.`}
             </p>
           )}
           {phase === 'unauthorized' && (
             <p role="alert">
-              This Google account is not enabled for private learning records.
-              No account progress has been loaded or copied.
+              This Google account cannot save here yet, because saving is limited
+              to approved accounts. {inBrowser} Every lesson stays open.
             </p>
           )}
           {phase === 'setup' && (
@@ -196,13 +199,11 @@ export function AccountControls({
           {issue}
         </p>
       )}
-      {onRetry && (
+      {onRetry && (issue || pending || attention || !configured || ['offline', 'error'].includes(status)) && (
         <div className="account-recovery-actions">
-          {onRetry && (
-            <button type="button" onClick={onRetry} disabled={checking}>
-              Try account again
-            </button>
-          )}
+          <button type="button" onClick={onRetry} disabled={checking}>
+            Try account again
+          </button>
         </div>
       )}
       {detailsContent}

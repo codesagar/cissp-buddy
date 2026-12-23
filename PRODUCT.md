@@ -19,7 +19,7 @@ This record describes the single-owner learning MVP, including Google sign-in an
 
 CISSP learners who need to understand security concepts, connect related ideas, apply distinctions in scenarios, and revisit weaknesses. The product supports individual study in short, resumable sessions.
 
-This is a single-owner application. Google sign-in is required for saved learning. Firestore access is restricted to one approved Firebase UID by database rules. The current deployment starts with fresh account datasets; legacy browser records are not migrated. Public multi-user access, roles, and administrative features are deferred. Firebase Spark with no linked billing account is the operating constraint.
+Every lesson is open to anybody, without signing in. A visitor's progress stays in their own browser. Signing in with Google keeps progress in the account; database rules allow that for one approved Firebase UID only, so any other account goes on learning in the browser. The lessons never wait for Google. The current deployment starts with fresh account datasets; browser records from before accounts existed are not migrated. Public multi-user access, roles, and administrative features are deferred. Firebase Spark with no linked billing account is the operating constraint.
 
 ## Product Purpose
 
@@ -48,7 +48,7 @@ The product combines visual explanations, a connected curriculum map, scenario p
 - Today and Practice derive a latest-response summary for current named unit checks, preserving compatible older-release IDs and earlier attempts. Incorrect, assisted, uncertain, and unanswered responses remain distinct. Unit review scheduling governs repair actions, so a completed changed retry is respected even while an earlier response remains in history. Connection evidence stays separate from unit-check denominators.
 - Keep unit visits, correct unassisted answers to named checks, assisted answers, uncertainty, repeated exposure, review needs, unanswered checks, and concepts without directly scoped checks distinct. Do not infer mastery, exam readiness, or unseen-scenario performance.
 - Preserve mistake/assistance scheduling and changed-case retry behavior. Mistakes, guesses, and assisted answers remain due; successful reviews use the existing bounded schedule. These intervals are transparent product rules, not validated mastery criteria.
-- Retain question snapshots, semantic IDs, assistance/uncertainty flags, notes, dates, saved stages/steps/variants/exploration, and unfinished pilot quizzes in Firebase. New deployments start with fresh account datasets; legacy browser progress is not migrated.
+- Retain question snapshots, semantic IDs, assistance/uncertainty flags, notes, dates, saved stages/steps/variants/exploration, and unfinished pilot quizzes: in Firebase for the account, in the browser for a visitor. A visitor's answers move to a new account at sign-in. An account that already has progress is asked first, and nothing saved in it is changed.
 - Firebase save failures must be visible and retryable. No user-facing local guest, backup, export/import, or migration workflow is provided.
 - Shared teaching content is deterministic generated JSON, packaged as a small manifest and release-specific lazy unit/case files. The pilot curriculum loads only on its own page. Published question semantics and release identities are immutable.
 
@@ -62,7 +62,7 @@ The product combines visual explanations, a connected curriculum map, scenario p
 
 ### Deferred scope and evidence limits
 
-Public multi-user support, roles, administration, billing/subscriptions, custom domains, an editorial console, adaptive-learning engines, simulated CAT, pass probabilities, open-ended chat, social features, and a new curriculum are outside this MVP. The December 2026 visual-first interface redesign was requested by the owner; it changes presentation only, not curriculum, question identities, evidence rules or saved-progress format. Later that month the owner found that lessons asked questions before teaching anything, so every lesson gained a plain-language guide shown before its first question. Human learner testing and subject-expert review remain outstanding. AI and browser QA do not establish educational effectiveness.
+Public multi-user support, roles, administration, billing/subscriptions, custom domains, an editorial console, adaptive-learning engines, simulated CAT, pass probabilities, open-ended chat, social features, and a new curriculum are outside this MVP. The December 2026 visual-first interface redesign was requested by the owner; it changes presentation only, not curriculum, question identities, evidence rules or saved-progress format. Later that month the owner found that lessons asked questions before teaching anything, so every lesson gained a plain-language guide shown before its first question. On 23 December 2026 the owner asked for every lesson to be open without signing in, with a small invitation to sign in at the top right. Human learner testing and subject-expert review remain outstanding. AI and browser QA do not establish educational effectiveness.
 
 ## Brand Commitments
 

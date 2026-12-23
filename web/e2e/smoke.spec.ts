@@ -28,13 +28,20 @@ const test = base.extend<{ problems: Problems }>({
   ],
 });
 
-test('the course loads and offers sign-in', async ({ page }) => {
+test('the course is open without signing in, and offers it', async ({ page }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
-  await expect(page.getByRole('heading', { level: 1, name: 'Sign in to learn' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeEnabled();
   const entry = await page.locator('script[type="module"][src]').first().getAttribute('src');
   if (process.env.E2E_EXPECT_ENTRY)
     expect(entry, 'The address still serves another release').toContain(process.env.E2E_EXPECT_ENTRY);
+});
+
+test('a link to a lesson opens the lesson for anybody', async ({ page, request }) => {
+  const { units } = (await (await request.get('content/course/manifest.json')).json()) as CourseManifest;
+  await page.goto(`./#/unit/${units[0].id}`, { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { level: 1, name: units[0].title })).toBeVisible();
+  await expect(page.locator('[data-lesson-opening]')).toBeVisible();
 });
 
 test('the course outline and its lessons are published', async ({ request }) => {
@@ -70,5 +77,7 @@ test('sign-in points at the real project, not at an emulator', async ({ request 
 
 test('the earlier lessons page loads', async ({ page }) => {
   await page.goto('pilot/', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('button', { name: 'Explore identity' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeEnabled();
 });

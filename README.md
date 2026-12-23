@@ -2,7 +2,7 @@
 
 [Open the live course](https://codesagar.github.io/cissp-buddy/#/today) · [Pilot practice](https://codesagar.github.io/cissp-buddy/pilot/#/practice)
 
-A single-learner visual CISSP course. React + TypeScript + plain Vite; static GitHub Pages hosting; browser-local progress with export/import. Accounts and cloud synchronization are deferred.
+A visual CISSP course, open to anybody without signing in. React + TypeScript + plain Vite; static GitHub Pages hosting. Progress stays in the browser, or in the approved Google account after signing in.
 
 Use Node 24.15.0. From `web/`:
 

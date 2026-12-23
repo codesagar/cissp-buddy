@@ -1,0 +1,169 @@
+/** Somebody who has not signed in: every lesson is open, and signing in is an offer. */
+import { createLearner, expect, savedRecords, signIn, signOut, test } from '../support/fixtures.ts';
+import { expectSaved, goTo, Lesson, press } from '../support/course.ts';
+
+const id = 'd5-o01-physical-logical-access';
+const card = 'Keep your progress';
+
+test('a visitor opens a lesson from a link, studies it and finds it again', async ({ page }) => {
+  const database: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes(':8080/')) database.push(request.url());
+  });
+  await page.goto(`./#/unit/${id}`);
+  const lesson = new Lesson(page, id);
+  await lesson.expectTitle();
+  await expect(page.getByRole('region', { name: card }), 'A lesson is not interrupted').toBeHidden();
+  await press(lesson.start);
+  const option = await lesson.answer('prediction', false);
+  await press(lesson.explain);
+  await expect(lesson.guide.getByText(/^Step 1 of \d+$/)).toBeVisible();
+
+  await page.goto(`./#/unit/${id}/predict`);
+  await page.reload();
+  await lesson.expectResult(option.id, false);
+  await goTo(page, 'Today');
+  await expect(page.getByRole('link', { name: 'Resume learning' })).toBeVisible();
+  expect(database, 'Nothing about a visitor reaches the database').toEqual([]);
+});
+
+test('every part of the course is open to a visitor', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+  for (const name of ['Curriculum', 'Practice and review', 'Connections'] as const) {
+    await goTo(page, name);
+    await expect(page.locator('#course-main h1')).toBeVisible();
+    await expect(page.locator('#course-main')).not.toContainText(/sign in to/i);
+  }
+  const shared = new Lesson(page, 'cross-operations-recovery--service-recovery');
+  await shared.open();
+  await expect(shared.start).toBeVisible();
+  await page.goto('./pilot/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('#main-content')).not.toContainText(/sign in with google above/i);
+});
+
+test('lessons do not wait for Google', async ({ page }) => {
+  // An office network or an ad blocker can leave the sign-in service without an answer.
+  await page.route('**/firebase-config.json', () => new Promise(() => {}));
+  await page.goto(`./#/unit/${id}`);
+  const lesson = new Lesson(page, id);
+  await lesson.expectTitle();
+  await press(lesson.start);
+  await lesson.answer('prediction', true);
+});
+
+test('without Google the lessons open and the card offers another try', async ({ page }) => {
+  let blocked = true;
+  // A network may answer with its own page.
+  await page.route('**/firebase-config.json', (route) =>
+    blocked ? route.fulfill({ contentType: 'text/html', body: '<p>Blocked</p>' }) : route.fallback(),
+  );
+  await page.goto('./');
+  await expect(page.getByRole('link', { name: 'Start learning' })).toBeVisible();
+  const invitation = page.getByRole('region', { name: card });
+  await expect(invitation).toContainText('Google sign-in is currently unavailable');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  blocked = false;
+  await press(invitation.getByRole('button', { name: 'Try again' }));
+  await expect(invitation.getByRole('button', { name: 'Sign in with Google' })).toBeEnabled();
+});
+
+test('a learner who is signed in is not asked to sign in while the account opens', async ({
+  page,
+  learner,
+}) => {
+  await page.goto('./');
+  await signIn(page, learner);
+  await expectSaved(page);
+  await page.route('**/firebase-config.json', () => new Promise(() => {}));
+  await page.reload();
+  await expect(page.getByText('Opening your account…')).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(0);
+});
+
+test('the invitation to sign in is small, closes and stays closed', async ({ page }) => {
+  await page.goto('./');
+  const invitation = page.getByRole('region', { name: card });
+  await expect(invitation).toBeVisible();
+  const [bar, box, size] = [
+    await page.locator('.course-topbar').boundingBox(),
+    await invitation.boundingBox(),
+    page.viewportSize()!,
+  ];
+  expect(bar!.height, 'The top bar stays one row').toBeLessThanOrEqual(72);
+  expect(box!.width).toBeLessThanOrEqual(340);
+  expect(box!.height).toBeLessThanOrEqual(230);
+  expect(size.width - box!.x - box!.width, 'It sits at the right').toBeLessThanOrEqual(40);
+  await expect(page.getByRole('button', { name: 'Try account again' })).toHaveCount(0);
+
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(invitation, 'It does not follow the learner down the page').toBeHidden();
+  await page.reload();
+  await press(invitation.getByRole('button', { name: 'Close' }));
+  await expect(invitation).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+  await expect(invitation).toBeHidden();
+  await press(page.getByRole('button', { name: 'Sign in', exact: true }));
+  await expect(invitation.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+});
+
+test('answers given before signing in move to a new account', async ({ page, learner }) => {
+  await page.goto('./');
+  const lesson = new Lesson(page, id);
+  await lesson.open('predict');
+  const option = await lesson.answer('prediction', true);
+  await signIn(page, learner);
+  await expectSaved(page);
+  await lesson.expectResult(option.id, true);
+  expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(1);
+  expect(
+    await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('visitor'))),
+    'The browser keeps no second copy',
+  ).toEqual([]);
+});
+
+for (const add of [true, false])
+  test(`an account with progress ${add ? 'adds' : 'leaves out'} answers from this browser when asked`, async ({
+    course: page,
+    learner,
+  }) => {
+    const first = new Lesson(page, 'd1-o06-policy-framework');
+    await first.open('predict');
+    const saved = await first.answer('prediction', true);
+    await expectSaved(page);
+    await page.evaluate(() => (window.location.hash = '#/backup'));
+    await signOut(page);
+
+    const second = new Lesson(page, id);
+    await second.open('predict');
+    const option = await second.answer('prediction', false);
+    await signIn(page, learner);
+    const offer = page.getByRole('region', { name: 'Add the answer from this browser?' });
+    await expect(offer).toBeVisible();
+    expect(await savedRecords(learner, 'courseAttempts'), 'Nothing is added unasked').toHaveLength(1);
+    await press(offer.getByRole('button', { name: add ? 'Add to my account' : 'Leave it out' }));
+    await expect(offer).toBeHidden();
+    await expectSaved(page);
+    if (add) await second.expectResult(option.id, false);
+    else await expect(second.question.getByRole('radio', { checked: true })).toHaveCount(0);
+    expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(add ? 2 : 1);
+    await first.open('predict');
+    await first.expectResult(saved.id, true);
+    await page.reload();
+    await first.expectResult(saved.id, true);
+    await expect(offer).toBeHidden();
+  });
+
+test('a Google account that cannot save here still gets every lesson', async ({ page }) => {
+  await page.goto('./');
+  const lesson = new Lesson(page, id);
+  await lesson.open('predict');
+  const option = await lesson.answer('prediction', true);
+  await signIn(page, await createLearner('e2e-stranger-'));
+  await expect(page.getByText('cannot save here yet')).toBeVisible();
+  await lesson.expectResult(option.id, true);
+  await page.reload();
+  await lesson.expectResult(option.id, true);
+});

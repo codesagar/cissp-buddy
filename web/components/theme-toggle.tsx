@@ -5,7 +5,7 @@ import { Moon, Sun } from 'lucide-react';
 export type Theme = 'light' | 'dark';
 const key = 'cissp-buddy-theme';
 /** The account keeps the real preference; this device copy only avoids a flash on load. */
-function deviceTheme(): Theme {
+export function deviceTheme(): Theme {
   try {
     const saved = window.localStorage.getItem(key);
     if (saved === 'light' || saved === 'dark') return saved;

@@ -52,13 +52,13 @@ GitHub Pages receives only `web/dist/`. The publication checkout has `.github/wo
 
 Root hosting uses `/`; a project site uses `/<repository>/`. Build with Vite's `--base=/<repository>/` for that path. Assets, content, favicons, and course↔pilot links use `import.meta.env.BASE_URL`. Both `/<repository>/#/today` and `/<repository>/pilot/#/practice` are supported.
 
-Google sign-in is required for all saved learning. Firebase is the only progress store. New deployments start with fresh account datasets; legacy browser records are not migrated. Settings contain appearance and learning preferences. Save failures remain visible and retryable.
+Every lesson is open without signing in. A visitor's progress stays in their browser (`lib/learner/visitor.ts`); the approved account keeps it in Firebase. At sign-in a visitor's answers move to a new account, and an account with progress is asked first (`lib/learner/carry-over.ts`). The lessons open without waiting for Google. Browser records from before accounts existed are not migrated. Settings contain appearance and learning preferences. Save failures remain visible and retryable.
 
 ## Evidence and content
 
 Understand → Predict → Transfer → Review connects each explanation with named assessments and exact repair feedback. Notes, stages, figure steps/variants, lab inputs, review dates, uncertainty, assistance, and unfinished pilot quizzes are retained. Today offers resume, due reviews, and an unanswered curriculum recommendation with a reason. Prerequisite visits indicate exposure, not mastery.
 
-Today links to an optional learning summary after answers are saved. Practice leads with due reviews and discloses the latest named unit-check evidence and optional domain choices. A later mistake or assisted response does not inherit an older success. Completed changed retries retain their scheduled review date. The review queue follows due dates, and domains with no unanswered predictions link to saved evidence. Routine sign-in/account actions are in the header’s **Account** control; expanded identity and save details remain available there. Errors and save status stay visible. Settings contain appearance and learning preferences.
+Today links to an optional learning summary after answers are saved. Practice leads with due reviews and discloses the latest named unit-check evidence and optional domain choices. A later mistake or assisted response does not inherit an older success. Completed changed retries retain their scheduled review date. The review queue follows due dates, and domains with no unanswered predictions link to saved evidence. Signed out, a small **Sign in** button with a card sits at the top right: it opens by itself outside lessons until it is closed once. Signed in, account actions are in the header’s **Account** control; expanded identity and save details remain available there. Errors and save status stay visible. Settings contain appearance and learning preferences.
 
 The course explains 698 concepts across 892 unit/concept occurrences. Its 303 checks directly assess 430 distinct concepts. Visits, assisted answers, correct unassisted responses, repeated exposure, review needs, unanswered assessed material, and concepts without directly scoped checks remain distinct. No mastery or exam-readiness score is inferred.
 
@@ -66,13 +66,13 @@ Authoring inputs and maintenance instructions are in [the content system](docs/c
 
 An already loaded lesson can remain usable through a brief connection loss. Full offline reload support is not promised. Failed content loads offer retry without altering learner data.
 
-Owner-only Firebase learning is required. Public multi-user access, roles, and administration remain deferred. The personal-cloud execution record distinguishes local acceptance from the latest verified deployment. Keep the application small and understandable for a beginner maintainer. Reference PDFs, credentials, environment files, local databases/caches, and unnecessary screenshots must stay outside published source and uploaded artifacts.
+Lessons are public; saving to Firebase is owner-only. Public multi-user accounts, roles, and administration remain deferred. The personal-cloud execution record distinguishes local acceptance from the latest verified deployment. Keep the application small and understandable for a beginner maintainer. Reference PDFs, credentials, environment files, local databases/caches, and unnecessary screenshots must stay outside published source and uploaded artifacts.
 
 AI review, automated rendering/model checks, and sampled browser interaction do not establish educational effectiveness, human-expert endorsement, official ISC2 training, or comprehensive accessibility certification. Human learner and subject-expert review remain outstanding.
 
 ## Owner-only Firebase setup
 
-The static curriculum is public; saving learning requires Firebase Google Authentication and Firestore Standard on Spark, with no billing account, custom server, Cloud Functions, or Analytics SDK. Public SDK configuration lives in `public/firebase-config.json`; it contains no administrative credential. Keep service-account keys out of source.
+The static curriculum is public; saving learning to an account requires Firebase Google Authentication and Firestore Standard on Spark, with no billing account, custom server, Cloud Functions, or Analytics SDK. Public SDK configuration lives in `public/firebase-config.json`; it contains no administrative credential. Keep service-account keys out of source.
 
 For project `cissp-buddy`, enable Google sign-in, authorize `localhost` and `codesagar.github.io`, and create the default Firestore database in Production mode (`us-central1`). Do not enable billing. In the local preview, sign in only to obtain the displayed account ID while `ownerUid` is empty: setup mode cannot read or upload learning history.
 
@@ -88,7 +88,7 @@ Restart the local dev server after this command so its staged public configurati
 npx firebase deploy --config outputs/firebase-setup/firebase.production.json --only firestore:rules,firestore:indexes --project cissp-buddy
 ```
 
-Only the approved UID can access learning documents. Another Google account can authenticate but cannot read or write this owner's history. Firebase is the only learning-progress store; no local guest, backup export/import, or migration workflow is provided. Pending saves remain visible and retryable. Pilot timers checkpoint about every 15 seconds.
+Only the approved UID can access learning documents. Another Google account can authenticate but cannot read or write this owner's history. That person's progress stays in their browser, like any visitor's. No backup export/import is provided. Pending saves remain visible and retryable. Pilot timers checkpoint about every 15 seconds.
 
 Cloud tests use synthetic records and a `demo-` project; they require Java 21 and download the official Firebase emulators:
 
