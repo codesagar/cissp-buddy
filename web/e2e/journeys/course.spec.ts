@@ -1,4 +1,4 @@
-import { createLearner, expect, guard, savedRecords, signIn, test } from '../support/fixtures.ts';
+import { expect, guard, savedRecords, signIn, signOut, test } from '../support/fixtures.ts';
 import { expectSaved, goTo, Lesson, manifest, openMenu, optionOf, press } from '../support/course.ts';
 
 test('search finds a lesson by one of its concepts', async ({ course: page }) => {
@@ -80,19 +80,17 @@ test('progress and theme follow the learner to another device', async ({
   await other.close();
 });
 
-test('signing out hides the course and its records', async ({ course: page }) => {
+test('signing out leaves the lessons open and none of the records', async ({ course: page }) => {
+  const lesson = new Lesson(page, 'd1-o06-policy-framework');
+  await lesson.open('predict');
+  await lesson.answer('prediction', true);
+  await expectSaved(page);
   await openMenu(page);
   await press(page.getByRole('link', { name: 'Settings & account' }));
-  await press(page.getByRole('button', { name: 'Sign out' }));
-  await expect(page.getByRole('heading', { name: 'Sign in to learn' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
-});
-
-test('another Google account cannot open the owner’s course', async ({ page }) => {
-  await page.goto('./');
-  await signIn(page, await createLearner('e2e-stranger-'));
-  await expect(page.getByText('This Google account is not enabled')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeHidden();
+  await signOut(page);
+  await lesson.open('predict');
+  await expect(lesson.question.getByRole('radio').first()).toBeEnabled();
+  await expect(lesson.feedback).toBeHidden();
 });
 
 test('an answer is saved although the database refuses the connection that carries it', async ({

@@ -132,14 +132,25 @@ export async function createLearner(prefix = LEARNER_PREFIX): Promise<Learner> {
     throw new Error(`The Auth emulator refused an account: ${JSON.stringify(result)}`);
   return learner;
 }
-/** The learner's own path: the button in the header, then the account in Google's window. */
+/** The learner's own path: the card at the top right, then the account in Google's window. */
 export async function signIn(page: Page, learner: Learner) {
+  const google = page.getByRole('button', { name: 'Sign in with Google' });
+  const open = page.getByRole('button', { name: 'Sign in', exact: true });
+  await expect(google.or(open).first()).toBeVisible();
+  if (!(await google.isVisible())) await open.click();
   const chooser = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  await google.click();
   const popup = await chooser;
   const closed = popup.waitForEvent('close');
   await popup.locator('.js-reuse-account', { hasText: learner.email }).click();
   await closed;
+}
+/** From Settings. The page loads again, so that nothing of the account stays in it. */
+export async function signOut(page: Page) {
+  const loaded = page.waitForEvent('load');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await loaded;
+  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 }
 /** Read what the database holds, independently of what the page says. */
 export async function savedRecords(

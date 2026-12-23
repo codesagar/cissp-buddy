@@ -54,7 +54,8 @@ import type {
 } from '@/lib/course/learner-state';
 import { CourseFigure } from './course-figure';
 import { cardStatus, VisualStage } from './visual-stage';
-import { LearnerAccountPanel, useAccount } from '@/lib/learner/account';
+import { LearnerAccountPanel } from '@/lib/learner/account';
+import { courseCarryOver } from '@/lib/learner/carry-over';
 import { useLearningDataset } from '@/lib/learner/hooks';
 import { CourseLab, hasLab } from './course-labs';
 import {
@@ -72,7 +73,7 @@ import type { LessonGuide } from '@/lib/course/guide';
 import { loadGuide } from '@/lib/course/guide-loader';
 import { docked, handheld, phone, useMedia } from './use-media';
 import { revealPart, revealStep } from '../lib/course/reveal';
-import { ThemeToggle, useTheme } from './theme-toggle';
+import { deviceTheme, ThemeToggle, useTheme } from './theme-toggle';
 import './theme.css';
 import './course.css';
 import { CoursePractice } from './course-practice';
@@ -107,11 +108,17 @@ function navigate(path: string) {
 function readRoute() {
   return window.location.hash.replace(/^#\/?/, '') || 'today';
 }
+/** A first visit starts in the colours this device already uses. */
+function newLearner(): LearnerState {
+  const state = emptyLearnerState();
+  return { ...state, preferences: { ...state.preferences, theme: deviceTheme() } };
+}
 function useLearner() {
   return useLearningDataset({
     dataset: 'course',
-    empty: emptyLearnerState,
+    empty: newLearner,
     validate: validateLearnerState,
+    carryOver: courseCarryOver,
   });
 }
 /** Two lines meeting at a station: the course is a network, not a list. */
@@ -126,7 +133,6 @@ function BrandMark() {
 }
 export default function CourseApp() {
   const learning = useLearner();
-  const account = useAccount();
   const { state, setState, ready, issue } = learning;
   const [theme, setDeviceTheme] = useTheme(ready ? state.preferences.theme : null);
   const changeTheme = (next: 'light' | 'dark') => {
@@ -314,7 +320,7 @@ export default function CourseApp() {
           <ConceptFinder manifest={ready ? manifest : null} />
           <ThemeToggle theme={theme} onChange={changeTheme} />
           {page !== 'backup' && (
-            <LearnerAccountPanel learning={learning} variant="toolbar" />
+            <LearnerAccountPanel learning={learning} variant="toolbar" suggest={page !== 'unit'} />
           )}
         </header>
         <main id="course-main" className="course-main" ref={main} tabIndex={-1}>
@@ -336,15 +342,9 @@ export default function CourseApp() {
               </button>
             </div>
           ) : !manifest || !ready ? (
-            <output className={`course-empty ${account.phase === 'guest' ? 'course-welcome' : ''}`}>
-              <h1>{account.phase === 'guest' ? 'Sign in to learn' : 'Opening your learning space…'}</h1>
-              <p>{account.phase === 'guest' ? 'Use Google sign-in above to save and resume your learning.' : 'Bringing in the course outline and your saved place.'}</p>
-              {account.phase === 'guest' && manifest && (
-                // A preview only: lessons open after sign-in.
-                <div inert>
-                  <CourseMap manifest={manifest} statuses={new Map()} />
-                </div>
-              )}
+            <output className="course-empty">
+              <h1>Opening your learning space…</h1>
+              <p>Bringing in the course outline and your saved place.</p>
             </output>
           ) : page === 'unit' ? (
             <UnitView

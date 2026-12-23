@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 const { AccountControls } = await import('../components/account-controls.tsx');
+const { CarryOverCard, SignInCard } = await import('../components/sign-in-card.tsx');
 const actions = { onRemember() {}, onSignIn() {}, onSignOut() {} };
 const render = (props) =>
   renderToStaticMarkup(
@@ -53,8 +54,9 @@ test('another account receives an explicit denial rather than an adoption or pri
     identity: 'other@example.test',
     status: 'local',
   });
-  assert.match(html, /not enabled for private learning records/);
-  assert.match(html, /No account progress has been loaded or copied/);
+  assert.match(html, /cannot save here yet/);
+  assert.match(html, /saved in this browser only/);
+  assert.match(html, /Every lesson stays open/);
   assert.doesNotMatch(html, /Saved to your account|Sign in with Google/);
 });
 
@@ -94,13 +96,13 @@ test('everyday account identity and save status remain visible in a native compa
   assert.match(html, /<\/summary>.*Personal-device/s);
 });
 
-test('guest sign-in is immediately visible without offering local saving', () => {
-  for (const variant of ['panel', 'toolbar']) {
-    const html = render({ variant });
-    assert.doesNotMatch(html, /<details|<summary|Study locally|Saved in this browser/);
-    assert.match(html, /Sign in with Google/);
-    assert.match(html, /save and resume your learning across devices/);
-  }
+test('Settings tells a visitor where the answers are and offers sign-in without a problem to retry', () => {
+  const html = render({ onRetry() {} });
+  assert.doesNotMatch(html, /<details|<summary|Try account again/);
+  assert.match(html, /saved in this browser only/);
+  assert.match(html, /Sign in with Google/);
+  assert.match(render({ onRetry() {}, issue: 'No connection.' }), /Try account again/);
+  assert.match(render({ status: 'unsaved' }), /This browser does not keep your answers/);
 });
 
 test('offline and error states expose recovery without a collapsed disclosure', () => {
@@ -159,13 +161,10 @@ test('healthy toolbar exposes identity/save once and operations inside disclosur
 
 });
 
-test('toolbar attention/restoration show full panel while settings can stay expanded', () => {
+test('a toolbar that needs attention shows the full panel while settings can stay expanded', () => {
   for (const props of [
     { status: 'offline' },
     { status: 'error' },
-    { phase: 'setup' },
-    { phase: 'unauthorized' },
-    { phase: 'restoring' },
     { attention: true },
   ]) {
     assert.doesNotMatch(
@@ -192,6 +191,51 @@ test('mobile toolbar surfaces pending work without adding another status badge',
     saving,
     /aria-label="owner@example.test: Saving to your account…"/,
   );
-  const signingIn = render({ variant: 'toolbar', signingIn: true });
-  assert.match(signingIn, /disabled="" aria-busy="true">Signing in…/);
+});
+
+const card = (props) =>
+  renderToStaticMarkup(
+    React.createElement(SignInCard, {
+      phase: 'guest',
+      configured: true,
+      kept: true,
+      suggest: false,
+      signingIn: false,
+      onSignIn() {},
+      onSignOut() {},
+      onRetry() {},
+      ...props,
+    }),
+  );
+test('the invitation opens by itself only where it is suggested, and says where answers are', () => {
+  assert.doesNotMatch(card(), /<section/);
+  assert.match(card(), /aria-expanded="false"[^>]*aria-label="Sign in"/);
+  const html = card({ suggest: true });
+  assert.match(html, /Keep your progress/);
+  assert.match(html, /saved in this browser only/);
+  assert.match(html, /Sign in with Google/);
+  assert.match(card({ suggest: true, kept: false }), /This browser does not keep your answers/);
+});
+test('a problem or an account that cannot save opens the card anywhere', () => {
+  assert.match(card({ issue: 'Google could not be reached.' }), /role="alert">Google could not be reached/);
+  const stranger = card({ phase: 'unauthorized', identity: 'other@example.test' });
+  assert.match(stranger, /This account cannot save here yet/);
+  assert.match(stranger, /other@example.test/);
+  assert.match(stranger, /Every lesson stays open/);
+  assert.match(stranger, /Sign out/);
+  assert.doesNotMatch(stranger, /Sign in with Google/);
+  assert.match(card({ phase: 'setup', accountId: 'owner-test' }), /<code>owner-test<\/code>/);
+});
+test('without a working sign-in the card offers another try, not a button that cannot work', () => {
+  const html = card({ suggest: true, configured: false });
+  assert.match(html, /currently unavailable/);
+  assert.match(html, /Try again/);
+  assert.doesNotMatch(html, /Sign in with Google/);
+});
+test('adding answers from this browser is a choice that names their number', () => {
+  const ask = (answers) =>
+    renderToStaticMarkup(React.createElement(CarryOverCard, { answers, onAdd() {}, onDiscard() {} }));
+  assert.match(ask(1), /Add the answer from this browser\?/);
+  assert.match(ask(3), /Add 3 answers from this browser\?/);
+  assert.match(ask(3), /Leave them out/);
 });

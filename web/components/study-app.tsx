@@ -1,6 +1,7 @@
 'use client';
 import { appUrl } from '@/lib/course/static-loader';
-import { LearnerAccountPanel, useAccount } from '@/lib/learner/account';
+import { LearnerAccountPanel } from '@/lib/learner/account';
+import { pilotCarryOver } from '@/lib/learner/carry-over';
 import { useLearningDataset } from '@/lib/learner/hooks';
 import {
   useCallback,
@@ -138,9 +139,9 @@ export default function Home() {
     dataset: 'pilot',
     empty: emptyState,
     validate,
+    carryOver: pilotCarryOver,
     checkpoint: route,
   });
-  const account = useAccount();
   const { state, setState, ready, issue: storageIssue } = learning;
   const mainRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(state);
@@ -385,6 +386,7 @@ export default function Home() {
             </form>
           )}
           <span className="pilot-tag">FOCUSED PILOT</span>
+          {!learning.isAccount && <LearnerAccountPanel learning={learning} variant="toolbar" />}
         </header>
         <div
           id="main-content"
@@ -392,7 +394,7 @@ export default function Home() {
           ref={mainRef}
           tabIndex={-1}
         >
-          <LearnerAccountPanel learning={learning} />
+          {learning.isAccount && <LearnerAccountPanel learning={learning} />}
           {storageIssue && (
             <div className="notice warning" role="alert">
               <AlertCircle size={18} />
@@ -406,7 +408,7 @@ export default function Home() {
           )}
           {!ready && (
             <output className="content-unavailable">
-              {account.phase === 'guest' ? 'Sign in with Google above to save and resume your learning.' : 'Opening your learning record…'}
+              Opening your learning record…
             </output>
           )}
           {ready && section === 'today' && (

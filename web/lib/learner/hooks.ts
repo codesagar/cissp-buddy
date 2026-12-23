@@ -8,12 +8,15 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 import { useAccount } from './account';
 import type { Dataset } from './cloud-store';
+import type { CarryOver } from './carry-over';
+import { clearVisitor, readVisitor, visitorKey, writeVisitor } from './visitor.ts';
 import type { AccountSaveStatus } from '../../components/account-controls';
 
-type Options<T> = {
+type Options<T extends { attempts: { id: string }[] }> = {
   dataset: Dataset;
   empty: () => T;
   validate: (raw: unknown) => T;
+  carryOver: CarryOver<T>;
   checkpoint?: string;
 };
 type View<T> = {
@@ -25,6 +28,8 @@ type View<T> = {
   needsInitialization: boolean;
   incompleteImport: boolean;
   recovery: boolean;
+  /** Answers given in this browser before signing in, which the account does not have. */
+  offered?: number;
 };
 export type LearningDataset<T> = {
   dataset: Dataset;
@@ -38,6 +43,9 @@ export type LearningDataset<T> = {
   needsInitialization: boolean;
   incompleteImport: boolean;
   isAccount: boolean;
+  offered: number;
+  acceptOffer: () => void;
+  declineOffer: () => void;
   retry: () => void;
   startFresh: () => Promise<void>;
 };
@@ -57,20 +65,34 @@ const message = (error: unknown) =>
   error instanceof Error
     ? error.message
     : 'Account storage could not be reached. Your current work is retained.';
-export function useLearningDataset<T>({
+/** The browser's copy may go once the account holds every answer in it. */
+function settleCarried(
+  carrying: { current: string[] | null },
+  dataset: Dataset,
+  attempts: { id: string }[],
+) {
+  const saved = new Set(attempts.map(({ id }) => id));
+  if (!carrying.current?.every((id) => saved.has(id))) return;
+  clearVisitor(dataset);
+  carrying.current = null;
+}
+export function useLearningDataset<T extends { attempts: { id: string }[] }>({
   dataset,
   empty,
   validate,
+  carryOver,
   checkpoint = '',
 }: Options<T>): LearningDataset<T> {
   const account = useAccount();
   const setAccountPending = account.setPending;
   const owner =
     account.phase === 'owner' && !!account.runtime && !!account.user;
+  // Without an account that can save here, progress stays in this browser.
+  const visiting = ['guest', 'unauthorized', 'setup'].includes(account.phase);
   const key = owner
     ? `${account.runtime!.projectId}:${account.user!.uid}:${dataset}:${account.generation}`
-    : account.phase === 'guest'
-      ? `guest:${dataset}:${account.generation}`
+    : visiting
+      ? `visitor:${dataset}`
       : `blocked:${dataset}:${account.generation}`;
   const [view, setView] = useState<View<T>>(() => ({
     key: '',
@@ -99,6 +121,8 @@ export function useLearningDataset<T>({
   const saving = useRef(false);
   const failedSave = useRef(false);
   const lastSaveAt = useRef(0);
+  /** The state holds a visitor's answers that the account has not confirmed yet. */
+  const carrying = useRef<string[] | null>(null);
   const epoch = useRef(0);
   const validForKey = view.key === key;
   const visibleState = validForKey ? view.state : empty();
@@ -118,12 +142,23 @@ export function useLearningDataset<T>({
     blocked.current = true;
     saving.current = false;
     failedSave.current = false;
-    if (account.phase !== 'guest' && !owner) return;
+    carrying.current = null;
+    if (!visiting && !owner) return;
     const active = () =>
       !cancelled && epoch.current === token && currentKey.current === key;
     void Promise.resolve().then(async () => {
       if (!active()) return;
       setPending(false);
+      if (!owner) {
+        // A browser that blocks storage still keeps what is on the page.
+        const state =
+          readVisitor(dataset, validate) ??
+          (current.current.key === key ? current.current.state : empty());
+        base.current = state;
+        setView({ key, state, ready: true, issue: '', initialized: false, needsInitialization: false, incompleteImport: false, recovery: false });
+        setStatus('local');
+        return;
+      }
       setStatus('loading');
       setView({
         key,
@@ -135,14 +170,6 @@ export function useLearningDataset<T>({
         incompleteImport: false,
         recovery: false,
       });
-      const guestIssue = '';
-      if (!owner) {
-        if (!active()) return;
-        blocked.current = true;
-        setView({ key, state: empty(), ready: false, issue: '', initialized: false, needsInitialization: false, incompleteImport: false, recovery: false });
-        setStatus('loading');
-        return;
-      }
       let attemptedEmptyInitialization = false;
       try {
         const { loadDataset, adoptDataset } = await import('./cloud-store');
@@ -170,15 +197,23 @@ export function useLearningDataset<T>({
         base.current = loaded;
         lastSaveAt.current = Date.now();
         blocked.current = false;
+        const visitor = loaded && readVisitor(dataset, validate);
+        const known = new Set(loaded?.attempts.map(({ id }) => id));
+        const fresh = visitor ? visitor.attempts.filter(({ id }) => !known.has(id)).length : 0;
+        const adopt = !!visitor && !carryOver.started(loaded!);
+        // Everything in this browser is already in the account.
+        if (visitor?.attempts.length && !fresh) clearVisitor(dataset);
+        carrying.current = adopt ? visitor.attempts.map(({ id }) => id) : null;
         setView({
           key,
-          state: loaded || empty(),
+          state: adopt ? visitor : loaded || empty(),
           ready: loaded !== null,
-          issue: guestIssue,
+          issue: '',
           initialized: loaded !== null,
           needsInitialization: loaded === null,
           incompleteImport: false,
           recovery: false,
+          offered: adopt ? 0 : fresh,
         });
         setStatus(loaded ? 'saved' : 'loading');
       } catch (error) {
@@ -228,13 +263,14 @@ export function useLearningDataset<T>({
   }, [
     key,
     loadNonce,
-    account.phase,
+    visiting,
     owner,
     account.runtime,
     account.user,
     dataset,
-      empty,
+    empty,
     validate,
+    carryOver,
   ]);
 
   const setState: Dispatch<SetStateAction<T>> = useCallback(
@@ -278,6 +314,7 @@ export function useLearningDataset<T>({
       return;
     }
     if (JSON.stringify(target) === JSON.stringify(base.current)) {
+      settleCarried(carrying, dataset, target.attempts);
       setPending(false);
       setStatus('saved');
       return;
@@ -300,6 +337,7 @@ export function useLearningDataset<T>({
       if (epoch.current !== token || currentKey.current !== key) return;
       base.current = target;
       cloud.current = target;
+      settleCarried(carrying, dataset, target.attempts);
       lastSaveAt.current = Date.now();
       const changedAgain =
         checkpointSignature(dataset, current.current.state) !==
@@ -332,10 +370,27 @@ export function useLearningDataset<T>({
   ]);
 
   useEffect(() => {
-    if (!validForKey || !view.ready || blocked.current) return;
-    if (!owner) {
-      return;
-    }
+    if (!visiting || !validForKey || !view.ready || base.current === view.state) return;
+    base.current = view.state;
+    const kept = writeVisitor(dataset, view.state);
+    queueMicrotask(() => {
+      if (currentKey.current === key) setStatus(kept ? 'local' : 'unsaved');
+    });
+  }, [visiting, validForKey, view.ready, view.state, dataset, key]);
+  useEffect(() => {
+    if (!visiting) return;
+    // Another tab is the same visitor.
+    const follow = (event: StorageEvent) => {
+      if (event.key !== visitorKey(dataset)) return;
+      const state = readVisitor(dataset, validate) ?? empty();
+      base.current = state;
+      setView((old) => (old.key === key && old.ready ? { ...old, state } : old));
+    };
+    window.addEventListener('storage', follow);
+    return () => window.removeEventListener('storage', follow);
+  }, [visiting, dataset, validate, empty, key]);
+  useEffect(() => {
+    if (!owner || !validForKey || !view.ready || blocked.current) return;
     if (
       !base.current ||
       JSON.stringify(view.state) === JSON.stringify(base.current)
@@ -457,6 +512,19 @@ export function useLearningDataset<T>({
         updateIssue,
     ],
   );
+  const acceptOffer = useCallback(() => {
+    const visitor = readVisitor(dataset, validate);
+    carrying.current = visitor?.attempts.map(({ id }) => id) ?? null;
+    setView((old) =>
+      old.key === currentKey.current
+        ? { ...old, offered: 0, state: visitor ? carryOver.join(old.state, visitor) : old.state }
+        : old,
+    );
+  }, [dataset, validate, carryOver]);
+  const declineOffer = useCallback(() => {
+    clearVisitor(dataset);
+    setView((old) => (old.key === currentKey.current ? { ...old, offered: 0 } : old));
+  }, [dataset]);
   const startFresh = useCallback(async () => {
     await adopt(empty());
   }, [adopt, empty]);
@@ -472,6 +540,9 @@ export function useLearningDataset<T>({
     needsInitialization: validForKey && view.needsInitialization,
     incompleteImport: validForKey && view.incompleteImport,
     isAccount: owner,
+    offered: (validForKey && view.offered) || 0,
+    acceptOffer,
+    declineOffer,
     retry,
     startFresh,
   };
