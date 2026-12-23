@@ -389,7 +389,7 @@ test('ordinary summary has one disclosure, exact counts and no duplicate actions
   );
   assert.match(
     html,
-    /<details class="course-learning-evidence"><summary>Learning summary<\/summary>/,
+    /<details class="course-learning-evidence" open=""><summary>Learning summary<\/summary>/,
   );
   assert.equal((html.match(/<details/g) || []).length, 1);
   assert.match(html, /Incorrect, assisted or uncertain<\/dt><dd>1 \/ 9 checks/);

@@ -45,9 +45,57 @@ export function CourseLearningEvidence({
     );
   }
   const activity = courseEvidence(state);
+  const unitDomain = new Map(manifest.units.map((u) => [u.id, u.domainId]));
+  const rows = (manifest.domains || [])
+    .map((domain) => {
+      const own = evidence.checks.filter(
+        (check) => unitDomain.get(check.unitId) === domain.id,
+      );
+      const count = (status: string) =>
+        own.filter((check) => check.status === status).length;
+      return {
+        domain,
+        total: own.length,
+        correct: count('correct-unassisted'),
+        review: count('needs-review'),
+      };
+    })
+    .filter((row) => row.total);
+  const longest = Math.max(1, ...rows.map((row) => row.total));
   return (
-    <details className="course-learning-evidence">
+    <details className="course-learning-evidence" open>
       <summary>Learning summary</summary>
+      {rows.length > 0 && (
+        <div className="evidence-chart">
+          <ul className="evidence-key" aria-hidden="true">
+            <li><i className="evidence-correct" /> Correct, unassisted</li>
+            <li><i className="evidence-review" /> Incorrect, assisted or uncertain</li>
+            <li><i /> Unanswered</li>
+          </ul>
+          <ul className="evidence-rows">
+            {rows.map(({ domain, total, correct, review }) => (
+              <li
+                key={domain.id}
+                className={`line-${domain.id}`}
+                title={`${domain.name}: ${correct} correct unassisted, ${review} to revisit, ${total - correct - review} unanswered`}
+              >
+                <span className="line-bullet">{domain.id}</span>
+                <span className="evidence-name">{domain.short}</span>
+                <span className="evidence-bar" aria-hidden="true">
+                  <span style={{ width: `${(total / longest) * 100}%` }}>
+                    {correct > 0 && <i className="evidence-correct" style={{ flexGrow: correct }} />}
+                    {review > 0 && <i className="evidence-review" style={{ flexGrow: review }} />}
+                    {total > correct + review && <i style={{ flexGrow: total - correct - review }} />}
+                  </span>
+                </span>
+                <span className="evidence-count">
+                  {correct + review} of {total} answered
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <dl className="learning-evidence-counts">
         <div>
           <dt>Correct without assistance or uncertainty</dt>

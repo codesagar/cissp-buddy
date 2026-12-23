@@ -5,8 +5,11 @@ import { useId } from 'react';
 import { SamplingLab, EventTimelineLab } from './course-evidence-labs';
 import { authorizationModel, denominatorModel } from '@/lib/course/lab-models';
 import type { PolicyFact } from '@/lib/course/lab-models';
+import { useMedia } from './use-media';
 import type { UnitPosition } from '@/lib/course/learner-state';
 
+/** Narrow screens get these diagrams redrawn upright instead of a sideways scroll. */
+const upright = '(max-width: 620px)';
 type Props = {
   position: UnitPosition;
   update: (patch: Partial<UnitPosition>) => void;
@@ -211,7 +214,54 @@ function DenominatorLab({ position, update }: Props) {
     </section>
   );
 }
+type Anchor = 'start' | 'middle' | 'end';
+type PolicyDrawing = {
+  height: number;
+  boundary: [number, number, number, number];
+} & Record<'clinician' | 'api' | 'record' | 'policy', [number, number, number]> &
+  Record<'request' | 'read' | 'stop' | 'context' | 'answer', string> &
+  Record<
+    'requestText' | 'readText' | 'stopText' | 'contextText' | 'answerText',
+    [number, number, Anchor]
+  >;
+const widePolicy: PolicyDrawing = {
+  height: 96,
+  boundary: [620, 36, 236, 176],
+  clinician: [28, 80, 188],
+  api: [332, 80, 188],
+  record: [656, 80, 164],
+  policy: [332, 292, 188],
+  request: 'M216 124H332',
+  requestText: [274, 108, 'middle'],
+  read: 'M520 124H656',
+  readText: [589, 108, 'middle'],
+  stop: 'M520 124H562M562 109V139',
+  stopText: [563, 163, 'middle'],
+  context: 'M372 176V292',
+  contextText: [355, 232, 'end'],
+  answer: 'M480 292V176',
+  answerText: [500, 239, 'start'],
+};
+const uprightPolicy: PolicyDrawing = {
+  height: 84,
+  boundary: [2, 386, 172, 130],
+  clinician: [2, 4, 164],
+  api: [2, 150, 164],
+  record: [12, 420, 152],
+  policy: [170, 290, 188],
+  request: 'M84 88V150',
+  requestText: [96, 124, 'start'],
+  read: 'M84 234V420',
+  readText: [74, 350, 'end'],
+  stop: 'M84 234V292M66 292H102',
+  stopText: [84, 316, 'middle'],
+  context: 'M166 214H210V290',
+  contextText: [222, 264, 'start'],
+  answer: 'M342 290V174H166',
+  answerText: [254, 164, 'middle'],
+};
 function AuthorizationLab({ position, update }: Props) {
+  const tall = useMedia(upright);
   const uid = useId().replaceAll(':', ''),
     inputs = position.exploration || {};
   const assignment = (
@@ -227,6 +277,16 @@ function AuthorizationLab({ position, update }: Props) {
   const result = authorizationModel(assignment, device);
   const set = (key: string, value: string) =>
     update({ exploration: { ...inputs, [key]: value } });
+  const at = tall ? uprightPolicy : widePolicy;
+  const [bx, by, bw, bh] = at.boundary;
+  const boundary = (
+    <>
+      <rect x={bx} y={by} width={bw} height={bh} rx="12" className="lab-boundary" />
+      <text x={bx + bw / 2} y={by + 25} textAnchor="middle" className="lab-small">
+        {tall ? 'Protected resource' : 'Protected resource boundary'}
+      </text>
+    </>
+  );
   return (
     <section
       className="course-lab authorization-lab"
@@ -249,7 +309,7 @@ function AuthorizationLab({ position, update }: Props) {
         {/* SVG image semantics retain the authored title and description. */}
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
         <svg
-          viewBox="0 0 880 420"
+          viewBox={tall ? '0 0 360 520' : '0 0 880 420'}
           role="img"
           aria-labelledby={`${uid}-title ${uid}-desc`}
         >
@@ -272,124 +332,74 @@ function AuthorizationLab({ position, update }: Props) {
               <path d="M0 0L8 4L0 8Z" fill="currentColor" />
             </marker>
           </defs>
-          <rect
-            x="620"
-            y="36"
-            width="236"
-            height="176"
-            rx="12"
-            className="lab-boundary"
-          />
-          <text x="738" y="61" textAnchor="middle" className="lab-small">
-            Protected resource boundary
-          </text>
-          <path
-            d="M216 124H332"
-            className="lab-path"
-            markerEnd={`url(#${uid}-arrow)`}
-          />
-          <text x="274" y="108" textAnchor="middle" className="lab-small">
-            READ R7
-          </text>
-          {result.permit ? (
-            <>
-              <path
-                d="M520 124H656"
-                className="lab-path"
-                markerEnd={`url(#${uid}-arrow)`}
+          {boundary}
+          {[
+            { at: at.clinician, label: 'Clinician', note: 'identity validated' },
+            {
+              at: at.api,
+              label: 'API · PEP',
+              note: result.permit ? 'enforces permit' : 'enforces denial',
+              active: true,
+            },
+            {
+              at: at.record,
+              label: 'Record R7',
+              note: result.permit ? 'read reached' : 'not reached',
+            },
+            { at: at.policy, label: 'Policy · PDP', note: 'assigned AND compliant' },
+          ].map(({ at: [x, y, w], label, note, active }) => (
+            <g key={label}>
+              <rect
+                x={x}
+                y={y}
+                width={w}
+                height={at.height}
+                rx="8"
+                className={active ? 'lab-node active' : 'lab-node'}
               />
-              <text x="589" y="108" textAnchor="middle" className="lab-small">
-                permitted read
+              <text x={x + w / 2} y={y + 36} textAnchor="middle" className="lab-label">
+                {label}
               </text>
-            </>
-          ) : (
+              <text x={x + w / 2} y={y + 64} textAnchor="middle" className="lab-small">
+                {note}
+              </text>
+            </g>
+          ))}
+          {[
+            { d: at.request, text: 'READ R7', x: at.requestText },
+            ...(result.permit
+              ? [{ d: at.read, text: 'permitted read', x: at.readText }]
+              : []),
+            { d: at.context, text: 'current context', x: at.contextText },
+            {
+              d: at.answer,
+              text: `${result.decision.toLowerCase()} result`,
+              x: at.answerText,
+            },
+          ].map(({ d, text, x: [x, y, anchor] }) => (
+            <g key={text}>
+              <path d={d} className="lab-path" markerEnd={`url(#${uid}-arrow)`} />
+              <text x={x} y={y} textAnchor={anchor} className="lab-small">
+                {text}
+              </text>
+            </g>
+          ))}
+          {!result.permit && (
             <>
-              <path d="M520 124H562M562 109V139" className="lab-blocked" />
-              <text x="563" y="163" textAnchor="middle" className="lab-small">
-                STOP: no read
+              <path d={at.stop} className="lab-blocked" />
+              <text
+                x={at.stopText[0]}
+                y={at.stopText[1]}
+                textAnchor={at.stopText[2]}
+                className="lab-small"
+              >
+                <tspan>STOP:</tspan>
+                <tspan x={at.stopText[0]} dy="18">
+                  no read
+                </tspan>
               </text>
             </>
           )}
-          <path
-            d="M372 176V292"
-            className="lab-path"
-            markerEnd={`url(#${uid}-arrow)`}
-          />
-          <text x="355" y="232" textAnchor="end" className="lab-small">
-            current context
-          </text>
-          <path
-            d="M480 292V176"
-            className="lab-path"
-            markerEnd={`url(#${uid}-arrow)`}
-          />
-          <text x="500" y="239" className="lab-small">
-            {result.decision.toLowerCase()} result
-          </text>
-          <g>
-            <rect
-              x="28"
-              y="80"
-              width="188"
-              height="96"
-              rx="8"
-              className="lab-node"
-            />
-            <text x="122" y="112" textAnchor="middle" className="lab-label">
-              Clinician
-            </text>
-            <text x="122" y="142" textAnchor="middle" className="lab-small">
-              identity validated
-            </text>
-          </g>
-          <g>
-            <rect
-              x="332"
-              y="80"
-              width="188"
-              height="96"
-              rx="8"
-              className="lab-node active"
-            />
-            <text x="426" y="112" textAnchor="middle" className="lab-label">
-              API · PEP
-            </text>
-            <text x="426" y="142" textAnchor="middle" className="lab-small">
-              {result.permit ? 'enforces permit' : 'enforces denial'}
-            </text>
-          </g>
-          <g>
-            <rect
-              x="656"
-              y="80"
-              width="164"
-              height="96"
-              rx="8"
-              className="lab-node"
-            />
-            <text x="738" y="112" textAnchor="middle" className="lab-label">
-              Record R7
-            </text>
-            <text x="738" y="142" textAnchor="middle" className="lab-small">
-              {result.permit ? 'read reached' : 'not reached'}
-            </text>
-          </g>
-          <g>
-            <rect
-              x="332"
-              y="292"
-              width="188"
-              height="92"
-              rx="8"
-              className="lab-node"
-            />
-            <text x="426" y="326" textAnchor="middle" className="lab-label">
-              Policy · PDP
-            </text>
-            <text x="426" y="355" textAnchor="middle" className="lab-small">
-              assigned AND compliant
-            </text>
-          </g>
         </svg>
       </div>
       <div className="lab-controls">
@@ -455,6 +465,7 @@ function AuthorizationLab({ position, update }: Props) {
   );
 }
 function SideChannelLab({ position, update }: Props) {
+  const tall = useMedia(upright);
   const uid = useId().replaceAll(':', ''),
     focus = String(position.exploration?.focus || 'remote');
   const notes: Record<
@@ -504,7 +515,7 @@ function SideChannelLab({ position, update }: Props) {
       >
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
         <svg
-          viewBox="0 0 880 460"
+          viewBox={tall ? '0 0 360 450' : '0 0 880 460'}
           role="img"
           aria-labelledby={`${uid}-title ${uid}-desc`}
         >
@@ -530,99 +541,85 @@ function SideChannelLab({ position, update }: Props) {
             </marker>
           </defs>
           <rect
-            x="224"
-            y="28"
-            width="430"
-            height="220"
+            x={tall ? 2 : 224}
+            y={tall ? 60 : 28}
+            width={tall ? 356 : 430}
+            height={tall ? 174 : 220}
             rx="12"
             className="lab-boundary"
           />
-          <text x="439" y="56" textAnchor="middle" className="lab-small">
-            Implementation boundary · conceptual execution
+          <text x={tall ? 180 : 439} y={tall ? 86 : 56} textAnchor="middle" className="lab-small">
+            {tall ? 'Implementation' : 'Implementation boundary · conceptual execution'}
           </text>
           <path
-            d="M26 134H276M600 134H852"
+            d={tall ? 'M294 108V8' : 'M26 134H276M600 134H852'}
             className="lab-path"
             markerEnd={`url(#${uid}-arrow)`}
           />
-          <text x="131" y="112" textAnchor="middle" className="lab-small">
+          {tall && (
+            <path d="M66 8V108" className="lab-path" markerEnd={`url(#${uid}-arrow)`} />
+          )}
+          <text x={tall ? 78 : 131} y={tall ? 32 : 112} textAnchor={tall ? 'start' : 'middle'} className="lab-small">
             INPUT
           </text>
-          <text x="754" y="112" textAnchor="middle" className="lab-small">
+          <text x={tall ? 282 : 754} y={tall ? 32 : 112} textAnchor={tall ? 'end' : 'middle'} className="lab-small">
             OUTPUT
           </text>
           <rect
-            x="276"
-            y="88"
-            width="324"
+            x={tall ? 22 : 276}
+            y={tall ? 108 : 88}
+            width={tall ? 316 : 324}
             height="88"
             rx="8"
             className="lab-node"
           />
-          <text x="438" y="121" textAnchor="middle" className="lab-label">
+          <text x={tall ? 180 : 438} y={tall ? 141 : 121} textAnchor="middle" className="lab-label">
             Computation + secret state
           </text>
-          <text x="438" y="150" textAnchor="middle" className="lab-small">
+          <text x={tall ? 180 : 438} y={tall ? 170 : 150} textAnchor="middle" className="lab-small">
             mathematical algorithm ≠ implementation
           </text>
           {[
-            { x: 282, label: 'Timing / errors', key: 'remote' },
-            { x: 438, label: 'Cache effects', key: 'resident' },
-            { x: 594, label: 'Power / EM', key: 'physical' },
+            { x: tall ? 58 : 282, label: 'Timing / errors', key: 'remote' },
+            { x: tall ? 180 : 438, label: 'Cache effects', key: 'resident' },
+            { x: tall ? 302 : 594, label: 'Power / EM', key: 'physical' },
           ].map((item) => (
-            <g
-              key={item.key}
-              className={focus === item.key ? 'lab-emphasis' : ''}
-            >
+            <g key={item.key} className={focus === item.key ? 'lab-emphasis' : ''}>
               <path
-                d={`M${item.x} 176V336`}
+                d={`M${item.x} ${tall ? 196 : 176}V${tall ? 320 : 336}`}
                 className="lab-observation"
                 markerEnd={`url(#${uid}-arrow)`}
               />
-              <rect
-                x={item.x - 46}
-                y="267"
-                width="92"
-                height="24"
-                className="lab-mask"
-              />
-              <text
-                x={item.x}
-                y="284"
-                textAnchor="middle"
-                className="lab-small"
-              >
+              <rect x={item.x - 46} y={tall ? 254 : 267} width="92" height="24" className="lab-mask" />
+              <text x={item.x} y={tall ? 271 : 284} textAnchor="middle" className="lab-small">
                 OBSERVE
               </text>
               <rect
-                x={item.x - 70}
-                y="344"
-                width="140"
-                height="68"
+                x={item.x - (tall ? 56 : 70)}
+                y={tall ? 328 : 344}
+                width={tall ? 112 : 140}
+                height={tall ? 60 : 68}
                 rx="8"
                 className="lab-node"
               />
-              <text
-                x={item.x}
-                y="385"
-                textAnchor="middle"
-                className="lab-small"
-              >
+              <text x={item.x} y={tall ? 363 : 385} textAnchor="middle" className="lab-small">
                 {item.label}
               </text>
             </g>
           ))}
           <path
-            d="M50 365V208Q50 200 58 200H276"
+            d={tall ? 'M119 440V196' : 'M50 365V208Q50 200 58 200H276'}
             className="lab-observation"
             markerEnd={`url(#${uid}-arrow)`}
           />
-          <text x="110" y="184" className="lab-small">
-            DISTURB
+          <text x={tall ? 131 : 110} y={tall ? 434 : 184} className="lab-small">
+            {tall ? 'DISTURB: induced fault' : 'DISTURB'}
           </text>
-          <text x="30" y="394" className="lab-small">
-            Induced fault
-          </text>
+          {!tall && (
+            <text x="30" y="394" className="lab-small">
+              Induced fault
+            </text>
+          )}
         </svg>
       </div>
       <label className="lab-focus">
