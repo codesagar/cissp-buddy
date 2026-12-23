@@ -9,6 +9,8 @@ import type {
   TeachingModel,
 } from '../../lib/course/types';
 import type { LessonGuide } from '../../lib/course/guide';
+import { splitPrompt } from '../../lib/course/questions.ts';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { siteFile } from './env.ts';
 
@@ -41,6 +43,25 @@ export function lessonContent(id: string): LessonContent {
 }
 export const optionOf = (check: TeachingCheck, correct: boolean) =>
   check.options.find((option) => option.correct === correct)!;
+const sorted = (value: unknown): unknown =>
+  Array.isArray(value)
+    ? value.map(sorted)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(
+          Object.entries(value)
+            .sort(([a], [b]) => (a < b ? -1 : 1))
+            .map(([key, part]) => [key, sorted(part)]),
+        )
+      : value;
+/** The question as a later release would publish it: a new version, new words and the hash of both. */
+export function reworded(check: TeachingCheck, prompt: string): TeachingCheck {
+  const stem = check.id.replace(/-[0-9a-f]{12}$/, '').replace(/-v\d+$/, '');
+  const authored = { ...check, id: `${stem}-v99`, prompt };
+  const hash = createHash('sha256')
+    .update(`${JSON.stringify(sorted(authored))}\n`)
+    .digest('hex');
+  return { ...authored, id: `${authored.id}-${hash.slice(0, 12)}` };
+}
 /** Some worked cases end with a step that gives the answer to Transfer. */
 export const answersTransfer = (state: { id: string; title: string }) =>
   state.id === 'changed-case' || /^Changed fact\b/.test(state.title);
@@ -125,11 +146,15 @@ export class Lesson {
   async choose(kind: Kind, correct: boolean) {
     const check = this.content.model[kind];
     const option = optionOf(check, correct);
-    // The first question leads with its plain wording; the exam wording stays beside it.
+    // The first question leads with its plain wording; the exam wording stays beside it. The
+    // others tell their situation first and ask in the heading.
+    const { situation, question } = splitPrompt(check.prompt);
     await expect(this.question.getByRole('heading', { level: 2 })).toHaveText(
-      kind === 'prediction' ? this.content.guide.case.task : check.prompt,
+      kind === 'prediction' ? this.content.guide.case.task : question,
     );
-    await expect(this.question.locator('.assessment-heading')).toContainText(check.prompt);
+    const heading = this.question.locator('.assessment-heading');
+    if (kind === 'prediction') await expect(heading).toContainText(check.prompt);
+    else if (situation) await expect(heading.locator('.question-situation')).toHaveText(situation);
     await expect(this.question.getByRole('radio')).toHaveCount(check.options.length);
     await press(this.question.locator(`label:has(input[value="${option.id}"])`));
     await expect(this.option(option.id)).toBeChecked();

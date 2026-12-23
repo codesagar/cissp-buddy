@@ -36,7 +36,7 @@
     }
   ],
   "case": {
-    "situation": "An operator uses a remote administration program to manage a server. While connecting, the program warns that the name on the certificate is not the expected one. The operator skips the check and carries on. The program then shows an encrypted connection to the machine that answered.",
+    "situation": "An operator uses a remote administration program to manage a server. While connecting, the program warns that the name on the certificate is not the expected one. The operator clicks past the warning and carries on. The program then shows an encrypted connection to the machine that answered.",
     "facts": [
       {
         "label": "Connection",
@@ -48,14 +48,14 @@
       },
       {
         "label": "The operator",
-        "value": "Skipped certificate validation and connected"
+        "value": "Clicked past the warning and connected, so the check was never finished"
       },
       {
         "label": "Attack",
         "value": "Nobody has seen one, and nobody has ruled one out"
       }
     ],
-    "task": "The connection is encrypted, but the certificate check was skipped. Which claim lost its proof when the operator skipped it?"
+    "task": "The connection is encrypted, but the operator clicked past the certificate warning. What can the operator conclude about this connection?"
   },
   "steps": {
     "crypto": {
@@ -91,114 +91,45 @@
       "text": "Reject the connection and remove the unauthenticated trust anchor. Install an approved one by a route you already trust. Then check the name, issuer, dates and cancellation, and where the anchor itself came from, before talking to the expected service."
     }
   },
-  "ask": {
-    "transfer": "The certificate comes from a trusted issuer and is in date, but it shows another server’s name. What do you now know about who answered?",
-    "retry": "The name and dates are fine, but the trust anchor came in an email nobody verified. Do you know who answered?"
-  },
-  "hints": {
-    "prediction": "Take each claim and look for the fact behind it. For which claim was the only evidence thrown away?",
-    "transfer": "Would you let somebody in who shows a real ID card with another person’s name on it?",
-    "retry": "Follow the trust backwards. Who says this certificate is good, and who says that they can be believed?"
-  },
   "why": {
     "prediction": {
-      "p-cipher": "This claim still has its proof. The program did agree on a key and encrypt the connection. Skipping the certificate check affects what you know about the other side, not whether the content is scrambled.",
-      "p-attack": "Nobody had proof of an attack before the check was skipped, so this claim had nothing to lose. Skipping the check made such an attack possible. It did not show that one happened.",
-      "p-peer": "Right. The name on the certificate was the evidence about who answered, and it did not match. Without that check, the operator has an encrypted line to somebody unknown."
+      "readable-form": "The encryption still works. The two machines agreed on a key, and the content is scrambled on its way. Going past the warning changed what you know about the other side.",
+      "attacker-present": "That is possible, and it is one reason for such a warning. But a wrong name can also come from a mistake in a setting. Nothing here shows that somebody is in between.",
+      "unknown-machine": "Right. The name on the certificate was the evidence about who answered, and it did not match. The operator has an encrypted line to a machine that nobody has identified."
     },
     "transfer": {
-      "t-reject": "Right. A trusted issuer and a current date are not enough, because the name belongs to another server. Refuse the connection and find out why.",
-      "t-accept": "Trusted issuers sign certificates for a great many servers. If any of them would do, any one of those servers could stand in for yours.",
-      "t-breach": "A wrong name can also come from a mistake in a setting or in the certificate. It is a good reason to stop and look, and it is not proof of an attacker."
+      "find-reason": "Right. A trusted issuer and a current date are not enough, because the name belongs to another server. Refuse the connection and find out why.",
+      "issuer-and-dates": "The issuer and the dates were fine the first time. Trusted issuers sign certificates for a great many servers, and any of those servers could then stand in for yours.",
+      "cancel-certificate": "The certificate may be perfectly good for the service that it names. Canceling it could cut off that service, and you still would not know why your connection ended up there."
     },
     "retry": {
-      "r-name": "Anybody can put a name into a certificate that they make themselves. The name means something only if you have good reason to trust whoever signed it.",
-      "r-anchor": "Right. The name was vouched for by an anchor that nobody verified, so it proves nothing. Trust has to begin with an issuer approved in a proper way.",
-      "r-key": "Stronger encryption gives you a better protected conversation with the same unknown party. It does not explain why you should believe who they say they are."
+      "compare-details": "The name and the dates look fine already. Whoever sent the email could have made a certificate with the same details, so comparing them again would not reveal a stranger.",
+      "ask-sender": "If the email came from an attacker, the attacker would also write the answer. The sender’s word is the thing in doubt, so it cannot settle the doubt.",
+      "trusted-route": "Right. The name is worth as much as the anchor that vouches for it. End the connection, remove the emailed anchor and install an approved one. Then connect and check again."
     }
   },
   "show": {
     "prediction": {
-      "p-cipher": "identity-gap",
-      "p-attack": "threat",
-      "p-peer": "identity-gap"
+      "readable-form": "crypto",
+      "attacker-present": "threat",
+      "unknown-machine": "identity-gap"
     },
     "transfer": {
-      "t-reject": "transfer-reject",
-      "t-accept": "transfer-name-gap",
-      "t-breach": "transfer-reject"
+      "find-reason": "transfer-reject",
+      "issuer-and-dates": "transfer-name-gap",
+      "cancel-certificate": "transfer-reject"
     },
     "retry": {
-      "r-name": "retry-anchor-gap",
-      "r-anchor": "retry-anchor-response",
-      "r-key": "retry-anchor-gap"
+      "compare-details": "retry-anchor-gap",
+      "ask-sender": "retry-anchor-gap",
+      "trusted-route": "retry-anchor-response"
     }
   },
   "words": {
-    "prediction": [
-      {
-        "word": "unsupported",
-        "means": "Without proof. It might be true, but nothing you know shows it."
-      },
-      {
-        "word": "bypassed",
-        "means": "Skipped, so the check was never completed."
-      },
-      {
-        "word": "cryptographic session",
-        "means": "An encrypted connection, for as long as it stays open."
-      },
-      {
-        "word": "negotiated",
-        "means": "Agreed between the two computers while they connect."
-      },
-      {
-        "word": "endpoint",
-        "means": "The computer at the other end of a connection."
-      }
-    ],
-    "transfer": [
-      {
-        "word": "chains to",
-        "means": "Can be traced back, signature by signature, to an issuer."
-      },
-      {
-        "word": "trusted authority",
-        "means": "A certificate issuer that your system has been told to trust."
-      },
-      {
-        "word": "Peer identity",
-        "means": "Who the computer at the other end really is."
-      },
-      {
-        "word": "channel",
-        "means": "The connection between the two computers."
-      },
-      {
-        "word": "misconfiguration",
-        "means": "A wrong setting, made by mistake."
-      }
-    ],
     "retry": [
       {
-        "word": "endpoint",
-        "means": "The computer at the other end of a connection."
-      },
-      {
-        "word": "unauthenticated email",
-        "means": "An email whose real sender nobody has checked."
-      },
-      {
-        "word": "peer identity",
-        "means": "Who the computer at the other end really is."
-      },
-      {
-        "word": "trust path",
-        "means": "The line of issuers that leads from a certificate back to its trust anchor."
-      },
-      {
-        "word": "cipher strength",
-        "means": "How hard the encryption is to break."
+        "word": "trust anchor",
+        "means": "The certificate of an issuer that your system has been told to trust. It vouches for other certificates."
       }
     ]
   },

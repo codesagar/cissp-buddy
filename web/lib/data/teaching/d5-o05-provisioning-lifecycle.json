@@ -358,91 +358,92 @@
     }
   ],
   "prediction": {
-    "id": "d5-o05-provisioning-lifecycle-prediction",
-    "prompt": "Which event creates, changes, expires, reviews, or removes access?",
+    "id": "d5-o05-provisioning-lifecycle-prediction-v2",
+    "prompt": "An engineer has moved from building applications to running the live systems. HR has recorded the new job. The step that should remove their administrator permission in the code repository failed. The repository keeps its own list of administrators. What should the company do about the old permission?",
     "options": [
       {
-        "id": "misconception",
-        "label": "Removing a user from the directory completes offboarding.",
+        "id": "next-review",
+        "label": "Note it for the next regular access review, which covers the repository",
         "correct": false,
-        "feedback": "Incorrect: Offboarding must account for downstream applications, cloud roles, API tokens, sessions, certificates, keys, devices, badges, and delegated access.",
-        "repairStateId": "case-observed"
-      },
-      {
-        "id": "relation",
-        "label": "Treat the transfer as a mover event with an explicit old-role removal and new-role approval",
-        "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Offboarding must account for downstream applications, cloud roles, API tokens, sessions, certificates, keys, devices, badges, and delegated access.",
+        "feedback": "The review would find it at some point. Until then, somebody whose job no longer needs it could still change the company’s code, and so could anyone who steals their login.",
         "repairStateId": "failure-exposed"
       },
       {
-        "id": "overclaim",
-        "label": "Leave the old repository-admin grant until the next periodic review because HR already recorded the transfer.",
+        "id": "directory-group",
+        "label": "Take the engineer out of their old team in the company directory",
         "correct": false,
-        "feedback": "Incorrect: the HR event does not prove downstream removal. Quarantine or remove the stale grant, reconcile target state, and record completion or an owned exception.",
-        "repairStateId": "constraint-applied"
+        "feedback": "The directory is one place among several. The repository has its own list, so the engineer could disappear from the old team and still be an administrator there.",
+        "repairStateId": "failure-exposed"
+      },
+      {
+        "id": "remove-and-confirm",
+        "label": "Remove the permission in the repository, and check that it is gone",
+        "correct": true,
+        "feedback": "Right. The permission lives in the repository, so that is where it has to end. One attempt has failed already, which is why somebody has to look and confirm that it is gone.",
+        "repairStateId": "control-enforced"
       }
     ],
     "conceptIds": [
-      "access-review"
+      "access-review",
+      "deprovisioning"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "Compare what the HR record says with what the repository still allows. Which option changes the place that has not caught up?"
   },
   "transfer": {
-    "id": "d5-o05-provisioning-lifecycle-transfer",
-    "prompt": "A vendor's contract ends on Friday, but an integration uses a long-lived API key with no inventory owner.",
+    "id": "d5-o05-provisioning-lifecycle-transfer-v2",
+    "prompt": "A vendor’s contract ends on Friday. An automatic connection between two systems signs in with an API key that the vendor also has. The key stays valid for years, and nobody is listed as its owner. What should the company do before Friday?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
+        "id": "vendor-confirms",
+        "label": "Get a written promise from the vendor that it will delete the key",
         "correct": false,
-        "feedback": "Changed fact: an unowned long-lived API key can survive the vendor’s human offboarding. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” leaves the credential’s service dependency and accountable owner unresolved. Corrected consequence: identify the linked service and owner, choose an approved rotate-or-revoke action that preserves any still-required integration, and verify credential plus service-identity closure. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
+        "feedback": "The vendor may do so, but the company cannot check it. If one copy is left somewhere, the key still opens the connection for years.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "vault",
+        "label": "Move the key into a vault, and list an owner for it",
         "correct": false,
-        "feedback": "Changed fact: an unowned long-lived API key can survive the vendor’s human offboarding. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” leaves the credential’s service dependency and accountable owner unresolved. Corrected consequence: identify the linked service and owner, choose an approved rotate-or-revoke action that preserves any still-required integration, and verify credential plus service-identity closure. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "The company’s own copy would be safer, and somebody would answer for it. The vendor still has the same key, though, and it would go on working after Friday.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "evidence-action",
-        "label": "Identify ownership, rotate or revoke the key, disable the service identity",
+        "id": "trace-and-end",
+        "label": "Find out what relies on the key, and replace or cancel it",
         "correct": true,
-        "feedback": "Correct. Identify ownership, rotate or revoke the key, disable the service identity, review logs and downstream dependencies, and retain evidence of completion. Third-party and nonhuman access can outlive the human relationship unless explicitly linked to lifecycle controls.",
-        "repairStateId": "changed-evidence"
+        "feedback": "Right. The key works until somebody stops it. Knowing what relies on it comes first, so that ending it does not break a connection that the company still needs.",
+        "repairStateId": "changed-decision"
       }
     ],
     "conceptIds": [
       "identity-lifecycle"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Ask whether a key notices that a contract has ended. Then ask what might stop working without it."
   },
   "retry": {
-    "id": "d5-o05-provisioning-lifecycle-retry-v2",
-    "prompt": "An access review finds a shared emergency administrator account with no owner, no checkout record, and a credential older than the stated rotation period. What is the bounded response?",
+    "id": "d5-o05-provisioning-lifecycle-retry-v3",
+    "prompt": "A regular check of accounts finds an emergency administrator account that a whole team shares. It is the way in when the normal administrator logins fail. Nobody can say who is responsible for it or who used it last, and its password is years old. What should be done with it?",
     "options": [
       {
-        "id": "govern-emergency",
-        "label": "Assign an accountable owner, rotate the credential, control checkout, and test monitored emergency use",
+        "id": "take-charge",
+        "label": "Give it an owner, a new password and a record of each use",
         "correct": true,
-        "feedback": "Correct. Emergency availability and accountability can coexist through owned, logged, rotated, and tested access.",
+        "feedback": "Right. The company needs this account in a crisis, so it has to work, and somebody has to answer for it. After that, people who left can no longer use the old password.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "leave-available",
-        "label": "Leave the account unchanged because rotating an emergency credential could reduce availability",
+        "id": "switch-off",
+        "label": "Switch it off, and switch it on again when an emergency is declared",
         "correct": false,
-        "feedback": "Availability does not justify an ownerless shared credential. Controlled rotation and tested access preserve both needs.",
-        "repairStateId": "failure-exposed"
+        "feedback": "It exists for the day when the normal administrator logins fail. On that day there may be nobody who can get in to switch it on.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "delete-now",
-        "label": "Delete the emergency account immediately without checking the recovery design or replacing the path",
+        "id": "alert-on-use",
+        "label": "Keep the password, and raise an alert when somebody uses the account",
         "correct": false,
-        "feedback": "Removing an ungoverned path may create a recovery failure. Replace and test the emergency mechanism before closure.",
-        "repairStateId": "constraint-applied"
+        "feedback": "An alert would say that the account was used, but not by whom, because many people know the password. Some of them may have left the team years ago.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -450,7 +451,7 @@
       "access-review",
       "identity-lifecycle"
     ],
-    "hint": "A usable emergency path still needs accountable ownership, controlled use, and lifecycle evidence."
+    "hint": "Think of two bad days: one when this account is misused, and one when it is needed and does not work."
   },
   "takeaway": "Treat the transfer as a mover event with an explicit old-role removal and new-role approval.",
   "assumptions": [

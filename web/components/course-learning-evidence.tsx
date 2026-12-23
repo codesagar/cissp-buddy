@@ -33,15 +33,25 @@ export function CourseLearningEvidence({
   showActions?: boolean;
 }) {
   const evidence = learningEvidence(state, manifest, now);
+  const rewritten = evidence.rewritten > 0 && (
+    <p className="learning-evidence-rewritten">
+      {evidence.rewritten === 1
+        ? '1 question you answered has been rewritten, so it counts as unanswered. Your answer is kept in that lesson’s review.'
+        : `${evidence.rewritten} questions you answered have been rewritten, so they count as unanswered. Your answers are kept in each lesson’s review.`}
+    </p>
+  );
   if (compact) {
     if (!state.attempts.length) return null;
     return (
-      <p className="learning-evidence-compact">
-        <a href="#/practice">
-          Learning summary: {evidence.totalChecks - evidence.unanswered} /{' '}
-          {evidence.totalChecks} unit checks answered
-        </a>
-      </p>
+      <>
+        <p className="learning-evidence-compact">
+          <a href="#/practice">
+            Learning summary: {evidence.totalChecks - evidence.unanswered} /{' '}
+            {evidence.totalChecks} unit checks answered
+          </a>
+        </p>
+        {rewritten}
+      </>
     );
   }
   const activity = courseEvidence(state);
@@ -116,6 +126,7 @@ export function CourseLearningEvidence({
           </dd>
         </div>
       </dl>
+      {rewritten}
       <p>
         Each named unit check uses its latest saved response. Earlier attempts
         remain in each unit’s review, including assistance and uncertainty

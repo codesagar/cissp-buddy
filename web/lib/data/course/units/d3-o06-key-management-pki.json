@@ -164,7 +164,7 @@
     "d3-o04-system-security-capabilities",
     "d5-o02-identification-authentication-strategy"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Key lifecycle includes generation, registration or binding, storage, distribution, activation, use, rotation, suspension or revocation, backup or recovery where authorized, archival, and destruction. Separate key custodianship, application administration, and approval duties where risk warrants it. Protect key material with scoped access and suitable hardware or service boundaries, record usage, define compromise response, and test restoration. A recovery process must not become an undocumented key-export path.",
@@ -208,7 +208,7 @@
       "title": "Plan compromise, continuity, and evidence"
     }
   ],
-  "sourceHash": "bc6f7a0e98b8148bca98c23e0537a450adf5002c9dbe01608d39e55763b8b754",
+  "sourceHash": "e228573ee351bf6e6c60f11f1ac95757474ad5be61c4872ab069915525514b33",
   "sourcePath": "knowledge/domains/d3-security-architecture-engineering/units/d3-o06-key-management-pki.json",
   "sourceRefs": [
     {
@@ -380,36 +380,34 @@
       "conceptIds": [
         "certificate",
         "certificate-authority",
-        "key-recovery",
-        "trust-anchor",
         "certificate-validation"
       ],
-      "hint": "Validation depends on identity, certificate status, time, policy, and the transaction’s failure rule.",
-      "id": "d3-o06-key-management-pki-prediction-v1-32a1d52ac33d",
+      "hint": "After each option, ask what the person with the copied key could still do.",
+      "id": "d3-o06-key-management-pki-prediction-v2-f91bad373cc3",
       "options": [
         {
           "correct": false,
-          "feedback": "Permanent bypass converts an availability problem into unbounded trust of unauthenticated peers.",
-          "id": "unit-specific-alternative",
-          "label": "Disable certificate validation permanently so the service remains available during CA outages.",
+          "feedback": "Clean logs show that nothing bad was noticed so far. The copied key still works, so the next request could come from the thief and look perfectly normal.",
+          "id": "log-search",
+          "label": "The service goes through its payment logs and finds that no false request was signed",
+          "repairStateId": "case"
+        },
+        {
+          "correct": false,
+          "feedback": "The new certificate would vouch for the very key that was copied. The thief could use it just as well as the real service, now with a later end date.",
+          "id": "later-date",
+          "label": "The issuer withdraws the certificate and signs one with a later end date for the current key",
           "repairStateId": "consequence"
         },
         {
           "correct": true,
-          "feedback": "Expiration and signature validity are only parts of the relying-party decision; compromised keys and stale or missing status undermine the current trust claim.",
-          "id": "correct",
-          "label": "Contain, distrust affected claims, replace keys and certificates, then verify relying parties.",
-          "repairStateId": "decision"
-        },
-        {
-          "correct": false,
-          "feedback": "Validation supports a bounded binding; key possession, revocation status, name checks, current authorization, and relying-party behavior still matter.",
-          "id": "unit-specific-primary-misconception",
-          "label": "A valid certificate always proves the presenter’s current identity and authorization.",
-          "repairStateId": "decision"
+          "feedback": "Right. The old certificate can no longer be believed, and the copied key becomes useless. The other service then checks the new certificate, with its name, dates, issuer and status, before it relies on it.",
+          "id": "fresh-key",
+          "label": "The issuer withdraws the certificate and signs one for a key the service has just made",
+          "repairStateId": "consequence"
         }
       ],
-      "prompt": "After a signing key is compromised, what changes for issuers, inventories, status, relying parties, trust anchors, recovery, and evidence?"
+      "prompt": "Somebody has copied the private key of one payment service. Its certificate is still in date and comes from a trusted issuer. What must happen before the other service can trust it again?"
     },
     "question": "After a signing key is compromised, what changes for issuers, inventories, status, relying parties, trust anchors, recovery, and evidence?",
     "representation": "state",
@@ -421,32 +419,32 @@
         "certificate-validation",
         "trust-anchor"
       ],
-      "hint": "Constrain affected transactions and reconcile them after validation returns.",
-      "id": "d3-o06-key-management-pki-retry-v1-6f13c5dde4a5",
+      "hint": "Ask what each option would tell you if the thief were on the other end.",
+      "id": "d3-o06-key-management-pki-retry-v2-3151c68a0c55",
       "options": [
         {
-          "correct": true,
-          "feedback": "Correct. Compromise response, replacement, status distribution, and relying-party validation must converge before trust is restored.",
-          "id": "validate-status",
-          "label": "Reject the compromised credential, obtain the replacement chain, and validate current status before restoring trust",
+          "correct": false,
+          "feedback": "That test normally tells you who is on the other end. Here the thief holds the same key and would pass it too, so it shows nothing about who you are talking to.",
+          "id": "key-holder",
+          "label": "Accept it after the supplier’s system has shown that it holds the matching key",
           "repairStateId": "consequence"
         },
         {
           "correct": false,
-          "feedback": "Time validity is one check. Current applicable revocation status changes the trust decision before expiration.",
-          "id": "expiry-only",
-          "label": "Accept it until the printed expiration time because validity dates outrank status information",
-          "repairStateId": "decision"
+          "feedback": "The issuer did its job by withdrawing the certificate and saying so. Without it, your system would also turn away everyone else who has a good certificate from there.",
+          "id": "drop-issuer",
+          "label": "Refuse it, and remove its issuer from the list of issuers that your system trusts",
+          "repairStateId": "consequence"
         },
         {
-          "correct": false,
-          "feedback": "Rotation alone cannot restore relying parties that do not receive or evaluate current trust status.",
-          "id": "rotate-server",
-          "label": "Rotate the server certificate but let relying parties keep cached status indefinitely",
-          "repairStateId": "decision"
+          "correct": true,
+          "feedback": "Right. The end date was set before the theft and says nothing about today. A new key shuts the thief out, and its certificate has to pass the usual checks before you rely on it.",
+          "id": "await-new-key",
+          "label": "Refuse it, and connect again once a certificate for a new key has passed the checks",
+          "repairStateId": "consequence"
         }
       ],
-      "prompt": "A certificate is unexpired, but the issuer confirms that its private key was compromised and publishes a current revocation status. What must the relying party do?"
+      "prompt": "A supplier’s certificate is in date until June. Today its issuer announces that the private key was stolen and withdraws the certificate. The supplier’s system still shows it to yours. What should your system do?"
     },
     "scenario": "Mutual service authentication: Two payment services use certificates to authenticate each other across a network boundary.",
     "schemaVersion": 1,
@@ -545,32 +543,32 @@
       "conceptIds": [
         "certificate-validation"
       ],
-      "hint": "An unavailable status service requires a preapproved bounded fail policy, not an improvised bypass.",
-      "id": "d3-o06-key-management-pki-transfer-v1-10d4880f0373",
+      "hint": "Which option still says something about withdrawn certificates and also lets the payments go out in time?",
+      "id": "d3-o06-key-management-pki-transfer-v2-35e583c0a4fd",
       "options": [
         {
-          "correct": false,
-          "feedback": "Changed fact: Normal certificate-status evidence cannot be obtained. The transaction has time pressure but still needs bounded trust. Why this answer fails: “Disable certificate validation permanently so the service remains available during CA outages” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Enrollment and protected key enable issuance; relying parties validate chain, name/use, time, status, and trust anchor at use; compromise authority triggers scoped revocation/rotation and dependency restoration; HSM, recovery, and inventory are supporting controls. Repair target: Control and evidence consequence — Replacement key and certificate supplies the new chain and intended identity to Relying-party validation. Relying-party validation supports service trust only after all checks pass Restored service trust.",
-          "id": "single-signal",
-          "label": "Disable certificate validation permanently so the service remains available during CA outages",
-          "repairStateId": "consequence"
-        },
-        {
-          "correct": false,
-          "feedback": "Changed fact: Normal certificate-status evidence cannot be obtained. The transaction has time pressure but still needs bounded trust. Why this answer fails: “A valid certificate always proves the presenter’s current identity and authorization” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Enrollment and protected key enable issuance; relying parties validate chain, name/use, time, status, and trust anchor at use; compromise authority triggers scoped revocation/rotation and dependency restoration; HSM, recovery, and inventory are supporting controls. Repair target: Changed fact, recomputed result — The validation service is unavailable during an urgent transaction window. Use a preapproved, time-limited fail policy or cached evidence where justified, constrain affected transactions, log the exception, restore validation, and reconcile afterward.",
-          "id": "unchanged-rule",
-          "label": "A valid certificate always proves the presenter’s current identity and authorization",
-          "repairStateId": "changed-case"
-        },
-        {
           "correct": true,
-          "feedback": "Use a preapproved, time-limited fail policy or cached evidence where justified, constrain affected transactions, log the exception, restore validation, and reconcile afterward.",
-          "id": "recompute",
-          "label": "Use a preapproved, time-limited fail policy or cached evidence where justified, constrain affected transactions",
-          "repairStateId": "changed-case"
+          "feedback": "Right. A recent answer still says something about withdrawn certificates, and the limits keep a possible mistake small. The plan was agreed before the pressure began, and the payments can be checked again afterwards.",
+          "id": "saved-status",
+          "label": "Accept them on a saved status answer from the same day, up to an agreed time and amount",
+          "repairStateId": "variant-result"
+        },
+        {
+          "correct": false,
+          "feedback": "A certificate that was withdrawn an hour ago still has the correct name, dates and issuer. Two careful people would still not see the one thing that is missing.",
+          "id": "hand-check",
+          "label": "Accept them after two people have checked the name, dates and issuer by hand",
+          "repairStateId": "variant-facts"
+        },
+        {
+          "correct": false,
+          "feedback": "This would be the safest choice if the payments could wait. They have to go out within the hour, and nobody knows whether the service will be back by then.",
+          "id": "hold-all",
+          "label": "Hold them until the status service can confirm that the certificate is still good",
+          "repairStateId": "variant-facts"
         }
       ],
-      "prompt": "The validation service is unavailable during an urgent transaction window."
+      "prompt": "The stolen key has been replaced, and payments run normally again. Then the status service, which reports withdrawn certificates, goes down, and nobody knows when it will be back. Some payments have to go out within the hour, and the company accepts a small, limited risk to make that possible. What should its outage plan allow for these payments?"
     },
     "treatmentDispositions": [
       {

@@ -174,7 +174,7 @@
     "d3-o02-security-models",
     "d5-o02-identification-authentication-strategy"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Use allow-list validation and canonicalization appropriate to context, parameterized queries, output encoding, safe memory and resource handling, secure error behavior, strong authentication and authorization, protected secrets, safe cryptography APIs, dependency hygiene, and least privilege. APIs must validate object-level authorization, replay, rate, and data exposure—not merely authenticate callers.",
@@ -219,7 +219,7 @@
       "title": "Apply secure coding to database/data-warehouse and web environments"
     }
   ],
-  "sourceHash": "422e5a4330af46f4e41308aefc09e6dce04bb46f7a9cbd180367803acdfe228d",
+  "sourceHash": "e5ae9723b413086ea088631c70f654aac7ba942566f9971207b8f61540e77389",
   "sourcePath": "knowledge/domains/d8-software-development-security/units/d8-o05-secure-coding.json",
   "sourceRefs": [
     {
@@ -414,32 +414,32 @@
         "input-validation",
         "error-handling"
       ],
-      "hint": "Name the control required at the database interpreter and the separate control required at the client-response boundary.",
-      "id": "d8-o05-secure-coding-prediction-v2-aca4d3ef49a3",
+      "hint": "Take the two weak points one at a time. Who reads the text, who reads the error message, and what could each of them do with it?",
+      "id": "d8-o05-secure-coding-prediction-v3-e879bef1c5f1",
       "options": [
         {
           "correct": false,
-          "feedback": "HTML encoding does not separate SQL code from data, and a detailed database error exposes internal behavior.",
-          "id": "encode-input",
-          "label": "HTML-encode the search text before concatenating it into SQL and keep the detailed error for support",
-          "repairStateId": "constraint-applied"
-        },
-        {
-          "correct": true,
-          "feedback": "Correct. Parameter binding protects SQL structure, while safe error handling prevents database internals from crossing the response boundary.",
-          "id": "parameterize-safe-error",
-          "label": "Bind the search value as data and return a bounded client error while logging safe diagnostic context",
+          "feedback": "HTML encoding makes text safe for a browser, but here the reader is a database. The text is still pasted into the command and can still change it. The short message repairs one weak point of the two.",
+          "id": "html-and-short",
+          "label": "Encode the text for HTML before using it, and answer errors with a short message",
           "repairStateId": "control-enforced"
         },
         {
+          "correct": true,
+          "feedback": "Right. The database receives the text as a value, so it cannot become part of the command. The caller gets a short message, and support staff find the details in the log.",
+          "id": "bind-and-log",
+          "label": "Bind the text to the SQL command as a value, and write full errors to a private log",
+          "repairStateId": "failure-exposed"
+        },
+        {
           "correct": false,
-          "feedback": "Route obscurity and framework defaults do not replace parameter binding, bounded input rules, safe errors, and negative tests.",
-          "id": "hide-endpoint",
-          "label": "Hide the search route from navigation and rely on the framework to reject malicious queries",
+          "feedback": "A short text can still change the command, so a limit makes the attack harder and does not stop it. A caller who has signed in has no need to see internal details either.",
+          "id": "limit-and-sign-in",
+          "label": "Limit the length of the text, and show full errors to callers who have signed in",
           "repairStateId": "failure-exposed"
         }
       ],
-      "prompt": "The search API concatenates caller text into SQL and returns the database error. Which paired repair addresses the two interpreter boundaries?"
+      "prompt": "A search API pastes the caller’s text into an SQL command. When the command fails, the caller sees the database’s full error message, which support staff need for their work. Which pair of changes repairs both weak points?"
     },
     "question": "As untrusted text crosses API, object-authorization, database, and browser-interpreter boundaries, which distinct control answers each question?",
     "representation": "boundary",
@@ -449,32 +449,32 @@
         "web-application-environment",
         "secure-coding"
       ],
-      "hint": "The database interpreter and browser interpreter are separate trust boundaries.",
-      "id": "d8-o05-secure-coding-retry-v2-bdd25d37c643",
+      "hint": "The database read this name safely. Who reads it next, and what does that reader do with it?",
+      "id": "d8-o05-secure-coding-retry-v3-4f09fdc0f205",
       "options": [
         {
           "correct": true,
-          "feedback": "Correct. Parameterization protects query structure; it does not make returned text safe for an HTML interpreter.",
-          "id": "encode-output",
-          "label": "Apply context-specific output encoding at rendering and test stored and reflected script payloads",
+          "feedback": "Right. The browser is a new reader with rules of its own. Encoding the name for its place on the page makes the browser show it as text and not run it.",
+          "id": "encode-place",
+          "label": "Encoding the name for the exact place where the page shows it",
+          "repairStateId": "control-enforced"
+        },
+        {
+          "correct": false,
+          "feedback": "Some places on a page, such as links, can run code that has no angle brackets. Names that are already stored would not change either, so the administrator could still be hit.",
+          "id": "strip-brackets",
+          "label": "Removing angle brackets from the name before the database stores it",
           "repairStateId": "evidence-accepted"
         },
         {
           "correct": false,
-          "feedback": "The same data crosses a different interpreter with different control rules.",
-          "id": "query-enough",
-          "label": "Rely on parameterized SQL because data that cannot inject SQL cannot inject browser content",
-          "repairStateId": "failure-exposed"
-        },
-        {
-          "correct": false,
-          "feedback": "Ad hoc filtering is brittle and ignores attribute, URL, script, and other output contexts.",
-          "id": "strip-symbols",
-          "label": "Delete angle brackets from every stored name and treat all rendering contexts as equivalent",
-          "repairStateId": "constraint-applied"
+          "feedback": "The administrator is allowed to open this page, so the check would pass. The code hidden in the name would then run in their browser, with their rights.",
+          "id": "role-check",
+          "label": "Checking the administrator’s rights before the server sends the page",
+          "repairStateId": "evidence-accepted"
         }
       ],
-      "prompt": "A parameterized search result is safely queried, but a result name is inserted into an administrator page without HTML-context encoding. What control is missing?"
+      "prompt": "A customer’s name was read safely from the database with a parameterized query. The program now puts it straight into an administrator’s web page. What would stop code hidden in the name from running there?"
     },
     "scenario": "A search API concatenates a query string and returns detailed error messages.",
     "schemaVersion": 1,
@@ -582,32 +582,32 @@
       "conceptIds": [
         "authorization"
       ],
-      "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted.",
-      "id": "d8-o05-secure-coding-transfer-9f204f29a6bb",
+      "hint": "The API knows who is calling. What has it not asked about the invoice they want?",
+      "id": "d8-o05-secure-coding-transfer-v2-0b1299940683",
       "options": [
         {
-          "correct": false,
-          "feedback": "Changed fact: An API authenticates users but accepts any object ID supplied by the caller. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Use parameterized queries, validate and constrain inputs, encode outputs for their rendering context, return safe errors, enforce object-level authorization, rate-limit, log security-relevant events without secrets, and test negative and abuse cases. Repair target: Decision recomputed — Add server-side object authorization and tests for horizontal and vertical privilege escalation. Authentication alone does not authorize access to every object.",
-          "id": "surface-signal",
-          "label": "Reuse the original conclusion because the overall control family is unchanged",
+          "correct": true,
+          "feedback": "Right. Signing in shows who is calling, not what they may open. The server has to ask whose invoice this is each time, and refuse when it belongs to somebody else.",
+          "id": "owner-check",
+          "label": "Compare the owner of the invoice with the caller before fetching it",
           "repairStateId": "changed-decision"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: An API authenticates users but accepts any object ID supplied by the caller. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Use parameterized queries, validate and constrain inputs, encode outputs for their rendering context, return safe errors, enforce object-level authorization, rate-limit, log security-relevant events without secrets, and test negative and abuse cases. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-          "id": "unbounded-action",
-          "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-          "repairStateId": "changed-evidence"
+          "feedback": "Binding stops text from changing the command. Here the number is ordinary and changes nothing. The command would run as planned and return the other customer’s invoice.",
+          "id": "bind-number",
+          "label": "Bind the invoice number as a value outside the SQL command",
+          "repairStateId": "changed-fact"
         },
         {
-          "correct": true,
-          "feedback": "Correct. Add server-side object authorization and tests for horizontal and vertical privilege escalation. Authentication alone does not authorize access to every object.",
-          "id": "evidence-action",
-          "label": "Add server-side object authorization and tests for horizontal and vertical privilege escalation",
-          "repairStateId": "changed-evidence"
+          "correct": false,
+          "feedback": "A code makes it more certain who the caller is. But this caller is a real customer who signed in properly, and they would still get any invoice they ask for.",
+          "id": "one-time-code",
+          "label": "Send callers a one-time code that they enter when they sign in",
+          "repairStateId": "changed-fact"
         }
       ],
-      "prompt": "An API authenticates users but accepts any object ID supplied by the caller."
+      "prompt": "Callers must sign in before the API answers. After that, it returns the invoice for any number they send, including other customers’ invoices. Which change closes this gap?"
     },
     "treatmentDispositions": [
       {

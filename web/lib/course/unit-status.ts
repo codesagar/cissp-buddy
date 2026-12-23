@@ -29,7 +29,8 @@ export function unitStatuses(
           ? 'due'
           : own.length && own.every((c) => c.status === 'correct-unassisted')
             ? 'supported'
-            : own.some((c) => c.status !== 'unanswered')
+            : // An answer to an earlier wording is still an answer in this lesson.
+              own.some((c) => c.status !== 'unanswered' || c.rewritten)
               ? 'answered'
               : state.units[unit.id]
                 ? 'visited'

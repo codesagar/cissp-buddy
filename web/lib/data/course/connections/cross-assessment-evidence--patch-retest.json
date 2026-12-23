@@ -114,32 +114,32 @@
         "patch-management",
         "remediation-verification"
       ],
-      "hint": "Compare the claimed corrective action with the observed outcome it was supposed to change.",
-      "id": "patch-predict-456005644a14",
+      "hint": "Put the ticket next to the repeat test. Which of them shows what an ordinary user can do today, and in which application?",
+      "id": "patch-predict-v2-c53ae2ec3267",
       "options": [
         {
           "correct": false,
-          "feedback": "Ticket and deployment records prove workflow activity, not that the control now blocks the abuse path.",
-          "id": "p-ticket",
-          "label": "Yes; deployment and ticket closure establish control effectiveness",
+          "feedback": "The version shows which software is installed. An ordinary user can still use the export today, whatever the version is, and a closed ticket would hide that.",
+          "id": "patch-version",
+          "label": "Leave it closed until the team has confirmed the patch version",
           "repairStateId": "deployment"
         },
         {
-          "correct": true,
-          "feedback": "Correct. Patch deployment did not produce the required outcome on the tested path.",
-          "id": "p-no",
-          "label": "No; reopen the finding because the scoped failure remains",
-          "repairStateId": "reopen"
+          "correct": false,
+          "feedback": "Neither test looked at application B, so nobody knows whether it has the fault. It may need a test of its own, but nothing can be reported about it yet.",
+          "id": "add-application-b",
+          "label": "Reopen it and list application B as affected by the same fault",
+          "repairStateId": "baseline"
         },
         {
-          "correct": false,
-          "feedback": "A version change may be relevant, but the repeated path still demonstrates the required control outcome is absent.",
-          "id": "p-version",
-          "label": "Yes; the new version number proves the abuse path is gone",
-          "repairStateId": "repeat"
+          "correct": true,
+          "feedback": "Right. The same request from the same kind of account still works. Whatever the patch repaired, it did not close this path in application A.",
+          "id": "look-again",
+          "label": "Reopen it and look again for the cause in application A",
+          "repairStateId": "reopen"
         }
       ],
-      "prompt": "Can the team claim remediation for the original path after the repeat test still succeeds?"
+      "prompt": "The vendor’s patch is installed and the ticket is closed. A tester then repeats the original request from the same kind of account, and the export still works. What should happen to the finding on application A?"
     },
     "question": "A patch ticket closes but the original scoped abuse path remains reachable. Can remediation be claimed for that path, and what does this test say about untargeted assets?",
     "representation": "state",
@@ -149,32 +149,32 @@
         "remediation-verification",
         "misuse-case"
       ],
-      "hint": "Compare the retest subject, privilege, action, target, and expected outcome with the original finding.",
-      "id": "patch-retry-67d5681d187a",
+      "hint": "Compare the two tests part by part: account, address, request and expected result. Is any part different?",
+      "id": "patch-retry-v2-af4bd33245aa",
       "options": [
         {
+          "correct": false,
+          "feedback": "The export was not broken. The complaint was that the wrong people could use it, and this test did not try whether they still can.",
+          "id": "close-as-working",
+          "label": "Close the finding and record that the export works after the patch",
+          "repairStateId": "retry-comparable"
+        },
+        {
           "correct": true,
-          "feedback": "Correct. A privileged success does not test whether the prohibited low-privilege path was removed.",
-          "id": "r-rerun",
-          "label": "No; rerun the original low-privilege precondition and expected denial",
+          "feedback": "Right. An administrator is meant to get in, so this result says nothing about the user who should be refused. Only a request from that kind of user can answer the finding.",
+          "id": "ordinary-account",
+          "label": "Repeat the request from an ordinary account and look for a refusal",
           "repairStateId": "retry-comparable"
         },
         {
           "correct": false,
-          "feedback": "Endpoint availability is not the control claim. The finding concerns access under a specific low-privilege precondition.",
-          "id": "r-close",
-          "label": "Yes; any successful export proves the patched endpoint is functioning normally",
-          "repairStateId": "retry-scope-drift"
-        },
-        {
-          "correct": false,
-          "feedback": "The changed account may support a separate test, but it does not justify broadening or closing the original scoped claim.",
-          "id": "r-broaden",
-          "label": "No; expand the finding to every administrator before repeating the original test",
-          "repairStateId": "retry-scope-drift"
+          "feedback": "A second administrator is meant to get in as well, so the result would be the same. Two such tests still leave open what an ordinary user can do.",
+          "id": "second-admin",
+          "label": "Repeat the request from a second administrator account and compare",
+          "repairStateId": "retry-comparable"
         }
       ],
-      "prompt": "A third retest reaches the same endpoint with an administrator account instead of the low-privilege account named in the finding, and the export succeeds. Can that result close the original finding?"
+      "prompt": "A finding says that an ordinary user can use the administrators’ export. After the patch, a tester repeats the request with an administrator account, and the export works. What should happen next?"
     },
     "scenario": "A control test showed that an authenticated low-privilege user could reach an administrative export endpoint on application A. Vulnerability management linked a vendor patch, deployed it, and closed the ticket. A retest using the same authorized precondition and endpoint still reaches the export. Application B was not in the original or repeat scope.",
     "schemaVersion": 1,
@@ -254,32 +254,32 @@
         "control-testing",
         "remediation-verification"
       ],
-      "hint": "State exactly which target, precondition, action, and expected result the test covered.",
-      "id": "patch-transfer-3c9825a72979",
+      "hint": "Write one sentence with the account, the address and the result of the test. What does your sentence cover, and what does it leave out?",
+      "id": "patch-transfer-v2-87c7697ff15c",
       "options": [
         {
           "correct": false,
-          "feedback": "One passing path does not establish every endpoint, configuration, or control outcome.",
-          "id": "t-all",
-          "label": "The passing path proves every application endpoint is now remediated",
-          "repairStateId": "transfer-limit"
-        },
-        {
-          "correct": false,
-          "feedback": "Evidence can support a bounded claim. The error is extending that claim beyond its stated scope.",
-          "id": "t-none",
-          "label": "No finding can close until every possible application path has been tested",
+          "feedback": "This finding is about one address, and that one now refuses the request. Keeping it open would hide a repair that worked. If the second address has the same hole, it gets a finding of its own.",
+          "id": "wait-for-second",
+          "label": "Keep it open until the second address refuses ordinary users too",
           "repairStateId": "transfer-pass"
         },
         {
+          "correct": false,
+          "feedback": "The refusal was seen at one address. The second one may be built differently, and an ordinary user might still get in there while your record says that it is repaired.",
+          "id": "both-repaired",
+          "label": "Close it and record the export as repaired at both addresses",
+          "repairStateId": "transfer-limit"
+        },
+        {
           "correct": true,
-          "feedback": "Correct. Close only the claim supported by evidence and separately scope the alternate path.",
-          "id": "t-bounded",
-          "label": "Only the repeated path is verified; the alternate endpoint remains unknown",
+          "feedback": "Right. The test shows exactly what the finding asked for, so this part is done. The second address is unknown, and it gets its own risk decision and its own test.",
+          "id": "separate-test",
+          "label": "Close it and plan a separate test for the second address",
           "repairStateId": "transfer-limit"
         }
       ],
-      "prompt": "The original path now denies access, but an alternate endpoint was not tested. What may be concluded?"
+      "prompt": "At this company, each address gets a finding of its own. After another repair, the address in this finding refuses ordinary users. Then the documentation shows a second address for the same export, which nobody has tested. What should happen to this finding?"
     },
     "treatmentDispositions": [
       {
@@ -516,7 +516,7 @@
   "relationshipIds": [
     "rel-d6-o02-to-d7-o08-control-testing-remediation"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "title": "A patch ticket and its repeat test",
   "unitIds": [
     "d6-o02-control-testing",

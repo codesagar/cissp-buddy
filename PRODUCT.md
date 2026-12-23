@@ -43,7 +43,7 @@ The product combines visual explanations, a connected curriculum map, scenario p
 ### Main course and preserved pilot
 
 - The canonical course contains eight domains and 90 units, 11 cross-domain connection cases, and five native input-driven labs. Every unit provides Understand → Predict → Transfer → Review, and explains the idea, its key terms and the case before the first question.
-- Explanation coverage includes 698 distinct concepts across 892 unit/concept occurrences. Direct assessment is narrower: 303 checks assess 448 distinct concepts. A unit result does not establish evidence for every concept in that unit.
+- Explanation coverage includes 698 distinct concepts across 892 unit/concept occurrences. Direct assessment is narrower: 303 checks assess 430 distinct concepts. A unit result does not establish evidence for every concept in that unit.
 - Today offers saved-position resume, due reviews, and a curriculum-order recommendation with a stated reason. Prerequisite exposure means a prior visit, not proof of understanding.
 - Today and Practice derive a latest-response summary for current named unit checks, preserving compatible older-release IDs and earlier attempts. Incorrect, assisted, uncertain, and unanswered responses remain distinct. Unit review scheduling governs repair actions, so a completed changed retry is respected even while an earlier response remains in history. Connection evidence stays separate from unit-check denominators.
 - Keep unit visits, correct unassisted answers to named checks, assisted answers, uncertainty, repeated exposure, review needs, unanswered checks, and concepts without directly scoped checks distinct. Do not infer mastery, exam readiness, or unseen-scenario performance.

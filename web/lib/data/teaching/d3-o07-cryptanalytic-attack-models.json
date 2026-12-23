@@ -336,29 +336,29 @@
     }
   ],
   "prediction": {
-    "id": "d3-o07-cryptanalytic-attack-models-prediction-v1",
-    "prompt": "What can the attacker observe or choose, online or offline, and which defense addresses that capability?",
+    "id": "d3-o07-cryptanalytic-attack-models-prediction-v2",
+    "prompt": "An attacker is also a customer and knows what their own token contains. They change the encrypted token again and again, send each version to the API and compare the errors that come back. Which attack are they carrying out?",
     "options": [
       {
-        "id": "unit-specific-alternative",
-        "label": "Assume TLS prevents password guessing because the guesses travel inside an encrypted channel.",
-        "correct": false,
-        "feedback": "TLS protects the channel; it does not limit an authenticated endpoint from submitting guesses.",
+        "id": "picked-input",
+        "label": "A chosen-ciphertext attack that uses the answers of the API",
+        "correct": true,
+        "feedback": "Right. The attacker picks the scrambled data, and the API reacts to each version. The two different errors tell them a little more every time, which no captured token could do.",
         "repairStateId": "consequence"
       },
       {
-        "id": "unit-specific-primary-misconception",
-        "label": "TLS prevents online password guessing at the protected endpoint.",
+        "id": "known-pair",
+        "label": "A known-plaintext attack that uses a token with known content",
         "correct": false,
-        "feedback": "TLS protects transit; an endpoint can still accept and reveal results for repeated guesses.",
+        "feedback": "They do know what one token contains, and that would give them a pair to compare. But they are not comparing it with anything. They learn from how the API reacts to changed tokens.",
         "repairStateId": "decision"
       },
       {
-        "id": "correct",
-        "label": "Classify the attacker’s knowledge and control first, then match the defense to that exact path.",
-        "correct": true,
-        "feedback": "Not every cryptanalytic attack is brute force, and an online control does not repair weak construction or an offline exposure.",
-        "repairStateId": "decision"
+        "id": "captured-only",
+        "label": "A ciphertext-only attack that uses captured tokens",
+        "correct": false,
+        "feedback": "This attacker would just look at the tokens and search for patterns. Here they send tokens back in and get replies, which is a much stronger position than looking.",
+        "repairStateId": "case"
       }
     ],
     "conceptIds": [
@@ -366,65 +366,64 @@
       "known-plaintext-attack",
       "chosen-ciphertext-attack"
     ],
-    "hint": "Classify the attacker by the inputs and observations the system actually exposes."
+    "hint": "The attacker has several things here. Which one are they using to learn something new?"
   },
   "transfer": {
-    "id": "d3-o07-cryptanalytic-attack-models-transfer-v1",
-    "prompt": "An attacker can submit unlimited online password guesses through a correctly configured TLS connection.",
+    "id": "d3-o07-cryptanalytic-attack-models-transfer-v2",
+    "prompt": "An attacker opens a normal TLS connection to the login page and tries one password after another. The page checks and answers each try. TLS is set up correctly, and nothing has been stolen. Which change would hinder this attacker most?",
     "options": [
       {
-        "id": "single-signal",
-        "label": "Assume TLS prevents password guessing because the guesses travel inside an encrypted channel",
+        "id": "newer-tls",
+        "label": "Upgrade the login page to a newer TLS version with longer keys",
         "correct": false,
-        "feedback": "Changed fact: The transport is protected. The application permits unbounded online attempts. Why this answer fails: “Assume TLS prevents password guessing because the guesses travel inside an encrypted channel” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Brute force searches key space; ciphertext-only and known-plaintext supply different observations; frequency analysis depends on structure; chosen-ciphertext adds controlled inputs and observable responses; rate limiting applies only to applicable online paths. Repair target: Control and evidence consequence — Known Plaintext Attacker already knows some correspondence Plaintext–Ciphertext Pairs. Chosen Ciphertext Input may expose useful error behavior Observable Endpoint Response.",
-        "repairStateId": "consequence"
+        "feedback": "TLS hides a guess from others on the way. The page then unpacks it, checks it and answers, so the attacker could go on guessing through a stronger connection.",
+        "repairStateId": "variant-facts"
       },
       {
-        "id": "unchanged-rule",
-        "label": "TLS prevents online password guessing at the protected endpoint",
+        "id": "slow-storage",
+        "label": "Store the passwords in a form that takes far longer to crack from a stolen copy",
         "correct": false,
-        "feedback": "Changed fact: The transport is protected. The application permits unbounded online attempts. Why this answer fails: “TLS prevents online password guessing at the protected endpoint” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Brute force searches key space; ciphertext-only and known-plaintext supply different observations; frequency analysis depends on structure; chosen-ciphertext adds controlled inputs and observable responses; rate limiting applies only to applicable online paths. Repair target: Chosen input creates an oracle — The attacker moves from captured ciphertext to selected malformed tokens and can observe distinct endpoint responses. This is a chosen-ciphertext capability, so complete validation, response normalization, and attempt controls must address the oracle.",
-        "repairStateId": "changed-case"
+        "feedback": "This helps when somebody steals the stored passwords and tries guesses on their own computer. Nothing was stolen here. The attacker asks the live page, which still answers each try.",
+        "repairStateId": "variant-facts"
       },
       {
-        "id": "recompute",
-        "label": "Treat this as an online guessing path and add rate limits, detection, lockout or risk controls",
+        "id": "slow-tries",
+        "label": "Slow down repeated tries at the login and send an alert when many of them fail",
         "correct": true,
-        "feedback": "Treat this as an online guessing path and add rate limits, detection, lockout or risk controls, and stronger authentication; TLS does not remove the endpoint attack.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. The attacker’s advantage is that the live page answers as often as they ask. Slowing the tries takes that away, and the alert lets the team step in.",
+        "repairStateId": "variant-result"
       }
     ],
     "conceptIds": [
       "brute-force",
-      "rate-limiting",
-      "protocol-validation"
+      "rate-limiting"
     ],
-    "hint": "TLS protects transit but does not stop repeated online guesses at the login endpoint."
+    "hint": "Is this attacker guessing online or offline? Look for the change that acts in that place."
   },
   "retry": {
-    "id": "d3-o07-cryptanalytic-attack-models-retry-v1",
-    "prompt": "An encrypted-token API returns one error for malformed ciphertext and another after integrity validation. Which defensive response matches the attacker capability?",
+    "id": "d3-o07-cryptanalytic-attack-models-retry-v2",
+    "prompt": "An API unlocks encrypted tokens. A badly formed token gets one error, and a token that somebody altered gets another. An attacker sends thousands of made-up tokens and compares the replies. What should the team change?",
     "options": [
       {
-        "id": "oracle-controls",
-        "label": "Normalize external errors, validate the complete token with an approved construction, and rate-limit attempts",
-        "correct": true,
-        "feedback": "Correct. The attacker can choose inputs and observe behavior, so validation, response normalization, and attempt controls address that capability.",
+        "id": "longer-key",
+        "label": "Encrypt the tokens with a longer key and replace that key at shorter intervals",
+        "correct": false,
+        "feedback": "This attacker is not guessing the key. They read the replies, and a longer or newer key does nothing about what the replies give away.",
         "repairStateId": "consequence"
       },
       {
-        "id": "larger-key",
-        "label": "Increase only the key size and preserve the distinguishable error behavior",
+        "id": "evening-log",
+        "label": "Record both errors with the caller’s address and have someone read the list each evening",
         "correct": false,
-        "feedback": "A larger key does not repair an oracle created by attacker-controlled inputs and distinguishable responses.",
-        "repairStateId": "decision"
+        "feedback": "The list would show that an attack took place. During the day the attacker still gets two different answers and can learn from thousands of them.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "tls-only",
-        "label": "Rely on TLS because transport encryption removes any chosen-input oracle at the application",
-        "correct": false,
-        "feedback": "TLS protects the channel but does not remove application responses to attacker-controlled protected tokens.",
-        "repairStateId": "decision"
+        "id": "same-reply",
+        "label": "Return the same general error for both cases and limit how often one caller is allowed to try",
+        "correct": true,
+        "feedback": "Right. The attacker learns from the difference between the two errors. When every failure looks the same and tries are limited, there is very little left to learn.",
+        "repairStateId": "changed-case"
       }
     ],
     "conceptIds": [
@@ -432,7 +431,7 @@
       "protocol-validation",
       "rate-limiting"
     ],
-    "hint": "Control the endpoint capability with attempt limits, detection, and stronger authentication."
+    "hint": "The attacker learns a little from each reply. Which option changes what they can learn?"
   },
   "takeaway": "Use the case evidence to apply this relation: Brute force searches key space; ciphertext-only and known-plaintext supply different observations; frequency analysis depends on structure; chosen-ciphertext adds controlled inputs and observable responses; rate limiting applies only to applicable online paths.",
   "assumptions": [

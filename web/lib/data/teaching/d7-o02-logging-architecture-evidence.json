@@ -478,93 +478,92 @@
     }
   ],
   "prediction": {
-    "id": "d7-o02-logging-architecture-evidence-prediction",
-    "prompt": "After applying the signed correction and ±2-second bounds, what may the investigation claim?",
+    "id": "d7-o02-logging-architecture-evidence-prediction-v2",
+    "prompt": "The database clock ran four minutes ahead and showed 10:04:20 for a query. The sign-in was at 10:00:00 and data left the network at 10:00:40. Each time may be off by two seconds. What can the investigators say about these events?",
     "options": [
       {
-        "id": "exact-causal",
-        "label": "The IdP event caused the database action, which caused egress",
+        "id": "query-last",
+        "label": "The sign-in came first, then the data left, and the database query came last",
         "correct": false,
-        "feedback": "Separated time intervals support temporal order only. They do not prove intent, causality, or completeness.",
-        "repairStateId": "temporal-only"
+        "feedback": "That is the order on the uncorrected clocks. The database clock ran four minutes ahead, so the query really happened at about 10:00:20, before the data left.",
+        "repairStateId": "signed-correction"
       },
       {
-        "id": "bounded-order",
-        "label": "IdP [09:59:58,10:00:02] precedes DB [10:00:18,10:00:22], which precedes egress [10:00:38,10:00:42]",
+        "id": "query-second",
+        "label": "The sign-in came first, then the database query, and after that the data left",
         "correct": true,
-        "feedback": "Correct. The nonoverlapping corrected intervals support that temporal order while leaving intent, causality, and completeness unresolved.",
+        "feedback": "Right. Take four minutes off the database time and you get 10:00:20. Even with two seconds of doubt either way, the three ranges do not touch, so this order holds. It says nothing about why.",
         "repairStateId": "interval-order"
       },
       {
-        "id": "raw-order",
-        "label": "Use raw display order because uncertainty is only two seconds",
+        "id": "query-caused",
+        "label": "The sign-in came first and led to the query, which then caused the data to leave",
         "correct": false,
-        "feedback": "The DB raw clock is four minutes ahead. Apply the signed correction before comparing uncertainty intervals.",
-        "repairStateId": "signed-correction"
-      }
-    ],
-    "conceptIds": [
-      "time-synchronization",
-      "event-context",
-      "log-integrity"
-    ],
-    "hint": "Preserve the raw observations, then check the signed-offset definition, provenance, and uncertainty before comparing time."
-  },
-  "transfer": {
-    "id": "d7-o02-logging-architecture-evidence-transfer",
-    "prompt": "The DB raw event remains 10:04:20, but the signed offset and uncertainty cannot be established. What temporal statement survives?",
-    "options": [
-      {
-        "id": "assume-four",
-        "label": "Reuse the prior +4:00 correction and assert IdP before DB before egress",
-        "correct": false,
-        "feedback": "The prior correction is not evidence for this source state. Unknown direction and uncertainty remove exact DB placement.",
-        "repairStateId": "unknown-offset"
-      },
-      {
-        "id": "partial-order",
-        "label": "Keep IdP before egress, preserve the DB raw time, and withdraw DB precedence until offset evidence exists",
-        "correct": true,
-        "feedback": "Correct. The known IdP and egress intervals remain ordered, while the DB event is unresolved and may overlap either interval.",
-        "repairStateId": "unknown-limit"
-      },
-      {
-        "id": "discard-all",
-        "label": "Discard every source because one offset is unknown",
-        "correct": false,
-        "feedback": "Unknown DB timing limits cross-source sequence; it does not erase the IdP, egress, identity, action, or integrity evidence.",
-        "repairStateId": "unknown-overlap"
+        "feedback": "The order is right, but times show only what came first. They do not show that one step made the next one happen, and some records may be missing.",
+        "repairStateId": "temporal-only"
       }
     ],
     "conceptIds": [
       "time-synchronization",
       "event-context"
     ],
-    "hint": "Preserve the raw observation and identify which correction evidence is now unavailable before stating any order."
+    "hint": "Do the subtraction first and compare the three times. Then ask what a time can tell you about an event, and what it cannot."
   },
-  "retry": {
-    "id": "d7-o02-logging-architecture-evidence-retry-v2",
-    "prompt": "Authentication and database logs have intact hashes, but their clocks differ by eleven minutes. Can the investigation assert event order?",
+  "transfer": {
+    "id": "d7-o02-logging-architecture-evidence-transfer-v2",
+    "prompt": "The database still shows 10:04:20 for the query, but this time nobody can find out how far off its clock was. The sign-in at 10:00:00 and the outgoing data at 10:00:40 come from clocks that were checked. What can the investigators say about the order?",
     "options": [
       {
-        "id": "hash-orders",
-        "label": "Use hash-chain order to claim the authentication event preceded the database action",
-        "correct": false,
-        "feedback": "A hash chain orders records within its chain, not events across unsynchronized sources.",
-        "repairStateId": "signed-correction"
-      },
-      {
-        "id": "discard-both",
-        "label": "Discard both sources because clock drift makes every field unreliable",
-        "correct": false,
-        "feedback": "Clock drift limits temporal correlation but does not erase all source, action, or integrity evidence.",
+        "id": "two-in-order",
+        "label": "The sign-in came before the outgoing data, and the place of the query is open",
+        "correct": true,
+        "feedback": "Right. The sign-in and the outgoing data still have reliable times, so their order holds. The query could fall anywhere around them, so nobody should claim a place for it yet.",
         "repairStateId": "unknown-overlap"
       },
       {
-        "id": "qualify-order",
-        "label": "Preserve both sources, measure the clock offset, and qualify event-order claims",
+        "id": "same-as-before",
+        "label": "The sign-in came first, then the query, and then the outgoing data",
+        "correct": false,
+        "feedback": "This is the order from the first case, where the clock was known to be four minutes ahead. Nobody can confirm that now, so it would present a guess as a fact.",
+        "repairStateId": "unknown-offset"
+      },
+      {
+        "id": "no-order",
+        "label": "The order of the three events is open until the database clock has been explained",
+        "correct": false,
+        "feedback": "One bad clock spoils one time. The clocks behind the sign-in and the outgoing data were checked, so the order of those two events is still known.",
+        "repairStateId": "unknown-limit"
+      }
+    ],
+    "conceptIds": [
+      "time-synchronization",
+      "event-context"
+    ],
+    "hint": "Go through the three events one at a time. For which of them do you know how good the clock was?"
+  },
+  "retry": {
+    "id": "d7-o02-logging-architecture-evidence-retry-v3",
+    "prompt": "A sign-in log and a database log both have intact hashes, which show that nobody changed them. Their two clocks are eleven minutes apart, and it is not known which one is wrong. What should the investigators do before they say which event came first?",
+    "options": [
+      {
+        "id": "trusted-time",
+        "label": "Compare both clocks with a trusted time, and work out from that when each event happened",
         "correct": true,
-        "feedback": "Correct. Hash integrity does not supply synchronized time or prove cross-source sequence.",
+        "feedback": "Right. The hashes show that nothing was altered, not when things happened. Once you know how far each clock was off, you can correct the times and say how sure you are about the order.",
+        "repairStateId": "temporal-only"
+      },
+      {
+        "id": "recheck-hashes",
+        "label": "Check the hashes of both logs once more, and then use the times that the logs show",
+        "correct": false,
+        "feedback": "The hashes already match. They show that nobody changed the records, but a clock that was wrong wrote a wrong time, and that wrong time is what the hash protects.",
+        "repairStateId": "temporal-only"
+      },
+      {
+        "id": "subtract-eleven",
+        "label": "Take eleven minutes off the later event, and then compare the two times that result",
+        "correct": false,
+        "feedback": "Nobody knows yet which clock was wrong. The later event may come from the clock that was right, and then this would make a good time wrong and could turn the order around.",
         "repairStateId": "temporal-only"
       }
     ],
@@ -573,7 +572,7 @@
       "log-integrity",
       "event-context"
     ],
-    "hint": "Integrity protects records from change; temporal correlation depends on another control."
+    "hint": "Unchanged records and correct clocks are two different things. What do you know about each of them here?"
   },
   "takeaway": "Preserve raw time, apply signed corrections as corrected = raw − (clock − reference), retain uncertainty intervals, and claim only the temporal order those intervals support.",
   "assumptions": [

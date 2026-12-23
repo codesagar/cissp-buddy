@@ -487,29 +487,29 @@
     }
   ],
   "prediction": {
-    "id": "recovery-predict",
-    "prompt": "Is the order-entry service recovered when the database is healthy but identity is unavailable?",
+    "id": "recovery-predict-v2",
+    "prompt": "An outage took the order-entry service down. The order database is restored, and its data checks passed. The identity provider, which signs staff in, is still down. What does the business owner have to see before they accept the service as recovered?",
     "options": [
       {
-        "id": "p-yes",
-        "label": "Yes; the primary data component met its technical target",
-        "correct": false,
-        "feedback": "The continuity requirement is the usable business service, not isolated database health.",
-        "repairStateId": "partial"
-      },
-      {
-        "id": "p-no",
-        "label": "No; a named dependency still blocks usable service and validation",
+        "id": "order-entered",
+        "label": "An order entered by a member of staff, starting with the normal sign-in",
         "correct": true,
-        "feedback": "Correct. Database restoration is partial recovery evidence, while the continuity outcome remains unmet.",
+        "feedback": "Right. The business asked for staff to enter orders again. Entering one shows that sign-in, the network and the database work together. While sign-in is down, nobody can do that.",
         "repairStateId": "blocked"
       },
       {
-        "id": "p-auto",
-        "label": "Yes if the recovery team marks the database complete",
+        "id": "identity-report",
+        "label": "A report that the identity provider is running and passed its checks",
         "correct": false,
-        "feedback": "A technical team’s component status does not replace end-to-end validation and accountable business acceptance.",
-        "repairStateId": "not-accepted"
+        "feedback": "That would be good news about one more part. It would not show that sign-in, the network and the database work together again and let staff do their job.",
+        "repairStateId": "requirement"
+      },
+      {
+        "id": "second-check",
+        "label": "A fresh set of data checks on the order database by another team",
+        "correct": false,
+        "feedback": "The data checks already passed. A fresh set would tell the owner more about the database and nothing about the sign-in, which is where staff are stuck.",
+        "repairStateId": "partial"
       }
     ],
     "conceptIds": [
@@ -518,31 +518,31 @@
       "service-validation",
       "service-acceptance"
     ],
-    "hint": "Trace the complete business action named by the continuity requirement."
+    "hint": "Pretend you are a member of staff with one urgent order. Go through the job step by step. How far do you get?"
   },
   "transfer": {
-    "id": "recovery-transfer",
-    "prompt": "Identity is restored but the required external payment gateway is down. What is the correct conclusion?",
+    "id": "recovery-transfer-v2",
+    "prompt": "Now staff can sign in and enter orders. But the plan asks for paid orders, and the payment gateway, an outside service that handles payments, is still down. Which result would show the business owner that the service meets the plan?",
     "options": [
       {
-        "id": "t-identity",
-        "label": "Authentication recovery alone establishes the complete business service",
+        "id": "several-offices",
+        "label": "Staff at several offices sign in and enter orders without errors",
         "correct": false,
-        "feedback": "Authentication repairs one dependency, but the required payment step still fails.",
+        "feedback": "This shows that order entry works again. The plan asks for paid orders, and once an order is entered the job still stops at the payment.",
         "repairStateId": "transfer-partial"
       },
       {
-        "id": "t-ignore",
-        "label": "Remove the unavailable gateway from the requirement after the outage",
-        "correct": false,
-        "feedback": "Operations cannot silently redefine the continuity requirement to match available technology.",
-        "repairStateId": "requirement"
+        "id": "order-and-payment",
+        "label": "A member of staff enters an order, and the payment for it goes through",
+        "correct": true,
+        "feedback": "Right. The plan asks for paid orders, so the job has to work up to the payment. That may be through the gateway or an approved workaround. Then the business owner can decide.",
+        "repairStateId": "transfer-decision"
       },
       {
-        "id": "t-notyet",
-        "label": "The paid-order outcome remains unmet until recovery or a validated workaround",
-        "correct": true,
-        "feedback": "Correct. The changed dependency still blocks the stated business outcome.",
+        "id": "supplier-report",
+        "label": "The payment supplier reports that its gateway has been repaired",
+        "correct": false,
+        "feedback": "That is good news about one part, and the supplier can speak for its own side. Nobody would know yet whether a payment for one of your orders goes through.",
         "repairStateId": "transfer-decision"
       }
     ],
@@ -551,32 +551,32 @@
       "business-continuity",
       "service-acceptance"
     ],
-    "hint": "Use the unchanged business outcome, then test every dependency needed to complete it."
+    "hint": "Read what the plan asks for. Then do the job in your head, step by step. Where does it stop?"
   },
   "retry": {
-    "id": "recovery-retry",
-    "prompt": "In a third recovery, authentication, network, database, and transaction tests pass, but the restored data cutoff is older than the approved RPO. Is the service recovered against the continuity requirement?",
+    "id": "recovery-retry-v2",
+    "prompt": "After another outage, sign-in, the network and the database work, and test orders go through. The newest restored data is from three hours before the outage. The business had agreed to lose at most one hour of data. That limit is its recovery point objective (RPO). What should the recovery team do next?",
     "options": [
       {
-        "id": "r-rpo",
-        "label": "No; the usable service still fails the approved data-recoverability limit",
-        "correct": true,
-        "feedback": "Correct. Functional restoration does not satisfy the continuity outcome when recovered data exceeds the allowed loss window.",
+        "id": "report-later",
+        "label": "Hand over the service, and tell the business owner about the gap in the report",
+        "correct": false,
+        "feedback": "The team would be deciding for the business that the bigger loss is fine. Staff would already be working with missing orders when the owner reads about it.",
         "repairStateId": "retry-rpo-response"
       },
       {
-        "id": "r-components",
-        "label": "Yes; successful component and transaction tests override the older data cutoff",
+        "id": "repeat-tests",
+        "label": "Hold the service back, and have the order tests repeated by other staff",
         "correct": false,
-        "feedback": "Those tests support usability and integrity claims, but they do not change the approved data-loss limit.",
+        "feedback": "The order tests passed, and that is still true. They show that the service works today. They say nothing about the two extra hours of data that are missing.",
         "repairStateId": "retry-rpo-gap"
       },
       {
-        "id": "r-owner",
-        "label": "Yes; the recovery team may accept the missed RPO without accountable review",
-        "correct": false,
-        "feedback": "A technical team cannot silently redefine or accept deviation from the business continuity requirement.",
-        "repairStateId": "retry-rpo-gap"
+        "id": "owner-first",
+        "label": "Take the data gap to the business owner before the handover",
+        "correct": true,
+        "feedback": "Right. More data is gone than the business agreed to lose. The team can look for more of it, but taking the service back with a gap is the owner’s decision.",
+        "repairStateId": "retry-rpo-response"
       }
     ],
     "conceptIds": [
@@ -585,7 +585,7 @@
       "data-integrity",
       "service-acceptance"
     ],
-    "hint": "Evaluate functional usability and recoverable-data age as separate conditions of the business recovery claim."
+    "hint": "The business asked for two things: a service that works and a limit on lost data. Who set that limit?"
   },
   "takeaway": "Continuity requirements define the business outcome and dependencies. Recovery operations restore components; disaster recovery validation and business acceptance establish whether the usable service actually meets that requirement.",
   "assumptions": [

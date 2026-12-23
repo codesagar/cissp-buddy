@@ -400,29 +400,29 @@
     }
   ],
   "prediction": {
-    "id": "dependency-predict",
-    "prompt": "May build 418’s security-test and approval evidence be used to release build 419 unchanged?",
+    "id": "dependency-predict-v2",
+    "prompt": "Build 418 passed its tests and was approved. Then an automatic update swapped one library inside it for version 3.5 from the same supplier, and that created build 419. What does build 419 need before it can be released?",
     "options": [
       {
-        "id": "p-supplier",
-        "label": "Yes; unchanged supplier identity lets build 418 evidence authorize build 419",
+        "id": "supplier-statement",
+        "label": "A signed statement from the supplier that library 3.5 is theirs and unaltered",
         "correct": false,
-        "feedback": "Supplier identity is only one fact. Version, bytes, graph, vulnerabilities, behavior, and provenance subject changed.",
+        "feedback": "That answers one question: where the new part came from. It does not show whether library 3.5 has a weakness, or whether build 419 still passes the security tests.",
         "repairStateId": "changed"
       },
       {
-        "id": "p-no",
-        "label": "No; retain build 418 evidence and regenerate affected claims for build 419",
+        "id": "new-results",
+        "label": "New results for the checks that library 3.5 could affect, and a new approval",
         "correct": true,
-        "feedback": "Correct. The dependency graph and artifact digest changed, so build-specific evidence no longer describes the release candidate.",
+        "feedback": "Right. The results are true for build 418, so they are kept. Build 419 is a different file with a different part inside, and nobody has examined or approved it yet.",
         "repairStateId": "invalidated"
       },
       {
-        "id": "p-delete",
-        "label": "No; delete build 418 evidence before assessing the replacement build",
+        "id": "approval-on-old",
+        "label": "A new approval that is based on the test results of build 418",
         "correct": false,
-        "feedback": "Historical evidence should remain immutable and scoped to build 418 rather than erased or relabeled.",
-        "repairStateId": "bound"
+        "feedback": "The person approving would be looking at results for another file. Library 3.5 was not in the build that passed the tests, so a problem with it could not have shown up there.",
+        "repairStateId": "changed"
       }
     ],
     "conceptIds": [
@@ -430,31 +430,31 @@
       "verification-validation",
       "security-acceptance"
     ],
-    "hint": "Ask which exact bytes and dependency graph each evidence artifact observed."
+    "hint": "Compare the two digests. Which file did the testers have in front of them?"
   },
   "transfer": {
-    "id": "dependency-transfer",
-    "prompt": "Only the deployment runbook changes while the build digest and dependencies remain identical. What must be redone?",
+    "id": "dependency-transfer-v2",
+    "prompt": "Build 418 has been tested and approved. Then somebody edits the deployment runbook, the written guide for putting the service live. Nobody else has read the new version. The program file still has the same digest. Which work does this edit make necessary before the release?",
     "options": [
       {
-        "id": "t-all",
-        "label": "Regenerate every build test because any supporting document changed",
-        "correct": false,
-        "feedback": "Evidence invalidation follows the changed subject and claim. Unaffected executable evidence can remain bound to the same build.",
-        "repairStateId": "transfer-scope"
-      },
-      {
-        "id": "t-none",
-        "label": "Keep every approval because executable bytes and dependencies stayed fixed",
-        "correct": false,
-        "feedback": "The runbook is a lifecycle artifact affecting deployment operation and still requires controlled review and approval.",
+        "id": "runbook-review",
+        "label": "A review and an approval of the new runbook, recorded with the build’s results",
+        "correct": true,
+        "feedback": "Right. The instructions are new, so somebody has to check and approve them. The digest shows that the program is still the tested file, so its results stay true.",
         "repairStateId": "transfer-review"
       },
       {
-        "id": "t-doc",
-        "label": "Review and approve the changed runbook; retain unaffected build evidence with its original scope",
-        "correct": true,
-        "feedback": "Correct. Traceability identifies the changed artifact and avoids both under-testing and meaningless full reruns.",
+        "id": "security-tests",
+        "label": "A new round of tests on build 418, followed by a new approval",
+        "correct": false,
+        "feedback": "The file has the same digest, so it is the file that was already tested. Testing it again would give the same answers, and it would not show whether the new instructions are safe.",
+        "repairStateId": "transfer-scope"
+      },
+      {
+        "id": "parts-list",
+        "label": "A new parts list for build 418 that also names the edited runbook",
+        "correct": false,
+        "feedback": "A parts list says what is inside the program, and nothing inside has changed. People would still put the service live with instructions that nobody has checked.",
         "repairStateId": "transfer-review"
       }
     ],
@@ -463,31 +463,31 @@
       "deployment",
       "verification-validation"
     ],
-    "hint": "Identify the changed artifact, then revisit the evidence claims that depend on it."
+    "hint": "Name the one thing that is different. Then ask which check would tell you something about that thing."
   },
   "retry": {
-    "id": "dependency-retry",
-    "prompt": "Build 420 uses the same source and dependency versions as build 419, but a different compiler image produces a new artifact digest. Which evidence can authorize release?",
+    "id": "dependency-retry-v2",
+    "prompt": "Build 419 has now been tested and approved. Build 420 uses the same source code and library versions, but a new compiler, the tool that turns code into a program, produced it. Its digest is different. Which new evidence does build 420 need most before its release?",
     "options": [
       {
-        "id": "r-rebind",
-        "label": "Evidence regenerated or justified for build 420, including compiler provenance and affected tests",
-        "correct": true,
-        "feedback": "Correct. The build environment and artifact changed, so claims affected by that change must bind to build 420.",
-        "repairStateId": "retry-build-decision"
-      },
-      {
-        "id": "r-same-source",
-        "label": "Build 419 approval because source code and declared dependency versions are unchanged",
+        "id": "code-review",
+        "label": "A line-by-line check of the source code that both builds were made from",
         "correct": false,
-        "feedback": "Source equality does not make a differently produced artifact the subject previously tested and approved.",
+        "feedback": "The source code is the same as before, so this would find nothing new. The same code can turn into a different program when a different compiler builds it.",
         "repairStateId": "retry-build-gap"
       },
       {
-        "id": "r-sbom",
-        "label": "A copied build 419 SBOM with only the artifact digest replaced by build 420",
+        "id": "tests-and-origin",
+        "label": "Tests run on the build 420 file, and a review of where its compiler came from",
+        "correct": true,
+        "feedback": "Right. The compiler changed, and so did the file. Find out where the compiler came from, and see how build 420 does in the tests that the change could affect.",
+        "repairStateId": "retry-build-decision"
+      },
+      {
+        "id": "new-parts-list",
+        "label": "A new parts list for build 420, compared with the list for build 419",
         "correct": false,
-        "feedback": "Editing an identifier does not regenerate provenance or demonstrate how the changed compiler affected the artifact.",
+        "feedback": "The list is part of the release papers, but it would show the same libraries as before. It says little about what did change: the compiler and the file that it produced.",
         "repairStateId": "retry-build-gap"
       }
     ],
@@ -497,7 +497,7 @@
       "verification-validation",
       "security-acceptance"
     ],
-    "hint": "Ask which subject and build environment the evidence actually observed."
+    "hint": "Find what is different between the two builds. Which evidence looks at that?"
   },
   "takeaway": "Supply-chain and lifecycle evidence is claim- and subject-bound. Preserve prior evidence as history, invalidate only the claims affected by a change, and regenerate the required evidence for the actual release candidate.",
   "assumptions": [

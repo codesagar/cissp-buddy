@@ -213,28 +213,28 @@
     }
   ],
   "prediction": {
-    "id": "d1-o02-security-concepts-prediction-v1",
-    "prompt": "The public page remains reachable and discloses no sensitive data, but an attacker changes arrival times. Which property failed, and which requirement tests the fix?",
+    "id": "d1-o02-security-concepts-prediction-v2",
+    "prompt": "An attacker changes arrival times on a public transit page after they were published. The page stays online, and nothing on it is secret. Which property failed, and which requirement would show that the fix works?",
     "options": [
       {
-        "id": "unit-specific-alternative",
-        "label": "Availability failed; require continuous page reachability and treat every reachable update as trustworthy.",
+        "id": "uptime-rule",
+        "label": "Availability failed; the page must stay reachable and any outage must be noticed within five minutes",
         "correct": false,
-        "feedback": "The page was reachable. Availability alone does not show that displayed values were protected from unauthorized alteration.",
+        "feedback": "The page could be reached the whole time, so availability held. An outage alarm would stay silent here: riders would still open a page with wrong times and act on them.",
+        "repairStateId": "case"
+      },
+      {
+        "id": "change-rule",
+        "label": "Integrity failed; updates must be authorized and any other change must be noticed within five minutes",
+        "correct": true,
+        "feedback": "Right. Nobody read a secret and the page never went down. What broke was the truth of the times. The rule fits that harm, and “within five minutes” is something you can test.",
         "repairStateId": "consequence"
       },
       {
-        "id": "correct",
-        "label": "Integrity failed; permit only authorized updates and detect unauthorized changes within five minutes.",
-        "correct": true,
-        "feedback": "Correct. The observed harm comes from unauthorized alteration, and the requirement names scope, allowed change, evidence, and a measurable detection threshold.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "unit-specific-primary-misconception",
-        "label": "Confidentiality failed; encrypt the public page and restrict arrival details to authenticated riders.",
+        "id": "sign-in-rule",
+        "label": "Confidentiality failed; riders must sign in and any leak of data must be noticed within five minutes",
         "correct": false,
-        "feedback": "The page is intentionally public. Encryption does not correct unauthorized modification of the displayed schedule.",
+        "feedback": "Everyone may read this page, so there was no secret to leak. A sign-in would keep the times from riders who need them, and a wrong time would still be wrong.",
         "repairStateId": "decision"
       }
     ],
@@ -244,64 +244,64 @@
       "confidentiality",
       "security-requirements"
     ],
-    "hint": "Check confidentiality, integrity, and availability independently; one safeguard may affect them differently."
+    "hint": "Take the properties one by one. Did a secret leak? Did the page go down? Was the information still right?"
   },
   "transfer": {
-    "id": "d1-o02-security-concepts-transfer-v1",
-    "prompt": "A mirror page shows arrival values that match the official feed, but the mirror cannot authenticate the transit publisher.",
+    "id": "d1-o02-security-concepts-transfer-v2",
+    "prompt": "A mirror, which is a copy of the transit page, shows the same arrival times as the transit service’s own feed. The mirror cannot confirm that its updates come from the transit service. What do these facts tell you about the mirror?",
     "options": [
       {
-        "id": "recompute",
-        "label": "Authenticity fails even though the matching values may retain integrity.",
+        "id": "source-open",
+        "label": "Integrity appears to hold, while authenticity still has to be shown",
         "correct": true,
-        "feedback": "Correct. Matching values do not prove who published them; verify the publisher and origin separately from content integrity.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. The times match the transit service’s own feed, so nothing suggests that they were altered. But the mirror cannot show that the transit service stands behind it, and proof of the source is what authenticity is about.",
+        "repairStateId": "variant-result"
       },
       {
-        "id": "single-signal",
-        "label": "Integrity fails because any unauthenticated publisher necessarily altered the arrival values.",
+        "id": "values-open",
+        "label": "Authenticity appears to hold, while integrity has yet to be shown",
         "correct": false,
-        "feedback": "The values match the official feed, so alteration is not established. The missing evidence concerns publisher authenticity.",
-        "repairStateId": "consequence"
+        "feedback": "It is the other way round. The times match the transit service’s own feed, so there is no sign of a change. What nobody can confirm is who published them, and that is a question of authenticity.",
+        "repairStateId": "variant-facts"
       },
       {
-        "id": "unchanged-rule",
-        "label": "All properties pass because the mirror values match the official transit feed.",
+        "id": "match-settles-both",
+        "label": "Integrity and authenticity are both shown by the matching times",
         "correct": false,
-        "feedback": "Accurate values can retain integrity while the claimed source remains unauthenticated.",
-        "repairStateId": "changed-case"
+        "feedback": "Matching times tell you that the values are right at the moment. Anyone could copy them. Riders still cannot check who runs the mirror, so they would be trusting a source that nobody has confirmed.",
+        "repairStateId": "variant-result"
       }
     ],
     "conceptIds": [
       "integrity",
       "authenticity"
     ],
-    "hint": "Re-evaluate which property is harmed when data is readable but silently changed."
+    "hint": "Ask two separate questions: are the values right, and do you know who put them there?"
   },
   "retry": {
-    "id": "d1-o02-security-concepts-retry-v1",
-    "prompt": "A clinical portal encrypts patient records correctly, but an outage prevents clinicians from retrieving them during an emergency. Which property controls the immediate requirement?",
+    "id": "d1-o02-security-concepts-retry-v2",
+    "prompt": "A hospital portal keeps patient records encrypted. During an emergency its server fails, and doctors cannot open the records. The encryption still works, and nothing suggests that anyone read or changed a record. How should the team set its priorities?",
     "options": [
       {
-        "id": "authenticity-only",
-        "label": "Authenticity controls because every outage means the service source is untrusted",
-        "correct": false,
-        "feedback": "An outage does not establish source impersonation. Diagnose the observed consequence before selecting a property.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "availability",
-        "label": "Availability controls the immediate recovery requirement while confidentiality still remains required",
+        "id": "access-first",
+        "label": "Restore availability first, and bring the portal back with its current encryption in place",
         "correct": true,
-        "feedback": "Correct. The observed consequence is loss of timely authorized access, so the measurable recovery requirement must address availability without discarding confidentiality.",
+        "feedback": "Right. The doctors need the records now and cannot get them, so access has to come back first. The records are still private, and the encryption did not cause the failure, so it stays on.",
         "repairStateId": "consequence"
       },
       {
-        "id": "confidentiality-only",
-        "label": "Confidentiality is the only failed property because the records are sensitive",
+        "id": "secrecy-first",
+        "label": "Protect confidentiality first, and give the staff new passwords before the portal returns",
         "correct": false,
-        "feedback": "Sensitivity makes confidentiality important, but the stated failure is that authorized clinicians cannot obtain the records when needed.",
-        "repairStateId": "decision"
+        "feedback": "Nothing suggests that an outsider read a record, and the encryption still works. New passwords would repair something that is not broken while doctors wait for records in an emergency.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "accuracy-first",
+        "label": "Check integrity first, and compare the records with a backup before the portal returns",
+        "correct": false,
+        "feedback": "Nothing suggests that a record was changed. Comparing them all first would keep the doctors waiting during an emergency, and being locked out is the harm that is happening now.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
@@ -309,7 +309,7 @@
       "confidentiality",
       "security-requirements"
     ],
-    "hint": "Name the security property proven by the evidence, not the control’s marketing label."
+    "hint": "Ask what the doctors could not do during the emergency. Then ask which properties held the whole time."
   },
   "takeaway": "Use the case evidence to apply this relation: Observed consequence selects one or more properties; each selected property must bind an asset, actor or state, consequence, threshold, and evidence rather than merely naming CIA.",
   "assumptions": [

@@ -490,91 +490,28 @@
     }
   ],
   "prediction": {
-    "id": "d8-o05-secure-coding-foundations-prediction",
-    "prompt": "As untrusted text crosses API, object-authorization, database, and browser-interpreter boundaries, which distinct control answers each question?",
+    "id": "d8-o05-secure-coding-foundations-prediction-v2",
+    "prompt": "A signed-in customer changes the invoice number in a request and receives another customer’s invoice. What should the server have checked to keep that invoice private?",
     "options": [
       {
-        "id": "misconception",
-        "label": "A hidden API endpoint is protected because users cannot see it.",
-        "correct": false,
-        "feedback": "Incorrect: Discovery, direct requests, alternate clients, and compromised credentials require explicit authentication and authorization.",
-        "repairStateId": "case-observed"
-      },
-      {
-        "id": "overclaim",
-        "label": "Parameterize the database query and treat the search API as secure.",
-        "correct": false,
-        "feedback": "Incorrect: parameterization addresses the database interpreter boundary. The API still needs object authorization, input rules, context-specific output handling, safe errors, and abuse or resource controls.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "relation",
-        "label": "Enforce server-side object authorization before the invoice query",
+        "id": "invoice-owner",
+        "label": "Whether the caller is the owner of that invoice",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Discovery, direct requests, alternate clients, and compromised credentials require explicit authentication and authorization.",
-        "repairStateId": "failure-exposed"
-      }
-    ],
-    "conceptIds": [
-      "authentication",
-      "authorization"
-    ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
-  },
-  "transfer": {
-    "id": "d8-o05-secure-coding-foundations-transfer",
-    "prompt": "An API authenticates users but accepts any object ID supplied by the caller.",
-    "options": [
-      {
-        "id": "evidence-action",
-        "label": "Add server-side object authorization and tests for horizontal and vertical privilege escalation",
-        "correct": true,
-        "feedback": "Correct. Add server-side object authorization and tests for horizontal and vertical privilege escalation. Authentication alone does not authorize access to every object.",
-        "repairStateId": "changed-evidence"
-      },
-      {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: An API authenticates users but accepts any object ID supplied by the caller. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Enforce server-side object ownership or policy authorization after authentication, minimize response data, log denial and anomaly events, add boundary tests, and review equivalent endpoints and caches. Repair target: Decision recomputed — Add server-side object authorization and tests for horizontal and vertical privilege escalation. Authentication alone does not authorize access to every object.",
-        "repairStateId": "changed-decision"
-      },
-      {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-        "correct": false,
-        "feedback": "Changed fact: An API authenticates users but accepts any object ID supplied by the caller. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Enforce server-side object ownership or policy authorization after authentication, minimize response data, log denial and anomaly events, add boundary tests, and review equivalent endpoints and caches. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
-      }
-    ],
-    "conceptIds": [
-      "authorization"
-    ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
-  },
-  "retry": {
-    "id": "d8-o05-secure-coding-foundations-retry",
-    "prompt": "A service validates that a token is present but trusts a client-supplied account ID. Which response is best?",
-    "options": [
-      {
-        "id": "repeat-misconception",
-        "label": "Proceed on the assumption that a hidden API endpoint is protected because users cannot see it",
-        "correct": false,
-        "feedback": "That repeats the key misconception. Discovery, direct requests, alternate clients, and compromised credentials require explicit authentication and authorization.",
-        "repairStateId": "failure-exposed"
-      },
-      {
-        "id": "scoped-repair",
-        "label": "Derive the account context from trusted identity and enforce object-level authorization server-side",
-        "correct": true,
-        "feedback": "Correct. Presence of authentication material does not establish entitlement to the requested object.",
+        "feedback": "Right. The person was genuine and the number was valid, but they did not belong together. The server has to compare the two before it fetches the invoice.",
         "repairStateId": "control-enforced"
       },
       {
-        "id": "accept-without-evidence",
-        "label": "Accept the visible success signal and defer scope, owner, exception, and evidence checks until later",
+        "id": "valid-sign-in",
+        "label": "Whether the caller’s sign-in is genuine and still valid",
         "correct": false,
-        "feedback": "The visible signal does not establish Equivalent endpoints and cache. Presence of authentication material does not establish entitlement to the requested object.",
+        "feedback": "It was genuine. This is a real customer who signed in properly, so the check would have passed and the other customer’s invoice would still have been sent.",
+        "repairStateId": "failure-exposed"
+      },
+      {
+        "id": "number-format",
+        "label": "Whether the invoice number has an allowed type and length",
+        "correct": false,
+        "feedback": "It has. The changed number is a normal number of a real invoice, so nothing about its form looks wrong and the request would have gone through.",
         "repairStateId": "constraint-applied"
       }
     ],
@@ -582,7 +519,70 @@
       "authentication",
       "authorization"
     ],
-    "hint": "Identify what changed, who owns the resulting decision, and what evidence would demonstrate the bounded outcome."
+    "hint": "Go through the facts of the case. Which of these checks would this request have passed?"
+  },
+  "transfer": {
+    "id": "d8-o05-secure-coding-foundations-transfer-v2",
+    "prompt": "An API makes sure that callers are signed in, but it accepts any record number they send. The team now adds a server check to stop this. Which test shows whether that check works?",
+    "options": [
+      {
+        "id": "expired-token",
+        "label": "Use a customer’s expired token and request one of their records",
+        "correct": false,
+        "feedback": "The API refused callers without a valid sign-in before the repair too. You would see a refusal and still not know whether a signed-in customer can open somebody else’s record.",
+        "repairStateId": "changed-fact"
+      },
+      {
+        "id": "missing-record",
+        "label": "Sign in as a customer and request a record number that does not exist",
+        "correct": false,
+        "feedback": "The API would answer that there is nothing to show, with or without the new check. No other customer’s record is involved, so the test does not touch the gap.",
+        "repairStateId": "changed-decision"
+      },
+      {
+        "id": "other-customer",
+        "label": "Sign in as a customer and request a record that belongs to another one",
+        "correct": true,
+        "feedback": "Right. Without a working check the record comes back, and with one the request is refused. Repeat it with an action for a higher role, and on the other routes to the same record.",
+        "repairStateId": "changed-evidence"
+      }
+    ],
+    "conceptIds": [
+      "authorization"
+    ],
+    "hint": "For each test, imagine that the new check does not work at all. Would you notice it from the answer you get?"
+  },
+  "retry": {
+    "id": "d8-o05-secure-coding-foundations-retry-v2",
+    "prompt": "A service makes sure that each request carries a valid token from sign-in. Then it shows the account whose number the caller’s program sent along. How should the service choose the account to show?",
+    "options": [
+      {
+        "id": "check-format",
+        "label": "Use the number in the request after checking its type and length",
+        "correct": false,
+        "feedback": "Somebody else’s account number has the right type and length too. The check would pass, and the caller would see an account that is not theirs.",
+        "repairStateId": "control-enforced"
+      },
+      {
+        "id": "token-identity",
+        "label": "Use the account linked to the identity that the token confirms",
+        "correct": true,
+        "feedback": "Right. The token already tells the server who is calling, so it can look up the account itself. A number typed by the caller no longer decides anything.",
+        "repairStateId": "changed-decision"
+      },
+      {
+        "id": "saved-number",
+        "label": "Use the number that the caller’s app saved at sign-in",
+        "correct": false,
+        "feedback": "The app runs on the caller’s own device, so they can change what it has saved. The service would still be trusting a number that comes from the caller.",
+        "repairStateId": "control-enforced"
+      }
+    ],
+    "conceptIds": [
+      "authentication",
+      "authorization"
+    ],
+    "hint": "Who can change each of these numbers? Compare that with what the server already knows from the sign-in."
   },
   "takeaway": "Enforce server-side object ownership or policy authorization after authentication, minimize response data, log denial and anomaly events, add boundary tests, and review equivalent endpoints and caches.",
   "assumptions": [

@@ -233,29 +233,29 @@
     }
   ],
   "prediction": {
-    "id": "d2-o03-secure-provisioning-prediction-v1",
-    "prompt": "When is a restricted-data cloud workspace allowed to enter service, and what state should follow detected drift or lost ownership?",
+    "id": "d2-o03-secure-provisioning-prediction-v2",
+    "prompt": "A script builds a cloud workspace from an approved template and reports success. Later on, its settings could change or its owner could leave the company. During which time may the workspace handle restricted data?",
     "options": [
       {
-        "id": "unit-specific-alternative",
-        "label": "Leave the workspace active from its original approval even though ownership, baseline, or exception status later changes.",
+        "id": "success-to-end-date",
+        "label": "From the day the script reports success until the end date in the request",
         "correct": false,
-        "feedback": "Entry evidence does not authorize continued operation after drift or expired exceptions.",
+        "feedback": "The script knows that the build worked. It does not know whether the right people have access or whether the data is allowed there. And the owner could leave long before the end date.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "check-to-change",
+        "label": "From a passed check until the end date or a change in owner or settings",
+        "correct": true,
+        "feedback": "Right. The check compares the workspace with the request and the template. If the owner or a setting changes before the end date, that result no longer fits, and somebody has to repair the workspace or check it again.",
         "repairStateId": "consequence"
       },
       {
-        "id": "correct",
-        "label": "Do not activate until the managed-asset and security gates pass; route drift through an accountable state transition.",
-        "correct": true,
-        "feedback": "Automation and successful deployment create resources; they do not establish authorization, inventory, ownership, or continuing conformance.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "unit-specific-primary-misconception",
-        "label": "Treat successful automation as production authorization without inventory, classification, validation, owner, or expiry gates.",
+        "id": "signature-to-audit",
+        "label": "From the day its owner signs for it until the yearly audit",
         "correct": false,
-        "feedback": "Deployment creates resources; ownership, classification, baseline, access, dependencies, validation, and acceptance are separate gates.",
-        "repairStateId": "decision"
+        "feedback": "A signature shows who answers for the workspace, not whether it was built with the right settings. A year is also a long time. Nobody would react if a setting changed next week.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
@@ -263,32 +263,32 @@
       "asset-inventory",
       "data-lifecycle"
     ],
-    "hint": "Provisioning is incomplete until the built state is verified against the approved baseline."
+    "hint": "List what the script cannot know about the workspace. Then ask who would notice if one of those things changed later."
   },
   "transfer": {
-    "id": "d2-o03-secure-provisioning-transfer-v1",
-    "prompt": "An emergency firewall exception remains after its expiry date and the emergency has ended.",
+    "id": "d2-o03-secure-provisioning-transfer-v2",
+    "prompt": "During an emergency, someone was allowed to open the workspace’s firewall until a set date. The emergency is over and the date has passed, but the opening is still there. What should the team do about the opening?",
     "options": [
       {
-        "id": "single-signal",
-        "label": "Leave the workspace active because it passed every gate when first deployed",
-        "correct": false,
-        "feedback": "Changed fact: The approved exception is expired. The workspace no longer conforms to its accepted baseline. Why this answer fails: “Leave the workspace active because it passed every gate when first deployed” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Request, purpose, owner, classification, inventory, approved baseline, access, secrets, validation, and acceptance are entry gates; drift or change triggers remediation, reauthorization, isolation, reclassification, or retirement. Repair target: Control and evidence consequence — Drift or purpose change requires an accountable transition to Remediate, isolate, reauthorize, or retire. Remediate, isolate, reauthorize, or retire returns to validation before renewed operation Validation and authorization gate.",
-        "repairStateId": "consequence"
-      },
-      {
-        "id": "recompute",
-        "label": "Move to remediation or isolation, remove the rule or obtain a newly authorized bounded exception",
+        "id": "close-or-approve",
+        "label": "Close it, or get a new approval with limits, and check the workspace again",
         "correct": true,
-        "feedback": "Move to remediation or isolation, remove the rule or obtain a newly authorized bounded exception, and record verification before returning to accepted operation.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. Nobody allows this opening any longer. Either it goes, or someone with authority decides that it is still needed, for what and until when. The check shows that the workspace is back in order.",
+        "repairStateId": "variant-result"
       },
       {
-        "id": "unchanged-rule",
-        "label": "Successful automated deployment means the workspace is authorized for production use",
+        "id": "search-for-misuse",
+        "label": "Treat it as a security incident, and search the workspace logs for signs of misuse",
         "correct": false,
-        "feedback": "Changed fact: The approved exception is expired. The workspace no longer conforms to its accepted baseline. Why this answer fails: “Successful automated deployment means the workspace is authorized for production use” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Request, purpose, owner, classification, inventory, approved baseline, access, secrets, validation, and acceptance are entry gates; drift or change triggers remediation, reauthorization, isolation, reclassification, or retirement. Repair target: Changed fact, recomputed result — An emergency firewall exception remains after its expiry date and the emergency has ended. Move to remediation or isolation, remove the rule or obtain a newly authorized bounded exception, and record verification before returning to accepted operation.",
-        "repairStateId": "changed-case"
+        "feedback": "A look at the logs may be useful, but it is about the past. The opening is still there while the team searches, and an empty search result would not make it allowed.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "extend-approval",
+        "label": "Have the old approval extended, and look at it in the next planned review",
+        "correct": false,
+        "feedback": "The approval was given for an emergency that is over. Extending it keeps the hole open and nobody has asked whether it is still needed. The workspace still differs from what was approved.",
+        "repairStateId": "variant-facts"
       }
     ],
     "conceptIds": [
@@ -296,31 +296,31 @@
       "authorization",
       "configuration-drift"
     ],
-    "hint": "A discovered rule requires remediation, isolation, or a newly approved bounded exception."
+    "hint": "The permission had an end date. What allows this opening today, and what would change that?"
   },
   "retry": {
-    "id": "d2-o03-secure-provisioning-retry-v1",
-    "prompt": "An engineer creates an untracked storage bucket for a two-day experiment. What should the security owner decide?",
+    "id": "d2-o03-secure-provisioning-retry-v2",
+    "prompt": "An engineer sets up online storage for a two-day experiment and tells nobody. Another employee finds it by chance and does not know whose it is or what is inside. What should the person responsible for security ask for?",
     "options": [
       {
-        "id": "misconception",
-        "label": "Cloud resources are the provider's responsibility and need not be inventoried",
+        "id": "deletion-timer",
+        "label": "A setting that deletes the storage after two days, with a log that shows it",
         "correct": false,
-        "feedback": "The provider may operate infrastructure, but the customer remains responsible for its service use, data, identities, and configuration under the shared-responsibility model.",
-        "repairStateId": "decision"
+        "feedback": "That makes sure the storage goes away. For two days, though, nobody would know who answers for it, what data is inside or who can open it, and customer data can leak in an hour.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "shortcut",
-        "label": "Leave the workspace active because it passed every gate when first deployed",
+        "id": "access-scan",
+        "label": "A scan of the storage for open access, with a list of settings to repair",
         "correct": false,
-        "feedback": "That shortcut ignores the decisive changed fact. Require lightweight but real registration, owner, classification, access boundary, and expiry; ephemeral does not mean exempt.",
-        "repairStateId": "changed-case"
+        "feedback": "A scan shows how one setting looks today. It does not say whose storage this is, whether the data may be there at all or when it has to be gone.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "evidence-based",
-        "label": "Require lightweight but real registration, owner, classification, access boundary, and expiry",
+        "id": "short-entry",
+        "label": "An entry on the asset list, with its owner, type of data, access and end date",
         "correct": true,
-        "feedback": "Correct. Require lightweight but real registration, owner, classification, access boundary, and expiry; ephemeral does not mean exempt.",
+        "feedback": "Right. A short life makes the paperwork smaller, but it does not remove the need. With these few facts, somebody can judge the risk and will notice if the storage is still there next month.",
         "repairStateId": "consequence"
       }
     ],
@@ -329,7 +329,7 @@
       "authorization",
       "configuration-drift"
     ],
-    "hint": "Look for evidence that the corrected state was verified before production acceptance."
+    "hint": "Two days is short. Which questions about this storage would somebody still need answered if it is forgotten?"
   },
   "takeaway": "Use the case evidence to apply this relation: Request, purpose, owner, classification, inventory, approved baseline, access, secrets, validation, and acceptance are entry gates; drift or change triggers remediation, reauthorization, isolation, reclassification, or retirement.",
   "assumptions": [

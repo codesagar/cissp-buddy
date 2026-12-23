@@ -406,90 +406,90 @@
     }
   ],
   "prediction": {
-    "id": "d5-o01-physical-logical-access-prediction",
-    "prompt": "Which subject may use which object through which physical/logical boundary?",
+    "id": "d5-o01-physical-logical-access-prediction-v2",
+    "prompt": "An outside technician has a valid account and can sign in. The job is one update to a machine controller that stands in a restricted lab. What does the valid account settle by itself?",
     "options": [
       {
-        "id": "relation",
-        "label": "Require separate facility-entry and controller-update decisions",
+        "id": "who-signs-in",
+        "label": "Who the technician is when they sign in to a system",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Authentication supplies evidence about a claimant; resource and facility policy still determines which objects and actions are permitted.",
+        "feedback": "Right. The sign-in shows who is asking, and nothing more. Changing the controller and entering the lab are two further decisions, and each one needs its own approval.",
         "repairStateId": "failure-exposed"
       },
       {
-        "id": "misconception",
-        "label": "A successful login gives the user access to the environment.",
+        "id": "which-machines",
+        "label": "Which machines the technician may change remotely",
         "correct": false,
-        "feedback": "Incorrect: Authentication supplies evidence about a claimant; resource and facility policy still determines which objects and actions are permitted.",
-        "repairStateId": "case-observed"
+        "feedback": "Signing in and being allowed to change a machine are separate things. The job covers one controller, and the way to it has a check of its own.",
+        "repairStateId": "constraint-applied"
       },
       {
-        "id": "overclaim",
-        "label": "The valid vendor login is enough for unescorted entry to the restricted lab.",
+        "id": "enter-alone",
+        "label": "Whether the technician may work in the lab alone",
         "correct": false,
-        "feedback": "Incorrect: the login supports a logical identity claim. Facility entry and the controller update remain separately mediated actions with their own subjects, objects, approvals, and enforcement points.",
-        "repairStateId": "constraint-applied"
+        "feedback": "The account works in computer systems. The lab door follows its own rule: visitors need a sponsor and an escort, and nobody has approved this technician to walk in alone.",
+        "repairStateId": "case-observed"
       }
     ],
     "conceptIds": [
       "logical-access"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "Ask what a sign-in shows. Then ask who decides about the controller and who decides about the lab door."
   },
   "transfer": {
-    "id": "d5-o01-physical-logical-access-transfer",
-    "prompt": "A terminated contractor's badge is disabled, but the contractor's VPN certificate still works.",
+    "id": "d5-o01-physical-logical-access-transfer-v2",
+    "prompt": "A contractor no longer works for the company. Their badge does not open the door any more, but a certificate on their laptop still connects it to the company network from outside. What should the company do now?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
+        "id": "door-log",
+        "label": "Check the door log to see that the badge is being refused",
         "correct": false,
-        "feedback": "Changed fact: A terminated contractor's badge is disabled, but the contractor's VPN certificate still works. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Treat the person, maintenance laptop, controller, lab, and update operation as separate subjects and objects. Repair target: Decision recomputed — Treat physical and logical deprovisioning as separate enforcement paths and revoke the certificate through the identity lifecycle process. Access is a set of paths, not a single account record.",
+        "feedback": "The door is already closed to this person. The log would confirm that, while the certificate still lets them into the network from home.",
+        "repairStateId": "changed-fact"
+      },
+      {
+        "id": "ask-contractor",
+        "label": "Have the contractor delete the certificate and report it by email",
+        "correct": false,
+        "feedback": "The contractor may mean well, but the company could not be sure. A copy could remain, and the network would still accept it from whoever has it.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "evidence-action",
-        "label": "Treat physical and logical deprovisioning as separate enforcement paths and revoke the certificate",
+        "id": "cancel-certificate",
+        "label": "Cancel the certificate and test that the network refuses it",
         "correct": true,
-        "feedback": "Correct. Treat physical and logical deprovisioning as separate enforcement paths and revoke the certificate through the identity lifecycle process. Access is a set of paths, not a single account record.",
-        "repairStateId": "changed-evidence"
-      },
-      {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-        "correct": false,
-        "feedback": "Changed fact: A terminated contractor's badge is disabled, but the contractor's VPN certificate still works. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Treat the person, maintenance laptop, controller, lab, and update operation as separate subjects and objects. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "Right. The badge and the certificate are two separate ways in, and the badge is already off. Canceling the certificate closes the other one, and the test shows that it worked.",
+        "repairStateId": "changed-decision"
       }
     ],
     "conceptIds": [
       "access-control-boundary"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "List every way this person could still get in. Which option closes one of them?"
   },
   "retry": {
-    "id": "d5-o01-physical-logical-access-retry-v2",
-    "prompt": "A mover loses data-center duties but keeps a working server-room badge while application roles are updated. What closes the gap?",
+    "id": "d5-o01-physical-logical-access-retry-v3",
+    "prompt": "An employee moves from the data center to an office job in the same company. Their rights in the applications were changed on the same day. Their badge still opens the server room. What closes this gap?",
     "options": [
       {
-        "id": "app-enough",
-        "label": "Accept the application-role update as proof that every former access path is closed",
+        "id": "camera",
+        "label": "Add a camera at the server-room door and review the pictures weekly",
         "correct": false,
-        "feedback": "Application roles do not control the badge reader. Physical access needs its own revocation and verification.",
-        "repairStateId": "failure-exposed"
+        "feedback": "The pictures would show who went in, up to a week later. The badge would still open the door for somebody who has no work to do there.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "disable-all",
-        "label": "Disable every employee badge until the access-review system is rebuilt",
-        "correct": false,
-        "feedback": "A blanket outage is not a bounded mover control. Remove the obsolete entitlement and verify the affected path.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "reconcile-paths",
-        "label": "Revoke the badge, test the door denial, and reconcile physical and logical mover evidence",
+        "id": "badge-off",
+        "label": "Take the server room off the badge and try the badge at the door",
         "correct": true,
-        "feedback": "Correct. A role change must reach each independent enforcement path, and a rejected badge test supplies physical closure evidence.",
+        "feedback": "Right. The badge is a way in of its own, and the update of the applications did not reach it. Trying it at the door shows that the change really worked.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "confirm-rights",
+        "label": "Ask the new manager to confirm the rights in the applications",
+        "correct": false,
+        "feedback": "Those rights have already been changed. Confirming them again does nothing about the door, which does not look at application rights at all.",
         "repairStateId": "evidence-accepted"
       }
     ],
@@ -497,7 +497,7 @@
       "physical-access",
       "access-control-boundary"
     ],
-    "hint": "Compare the enforcement path that changed with the one that still grants entry."
+    "hint": "List this person’s ways in, through programs and through doors. Which ones did the update reach?"
   },
   "takeaway": "Treat the person, maintenance laptop, controller, lab, and update operation as separate subjects and objects.",
   "assumptions": [

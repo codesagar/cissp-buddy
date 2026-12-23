@@ -365,28 +365,28 @@
     }
   ],
   "prediction": {
-    "id": "d7-o10-recovery-strategies-prediction",
-    "prompt": "The recovery site has compute, but not the production identity, network, and key-management dependencies. Is the payment service recovered?",
+    "id": "d7-o10-recovery-strategies-prediction-v2",
+    "prompt": "The servers at the recovery site are running and hold a current copy of the payment data. They cannot reach sign-in, the network or the encryption keys. When may the company call the payment service recovered?",
     "options": [
       {
-        "id": "compute-enough",
-        "label": "Yes; alternate compute meeting the RTO makes the service available.",
+        "id": "payments-accepted",
+        "label": "When customers can make payments and the service owner accepts the result",
+        "correct": true,
+        "feedback": "Right. A payment needs correct data, sign-in, keys, network and enough capacity at the same time. The owner looks at the results of the test and then says yes.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "healthy-servers",
+        "label": "When the servers pass their health checks and the technical lead signs them off",
         "correct": false,
-        "feedback": "Compute cannot authenticate users, decrypt data, route trusted traffic, or establish business acceptance by itself.",
+        "feedback": "The technical lead can confirm that the servers run well. But nobody can sign in, and the payment data stays locked, so a healthy server still cannot take a payment.",
         "repairStateId": "failure-exposed"
       },
       {
-        "id": "not-yet",
-        "label": "No; test data, trust dependencies, capacity, monitoring, and business acceptance",
-        "correct": true,
-        "feedback": "Correct. Component availability is only candidate recovery until required dependencies and acceptance gates pass.",
-        "repairStateId": "control-enforced"
-      },
-      {
-        "id": "backup-enough",
-        "label": "Yes if the replicated data meets the RPO, even without identity or key services.",
+        "id": "matching-data",
+        "label": "When the copied data matches the main site and the data team is satisfied",
         "correct": false,
-        "feedback": "RPO addresses data loss tolerance. It does not prove trusted operation, capacity, monitoring, or usable service.",
+        "feedback": "A complete copy helps to meet the data target. It is still locked without the key service, and customers cannot sign in, so nobody can pay with it.",
         "repairStateId": "constraint-applied"
       }
     ],
@@ -396,63 +396,63 @@
       "rpo",
       "trusted-recovery"
     ],
-    "hint": "Separate time and data objectives from the dependencies required for trusted use."
+    "hint": "Picture one customer trying to pay through the recovery site. What has to work for that payment to go through?"
   },
   "transfer": {
-    "id": "d7-o10-recovery-strategies-transfer",
-    "prompt": "A cloud region fails while the provider's status page reports the application healthy in a secondary region.",
+    "id": "d7-o10-recovery-strategies-transfer-v2",
+    "prompt": "The payment service now runs in the cloud, and one region has failed. The provider’s status page says that the application is healthy in a second region. What should the company do before it tells customers that the service is back?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: A cloud region fails while the provider's status page reports the application healthy in a secondary region. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: The strategy is incomplete until dependencies and trust services are included. Repair target: Decision recomputed — Verify identity, data consistency, keys, network paths, monitoring, dependencies, and business acceptance before declaring recovery complete.",
+        "id": "own-payments",
+        "label": "Let its own team run test payments through the second region",
+        "correct": true,
+        "feedback": "Right. The status page covers the provider’s side, not your service. A test payment shows whether your data, sign-in, keys and network work together in that region.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "written-status",
+        "label": "Get a written statement from the provider that the region is healthy",
         "correct": false,
-        "feedback": "Changed fact: A cloud region fails while the provider's status page reports the application healthy in a secondary region. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: The strategy is incomplete until dependencies and trust services are included. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "The provider can confirm that its own systems run. It cannot see whether your customers can sign in or whether your data is complete there, so the statement would tell you nothing new.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "evidence-action",
-        "label": "Verify identity, data consistency, keys, network paths, monitoring, dependencies",
-        "correct": true,
-        "feedback": "Correct. Verify identity, data consistency, keys, network paths, monitoring, dependencies, and business acceptance before declaring recovery complete.",
-        "repairStateId": "changed-evidence"
+        "id": "fallback-first",
+        "label": "Wait until the first region can serve as a fallback again",
+        "correct": false,
+        "feedback": "A fallback is good to have, but the second region may be able to serve customers today. Waiting keeps them out and tells you nothing about sign-in, keys or data there.",
+        "repairStateId": "changed-decision"
       }
     ],
     "conceptIds": [
       "fault-tolerance"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Who writes the status page, and what can they see? List what one customer payment needs that the page does not mention."
   },
   "retry": {
-    "id": "d7-o10-recovery-strategies-retry-v2",
-    "prompt": "A backup restore meets its data-loss target, but DNS, identity, and key-service dependencies were not exercised. What is proven?",
+    "id": "d7-o10-recovery-strategies-retry-v3",
+    "prompt": "In a recovery test, a backup brought the data back, and less was lost than the target allows. Sign-in, name lookup (DNS) and the key service were not part of the test. What does this test tell the company?",
     "options": [
       {
-        "id": "data-only",
-        "label": "The backup meets the data objective; end-to-end service recovery remains unproven",
-        "correct": true,
-        "feedback": "Correct. A good restore does not by itself establish application availability or trusted operation.",
+        "id": "time-shown",
+        "label": "The service comes back within its target, but the data loss needs another test",
+        "correct": false,
+        "feedback": "It is the other way round. The test measured how much data was lost. Nobody tried sign-in or the keys, so nobody knows when customers could use the service.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "strategy-passes",
-        "label": "The recovery strategy passes because the restored files meet RPO",
-        "correct": false,
-        "feedback": "RPO evidence does not prove DNS, identity, keys, networking, or end-to-end service.",
-        "repairStateId": "failure-exposed"
+        "id": "loss-shown",
+        "label": "The data loss stays within its target, but the time to recover is still unknown",
+        "correct": true,
+        "feedback": "Right. The data came back with little loss, and that result counts. How long customers would wait is a separate target, and it needs a test with sign-in, name lookup and the keys.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "backup-useless",
-        "label": "The backup has no value because every dependency was not included in the same test",
+        "id": "too-late",
+        "label": "The data loss stays within its target, but the service will come back too late",
         "correct": false,
-        "feedback": "The restore supplies valid evidence for data recovery, while the broader service claim remains limited.",
-        "repairStateId": "constraint-applied"
+        "feedback": "The first half is right. The second half goes further than the test did. Sign-in, name lookup and the keys were not tried, so they may work well or badly.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -460,7 +460,7 @@
       "trusted-recovery",
       "recovery-strategy"
     ],
-    "hint": "Separate recovered data from the dependencies required to deliver a usable trusted service."
+    "hint": "There are two targets, one for lost data and one for time. For each, ask what this test measured."
   },
   "takeaway": "The strategy is incomplete until dependencies and trust services are included.",
   "assumptions": [

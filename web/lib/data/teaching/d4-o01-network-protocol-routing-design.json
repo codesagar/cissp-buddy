@@ -320,71 +320,60 @@
     }
   ],
   "prediction": {
-    "id": "d4-o01-network-protocol-routing-design-prediction-v2",
-    "prompt": "Who receives the traffic, who may change its path, where does channel protection terminate, and which common dependency defeats apparent redundancy?",
+    "id": "d4-o01-network-protocol-routing-design-prediction-v3",
+    "prompt": "The switches on a campus follow the routes that one controller gives them. Suppose an attacker can take over one thing. Which would let them send traffic the wrong way across the whole campus?",
     "options": [
       {
-        "id": "correct",
-        "label": "Name receiver scope, plane authority, protection endpoints, and shared dependencies before claiming secure or resilient delivery.",
+        "id": "one-switch",
+        "label": "One of the switches that pass on the phone, data and building traffic",
+        "correct": false,
+        "feedback": "An attacker could disturb the traffic that passes through this switch. It takes its routes from the controller, though, and has no say in what the other switches do.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "admin-login",
+        "label": "An administrator’s login to the tools that manage the network",
         "correct": true,
-        "feedback": "Correct. Each claim has its own boundary and evidence.",
+        "feedback": "Right. Routes are set through these tools, and the switches follow them without asking why. With this login an attacker can redirect traffic across the campus.",
         "repairStateId": "decision"
       },
       {
-        "id": "anycast-multicast",
-        "label": "Treat anycast as delivery to every site, like multicast group delivery.",
+        "id": "main-server",
+        "label": "The main server that the sites fetch their content from",
         "correct": false,
-        "feedback": "Anycast selects one receiver from an advertised set; multicast delivers to joined receivers. Inspect the receiver-scope row.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "controller-common-mode",
-        "label": "Treat several forwarding devices as independent even though one controller programs every route.",
-        "correct": false,
-        "feedback": "Multiple data-plane devices can share one control-plane failure mode. Inspect the controller dependency column.",
-        "repairStateId": "consequence"
-      },
-      {
-        "id": "tls-origin",
-        "label": "Treat edge TLS as protection for the separate edge-to-origin hop.",
-        "correct": false,
-        "feedback": "TLS protects only between its configured endpoints. The origin hop needs its own authenticated protection decision.",
-        "repairStateId": "changed-case"
+        "feedback": "This would be serious for the one service that runs on it. But the server only sends and receives traffic. It does not choose the path that traffic takes across the campus.",
+        "repairStateId": "case"
       }
     ],
     "conceptIds": [
-      "secure-protocols",
-      "traffic-monitoring",
-      "management-plane",
-      "change-management",
-      "channel-termination-boundary"
+      "management-plane"
     ],
-    "hint": "Separate reachability, routing control, name resolution, and transport protection claims."
+    "hint": "Sending traffic the wrong way means changing its route. Which of these has a say in the routes of the other parts?"
   },
   "transfer": {
-    "id": "d4-o01-network-protocol-routing-design-transfer-v1",
-    "prompt": "Anycast reaches a nearby edge and TLS terminates there, but all routes depend on one controller and the edge-to-origin hop is unprotected.",
+    "id": "d4-o01-network-protocol-routing-design-transfer-v2",
+    "prompt": "Several sites offer a service under one anycast address. A user’s TLS connection ends at the site, and a separate connection without encryption goes on to the main server. One controller sets the routes to all the sites, and nothing is forwarded without it. Which statement about this design is true?",
     "options": [
       {
-        "id": "single-signal",
-        "label": "Treat anycast, controller redundancy, and edge TLS as one end-to-end resilience guarantee",
+        "id": "sites-survive",
+        "label": "Users still reach one of the sites when the controller fails",
         "correct": false,
-        "feedback": "Changed fact: Receiver selection and client-edge transport work. A controller common mode and separate origin channel remain. Why this answer fails: “Treat anycast, controller redundancy, and edge TLS as one end-to-end resilience guarantee” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Unicast, multicast, anycast, and delivery scope define intended receivers; data, control, and management planes carry different authority; TLS/IPsec claims depend on endpoints and termination; topology redundancy can share control, identity, power, or inspection failures. Repair target: Control and evidence consequence — Data-plane forwarding carries protected traffic only to the actual Channel termination boundary. Common-mode dependency can alter both nominally redundant paths through Routing control plane.",
-        "repairStateId": "consequence"
+        "feedback": "With several sites, users can be sent to another one when one site fails. The controller is different, because the routes to all the sites come from it. Without routes, users reach none of them.",
+        "repairStateId": "variant-result"
       },
       {
-        "id": "unchanged-rule",
-        "label": "Anycast sends one packet to every site while edge TLS also protects the origin hop",
-        "correct": false,
-        "feedback": "Changed fact: Receiver selection and client-edge transport work. A controller common mode and separate origin channel remain. Why this answer fails: “Anycast sends one packet to every site while edge TLS also protects the origin hop” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Unicast, multicast, anycast, and delivery scope define intended receivers; data, control, and management planes carry different authority; TLS/IPsec claims depend on endpoints and termination; topology redundancy can share control, identity, power, or inspection failures. Repair target: Changed fact, recomputed result — Anycast reaches a nearby edge and TLS terminates there, but all routes depend on one controller and the edge-to-origin hop is unprotected. Separate anycast receiver scope, controller common-mode risk, TLS termination, and the edge-to-origin protection requirement; none implies the others.",
-        "repairStateId": "changed-case"
-      },
-      {
-        "id": "recompute",
-        "label": "Separate anycast receiver scope, controller common-mode risk, TLS termination",
+        "id": "open-second-hop",
+        "label": "Users’ data can be read on its way from the site to the main server",
         "correct": true,
-        "feedback": "Separate anycast receiver scope, controller common-mode risk, TLS termination, and the edge-to-origin protection requirement; none implies the others.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. TLS protects the data up to the site, where it is decrypted. The next connection has no protection of its own, so somebody on that network could read what passes.",
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "copied-to-sites",
+        "label": "Users’ requests are sent to each of the sites that share the address",
+        "correct": false,
+        "feedback": "That would be multicast, which reaches every member of a group. With anycast, routing picks one of the sites that share the address, and the request goes there.",
+        "repairStateId": "variant-facts"
       }
     ],
     "conceptIds": [
@@ -394,38 +383,38 @@
       "secure-protocols",
       "channel-termination-boundary"
     ],
-    "hint": "Anycast receiver scope and controller common-mode risk do not establish edge-to-origin security."
+    "hint": "Take the statements one at a time. What does anycast do, what does TLS do, and what does the controller do?"
   },
   "retry": {
-    "id": "d4-o01-network-protocol-routing-design-retry-v1",
-    "prompt": "A low-latency cut-through path bypasses an inspection point required by policy. What should the security owner decide?",
+    "id": "d4-o01-network-protocol-routing-design-retry-v2",
+    "prompt": "Cut-through switches save time by passing data on before all of it has arrived. A team plans such a fast path for phone calls, which break up when the delay is too long. The path misses the inspection that policy requires before calls enter the campus. What should the network owner ask for?",
     "options": [
       {
-        "id": "evidence-based",
-        "label": "Reconcile the latency requirement with inspection placement or choose a design that preserves the required control",
+        "id": "move-inspection",
+        "label": "Move the inspection point onto the fast path and measure the delay again",
         "correct": true,
-        "feedback": "Correct. Reconcile the latency requirement with inspection placement or choose a design that preserves the required control.",
+        "feedback": "Right. The calls need speed, and the policy needs the inspection. Measuring shows whether both fit on this path. If they do not, the team has to look for another design.",
         "repairStateId": "consequence"
       },
       {
-        "id": "misconception",
-        "label": "Use the protocol’s OSI label to decide security without examining endpoints, authority, route, or inspection requirements.",
+        "id": "encrypt-calls",
+        "label": "Encrypt the calls on the fast path so that nobody can change them",
         "correct": false,
-        "feedback": "Models aid analysis; multilayer and tunneled protocols require examining actual encapsulation and endpoints.",
-        "repairStateId": "decision"
+        "feedback": "Encryption keeps strangers from reading or changing the calls. It does not check what is in the traffic, and it can even hide something harmful from a later inspection.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "shortcut",
-        "label": "Disable inspection to meet latency without testing placement or another design that preserves the required control.",
+        "id": "inspect-copies",
+        "label": "Record the calls on the fast path and inspect the copies overnight",
         "correct": false,
-        "feedback": "That shortcut ignores the decisive changed fact. Reconcile the latency requirement with inspection placement or choose a design that preserves the required control.",
-        "repairStateId": "changed-case"
+        "feedback": "By the next morning, anything harmful has been on the campus for hours. The policy asks for a check before the calls enter, so that trouble can still be stopped.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
       "cut-through"
     ],
-    "hint": "Evaluate each path segment and control dependency on its own evidence."
+    "hint": "Write down both needs: the short delay and the check before calls come in. What would each option do for them?"
   },
   "takeaway": "Use the case evidence to apply this relation: Unicast, multicast, anycast, and delivery scope define intended receivers; data, control, and management planes carry different authority; TLS/IPsec claims depend on endpoints and termination; topology redundancy can share control, identity, power, or inspection failures.",
   "assumptions": [

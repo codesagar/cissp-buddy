@@ -356,61 +356,61 @@
     }
   ],
   "prediction": {
-    "id": "d3-o06-cryptographic-solutions-prediction-v1",
-    "prompt": "Which operation protects secrecy, which supports integrity or approval evidence, and which dependency can invalidate each claim?",
+    "id": "d3-o06-cryptographic-solutions-prediction-v2",
+    "prompt": "The supplier receives an encrypted document that carries a digital signature. It must be sure that your company approved this version and that nobody changed it afterwards. What should the supplier check?",
     "options": [
       {
-        "id": "correct",
-        "label": "Compose mechanisms by property and validate their key, certificate, endpoint, protocol, and lifecycle dependencies.",
-        "correct": true,
-        "feedback": "Encryption, signatures, certificates, and key lifecycle support different claims and can fail independently.",
+        "id": "shared-key",
+        "label": "That the document opens without errors with the secret key that both companies share",
+        "correct": false,
+        "feedback": "The secret key keeps outsiders from reading. Everyone at both companies who holds it could have locked this document, so opening it does not show who approved the release.",
         "repairStateId": "decision"
       },
       {
-        "id": "unit-specific-alternative",
-        "label": "Store the recovery keys with the encrypted export so recipients never lose access.",
-        "correct": false,
-        "feedback": "Bundling ciphertext and recovery keys collapses the protection boundary.",
-        "repairStateId": "consequence"
+        "id": "certificate-check",
+        "label": "That the signature fits the document and a trusted issuer’s certificate ties the key to your company",
+        "correct": true,
+        "feedback": "Right. The signature shows that the document is unchanged. An issuer that the supplier trusts vouches for whose key made it, with a certificate that is in date and not withdrawn. Together they show who approved this version.",
+        "repairStateId": "decision"
       },
       {
-        "id": "unit-specific-primary-misconception",
-        "label": "Using encryption means the document remains secure through every endpoint and lifecycle state.",
+        "id": "enclosed-key",
+        "label": "That the signature fits the document and the public key attached to the same message",
         "correct": false,
-        "feedback": "Keys, endpoints, identity, protocol, copies, recovery, revocation, and retention bound the claim.",
+        "feedback": "An impostor could sign the document and attach their own public key. The two would fit perfectly, but nobody the supplier trusts has said whose key it is.",
         "repairStateId": "decision"
       }
     ],
     "conceptIds": [
-      "key-lifecycle",
+      "digital-signature",
       "certificate"
     ],
-    "hint": "Encryption depends on key custody, identity, endpoints, recovery, and lifecycle controls."
+    "hint": "For each check, ask who else could send a document that passes it."
   },
   "transfer": {
-    "id": "d3-o06-cryptographic-solutions-transfer-v1",
-    "prompt": "A disk-encryption deployment exports recovery keys into the same administrator-accessible repository as encrypted backups.",
+    "id": "d3-o06-cryptographic-solutions-transfer-v2",
+    "prompt": "A company keeps its encrypted backups in one repository. The recovery keys that open them are saved in the same place, and the same administrators can reach both. Which change best protects the backups if one administrator login is stolen?",
     "options": [
       {
-        "id": "single-signal",
-        "label": "Store the recovery keys with the encrypted export so recipients never lose access",
+        "id": "daily-log",
+        "label": "Log each time an administrator opens the repository and send the log to a manager daily",
         "correct": false,
-        "feedback": "Changed fact: A disk-encryption deployment exports recovery keys into the same administrator-accessible repository as encrypted backups. Why this answer fails: “Store the recovery keys with the encrypted export so recipients never lose access” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Primitive properties combine in a protocol; certificates bind identity and key within validated scope; keys move through generation, protection, use, rotation, recovery, and destruction; endpoints and operational handling bound the result. Repair target: One path defeats both protections — The administrator-accessible repository holds the encrypted backups and their recovery keys, so one compromise reaches ciphertext and decryption capability.",
+        "feedback": "The manager would see the theft the next day. By then the attacker has copied the backups and the keys that open them, using one login.",
         "repairStateId": "co-custody-facts"
       },
       {
-        "id": "unchanged-rule",
-        "label": "Using encryption means the document remains secure through every endpoint and lifecycle state",
-        "correct": false,
-        "feedback": "Changed fact: A disk-encryption deployment exports recovery keys into the same administrator-accessible repository as encrypted backups. Why this answer fails: “Using encryption means the document remains secure through every endpoint and lifecycle state” does not account for that changed condition. Corrected consequence: Use the case evidence to apply this relation: Primitive properties combine in a protocol; certificates bind identity and key within validated scope; keys move through generation, protection, use, rotation, recovery, and destruction; endpoints and operational handling bound the result. Repair target: One path defeats both protections — The administrator-accessible repository holds the encrypted backups and their recovery keys, so one compromise reaches ciphertext and decryption capability.",
-        "repairStateId": "co-custody-facts"
-      },
-      {
-        "id": "recompute",
-        "label": "Separate key custody and authorization from backup storage, restrict and audit recovery use, protect key backups",
+        "id": "split-storage",
+        "label": "Move the recovery keys to a separate system where a second person approves use",
         "correct": true,
-        "feedback": "Separate key custody and authorization from backup storage, restrict and audit recovery use, protect key backups, rotate as needed, and test controlled recovery.",
+        "feedback": "Right. Somebody who gets into the repository now finds locked backups and nothing to open them with. Recovery still works, but it takes a second person, who can say no.",
         "repairStateId": "co-custody-result"
+      },
+      {
+        "id": "replace-keys",
+        "label": "Replace the recovery keys each quarter and delete the old ones from the repository",
+        "correct": false,
+        "feedback": "Fresh keys limit how long an old copy is useful. The new ones would still lie next to the backups, so one stolen login would open everything as before.",
+        "repairStateId": "co-custody-facts"
       }
     ],
     "conceptIds": [
@@ -418,31 +418,31 @@
       "key-management",
       "key-lifecycle"
     ],
-    "hint": "A repository holding both backups and recovery keys collapses the confidentiality boundary."
+    "hint": "Picture an attacker who gets into that one repository. What do they now have?"
   },
   "retry": {
-    "id": "d3-o06-cryptographic-solutions-retry-v1",
-    "prompt": "A team encrypts an export, then sends the decryption key beside the ciphertext through the same unauthenticated file-share link. Which dependency fails?",
+    "id": "d3-o06-cryptographic-solutions-retry-v2",
+    "prompt": "A team encrypts files with a strong method before it sends them. It puts each encrypted file and its secret key in one shared folder and emails the link. Anyone who has the link can open the folder. Which change would keep the contents secret?",
     "options": [
       {
-        "id": "hash-key",
-        "label": "Publish a hash of the key beside both files and treat that as confidential delivery",
-        "correct": false,
-        "feedback": "A hash does not provide key secrecy or authenticate an untrusted delivery path by itself.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "strong-cipher",
-        "label": "None, because a strong symmetric cipher protects the key as well as the ciphertext",
-        "correct": false,
-        "feedback": "The cipher protects data under the key; it does not protect a key exposed beside the ciphertext.",
-        "repairStateId": "decision"
-      },
-      {
-        "id": "key-channel",
-        "label": "Key establishment and delivery need a separately authenticated, authorized protection path",
+        "id": "other-route",
+        "label": "Keep the key out of the folder and send it another way to an identified recipient",
         "correct": true,
-        "feedback": "Correct. The complete solution includes key custody, delivery, recipient authorization, lifecycle, and recovery, not only encryption.",
+        "feedback": "Right. The encryption is fine, but the key lies where anyone with the link can take it. When it travels separately to a person whose identity was checked, the link alone opens nothing.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "sign-file",
+        "label": "Add a digital signature that shows the recipient who sent the file",
+        "correct": false,
+        "feedback": "A signature shows who sent the file and whether it changed. It hides nothing. Anyone with the link would still find the key next to the file and could read it.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "expiring-link",
+        "label": "Set the link to stop working at the end of the day after the email reaches the recipient",
+        "correct": false,
+        "feedback": "Until then, anyone with the link could still copy both the file and its key. A copy made in time stays readable long after the link has stopped working.",
         "repairStateId": "consequence"
       }
     ],
@@ -452,7 +452,7 @@
       "key-lifecycle",
       "cryptography"
     ],
-    "hint": "Separate storage and key custody, then authorize and audit each recovery use."
+    "hint": "Follow the file and the key on their way to the other person. Who else could pick them up?"
   },
   "takeaway": "Use the case evidence to apply this relation: Primitive properties combine in a protocol; certificates bind identity and key within validated scope; keys move through generation, protection, use, rotation, recovery, and destruction; endpoints and operational handling bound the result.",
   "assumptions": [

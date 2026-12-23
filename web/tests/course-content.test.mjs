@@ -188,7 +188,7 @@ test('visual explanation review repairs are complete and versioned', () => {
   const admission = generatedCourseUnits.find(
     (unit) => unit.id === 'd4-o02-components-and-endpoints',
   ).teaching;
-  assert.match(admission.prediction.id, /prediction-v2-/);
+  assert.match(admission.prediction.id, /prediction-v[2-9]-/);
   assert.doesNotMatch(
     JSON.stringify(admission.prediction),
     /switch|chassis|hardware duplication/i,
@@ -209,7 +209,7 @@ test('visual explanation review repairs are complete and versioned', () => {
     investigation.evidenceRecord.note,
     /(?:does not create|grants no) collection/i,
   );
-  assert.match(investigation.prediction.id, /prediction-v2-/);
+  assert.match(investigation.prediction.id, /prediction-v[2-9]-/);
 
   const matrixIds = new Set(
     models.filter((model) => model.matrix).map((model) => model.unitId),

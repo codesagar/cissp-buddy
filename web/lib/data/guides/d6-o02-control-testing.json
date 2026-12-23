@@ -36,22 +36,22 @@
       },
       {
         "label": "People tested",
-        "value": "24 of the 240, with 8 from each area"
+        "value": "24 of the 240, picked at random, with 8 from each area"
       },
       {
         "label": "Service accounts",
-        "value": "18 accounts used by programs, all tested in full"
+        "value": "18 accounts used by programs, all tested in full with a test of their own"
       },
       {
         "label": "Break-glass accounts",
-        "value": "7 accounts kept for emergencies, all tested in full"
+        "value": "7 accounts kept for emergencies, also all tested in full"
       },
       {
         "label": "What was examined",
         "value": "MFA setup, prompts, bypasses, resets and sign-in records from April to June"
       }
     ],
-    "task": "Once the tests are finished, which sentence about MFA can the reviewer write and defend?"
+    "task": "The 24 people who were tested all used MFA. Which sentence can the reviewer write and defend?"
   },
   "steps": {
     "population-fixed": {
@@ -63,16 +63,16 @@
       "text": "The reviewer sorts the 240 human accounts by ID and writes down a seed, the starting number for a random pick. The recorded-seed selection gives 24 people: 8 cloud, 8 server and 8 database. Someone else using the same list, method and seed gets the same 24."
     },
     "evidence-inspected": {
-      "title": "Ask the same questions of every account",
-      "text": "The MFA path evidence covers five things: setup, the prompt at sign-in, bypasses, resets and sign-in records. The reviewer checks them for the 24 selected people and for all 18 service and 7 break-glass accounts, always for April to June."
+      "title": "Look at the whole way in",
+      "text": "The MFA path evidence covers five things: setup, the prompt at sign-in, bypasses, resets and sign-in records. The reviewer checks them for the 24 selected people, always for April to June. A program cannot answer a prompt, so the 18 service accounts get a test that looks at how they sign in instead. The 7 break-glass accounts get a test of their own too."
     },
     "outcomes-recorded": {
       "title": "Write one result per account",
       "text": "The MFA path evidence gives each tested account one of four results: pass, fail, missing or exception. Missing means nobody could find the proof, and that does not count as a pass. An exception has to be explained before it is settled."
     },
     "conclusion-bounded": {
-      "title": "Say who was tested, and stop there",
-      "text": "The bounded conclusion gives the results for the 24 people, then for the 18 service accounts, then for the 7 break-glass accounts. The other 216 people were not examined, so it makes no promise about them. “Everyone used MFA” would need more testing."
+      "title": "Say who was tested and who was not",
+      "text": "The bounded conclusion gives the results for the 24 people, then for the 18 service accounts, then for the 7 break-glass accounts. The other 216 people were not examined. The random pick allows an estimate about them, if the report calls it an estimate and says how uncertain it is. “Everyone used MFA” would need a test of all 240."
     },
     "changed-fact": {
       "title": "What changed",
@@ -87,112 +87,39 @@
       "text": "The no-injection claim stays unproven until the targeted runtime test is done. That test tries the generated queries in the running program, with settings like the live ones. The bounded injection conclusion says only what was tested. It gives both results and states the coverage limitation, so that a clean scan is never read as a clean system."
     }
   },
-  "ask": {
-    "transfer": "Injection means slipping commands into a program through its input. What can the team fairly say after this scan, and what should it do next?",
-    "retry": "Nobody wrote down how the ten changes were picked, or whether the riskiest kinds were included. What can the reviewer fairly say?"
-  },
-  "hints": {
-    "prediction": "Count who was tested in each group: people, service accounts and break-glass accounts. Then see who each option is talking about.",
-    "transfer": "Generated SQL is database commands the program writes by itself. List what the scanner read and what it skipped. Which list does “no findings” belong to?",
-    "retry": "Ten changes were checked and 490 were not. What do you know about how the ten were chosen?"
-  },
   "why": {
     "prediction": {
-      "universal-pass": "Passing results for 24 people cannot show what the other 216 did. “All privileged access” also includes the service and break-glass accounts, and this sentence leaves them out.",
-      "bounded-report": "Yes. Each group gets its own result: 24 people, 18 service accounts and 7 break-glass accounts. The other 216 people were not examined, so the report leaves them open.",
-      "mixed-denominator": "The 24 were picked from a list of people. Mixing in accounts from outside that list gives one pass rate that describes no real group, and it can hide a problem with the emergency accounts."
+      "sample-of-49": "The random sample was 24 people from a list of 240. The other 25 accounts were not sampled, because each of them had its own test. Mixing them gives a figure that describes no real group and makes the check on people look bigger.",
+      "tested-people": "Right. This says what was seen and what was not. The random pick also allows an estimate for all 240 people, with its margin of doubt, but it cannot vouch for each one. The 25 other accounts get their own lines.",
+      "covered-by-sample": "A random sample supports an estimate for the whole group, with some doubt left. It cannot vouch for each person. A few of the 216 could have signed in without MFA, and this sentence would still say that they used it."
     },
     "transfer": {
-      "surface-signal": "The MFA review was about accounts and sign-ins. This is about program code, and the tool skipped two parts of the system. An earlier result cannot fill in for parts nobody has tested.",
-      "unbounded-action": "No fault has been found, so there is nothing yet to block. What is missing is knowledge about two untested parts, and only testing them will supply it.",
-      "evidence-action": "Right. The scanner read only part of the system, so the report has to say which parts it left out. Those parts then get a test that can see them, such as checking the program while it runs."
+      "test-running": "Right. The queries exist only while the program runs, and the settings belong to the live system. A test of the running program can see both, and until then the report says that they are open.",
+      "scan-again": "The scanner reads code that is not running. The queries are built while the program runs, and the live settings are not in the code. A stricter scan would miss the same two parts.",
+      "second-reader": "The tool may have worked perfectly on what it was given. Two parts of the system were never in front of it, and reading its report a second time does not test them."
     },
     "retry": {
-      "qualify-sample": "Right. The ten approvals are real results, so report them and say what is not known about how they were picked. Adding changes from the riskiest groups then makes the evidence stronger.",
-      "claim-effective": "Ten approved changes say nothing certain about the other 490. Nobody knows how the ten were picked, so the riskiest changes may never have been looked at.",
-      "fail-control": "A missing note about how the ten were picked is a weakness in the review. It does not prove that approvals were skipped, and all ten changes that were checked did have one."
+      "ten-results": "Right. The ten approvals are real results, so report them, and say what is missing about the pick. A new sample that includes the riskiest kinds would make the evidence stronger.",
+      "fair-picture": "A sample can speak for a group when it was picked fairly. Nobody knows how these ten were picked. They may all be easy, low-risk changes, so they cannot stand for the rest.",
+      "step-failed": "No change without approval was found, so nothing shows that the step failed. The missing note is a weakness in the review, and it should not be blamed on the people who approve changes."
     }
   },
   "show": {
     "prediction": {
-      "universal-pass": "conclusion-bounded",
-      "bounded-report": "conclusion-bounded",
-      "mixed-denominator": "population-fixed"
+      "sample-of-49": "population-fixed",
+      "tested-people": "conclusion-bounded",
+      "covered-by-sample": "conclusion-bounded"
     },
     "transfer": {
-      "surface-signal": "changed-fact",
-      "unbounded-action": "changed-evidence",
-      "evidence-action": "changed-decision"
+      "test-running": "changed-decision",
+      "scan-again": "changed-fact",
+      "second-reader": "changed-evidence"
     },
     "retry": {
-      "qualify-sample": null,
-      "claim-effective": null,
-      "fail-control": null
+      "ten-results": null,
+      "fair-picture": null,
+      "step-failed": null
     }
-  },
-  "words": {
-    "prediction": [
-      {
-        "word": "defensible",
-        "means": "You could back it up with evidence if somebody challenged it."
-      },
-      {
-        "word": "universal MFA claim",
-        "means": "The statement that MFA was used everywhere, with no exceptions."
-      },
-      {
-        "word": "inference",
-        "means": "A conclusion about something you did not check yourself."
-      },
-      {
-        "word": "combined pass rate",
-        "means": "One percentage for all the tested accounts together."
-      }
-    ],
-    "transfer": [
-      {
-        "word": "generated SQL",
-        "means": "Database commands that the program writes by itself."
-      },
-      {
-        "word": "production configuration",
-        "means": "The settings of the live system."
-      },
-      {
-        "word": "control family",
-        "means": "A group of safeguards of the same kind, such as all the ways of testing."
-      },
-      {
-        "word": "coverage limitation",
-        "means": "A part that the test did not look at."
-      },
-      {
-        "word": "excluded paths",
-        "means": "Parts of the program that were left out of the test."
-      }
-    ],
-    "retry": [
-      {
-        "word": "privileged changes",
-        "means": "Changes made with powerful accounts, such as new settings on a server."
-      },
-      {
-        "word": "high-risk strata",
-        "means": "The groups of changes where a mistake would do the most harm."
-      },
-      {
-        "word": "representative",
-        "means": "Picked so that it fairly reflects the whole group."
-      },
-      {
-        "word": "exception",
-        "means": "A case that breaks the rule, here a change without approval."
-      },
-      {
-        "word": "sample rationale",
-        "means": "The reason why these ten were picked."
-      }
-    ]
   },
   "arrows": {
     "base": {
@@ -223,14 +150,14 @@
       "selection": "8 cloud, 8 server, 8 database"
     },
     "evidence-inspected": {
-      "evidence": "five checks per account, April to June",
+      "evidence": "five checks for each person, April to June",
       "separate-groups": "all 25 get their own full test"
     },
     "outcomes-recorded": {
       "outcomes": "one result with proof for each account"
     },
     "conclusion-bounded": {
-      "conclusion": "says nothing about the other 216 people",
+      "conclusion": "does not vouch for each of the other 216",
       "separate-groups": "two groups, each with its own result"
     },
     "changed-fact": {
@@ -250,5 +177,5 @@
     "vulnerability-testing": "Looking for known weaknesses, often with a scanning tool. It shows where an attack might be possible. It does not prove that an attack would work.",
     "penetration-testing": "An approved attempt to break in, done the way an attacker would. Rules agreed beforehand say what may be tried and when to stop."
   },
-  "takeaway": "A test result belongs to what was tested. Say how you picked it, what you found and who or what was never examined."
+  "takeaway": "Say what you tested, how you picked it and what you left out. A fairly picked sample supports an estimate for the whole group, but not a promise about each one."
 }

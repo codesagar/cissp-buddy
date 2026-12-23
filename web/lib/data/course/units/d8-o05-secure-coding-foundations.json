@@ -160,7 +160,7 @@
     "d5-o04-authorization-mechanisms",
     "d3-o06-cryptographic-solutions"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Validate inputs against an allowlist and expected type, length, range, and encoding; use context-appropriate output encoding; avoid unsafe interpretation and injection; fail safely; protect error and log content; and make resource and authorization checks explicit. Use standards and peer review to make these rules repeatable.",
@@ -206,7 +206,7 @@
       "title": "Secure data access and web contexts explicitly"
     }
   ],
-  "sourceHash": "4a8bd081b040d7352a4f9d17b102ee6362e6763203373c6e59936cbf4517fb04",
+  "sourceHash": "6e308e5023573b7a925d51ad89af66efa584f340956ce4270bb5f284c152e96e",
   "sourcePath": "knowledge/domains/d8-software-development-security/units/d8-o05-secure-coding-foundations.json",
   "sourceRefs": [
     {
@@ -460,32 +460,32 @@
         "authentication",
         "authorization"
       ],
-      "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step.",
-      "id": "d8-o05-secure-coding-foundations-prediction-89765f10b0aa",
+      "hint": "Go through the facts of the case. Which of these checks would this request have passed?",
+      "id": "d8-o05-secure-coding-foundations-prediction-v2-212bf90c9062",
       "options": [
         {
-          "correct": false,
-          "feedback": "Incorrect: Discovery, direct requests, alternate clients, and compromised credentials require explicit authentication and authorization.",
-          "id": "misconception",
-          "label": "A hidden API endpoint is protected because users cannot see it.",
-          "repairStateId": "case-observed"
-        },
-        {
-          "correct": false,
-          "feedback": "Incorrect: parameterization addresses the database interpreter boundary. The API still needs object authorization, input rules, context-specific output handling, safe errors, and abuse or resource controls.",
-          "id": "overclaim",
-          "label": "Parameterize the database query and treat the search API as secure.",
-          "repairStateId": "constraint-applied"
-        },
-        {
           "correct": true,
-          "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Discovery, direct requests, alternate clients, and compromised credentials require explicit authentication and authorization.",
-          "id": "relation",
-          "label": "Enforce server-side object authorization before the invoice query",
+          "feedback": "Right. The person was genuine and the number was valid, but they did not belong together. The server has to compare the two before it fetches the invoice.",
+          "id": "invoice-owner",
+          "label": "Whether the caller is the owner of that invoice",
+          "repairStateId": "control-enforced"
+        },
+        {
+          "correct": false,
+          "feedback": "It was genuine. This is a real customer who signed in properly, so the check would have passed and the other customer’s invoice would still have been sent.",
+          "id": "valid-sign-in",
+          "label": "Whether the caller’s sign-in is genuine and still valid",
           "repairStateId": "failure-exposed"
+        },
+        {
+          "correct": false,
+          "feedback": "It has. The changed number is a normal number of a real invoice, so nothing about its form looks wrong and the request would have gone through.",
+          "id": "number-format",
+          "label": "Whether the invoice number has an allowed type and length",
+          "repairStateId": "constraint-applied"
         }
       ],
-      "prompt": "As untrusted text crosses API, object-authorization, database, and browser-interpreter boundaries, which distinct control answers each question?"
+      "prompt": "A signed-in customer changes the invoice number in a request and receives another customer’s invoice. What should the server have checked to keep that invoice private?"
     },
     "question": "As untrusted text crosses API, object-authorization, database, and browser-interpreter boundaries, which distinct control answers each question?",
     "representation": "comparison",
@@ -494,32 +494,32 @@
         "authentication",
         "authorization"
       ],
-      "hint": "Identify what changed, who owns the resulting decision, and what evidence would demonstrate the bounded outcome.",
-      "id": "d8-o05-secure-coding-foundations-retry-cf0660401b9d",
+      "hint": "Who can change each of these numbers? Compare that with what the server already knows from the sign-in.",
+      "id": "d8-o05-secure-coding-foundations-retry-v2-553e396975fd",
       "options": [
         {
           "correct": false,
-          "feedback": "That repeats the key misconception. Discovery, direct requests, alternate clients, and compromised credentials require explicit authentication and authorization.",
-          "id": "repeat-misconception",
-          "label": "Proceed on the assumption that a hidden API endpoint is protected because users cannot see it",
-          "repairStateId": "failure-exposed"
-        },
-        {
-          "correct": true,
-          "feedback": "Correct. Presence of authentication material does not establish entitlement to the requested object.",
-          "id": "scoped-repair",
-          "label": "Derive the account context from trusted identity and enforce object-level authorization server-side",
+          "feedback": "Somebody else’s account number has the right type and length too. The check would pass, and the caller would see an account that is not theirs.",
+          "id": "check-format",
+          "label": "Use the number in the request after checking its type and length",
           "repairStateId": "control-enforced"
         },
         {
+          "correct": true,
+          "feedback": "Right. The token already tells the server who is calling, so it can look up the account itself. A number typed by the caller no longer decides anything.",
+          "id": "token-identity",
+          "label": "Use the account linked to the identity that the token confirms",
+          "repairStateId": "changed-decision"
+        },
+        {
           "correct": false,
-          "feedback": "The visible signal does not establish Equivalent endpoints and cache. Presence of authentication material does not establish entitlement to the requested object.",
-          "id": "accept-without-evidence",
-          "label": "Accept the visible success signal and defer scope, owner, exception, and evidence checks until later",
-          "repairStateId": "constraint-applied"
+          "feedback": "The app runs on the caller’s own device, so they can change what it has saved. The service would still be trusting a number that comes from the caller.",
+          "id": "saved-number",
+          "label": "Use the number that the caller’s app saved at sign-in",
+          "repairStateId": "control-enforced"
         }
       ],
-      "prompt": "A service validates that a token is present but trusts a client-supplied account ID. Which response is best?"
+      "prompt": "A service makes sure that each request carries a valid token from sign-in. Then it shows the account whose number the caller’s program sent along. How should the service choose the account to show?"
     },
     "scenario": "A user can change an invoice ID in a request and retrieve another customer's invoice.",
     "schemaVersion": 1,
@@ -635,32 +635,32 @@
       "conceptIds": [
         "authorization"
       ],
-      "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted.",
-      "id": "d8-o05-secure-coding-foundations-transfer-ffe0d2dd3910",
+      "hint": "For each test, imagine that the new check does not work at all. Would you notice it from the answer you get?",
+      "id": "d8-o05-secure-coding-foundations-transfer-v2-4c5f31c7b5d0",
       "options": [
         {
-          "correct": true,
-          "feedback": "Correct. Add server-side object authorization and tests for horizontal and vertical privilege escalation. Authentication alone does not authorize access to every object.",
-          "id": "evidence-action",
-          "label": "Add server-side object authorization and tests for horizontal and vertical privilege escalation",
-          "repairStateId": "changed-evidence"
+          "correct": false,
+          "feedback": "The API refused callers without a valid sign-in before the repair too. You would see a refusal and still not know whether a signed-in customer can open somebody else’s record.",
+          "id": "expired-token",
+          "label": "Use a customer’s expired token and request one of their records",
+          "repairStateId": "changed-fact"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: An API authenticates users but accepts any object ID supplied by the caller. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Enforce server-side object ownership or policy authorization after authentication, minimize response data, log denial and anomaly events, add boundary tests, and review equivalent endpoints and caches. Repair target: Decision recomputed — Add server-side object authorization and tests for horizontal and vertical privilege escalation. Authentication alone does not authorize access to every object.",
-          "id": "surface-signal",
-          "label": "Reuse the original conclusion because the overall control family is unchanged",
+          "feedback": "The API would answer that there is nothing to show, with or without the new check. No other customer’s record is involved, so the test does not touch the gap.",
+          "id": "missing-record",
+          "label": "Sign in as a customer and request a record number that does not exist",
           "repairStateId": "changed-decision"
         },
         {
-          "correct": false,
-          "feedback": "Changed fact: An API authenticates users but accepts any object ID supplied by the caller. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Enforce server-side object ownership or policy authorization after authentication, minimize response data, log denial and anomaly events, add boundary tests, and review equivalent endpoints and caches. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-          "id": "unbounded-action",
-          "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+          "correct": true,
+          "feedback": "Right. Without a working check the record comes back, and with one the request is refused. Repeat it with an action for a higher role, and on the other routes to the same record.",
+          "id": "other-customer",
+          "label": "Sign in as a customer and request a record that belongs to another one",
           "repairStateId": "changed-evidence"
         }
       ],
-      "prompt": "An API authenticates users but accepts any object ID supplied by the caller."
+      "prompt": "An API makes sure that callers are signed in, but it accepts any record number they send. The team now adds a server check to stop this. Which test shows whether that check works?"
     },
     "treatmentDispositions": [
       {

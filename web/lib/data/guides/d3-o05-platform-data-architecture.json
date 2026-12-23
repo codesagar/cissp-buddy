@@ -51,7 +51,7 @@
         "value": "A computer made of software. A program called the hypervisor runs several of them on one physical machine"
       }
     ],
-    "task": "Which routes to the claims could bypass the API’s checks, and what should the team look at?"
+    "task": "The API checks every request it receives. Who or what could still reach the claims without passing those checks?"
   },
   "steps": {
     "case": {
@@ -79,114 +79,49 @@
       "text": "Treat the backup account data copy as a second home for the claims. Encrypt it, limit who may open it and decide how long it is kept. Recovery key custody belongs with separate, authorized holders, so a backup administrator does not hold the keys as well. Watch what is done through the backup administration plane, test recovery and write down the risk that remains."
     }
   },
-  "ask": {
-    "transfer": "Each program now has its own limited login, but a copy sits where administrators have wider access. What would you do?",
-    "retry": "“Blast radius” means how much is lost when one thing is taken over. Which change would shrink it most?"
-  },
-  "hints": {
-    "prediction": "Follow the claims instead of the user. Who else can open them, copy them or bring them back?",
-    "transfer": "Ask who can open the backup account, and whether the new database logins limit those people.",
-    "retry": "What can that one account reach today, and how many programs use it?"
-  },
   "why": {
     "prediction": {
-      "correct": "Claims can be read or changed through an administrator, a shared login, a backup, a key or a failover system. None of those pass through the API, so each one has to be examined.",
-      "unit-specific-alternative": "Two addresses do not make two independent machines. Both virtual hosts may run on the same physical computer or share an administrator login, so one failure or theft could affect both.",
-      "unit-specific-primary-misconception": "A private network tells you where a system sits. It does not show who is connecting, what they are allowed to do or whether a machine has already been taken over."
+      "shared-login": "Right. The shared login opens the database directly, so the API never sees the request. A fault in any program that holds this login could reach every claim.",
+      "changed-number": "People do try this. The request still goes through the API, which checks whether this partner may open that claim and can refuse it.",
+      "private-network": "Being on the private network does not skip the check. The call still arrives at the API, which asks who this is and what they may open."
     },
     "transfer": {
-      "single-signal": "The new logins protect the live database only. Administrators of the backup account never use them, so they can open the copied claims without meeting that control.",
-      "unchanged-rule": "Encryption hides the backup from people without the key. It does not decide who may change a claim in the live database, so removing that check opens a new gap.",
-      "recompute": "The claims now live in two places with different administrators. The limits on the live database stay useful, and the copy gets its own set, so neither one becomes the easy way in."
+      "encrypt-link": "This protects the claims while they travel. Once they arrive, the administrators of the backup account can open them, and that is where the wide access is.",
+      "narrow-logins": "Tighter logins help the live database. The administrators of the backup account do not use those logins, so the copy would stay as open as it is today.",
+      "limit-copy": "Right. The claims now live in two places with different administrators. The copy needs its own limits, and keys held by somebody else keep one person from opening everything. Monitoring and a tested recovery belong there too."
     },
     "retry": {
-      "shortcut": "A second host may help the service stay up, but both would still use the same unrestricted login. If that login is stolen, every record is exposed on either host.",
-      "evidence-based": "When each program has its own limited login, a stolen one exposes only what that program could reach. Checking every action at the server also shows which program did what.",
-      "misconception": "The account is just as powerful on a private network. Somebody who takes over the API is already inside that network and can use the account on every record."
+      "own-logins": "Right. An attacker could then reach only what that one program needs, and the other three would not be affected. The records would also show which program did what.",
+      "password-vault": "A vault keeps the password out of files and makes theft harder. A program that is taken over can still fetch it, and it still opens everything.",
+      "network-firewall": "This keeps many outsiders away from the database. The four programs must still be let through, and an attacker inside one of them arrives with the same powerful account."
     }
   },
   "show": {
     "prediction": {
-      "correct": "consequence",
-      "unit-specific-alternative": null,
-      "unit-specific-primary-misconception": null
+      "shared-login": "decision",
+      "changed-number": "case",
+      "private-network": "case"
     },
     "transfer": {
-      "single-signal": "variant-facts",
-      "unchanged-rule": "variant-facts",
-      "recompute": "variant-result"
+      "encrypt-link": "variant-facts",
+      "narrow-logins": "variant-facts",
+      "limit-copy": "variant-result"
     },
     "retry": {
-      "evidence-based": "decision",
-      "misconception": null,
-      "shortcut": null
+      "own-logins": "decision",
+      "password-vault": null,
+      "network-firewall": null
     }
   },
   "words": {
-    "prediction": [
-      {
-        "word": "data boundary",
-        "means": "The line around the claims that only checked requests should cross."
-      },
-      {
-        "word": "key",
-        "means": "A secret code that locks and unlocks encrypted data."
-      },
-      {
-        "word": "privileged and recovery path",
-        "means": "A route used by powerful accounts, or used to bring data back after a failure."
-      },
-      {
-        "word": "independent redundancy",
-        "means": "A second system that keeps working when the first one fails."
-      },
-      {
-        "word": "distributed service",
-        "means": "A service that is spread over several machines."
-      }
-    ],
-    "transfer": [
-      {
-        "word": "per-service database identities",
-        "means": "Each program signs in to the database with its own login."
-      },
-      {
-        "word": "replication path",
-        "means": "The route by which data is copied to another system."
-      },
-      {
-        "word": "production",
-        "means": "The live system that people use every day."
-      },
-      {
-        "word": "scoped",
-        "means": "Limited to what the task needs."
-      },
-      {
-        "word": "retention",
-        "means": "How long something is kept before it is deleted."
-      }
-    ],
     "retry": [
       {
-        "word": "unrestricted",
-        "means": "Without any limit on what it can read or change."
+        "word": "API",
+        "means": "A program that takes requests from other programs and answers them."
       },
       {
-        "word": "workloads",
-        "means": "Programs or jobs that run on a system."
-      },
-      {
-        "word": "service identities",
-        "means": "Logins that belong to programs, not to people."
-      },
-      {
-        "word": "server boundary",
-        "means": "The point where a request arrives at the server and can be checked."
-      },
-      {
-        "word": "independent redundancy",
-        "means": "A second system that keeps working when the first one fails."
+        "word": "vault",
+        "means": "A protected store for passwords and keys."
       }
     ]
   },

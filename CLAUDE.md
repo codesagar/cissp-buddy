@@ -22,7 +22,7 @@ When somebody reports a problem, first add a test that fails because of it, then
 
 - Teach before asking. No lesson may ask about an idea or a fact its first screen has not given.
 - Never show the answer to a question the learner has not answered yet.
-- Questions, options, IDs, saved progress and evidence wording are fixed once published. Put new teaching in `web/lib/data/guides/`.
+- Questions, options, IDs, saved progress and evidence wording are fixed once published. Put new teaching in `web/lib/data/guides/`. Rewriting a question makes a new version with a new ID, and only when the owner asks: see `web/docs/questions.md`.
 - Edit authored files, never generated output in `web/lib/data/course/`.
 - No claims of mastery or exam readiness. Do not describe AI review as expert review.
 - `web/public/firebase-config.json` and `firestore.rules` belong to the owner's account. Tests use the local emulators only.

@@ -332,92 +332,92 @@
     }
   ],
   "prediction": {
-    "id": "d7-o02-monitoring-detection-triage-prediction",
-    "prompt": "When should a signal be escalated, suppressed, or used to tune detection?",
+    "id": "d7-o02-monitoring-detection-triage-prediction-v2",
+    "prompt": "An administrator signed in from two regions within ten minutes. A company VPN address and an approved maintenance ticket may explain it. On what should you base the decision to escalate this alert or close it?",
     "options": [
       {
-        "id": "misconception",
-        "label": "A high alert count proves monitoring is effective.",
+        "id": "ticket-times",
+        "label": "The time window in the ticket, compared with the exact times of both sign-ins",
         "correct": false,
-        "feedback": "Incorrect: Volume can reflect noisy rules, duplicate sources, or poor triage; effectiveness requires meaningful coverage, timely decisions, and known outcomes.",
-        "repairStateId": "case-observed"
-      },
-      {
-        "id": "overclaim",
-        "label": "Escalate the two-region login as confirmed compromise without checking the VPN or change window.",
-        "correct": false,
-        "feedback": "Incorrect: the alert is a triage lead. Correlate the corporate egress path, approved maintenance, actor, device, actions, and corroborating signals before disposition.",
+        "feedback": "The times may match perfectly. An attacker who uses the account during the maintenance would match them too, because the ticket says when work was planned and not who did what.",
         "repairStateId": "constraint-applied"
       },
       {
-        "id": "relation",
-        "label": "Do not close solely on the anomaly or escalate solely on the model score",
+        "id": "alert-score",
+        "label": "The score of the alert, compared with the level at which your team usually escalates",
+        "correct": false,
+        "feedback": "The score says how unusual the sign-ins are. The administrator on the VPN and a thief with the password could both get the same high score.",
+        "repairStateId": "case-observed"
+      },
+      {
+        "id": "work-done",
+        "label": "The device and commands used, compared with the work in the ticket",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Volume can reflect noisy rules, duplicate sources, or poor triage; effectiveness requires meaningful coverage, timely decisions, and known outcomes.",
-        "repairStateId": "failure-exposed"
+        "feedback": "Right. The device helps to show who signed in, and the commands show what they did. If both fit the planned work and the extra sign-in step was passed, close the alert and write down why. If not, escalate it.",
+        "repairStateId": "control-enforced"
       }
     ],
     "conceptIds": [
       "ueba",
       "alert-triage"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "Look at what the alert tells you and what it leaves out. What could the other records in the case add?"
   },
   "transfer": {
-    "id": "d7-o02-monitoring-detection-triage-transfer",
-    "prompt": "An analyst proposes suppressing all failed-login alerts from a service account because overnight maintenance creates noise.",
+    "id": "d7-o02-monitoring-detection-triage-transfer-v2",
+    "prompt": "A service account belongs to software, not to a person. During approved maintenance at night, known servers restart and the account’s sign-ins fail again and again. This is harmless, but the alerts keep the analysts busy. What should the team do about these alerts?",
     "options": [
       {
-        "id": "evidence-action",
-        "label": "Scope the exception to the approved host, window, and source",
-        "correct": true,
-        "feedback": "Correct. Scope the exception to the approved host, window, and source; retain counts and an expiry; add a separate alert for deviation from the maintenance pattern. A broad suppression can hide credential abuse and removes the evidence needed to reassess the rule.",
-        "repairStateId": "changed-evidence"
+        "id": "limit-hours",
+        "label": "Limit the account to the maintenance hours, and leave the alerts for it as they are",
+        "correct": false,
+        "feedback": "A tighter account is a good thing, but it does not touch the noise. The failed sign-ins happen in exactly those hours, so the analysts would get the same alerts tomorrow night.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "Changed fact: An analyst proposes suppressing all failed-login alerts from a service account because overnight maintenance creates noise. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Do not close solely on the anomaly or escalate solely on the model score. Repair target: Decision recomputed — Scope the exception to the approved host, window, and source; retain counts and an expiry; add a separate alert for deviation from the maintenance pattern. A broad suppression can hide credential abuse and removes the evidence needed to reassess the rule.",
+        "id": "scoped-silence",
+        "label": "Silence the ones from those servers during maintenance, and set an end date for the rule",
+        "correct": true,
+        "feedback": "Right. The failed sign-ins are expected in one place and at one time. If just those are silenced, somebody who tries the account from elsewhere still sets off an alert.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "morning-check",
+        "label": "Silence them for this account, and have an analyst check its sign-ins each morning",
         "correct": false,
-        "feedback": "Changed fact: An analyst proposes suppressing all failed-login alerts from a service account because overnight maintenance creates noise. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Do not close solely on the anomaly or escalate solely on the model score. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
+        "feedback": "The nights would be quiet, but an attacker who guesses the password from another machine would set off nothing. They could work with the account for hours before anybody reads the list.",
         "repairStateId": "changed-evidence"
       }
     ],
     "conceptIds": [
       "detection-use-case"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Imagine someone is guessing this account’s password tonight. Which alerts would you still want to see?"
   },
   "retry": {
-    "id": "d7-o02-monitoring-detection-triage-retry-v2",
-    "prompt": "A behavior model assigns a high anomaly score to a service account, but asset role, maintenance window, and command details are missing. What should triage do?",
+    "id": "d7-o02-monitoring-detection-triage-retry-v3",
+    "prompt": "A monitoring tool gives a service account a high score for unusual behavior. The alert does not say what the server is for, whether work was planned or which commands ran. What should the analyst do next?",
     "options": [
       {
-        "id": "auto-isolate",
-        "label": "Automatically isolate every asset with a high model score",
+        "id": "compare-scores",
+        "label": "Compare the score with those of similar accounts, then judge the alert",
         "correct": false,
-        "feedback": "A score without context can create unsafe false positives; automation needs bounded confidence and rollback conditions.",
-        "repairStateId": "failure-exposed"
-      },
-      {
-        "id": "enrich-triage",
-        "label": "Add asset, identity, change, and command context before deciding the alert",
-        "correct": true,
-        "feedback": "Correct. Context turns an anomaly into a reviewable detection decision.",
+        "feedback": "You would learn how unusual this account is next to the others. You still would not know what it did, or whether somebody had planned it.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "ignore-service",
-        "label": "Suppress the alert because service accounts normally behave differently from users",
+        "id": "role-and-work",
+        "label": "Look up the server’s role and that night’s work, then judge the alert",
+        "correct": true,
+        "feedback": "Right. Once you know what the server does, whether work was planned and which commands ran, the score starts to mean something. Then you can close the alert or escalate it, and say why.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "disconnect-server",
+        "label": "Disconnect the server from the network, then study the commands that ran",
         "correct": false,
-        "feedback": "Service identities can be compromised; distinct behavior calls for tuned context, not blanket suppression.",
-        "repairStateId": "constraint-applied"
+        "feedback": "Nobody knows yet what this server does. If the business depends on it, you would cause an outage over a score that says “unusual” and no more.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -425,7 +425,7 @@
       "alert-triage",
       "continuous-monitoring"
     ],
-    "hint": "A score ranks attention; it does not supply the absent business and event context."
+    "hint": "What would you want to know about this account and that night before you could call the activity normal or harmful?"
   },
   "takeaway": "Do not close solely on the anomaly or escalate solely on the model score.",
   "assumptions": [

@@ -1,5 +1,6 @@
 'use client';
 import { conceptName } from '../lib/course/concept-name';
+import { splitPrompt } from '../lib/course/questions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import {
@@ -41,6 +42,7 @@ import {
   pictureIsSafe,
   recordCourseAnswer,
   repairPosition,
+  rewrittenSince,
   stages,
   validateLearnerState,
 } from '@/lib/course/learner-state';
@@ -774,7 +776,9 @@ function UnitView({
   const explained = !!position.exploration?.workedOutcomeVisible;
   const done: Record<Stage, boolean> = {
     understand:
-      explained || answered(model?.prediction),
+      explained ||
+      answered(model?.prediction) ||
+      (!!model && rewrittenSince(position, model.prediction.id).answered),
     predict: answered(model?.prediction),
     transfer: answered(model?.transfer),
     review: state.attempts.some((a) => a.unitId === id && a.kind === 'retry'),
@@ -786,7 +790,12 @@ function UnitView({
   // The full text answers this lesson's questions, so reading it first counts as help.
   const held = [model?.prediction, model?.transfer].filter((check) => {
     const draft = check && position.checks[check.id];
-    return check && !draft?.submittedAttemptId && !draft?.outcomeViewed;
+    return (
+      check &&
+      !draft?.submittedAttemptId &&
+      !draft?.outcomeViewed &&
+      !rewrittenSince(position, check.id).seen
+    );
   }) as TeachingCheck[];
   const asked = unit.concepts.find((c) => c.id === requestedConcept);
   const goStage = (next: Stage) => {
@@ -1121,7 +1130,10 @@ function Understanding({
   const effectiveModel = effectiveTeaching(model, variant);
   // Tables, case names and some experiment settings give the changed case away.
   const caseOpen =
-    transferAnswered || !!variant || !!position.checks[model.transfer.id]?.outcomeViewed;
+    transferAnswered ||
+    !!variant ||
+    !!position.checks[model.transfer.id]?.outcomeViewed ||
+    rewrittenSince(position, model.transfer.id).seen;
   // Some worked cases end by answering the changed case; that step waits until it is answered.
   const states = (variant?.states || model.states).filter(
     (s) => variant || transferAnswered || !tellsChangedCase(s),
@@ -1593,6 +1605,7 @@ function Assessment({
   const position = state.units[unit.id] || newPosition(0);
   const draft = position.checks[check.id] || emptyDraft();
   const attempt = state.attempts.find((a) => a.id === draft.submittedAttemptId);
+  const earlier = rewrittenSince(position, check.id);
   // A guide speaks for the published question only, never for an older saved one.
   const spoken = !attempt || attempt.questionId === check.id ? guide : null;
   const plainly = !spoken
@@ -1607,6 +1620,7 @@ function Assessment({
   const explains = !explained || !attempt?.correct;
   const marksBest = !!attempt && (attempt.correct || kind !== 'retry');
   const displayedCheck = attempt?.snapshot || check;
+  const asked = splitPrompt(displayedCheck.prompt);
   const chosen = displayedCheck.options.find(
     (o) => o.id === (attempt?.selected || draft.selected),
   );
@@ -1659,6 +1673,7 @@ function Assessment({
     <section
       className="assessment"
       aria-labelledby={`check-${check.id}`}
+      aria-describedby={!leads && asked.situation ? `situation-${check.id}` : undefined}
       ref={section}
       onFocusCapture={(event) => {
         if (
@@ -1686,7 +1701,10 @@ function Assessment({
           </details>
         )}
         {/* The first question is put plainly; the others describe their case, then ask. */}
-        <h2 id={`check-${check.id}`}>{leads ? plainly : displayedCheck.prompt}</h2>
+        {!leads && asked.situation && (
+          <p className="question-situation" id={`situation-${check.id}`}>{asked.situation}</p>
+        )}
+        <h2 id={`check-${check.id}`}>{leads ? plainly : asked.question}</h2>
         {plainly && plainly !== displayedCheck.prompt && (
           <p className={leads ? 'exam-wording' : 'plain-question'}>
             {leads && <strong>Exam wording: </strong>}
@@ -1694,7 +1712,15 @@ function Assessment({
           </p>
         )}
         <p>Choose the answer the facts support best.</p>
-        {draft.outcomeViewed && !attempt && (
+        {!attempt && earlier.answered && (
+          <p className="assessment-hint question-rewritten">
+            This question has been rewritten since you answered it. Your earlier
+            answer is kept in Review, under your saved attempts.
+            {kind !== 'retry' &&
+              ' You know how this case ends, so the new answer is saved as assisted.'}
+          </p>
+        )}
+        {!attempt && !earlier.answered && (draft.outcomeViewed || (kind !== 'retry' && earlier.seen)) && (
           <p className="assessment-hint">
             You have read the explanation, so this answer is saved as assisted.
             That is a good way to learn. A later review checks it without help.
@@ -1800,12 +1826,6 @@ function Assessment({
               : 'Not this one. Here is why.'}
           </h3>
           <p>{(chosen && spoken?.why?.[kind]?.[chosen.id]) || chosen?.feedback}</p>
-          {attempt.releaseId !== unit.releaseId && (
-            <p>
-              You answered an earlier version of this question. Its original
-              wording and feedback are kept.
-            </p>
-          )}
           {(attempt.outcomeViewed || attempt.guess || attempt.hintUsed) && (
             <p>
               {[

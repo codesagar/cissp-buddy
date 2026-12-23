@@ -259,28 +259,28 @@
     }
   ],
   "prediction": {
-    "id": "d3-o05-cloud-container-serverless-prediction-v1",
-    "prompt": "Who validates and authorizes each step from upload event to function, container, and protected object, and who may change that path?",
+    "id": "d3-o05-cloud-container-serverless-prediction-v2",
+    "prompt": "Partners upload documents. A gate checks each upload before a serverless function stores it. One group has deployment authority: it can change the function’s code and secrets. Your company also uses a SaaS workspace. The gate works well, and the provider maintains its servers. Which risk is still left for your company to deal with?",
     "options": [
       {
-        "id": "unit-specific-alternative",
-        "label": "Rely on the SaaS provider because the provider secures all settings in its service.",
-        "correct": false,
-        "feedback": "Provider operation does not remove customer responsibility for tenant identity, sharing, configuration, retention, and data use.",
+        "id": "group-changes-code",
+        "label": "Someone with deployment authority changes the function’s code",
+        "correct": true,
+        "feedback": "Right. This group can change code, images and secrets without passing through the gate. Checking each upload does not control what the programs themselves do, so this power needs its own limits.",
         "repairStateId": "consequence"
       },
       {
-        "id": "correct",
-        "label": "Authorize each event and object at enforcement; govern deployment authority separately.",
-        "correct": true,
-        "feedback": "Managed infrastructure or an internal event does not remove customer responsibility for code, data, permissions, sources, configuration, and monitoring.",
+        "id": "unknown-sender",
+        "label": "An upload arrives from a sender who is not an approved partner",
+        "correct": false,
+        "feedback": "The gate is there for this. It confirms who the partner is, and it can refuse the upload before the function starts.",
         "repairStateId": "decision"
       },
       {
-        "id": "unit-specific-primary-misconception",
-        "label": "Provider infrastructure security also secures the customer’s tenant sharing and identities.",
+        "id": "server-fix",
+        "label": "A server under the SaaS workspace runs out-of-date software",
         "correct": false,
-        "feedback": "Shared responsibility leaves tenant configuration, authorization, data use, logging, and retention with the customer where specified.",
+        "feedback": "With SaaS, the provider runs the application and the servers under it, and it maintains them here. Your part of the workspace is the accounts, the sharing and the settings.",
         "repairStateId": "decision"
       }
     ],
@@ -291,32 +291,32 @@
       "event-validation",
       "cloud-service-model"
     ],
-    "hint": "Assign each control to the customer, provider, workload, identity, or platform layer that can operate it."
+    "hint": "For each event, ask who would stop it today: the gate, the provider or nobody yet?"
   },
   "transfer": {
-    "id": "d3-o05-cloud-container-serverless-transfer-v1",
-    "prompt": "The classifier image is approved, but the deployment authority can replace it and rotate the function secret without independent review.",
+    "id": "d3-o05-cloud-container-serverless-transfer-v2",
+    "prompt": "The classifier’s image passed its scan and was approved. The group with deployment authority can still replace that image, or the function’s secret, on its own. What would best keep an unapproved change out of the live system?",
     "options": [
       {
-        "id": "single-signal",
-        "label": "Trust the classifier because its currently running container image passed the security scan.",
+        "id": "audited-log",
+        "label": "Record each change in a protected log that an auditor reads weekly",
         "correct": false,
-        "feedback": "The privileged deployment path can replace the approved image or secret after the scan.",
-        "repairStateId": "consequence"
+        "feedback": "A log helps you find out what happened and who did it. The auditor would read about a replaced image after it had already handled documents for days.",
+        "repairStateId": "variant-facts"
       },
       {
-        "id": "unchanged-rule",
-        "label": "Trust the function because serverless infrastructure removes customer responsibility for code and secrets.",
+        "id": "weekly-scan",
+        "label": "Scan the image for known flaws again at the start of each week",
         "correct": false,
-        "feedback": "The provider operates infrastructure, while the customer still governs function code, identities, secrets, routes, and data use.",
-        "repairStateId": "changed-case"
+        "feedback": "A scan looks for known flaws. An image that the group put in can pass that scan and still not be the one your company approved. The function’s secret is not scanned at all.",
+        "repairStateId": "variant-facts"
       },
       {
-        "id": "recompute",
-        "label": "Separate deployment duties, restrict image and secret changes, require approved provenance, log changes, and test rollback.",
+        "id": "outside-approver",
+        "label": "Have someone outside the group approve each change first",
         "correct": true,
-        "feedback": "Correct. Runtime assurance depends on the independently governed deployment authority shown in the map.",
-        "repairStateId": "changed-case"
+        "feedback": "Right. Approval means little if one group can undo it alone. A separate approver stops the change before it goes live. Approved sources, a log and a tested way back support that.",
+        "repairStateId": "variant-result"
       }
     ],
     "conceptIds": [
@@ -325,32 +325,32 @@
       "configuration-management",
       "orchestration"
     ],
-    "hint": "A new managed-service boundary changes who configures, observes, and proves the control."
+    "hint": "Compare the moments: when was the image checked, when could it be replaced, and when would each measure notice that?"
   },
   "retry": {
-    "id": "d3-o05-cloud-container-serverless-retry-v1",
-    "prompt": "A function trusts every event from an internal queue and grants the event's requested account change. What must be added?",
+    "id": "d3-o05-cloud-container-serverless-retry-v2",
+    "prompt": "A small cloud program reads messages from an internal queue, which is a waiting line for messages. Each message asks for a change to a user account, and the program carries it out. What should be added to stop fake or outdated requests?",
     "options": [
       {
-        "id": "evidence-based",
-        "label": "Authenticate the producing path as appropriate, validate event content and freshness",
+        "id": "sender-age-action",
+        "label": "Check who sent it, how old it is and whether the change is allowed",
         "correct": true,
-        "feedback": "Correct. Authenticate the producing path as appropriate, validate event content and freshness, and authorize the requested account action under the function's scoped identity.",
+        "feedback": "Right. An internal queue can still carry a fake or old message. The program has to know the sender, the age and whether this change is allowed. To stop an instant repeat, it would also need a message number that is accepted once.",
         "repairStateId": "consequence"
       },
       {
-        "id": "misconception",
-        "label": "Serverless applications need no patching or access review",
+        "id": "path-and-length",
+        "label": "Check that it came through the internal queue and is complete",
         "correct": false,
-        "feedback": "The platform may operate infrastructure, while the customer remains responsible for code, dependencies, function permissions, event sources, data, configuration, and deployment authority.",
-        "repairStateId": "decision"
+        "feedback": "This shows which road the message took and that nothing is missing. A program inside the company that was taken over can use the same road, and so can an old message.",
+        "repairStateId": "consequence"
       },
       {
-        "id": "shortcut",
-        "label": "Rely on the SaaS provider because the provider secures all settings in its service",
+        "id": "format-and-account",
+        "label": "Check its format, its size and whether the account is still active",
         "correct": false,
-        "feedback": "That shortcut ignores the decisive changed fact. Authenticate the producing path as appropriate, validate event content and freshness, and authorize the requested account action under the function's scoped identity.",
-        "repairStateId": "changed-case"
+        "feedback": "These checks catch broken messages. A fake request can have a perfect format and name an active account, and so can a request from last month that no longer applies.",
+        "repairStateId": "consequence"
       }
     ],
     "conceptIds": [
@@ -358,7 +358,7 @@
       "event-validation",
       "workload-identity"
     ],
-    "hint": "Do not treat provider operation as customer authorization or complete evidence."
+    "hint": "Imagine a fake message that looks normal, and a real one from last month that arrives today. Which check would notice both?"
   },
   "takeaway": "Use the case evidence to apply this relation: Provider operation and customer responsibility are allocated per layer; events require source and replay validation; workload identity authorizes actions; API object/action authorization differs from authentication; orchestration and deployment paths can change execution.",
   "assumptions": [

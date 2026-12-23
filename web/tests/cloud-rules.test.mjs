@@ -500,10 +500,10 @@ run(
     const answers = checks.flatMap((entry) =>
       entry.check.options.map((chosen) => ({ ...entry, chosen })),
     );
-    assert.equal(answers.length, 913);
+    assert.equal(answers.length, 909);
     const importing = {
       ...marker(),
-      counts: { courseUnits: 0, courseAttempts: 913 },
+      counts: { courseUnits: 0, courseAttempts: 909 },
     };
     await assertSucceeds(setDoc(own(ownerDb, 'state/import-main'), importing));
     for (let start = 0; start < answers.length; start += 149) {
@@ -552,7 +552,7 @@ run(
     assert.equal(
       (await getDocs(collection(ownerDb, 'users/owner-test/courseAttempts')))
         .size,
-      913,
+      909,
     );
     const finish = writeBatch(ownerDb);
     finish.set(own(ownerDb, 'state/main'), mainState());

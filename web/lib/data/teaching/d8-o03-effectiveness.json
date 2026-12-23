@@ -358,90 +358,90 @@
     }
   ],
   "prediction": {
-    "id": "d8-o03-effectiveness-prediction",
-    "prompt": "What evidence is sufficient to judge whether a software security control prevents, detects, responds to, or recovers from the threat it claims to address?",
+    "id": "d8-o03-effectiveness-prediction-v2",
+    "prompt": "A scan of the API’s code found nothing. When testers sent forbidden requests to the running API, some of them succeeded. What do the two results together tell you about its permission checks?",
     "options": [
       {
-        "id": "relation",
-        "label": "Treat SAST as one evidence stream and retest the authorization failures",
+        "id": "gaps-unseen",
+        "label": "The permission checks have gaps, and the scan could not see them",
         "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Scans have coverage and false-negative limits; use layered evidence and operational feedback.",
+        "feedback": "Right. Forbidden requests got through, so there are gaps. The scan read the code and sent no request, so its clean result does not speak against what the testers saw.",
         "repairStateId": "failure-exposed"
       },
       {
-        "id": "misconception",
-        "label": "A passed scan proves an application is secure.",
+        "id": "wiring-fault",
+        "label": "The code is correct, and the fault lies in how the parts are connected",
         "correct": false,
-        "feedback": "Incorrect: Scans have coverage and false-negative limits; use layered evidence and operational feedback.",
-        "repairStateId": "case-observed"
+        "feedback": "The scan found no known bad pattern, which is less than showing that the code is correct. The missing check could well be in the code. Look for the cause before you name it.",
+        "repairStateId": "constraint-applied"
       },
       {
-        "id": "overclaim",
-        "label": "Treat the clean SAST result as proof that the API security controls are effective.",
+        "id": "third-test",
+        "label": "The results conflict, and a third test has to settle the matter",
         "correct": false,
-        "feedback": "Incorrect: SAST supplies one bounded evidence type and the authorization failures contradict the broad claim. Decompose the claim, inspect design, code, configuration, negative tests, runtime evidence, remediation, and retest.",
-        "repairStateId": "constraint-applied"
+        "feedback": "They do not really conflict. One tool read the code, and the testers tried the door. Forbidden requests went through, and a third test would only delay the repair.",
+        "repairStateId": "case-observed"
       }
     ],
     "conceptIds": [
       "appsec-testing"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "Think about how each test works. Which one actually asked the API for something it should refuse?"
   },
   "transfer": {
-    "id": "d8-o03-effectiveness-transfer",
-    "prompt": "A team reduces security backlog count by closing findings as risk accepted without review.",
+    "id": "d8-o03-effectiveness-transfer-v2",
+    "prompt": "The list of open security findings is much shorter this quarter. Most of the missing entries were closed as “risk accepted”, and nobody reviewed that decision. What should the manager find out to judge whether the software is safer?",
     "options": [
       {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
+        "id": "recount",
+        "label": "How many open findings an independent recount of the list would show",
         "correct": false,
-        "feedback": "Changed fact: A team reduces security backlog count by closing findings as risk accepted without review. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Treat static output as one evidence stream; use threat-informed authorization tests, logs, code review, runtime monitoring, remediation, and retest. Repair target: Decision recomputed — Require accountable acceptance, rationale, expiry, and trend reporting. A lower count is not improvement if residual risk is hidden.",
-        "repairStateId": "changed-decision"
+        "feedback": "The recount would probably give the same short list. The number is not wrong. The question is what happened to the weaknesses that were taken off it.",
+        "repairStateId": "changed-fact"
       },
       {
-        "id": "evidence-action",
-        "label": "Require accountable acceptance, rationale, expiry, and trend reporting",
+        "id": "closing-speed",
+        "label": "How quickly the team closed its findings compared with last quarter",
+        "correct": false,
+        "feedback": "Marking a finding as accepted takes a minute, so the team would look very fast. Speed does not show whether a weakness was repaired or is still there.",
+        "repairStateId": "changed-fact"
+      },
+      {
+        "id": "seriousness",
+        "label": "How serious and how easy to reach the accepted weaknesses are",
         "correct": true,
-        "feedback": "Correct. Require accountable acceptance, rationale, expiry, and trend reporting. A lower count is not improvement if residual risk is hidden.",
-        "repairStateId": "changed-evidence"
-      },
-      {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-        "correct": false,
-        "feedback": "Changed fact: A team reduces security backlog count by closing findings as risk accepted without review. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Treat static output as one evidence stream; use threat-informed authorization tests, logs, code review, runtime monitoring, remediation, and retest. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-        "repairStateId": "changed-evidence"
+        "feedback": "Right. An accepted weakness is still in the software. How serious it is and who can reach it show whether living with it is reasonable. Then a named person can own that decision.",
+        "repairStateId": "changed-decision"
       }
     ],
     "conceptIds": [
       "security-metrics"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Compare a problem that was repaired with one that was only given a new label. Does an attacker see any difference?"
   },
   "retry": {
-    "id": "d8-o03-effectiveness-retry-v2",
-    "prompt": "Mean time to close falls after teams pause the clock whenever a finding is marked risk accepted. What may the metric show?",
+    "id": "d8-o03-effectiveness-retry-v3",
+    "prompt": "The average time to close a security finding has dropped by half. In the same month, teams began to stop the clock as soon as a finding is marked “risk accepted”. What does the lower average show?",
     "options": [
       {
-        "id": "claim-faster",
-        "label": "Claim remediation is faster because the dashboard mean decreased",
+        "id": "faster-repair",
+        "label": "The teams repair weaknesses faster than they did before",
         "correct": false,
-        "feedback": "Paused accepted findings change the measurement and may remain exposed.",
-        "repairStateId": "failure-exposed"
+        "feedback": "Repairs may be as slow as they were. The average also falls when a finding is only marked as accepted, and then the weakness is still in the software.",
+        "repairStateId": "evidence-accepted"
       },
       {
-        "id": "count-accepted-fixed",
-        "label": "Count every accepted finding as fixed because an owner decided not to remediate",
-        "correct": false,
-        "feedback": "Acceptance is a governed residual-risk decision, not technical remediation.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "separate-states",
-        "label": "Separate remediation from acceptance; disclose clock rules and validate approval evidence",
+        "id": "shorter-clock",
+        "label": "Findings spend less time on the clock, with or without a repair",
         "correct": true,
-        "feedback": "Correct. A process-state change can improve the metric without reducing exposure.",
+        "feedback": "Right. Some findings now stop the clock while the weakness stays. Count repaired and accepted findings separately, and you can see whether repairs really got faster.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "more-acceptance",
+        "label": "The teams accept a larger share of the risks than they used to",
+        "correct": false,
+        "feedback": "That may be true, but an average time cannot show it. The number would also fall if teams accept as many risks as before, because the clock now stops earlier for them.",
         "repairStateId": "evidence-accepted"
       }
     ],
@@ -450,7 +450,7 @@
       "vulnerability-management",
       "software-assessment"
     ],
-    "hint": "Check whether the measurement rule changed the denominator or elapsed time rather than the outcome."
+    "hint": "The clock stops when a finding is marked accepted. What else has to happen at that moment, and what does not?"
   },
   "takeaway": "Treat static output as one evidence stream; use threat-informed authorization tests, logs, code review, runtime monitoring, remediation, and retest.",
   "assumptions": [

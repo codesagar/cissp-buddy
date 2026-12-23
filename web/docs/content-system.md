@@ -1,10 +1,10 @@
 # CISSP Buddy content system
 
-The main course has eight domains, 90 canonical units, 11 connection cases, and five native labs. It explains 698 distinct concepts across 892 unit/concept occurrences. Its 303 checks directly assess 448 distinct concepts; explanation coverage and assessment coverage are different. The preserved pilot has ten lessons, 97 concepts, 30 practice scenarios, 20 supplemental diagrams, and 30 embedded unscored checks. Content is AI source-checked, not human-expert certified or official ISC2 training.
+The main course has eight domains, 90 canonical units, 11 connection cases, and five native labs. It explains 698 distinct concepts across 892 unit/concept occurrences. Its 303 checks directly assess 430 distinct concepts; explanation coverage and assessment coverage are different. The preserved pilot has ten lessons, 97 concepts, 30 practice scenarios, 20 supplemental diagrams, and 30 embedded unscored checks. Content is AI source-checked, not human-expert certified or official ISC2 training.
 
 ## Authoring and delivery
 
-The application is React, TypeScript, and plain Vite. Curriculum delivery is static. The plain-language teaching around each lesson is described in [lesson-guides.md](lesson-guides.md) and checked by `npm run guides:check`. There is no runtime D1 database or custom server API. Optional owner-only Firebase Authentication and Firestore preserve learner records separately from the published curriculum.
+The application is React, TypeScript, and plain Vite. Curriculum delivery is static. The plain-language teaching around each lesson is described in [lesson-guides.md](lesson-guides.md) and checked by `npm run guides:check`. How questions are written and rewritten is in [questions.md](questions.md), checked by `npm run questions:check`. There is no runtime D1 database or custom server API. Optional owner-only Firebase Authentication and Firestore preserve learner records separately from the published curriculum.
 
 Main-course authoring inputs are sibling `knowledge/catalog/`, canonical `knowledge/domains/**/units/` and `visuals/`, plus `web/lib/data/teaching/` and `web/lib/data/connections/`. From `web/`:
 

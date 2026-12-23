@@ -118,7 +118,7 @@
     "d1-o11-supply-chain-risk",
     "d5-o02-identification-authentication-strategy"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Select supported languages and libraries with maintained versions, secure defaults, inventory, license and vulnerability review, and clear ownership. Harden IDEs and developer endpoints, require strong identity and least privilege, separate personal and organizational credentials, and protect repository branches and reviews.",
@@ -150,7 +150,7 @@
       "title": "Keep secrets and runtime assumptions bounded"
     }
   ],
-  "sourceHash": "9ced8c0d4068194ca86fda5c0f4909bac3faba7eebc61e934edde6ae00755a2a",
+  "sourceHash": "2880b3c2f3a187a80f5eb163f28b1950f2f065390156f91cf41bb4c1c2beaf5e",
   "sourcePath": "knowledge/domains/d8-software-development-security/units/d8-o02-development-environment-access.json",
   "sourceRefs": [
     {
@@ -343,32 +343,32 @@
       "conceptIds": [
         "repository-security"
       ],
-      "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step.",
-      "id": "d8-o02-development-environment-access-prediction-5c3de83e7ef6",
+      "hint": "Keep two questions apart. Who might already have a copy of this token? What should the application be able to do?",
+      "id": "d8-o02-development-environment-access-prediction-v2-596b4002c1f2",
       "options": [
         {
           "correct": false,
-          "feedback": "Incorrect: History, forks, caches, logs, and build artifacts may retain it; revoke and rotate first, then clean and monitor.",
-          "id": "misconception",
-          "label": "Deleting a secret from the current branch removes exposure.",
-          "repairStateId": "case-observed"
-        },
-        {
-          "correct": true,
-          "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. History, forks, caches, logs, and build artifacts may retain it; revoke and rotate first, then clean and monitor.",
-          "id": "relation",
-          "label": "Revoke the token, inspect use, remove exposure, and issue a scoped runtime secret",
+          "feedback": "A secret store is the right place for a secret that nobody has seen. This one may already sit in other people’s copies and in logs, and it would still open the cloud account.",
+          "id": "erase-and-store",
+          "label": "Erase the file from the history and have the application read the token from a secret store",
           "repairStateId": "failure-exposed"
         },
         {
+          "correct": true,
+          "feedback": "Right. Canceling the token makes all copies useless, wherever they are. The application then gets limited access of its own, and if that leaks, it soon stops working.",
+          "id": "own-access",
+          "label": "Cancel the token and give the application its own short-lived access",
+          "repairStateId": "control-enforced"
+        },
+        {
           "correct": false,
-          "feedback": "Incorrect: repository visibility does not make a live secret safe. Revoke and rotate it, remove it from reachable history where feasible, inspect use, constrain developer and plugin access, and move the value to approved secret handling.",
-          "id": "overclaim",
-          "label": "Leave the committed cloud token in place because the repository is private.",
-          "repairStateId": "constraint-applied"
+          "feedback": "Canceling the token is right. But the new one could do whatever the developer can do, and the records would show a person where a program did the work.",
+          "id": "developer-account",
+          "label": "Cancel the token and give the application a new one from the developer’s account",
+          "repairStateId": "evidence-accepted"
         }
       ],
-      "prompt": "How can a developer build and support software with reproducible environments while keeping identities, repositories, and secrets appropriately separated?"
+      "prompt": "A plugin saved a working cloud token in a file, and a developer committed the file to a private repository that keeps old versions. The application still needs the cloud. What should the team do about the token, and how should the application get in afterwards?"
     },
     "question": "How can a developer build and support software with reproducible environments while keeping identities, repositories, and secrets appropriately separated?",
     "representation": "boundary",
@@ -378,32 +378,32 @@
         "source-control",
         "repository-security"
       ],
-      "hint": "Removing visible text does not invalidate a credential or erase every copy.",
-      "id": "d8-o02-development-environment-access-retry-v2-d85b7d25de69",
+      "hint": "Somebody may already have written the password down. Which option still helps in that case?",
+      "id": "d8-o02-development-environment-access-retry-v3-5b58ef751fec",
       "options": [
         {
+          "correct": false,
+          "feedback": "Cleaning up is worth doing, but somebody may have copied the password already. As long as it opens the database, a copy that nobody knows about is enough.",
+          "id": "delete-copies",
+          "label": "Removing the password from the old versions and deleting the build log",
+          "repairStateId": "evidence-accepted"
+        },
+        {
           "correct": true,
-          "feedback": "Correct. Credential invalidation and copy handling are both required after repository exposure.",
-          "id": "rotate-clean",
-          "label": "Rotate the secret, clean exposed copies, inspect use, and verify scoped storage",
+          "feedback": "Right. The old password no longer opens anything, so the copies become harmless. The check shows whether somebody got in before that, and the clean-up can follow.",
+          "id": "replace-password",
+          "label": "Replacing the password and checking whether anyone has used the old one",
           "repairStateId": "evidence-accepted"
         },
         {
           "correct": false,
-          "feedback": "History, clones, caches, and CI logs can retain a still-valid credential.",
-          "id": "delete-head",
-          "label": "Accept the latest-commit deletion as proof the secret can no longer be used",
-          "repairStateId": "failure-exposed"
-        },
-        {
-          "correct": false,
-          "feedback": "Changing repository visibility does not invalidate copies already obtained or logged.",
-          "id": "hide-branch",
-          "label": "Move the commit to a private branch without rotating the credential",
-          "repairStateId": "constraint-applied"
+          "feedback": "Fewer people could read the password from now on. That does nothing about those who have already seen it, and the password would still open the database.",
+          "id": "fewer-readers",
+          "label": "Limiting the older versions and the build log to a few trusted people",
+          "repairStateId": "evidence-accepted"
         }
       ],
-      "prompt": "A repository secret is deleted from the latest commit, but it remains in history and a CI log. What closes the exposure?"
+      "prompt": "The password of a database was deleted from the newest version of the code. It is still in older versions and in the log of a build machine, and many people can read both. What ends the danger from these copies?"
     },
     "scenario": "A plugin writes a cloud token into a local configuration file that is committed to a repository.",
     "schemaVersion": 1,
@@ -503,32 +503,32 @@
       "conceptIds": [
         "source-control"
       ],
-      "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted.",
-      "id": "d8-o02-development-environment-access-transfer-68deedb54b7c",
+      "hint": "With each option, could you tell who made the next harmful change, and stop them?",
+      "id": "d8-o02-development-environment-access-transfer-v2-184846c0c786",
       "options": [
         {
           "correct": false,
-          "feedback": "Changed fact: Developers share one privileged repository token because individual access is inconvenient. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Revoke and rotate the token, inspect use, remove copies and logs, add secret scanning and pre-commit controls, restrict IDE/plugin permissions, and issue scoped runtime credentials from a managed store. Repair target: Decision recomputed — Replace it with individual MFA-backed roles and scoped automation identities with reviewable ownership. Shared privilege destroys attribution and increases blast radius.",
-          "id": "surface-signal",
-          "label": "Reuse the original conclusion because the overall control family is unchanged",
-          "repairStateId": "changed-decision"
+          "feedback": "A leaked token would stop working sooner, which is good. But the whole team would still use the same one, so the next harmful change would again have no name beside it.",
+          "id": "monthly-replacement",
+          "label": "Keep the shared token in a protected store and replace it each month",
+          "repairStateId": "changed-fact"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: Developers share one privileged repository token because individual access is inconvenient. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Revoke and rotate the token, inspect use, remove copies and logs, add secret scanning and pre-commit controls, restrict IDE/plugin permissions, and issue scoped runtime credentials from a managed store. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-          "id": "unbounded-action",
-          "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-          "repairStateId": "changed-evidence"
+          "feedback": "Fewer rights would limit the harm. But several people would still share one token, so the records could name a team and not the person who made the change.",
+          "id": "token-per-team",
+          "label": "Cancel the shared token and give each team a separate one with fewer rights",
+          "repairStateId": "changed-decision"
         },
         {
           "correct": true,
-          "feedback": "Correct. Replace it with individual MFA-backed roles and scoped automation identities with reviewable ownership. Shared privilege destroys attribution and increases blast radius.",
-          "id": "evidence-action",
-          "label": "Replace it with individual MFA-backed roles and scoped automation identities with reviewable ownership",
-          "repairStateId": "changed-evidence"
+          "feedback": "Right. Each change now has a name beside it, and one person or tool can be blocked while the others carry on. A stolen login also opens much less.",
+          "id": "access-per-person",
+          "label": "Cancel the shared token and give each person and each tool a login with limits",
+          "repairStateId": "changed-decision"
         }
       ],
-      "prompt": "Developers share one privileged repository token because individual access is inconvenient."
+      "prompt": "A team of developers shares one powerful token for the code repository. They say that separate access would slow them down. After a harmful change, the records show only the name of the token. What should the team change?"
     },
     "treatmentDispositions": [
       {

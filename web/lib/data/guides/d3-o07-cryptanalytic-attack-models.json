@@ -46,7 +46,7 @@
         "value": "Online guesses go through the live service. Offline guesses are tried on a stolen copy"
       }
     ],
-    "task": "What can an attacker see or send here, and how should the team choose a defense?"
+    "task": "An attacker keeps changing a token, sends each version to the API and compares the errors. Which kind of attack is this?"
   },
   "steps": {
     "case": {
@@ -74,110 +74,49 @@
       "text": "The guesses arrive at the application login endpoint, so that is where to act. Attempt and risk controls limit repeated tries, raise an alert and can lock or challenge the account. Stronger sign-in makes a correct guess less useful. TLS stays, but it does another job."
     }
   },
-  "ask": {
-    "transfer": "How well protected is this login, and what should the team do about it?",
-    "retry": "The service gives one error for a badly formed token and another for an altered one. What should the team change?"
-  },
-  "hints": {
-    "prediction": "Go through the facts. Which things can the attacker only watch, and which can they send?",
-    "transfer": "TLS looks after a guess while it travels. What happens to it when it arrives?",
-    "retry": "The attacker learns a little from each reply. Which option changes what they can learn?"
-  },
   "why": {
     "prediction": {
-      "unit-specific-alternative": "TLS hides the guess from people on the way. The login at the other end still unpacks it, checks it and answers, so guessing works just as well.",
-      "unit-specific-primary-misconception": "TLS protects the journey, not the destination. An attacker can open a perfectly good TLS connection and then try one password after another.",
-      "correct": "Right. An attacker who only looks, one who sends tokens and one who guesses passwords need different answers. Once you know which one you face, you can pick the control that takes that ability away."
+      "picked-input": "Right. The attacker picks the scrambled data, and the API reacts to each version. The two different errors tell them a little more every time, which no captured token could do.",
+      "known-pair": "They do know what one token contains, and that would give them a pair to compare. But they are not comparing it with anything. They learn from how the API reacts to changed tokens.",
+      "captured-only": "This attacker would just look at the tokens and search for patterns. Here they send tokens back in and get replies, which is a much stronger position than looking."
     },
     "transfer": {
-      "single-signal": "The encrypted connection carries an attacker’s guesses as safely as a customer’s real password. The login still tests each one and replies, and nothing slows it down.",
-      "unchanged-rule": "By the time a password is checked, the connection has already done its work. The guessing happens at the login itself, which currently accepts unlimited tries.",
-      "recompute": "Right. The attacker’s advantage is unlimited tries at a live login. Limits, alerts and extra checks take that advantage away, which no change to the connection could do."
+      "newer-tls": "TLS hides a guess from others on the way. The page then unpacks it, checks it and answers, so the attacker could go on guessing through a stronger connection.",
+      "slow-storage": "This helps when somebody steals the stored passwords and tries guesses on their own computer. Nothing was stolen here. The attacker asks the live page, which still answers each try.",
+      "slow-tries": "Right. The attacker’s advantage is that the live page answers as often as they ask. Slowing the tries takes that away, and the alert lets the team step in."
     },
     "retry": {
-      "oracle-controls": "Right. The attacker learns from the difference between the two errors. One error for every failure, a full check of the token and a limit on tries leave very little to learn.",
-      "larger-key": "This attacker is not guessing the key. They read the replies, and a longer key does nothing about what the replies give away.",
-      "tls-only": "TLS hides a token on its way to the API. Here the attacker is the one sending it, so the API opens the token and answers the attacker directly."
+      "longer-key": "This attacker is not guessing the key. They read the replies, and a longer or newer key does nothing about what the replies give away.",
+      "evening-log": "The list would show that an attack took place. During the day the attacker still gets two different answers and can learn from thousands of them.",
+      "same-reply": "Right. The attacker learns from the difference between the two errors. When every failure looks the same and tries are limited, there is very little left to learn."
     }
   },
   "show": {
     "prediction": {
-      "unit-specific-alternative": null,
-      "unit-specific-primary-misconception": null,
-      "correct": "consequence"
+      "picked-input": "consequence",
+      "known-pair": "decision",
+      "captured-only": "case"
     },
     "transfer": {
-      "single-signal": "variant-facts",
-      "unchanged-rule": "variant-facts",
-      "recompute": "variant-result"
+      "newer-tls": "variant-facts",
+      "slow-storage": "variant-facts",
+      "slow-tries": "variant-result"
     },
     "retry": {
-      "oracle-controls": "changed-case",
-      "larger-key": "consequence",
-      "tls-only": "consequence"
+      "longer-key": "consequence",
+      "evening-log": "consequence",
+      "same-reply": "changed-case"
     }
   },
   "words": {
-    "prediction": [
-      {
-        "word": "capability",
-        "means": "Something that the attacker is able to do."
-      },
-      {
-        "word": "encrypted channel",
-        "means": "A connection that nobody on the way can read."
-      },
-      {
-        "word": "protected endpoint",
-        "means": "The service at the end of the TLS connection, here the login."
-      },
-      {
-        "word": "exact path",
-        "means": "The way in that the attacker uses, such as a login or a captured file."
-      }
-    ],
-    "transfer": [
-      {
-        "word": "online guessing path",
-        "means": "A way to try passwords one after another on the live service."
-      },
-      {
-        "word": "protected endpoint",
-        "means": "The service at the end of the TLS connection, here the login."
-      },
-      {
-        "word": "rate limits",
-        "means": "A cap on how many tries are accepted in a certain time."
-      },
-      {
-        "word": "lockout",
-        "means": "Blocking an account for a while after too many wrong tries."
-      },
-      {
-        "word": "risk controls",
-        "means": "Extra checks when a sign-in looks unusual."
-      }
-    ],
     "retry": [
       {
-        "word": "integrity validation",
-        "means": "The check that nobody has altered the token."
+        "word": "API",
+        "means": "A service that other software calls over a network."
       },
       {
-        "word": "normalize",
-        "means": "Make different things look the same."
-      },
-      {
-        "word": "approved construction",
-        "means": "A tested, accepted way of protecting data, not a homemade one."
-      },
-      {
-        "word": "distinguishable error behavior",
-        "means": "Errors that differ, so a caller can tell what went wrong."
-      },
-      {
-        "word": "chosen-input oracle",
-        "means": "A system whose replies give clues to whoever sends it data."
+        "word": "token",
+        "means": "A sealed digital pass that a program sends to show who it is."
       }
     ]
   },

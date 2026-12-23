@@ -320,29 +320,29 @@
     }
   ],
   "prediction": {
-    "id": "d3-o07-side-predict-v1",
-    "prompt": "The service uses a strong algorithm but exposes distinguishable errors and durations. Which assurance action comes first?",
+    "id": "d3-o07-side-predict-v2",
+    "prompt": "A signing service uses a strong, approved method. Remote callers notice that invalid requests come back with different error codes and after different times. Nobody knows whether this has anything to do with the secret key. What should the team do first?",
     "options": [
       {
-        "id": "physical-only",
-        "label": "Dismiss the remote timing signal because side channels are assumed to require local probes or physical contact.",
+        "id": "replace-key",
+        "label": "Replace the secret key and list the signatures that were made with the old one",
         "correct": false,
-        "feedback": "Remote callers may observe duration and error differences. Physical access is relevant to other surfaces, not a prerequisite for every side channel.",
+        "feedback": "That would be the way to treat a stolen key. So far nobody has shown that anything leaked, and a new key in the same service could show the same differences.",
         "repairStateId": "remote-observer"
       },
       {
-        "id": "swap-algorithm",
-        "label": "Replace the cryptographic algorithm immediately without measuring whether implementation behavior depends on secret state.",
-        "correct": false,
-        "feedback": "The observation is tied to implementation behavior. A new algorithm can retain the same externally distinguishable path.",
-        "repairStateId": "intended-path"
-      },
-      {
-        "id": "measure-model",
-        "label": "Define the remote observer, measure the behavior, and test sensitive-state dependence",
+        "id": "controlled-requests",
+        "label": "Repeat controlled requests and see whether the differences change with the secret key",
         "correct": true,
-        "feedback": "Correct. The evidence must connect an authorized observation to sensitive state before the team selects a path-specific control or claims leakage.",
+        "feedback": "Right. The differences are real, but nobody knows what they mean. If they follow the key, there is a leak to fix. If they do not, the team has avoided the wrong repair.",
         "repairStateId": "remote-observer"
+      },
+      {
+        "id": "inspect-device",
+        "label": "Inspect the device and its maintenance port for signs that somebody tampered with it",
+        "correct": false,
+        "feedback": "The port matters for somebody who can touch the device. These differences were noticed by callers far away, and they would still be there if nobody had ever touched it.",
+        "repairStateId": "other-observers"
       }
     ],
     "conceptIds": [
@@ -351,74 +351,72 @@
       "timing-attack",
       "error-handling"
     ],
-    "hint": "Compare distributions under controlled inputs; one fast sample does not establish leakage."
+    "hint": "Separate what the team has seen from what it is only assuming. Which options rest on an assumption?"
   },
   "transfer": {
-    "id": "d3-o07-side-transfer-v1",
-    "prompt": "Errors are normalized, but a compiler update changes cache behavior on a shared host where a co-resident workload is in scope. What follows?",
+    "id": "d3-o07-side-transfer-v2",
+    "prompt": "The team fixed the service: remote callers now get one plain error, always after the same time. Then it was rebuilt with newer tools. The errors and times stayed the same, but the new version makes different use of the shared cache, a small, fast memory that programs on one machine use together. A program from another team runs on this machine. What should the team check next?",
     "options": [
       {
-        "id": "reassess-cache",
-        "label": "Reassess cache behavior and isolation for the new build without presuming a leak",
+        "id": "neighbor-view",
+        "label": "What the other program could learn from the cache while the service signs",
         "correct": true,
-        "feedback": "Correct. Test the relevant observation path and sensitive-state dependence; a compiler change is a trigger to assess, not proof of exploitation.",
-        "repairStateId": "assurance"
+        "feedback": "Right. The rebuild may have brought back behavior that depends on the secret, and a neighbor on the same machine can watch the cache. The change is no proof of a leak, so the team has to measure.",
+        "repairStateId": "cache-focus"
       },
       {
-        "id": "declare-leak",
-        "label": "Declare the signing key compromised because cache behavior changed",
+        "id": "team-access",
+        "label": "Which people on the other team are allowed to sign in to the signing service",
         "correct": false,
-        "feedback": "A behavior change does not prove useful leakage, attacker capability, or key recovery. Gather build-specific evidence first.",
-        "repairStateId": "other-observers"
+        "feedback": "Access rights decide who may use the service. The other team’s program needs none of them to measure the cache, because it already runs on the same machine.",
+        "repairStateId": "cache-focus"
       },
       {
-        "id": "errors-settle",
-        "label": "Keep the earlier result because normalized errors close the implementation boundary",
+        "id": "method-view",
+        "label": "Whether the newer tools still use the approved signing method",
         "correct": false,
-        "feedback": "Error normalization addresses one surface. The build and observer changed, so the cache path needs its own assurance.",
-        "repairStateId": "other-observers"
+        "feedback": "An approved method can still leave traces in shared memory. The answer would most likely be yes, and the team would know nothing new about the cache.",
+        "repairStateId": "cache-focus"
       }
     ],
     "conceptIds": [
       "side-channel",
-      "constant-time",
-      "secure-coding"
+      "constant-time"
     ],
-    "hint": "Change the secret-dependent operation while holding the measurement method constant."
+    "hint": "List what changed with the rebuild and what stayed the same. Who or what is close enough to notice the change?"
   },
   "retry": {
-    "id": "d3-o07-side-retry-v1",
-    "prompt": "Network and cache tests show no sensitive-state dependence, but an unattended debug port can alter clock voltage during signing. Which review is now decisive?",
+    "id": "d3-o07-side-retry-v2",
+    "prompt": "Tests over the network and of the shared cache found no leak in a signing device. The device stands in an open hallway. Its unguarded service port can change the voltage while the device signs. What should the team do next?",
     "options": [
       {
-        "id": "reuse-negative",
-        "label": "Reuse the negative network tests because all implementation paths share one result",
+        "id": "separate-machine",
+        "label": "Move the other programs to a separate machine and repeat the cache test",
         "correct": false,
-        "feedback": "Negative observation tests do not assess an inward disturbance through a physical maintenance interface.",
+        "feedback": "The cache was tested and nothing was found. Moving the other programs does not keep a passer-by from the port, and the voltage could still be changed during signing.",
         "repairStateId": "disturbance"
       },
       {
-        "id": "fault-review",
-        "label": "Authorize a fault-injection review and harden, monitor, and validate the maintenance path",
+        "id": "disturb-test",
+        "label": "Guard the port and test how signing reacts to a voltage change",
         "correct": true,
-        "feedback": "Correct. The changed fact introduces an inward disturbance path requiring physical, hardware, coding, and result-validation controls.",
-        "repairStateId": "assurance"
+        "feedback": "Right. A change in voltage could make the device skip a check or return a faulty signature. None of the earlier tests tried that, so the port has to be guarded and the reaction tested.",
+        "repairStateId": "physical-focus"
       },
       {
-        "id": "strong-primitive",
-        "label": "Accept the port because the approved algorithm detects every induced fault",
+        "id": "method-approval",
+        "label": "Find out whether the signing method is approved for devices with a service port",
         "correct": false,
-        "feedback": "Algorithm approval does not establish safe behavior under induced faults or protect an unattended debug interface.",
-        "repairStateId": "intended-path"
+        "feedback": "Approval covers the mathematics. It does not tell you what this device does when somebody disturbs it, and the port would stay open to anyone in the hallway.",
+        "repairStateId": "disturbance"
       }
     ],
     "conceptIds": [
       "fault-injection",
       "hardware-security",
-      "physical-security",
-      "secure-coding"
+      "physical-security"
     ],
-    "hint": "Look for repeatable separation beyond noise before claiming a side channel."
+    "hint": "The earlier tests watched what comes out of the device. What does changing its voltage do?"
   },
   "takeaway": "Model the observer and direction of each path. Intended I/O, outward observation, and inward disturbance require different evidence and controls; none alone proves an attack succeeded.",
   "assumptions": [

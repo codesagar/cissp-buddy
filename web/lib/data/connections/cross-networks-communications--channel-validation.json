@@ -392,28 +392,28 @@
     }
   ],
   "prediction": {
-    "id": "channel-predict",
-    "prompt": "Which claim is unsupported after certificate validation is bypassed?",
+    "id": "channel-predict-v2",
+    "prompt": "A remote administration program warns that the name on the server’s certificate is not the expected one. The operator clicks past the warning and connects. The program then shows an encrypted connection to the machine that answered. What can the operator conclude about this connection?",
     "options": [
       {
-        "id": "p-cipher",
-        "label": "That a cryptographic session was negotiated",
+        "id": "readable-form",
+        "label": "The messages now cross the network in plain, readable form",
         "correct": false,
-        "feedback": "A session may be encrypted even while the peer binding is unsupported.",
+        "feedback": "The encryption still works. The two machines agreed on a key, and the content is scrambled on its way. Going past the warning changed what you know about the other side.",
         "repairStateId": "crypto"
       },
       {
-        "id": "p-attack",
-        "label": "That an active intermediary definitely intercepted this exact session",
+        "id": "attacker-present",
+        "label": "An attacker sits between the operator and the server and reads along",
         "correct": false,
-        "feedback": "The gap makes interception possible; it does not prove an event occurred.",
+        "feedback": "That is possible, and it is one reason for such a warning. But a wrong name can also come from a mistake in a setting. Nothing here shows that somebody is in between.",
         "repairStateId": "threat"
       },
       {
-        "id": "p-peer",
-        "label": "That the encrypted endpoint is the intended administration service",
+        "id": "unknown-machine",
+        "label": "The operator may be talking to a machine other than the server",
         "correct": true,
-        "feedback": "Correct. Encryption protects bytes to the answering key; validation is what binds that key to the intended peer.",
+        "feedback": "Right. The name on the certificate was the evidence about who answered, and it did not match. The operator has an encrypted line to a machine that nobody has identified.",
         "repairStateId": "identity-gap"
       }
     ],
@@ -422,32 +422,32 @@
       "certificate-validation",
       "man-in-the-middle"
     ],
-    "hint": "Ask what evidence connects the session key to the service the operator intended."
+    "hint": "Take each statement and look for the fact behind it. What does the warning tell you, and what does it leave open?"
   },
   "transfer": {
-    "id": "channel-transfer",
-    "prompt": "The certificate is current and chains to a trusted authority but names another service. What should the operator conclude?",
+    "id": "channel-transfer-v2",
+    "prompt": "This time the certificate comes from an issuer that the operator’s system trusts, and it is in date. But it names a different administration service from the one the operator wants to reach. What should the operator do?",
     "options": [
       {
-        "id": "t-reject",
-        "label": "Peer identity remains unsupported, so reject the channel and investigate",
+        "id": "find-reason",
+        "label": "End the connection, and look into why the name is different",
         "correct": true,
-        "feedback": "Correct. Chain validity and service-name binding are separate checks, and both matter.",
+        "feedback": "Right. A trusted issuer and a current date are not enough, because the name belongs to another server. Refuse the connection and find out why.",
         "repairStateId": "transfer-reject"
       },
       {
-        "id": "t-accept",
-        "label": "Any currently valid certificate proves this is the intended service",
+        "id": "issuer-and-dates",
+        "label": "Check the issuer and the dates again, and then connect",
         "correct": false,
-        "feedback": "A trusted issuer can issue many identities; the certificate must match the intended service.",
+        "feedback": "The issuer and the dates were fine the first time. Trusted issuers sign certificates for a great many servers, and any of those servers could then stand in for yours.",
         "repairStateId": "transfer-name-gap"
       },
       {
-        "id": "t-breach",
-        "label": "The name mismatch confirms an active intermediary rather than misconfiguration",
+        "id": "cancel-certificate",
+        "label": "End the connection, and have the issuer cancel the certificate",
         "correct": false,
-        "feedback": "The mismatch is evidence of a validation failure or anomaly, not by itself proof of interception.",
-        "repairStateId": "threat"
+        "feedback": "The certificate may be perfectly good for the service that it names. Canceling it could cut off that service, and you still would not know why your connection ended up there.",
+        "repairStateId": "transfer-reject"
       }
     ],
     "conceptIds": [
@@ -455,32 +455,32 @@
       "trust-anchor",
       "secure-channel"
     ],
-    "hint": "A certificate can be valid in general and still wrong for this endpoint."
+    "hint": "Would you let somebody in who shows a real ID card with another person’s name on it?"
   },
   "retry": {
-    "id": "channel-retry",
-    "prompt": "A third endpoint presents the expected service name and a current certificate, but its trust anchor was added manually from an unauthenticated email. Is peer identity established?",
+    "id": "channel-retry-v2",
+    "prompt": "An operator connects to a server. The connection is encrypted, and the certificate shows the expected name and is in date. But the trust anchor that vouches for it came in an email, and nobody has checked who sent it. What should the operator do before using this connection?",
     "options": [
       {
-        "id": "r-name",
-        "label": "Yes; the expected service name makes the trust-anchor source irrelevant",
+        "id": "compare-details",
+        "label": "Compare the certificate’s name and dates with the service’s records",
         "correct": false,
-        "feedback": "A matching name must be evaluated through an authenticated trust path; it does not validate an untrusted anchor.",
+        "feedback": "The name and the dates look fine already. Whoever sent the email could have made a certificate with the same details, so comparing them again would not reveal a stranger.",
         "repairStateId": "retry-anchor-gap"
       },
       {
-        "id": "r-anchor",
-        "label": "No; remove the unverified anchor and validate through an approved trust path",
+        "id": "ask-sender",
+        "label": "Reply to the email, and wait for the sender to vouch for the trust anchor",
+        "correct": false,
+        "feedback": "If the email came from an attacker, the attacker would also write the answer. The sender’s word is the thing in doubt, so it cannot settle the doubt.",
+        "repairStateId": "retry-anchor-gap"
+      },
+      {
+        "id": "trusted-route",
+        "label": "Get the trust anchor again through a route already trusted",
         "correct": true,
-        "feedback": "Correct. Peer binding depends on both the expected name and a governed, authenticated trust anchor.",
+        "feedback": "Right. The name is worth as much as the anchor that vouches for it. End the connection, remove the emailed anchor and install an approved one. Then connect and check again.",
         "repairStateId": "retry-anchor-response"
-      },
-      {
-        "id": "r-key",
-        "label": "Yes; increase cipher strength so the unverified anchor cannot affect identity",
-        "correct": false,
-        "feedback": "Cipher strength protects cryptographic operations but does not establish why the endpoint identity should be trusted.",
-        "repairStateId": "retry-anchor-gap"
       }
     ],
     "conceptIds": [
@@ -489,7 +489,7 @@
       "secure-channel",
       "man-in-the-middle"
     ],
-    "hint": "Trace trust from the expected service through the certificate to an independently governed anchor."
+    "hint": "Follow the trust backwards. Who says this certificate is good, and who says that they can be believed?"
   },
   "takeaway": "An encrypted session supports a payload-protection claim. Peer identity additionally requires a validated binding among the expected service, endpoint key, certificate, trust anchor, time, and revocation state.",
   "assumptions": [

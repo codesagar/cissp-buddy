@@ -112,32 +112,32 @@
         "secure-channel",
         "certificate-validation"
       ],
-      "hint": "Separate who may receive the data from what the network client has proved about this endpoint.",
-      "id": "transit-predict-131cc0b7bf04",
+      "hint": "Imagine that a stranger’s computer answered the connection. Which of the facts would tell you?",
+      "id": "transit-predict-v2-506489e9a140",
       "options": [
         {
           "correct": true,
-          "feedback": "Correct. Encryption without verified peer binding does not establish intended-recipient delivery.",
-          "id": "p-peer",
-          "label": "Bind the endpoint to the approved partner through certificate and trust validation",
+          "feedback": "Right. Encryption hides the export on its way, but only as far as the computer that answers. The handling rule also asks that it reaches the partner, and nobody has checked that yet.",
+          "id": "other-end",
+          "label": "A check that the computer at the other end belongs to the partner",
           "repairStateId": "blocked"
         },
         {
           "correct": false,
-          "feedback": "Key strength does not identify the remote peer or repair missing chain, name, and trust checks.",
-          "id": "p-morecipher",
-          "label": "Use a longer cipher key without changing validation",
+          "feedback": "A longer key makes the scrambled data harder to break. It says nothing about who is at the other end, so the export could still go to a stranger.",
+          "id": "longer-key",
+          "label": "A longer key that matches the sensitivity of the data being sent",
           "repairStateId": "partial"
         },
         {
           "correct": false,
-          "feedback": "Approval establishes authorization, not the identity of the endpoint currently receiving traffic.",
-          "id": "p-approval",
-          "label": "Treat recipient approval as proof that the responding endpoint is the partner",
+          "feedback": "The partner is already approved. Another signature would again name a company. It cannot tell you which computer answered the connection a moment ago.",
+          "id": "second-approval",
+          "label": "A second approval from the owner of the data for this export",
           "repairStateId": "requirements"
         }
       ],
-      "prompt": "What is the decisive unmet requirement before sending the export?"
+      "prompt": "An analyst wants to send a confidential export to an approved partner. The connection is encrypted, but the program does not look at the certificate that the other side shows. What is still missing before the export may be sent?"
     },
     "question": "A classified export is sent to an approved recipient over an unvalidated channel. Which transit protection and key/peer validation requirements remain unmet?",
     "representation": "boundary",
@@ -148,32 +148,32 @@
         "revocation",
         "trust-anchor"
       ],
-      "hint": "A secure-channel decision is the conjunction of the handling rule and each required peer-validation result.",
-      "id": "transit-retry-f8ff9596f5f3",
+      "hint": "Read the handling rule as a list. Is there an answer beside each item, and what could supply the missing one?",
+      "id": "transit-retry-v2-78e60176cf17",
       "options": [
         {
-          "correct": false,
-          "feedback": "Those controls support secrecy and peer naming, but the stated handling rule also requires current revocation evidence.",
-          "id": "r-encrypt",
-          "label": "Proceed because encryption and service-name validation already protect the payload",
-          "repairStateId": "retry-revocation-gap"
-        },
-        {
-          "correct": false,
-          "feedback": "Stale evidence does not meet the fresh-status requirement, and an exception cannot be invented by the transfer client.",
-          "id": "r-cache",
-          "label": "Proceed using an expired cached revocation result without an approved exception",
-          "repairStateId": "retry-revocation-gap"
-        },
-        {
           "correct": true,
-          "feedback": "Correct. The channel must satisfy every required trust condition or follow a separately authorized exception path.",
-          "id": "r-pause",
-          "label": "Pause release until fresh status succeeds or an authorized exception changes the rule",
+          "feedback": "Right. The rule asks for a fresh result, and there is none. Only that result, or an exception from a person with authority over the rule, can change this.",
+          "id": "result-or-exception",
+          "label": "Hold it until the check succeeds or somebody with authority allows it",
           "repairStateId": "retry-revocation-decision"
+        },
+        {
+          "correct": false,
+          "feedback": "A saved result describes an earlier day. The certificate may have been revoked since then, and that is why the rule asks for a fresh check.",
+          "id": "saved-result",
+          "label": "Send it if the last saved check shows that the certificate was valid",
+          "repairStateId": "retry-revocation-gap"
+        },
+        {
+          "correct": false,
+          "feedback": "The new certificate would need the same check, and that check is what gives no result at the moment. You would wait longer and stand in the same place.",
+          "id": "new-certificate",
+          "label": "Hold it until the partner sends a new certificate from the same issuer",
+          "repairStateId": "retry-revocation-gap"
         }
       ],
-      "prompt": "The certificate chain and service name validate, but current revocation status is unavailable and the handling rule requires a fresh revocation result. May the export proceed?"
+      "prompt": "The partner’s certificate comes from a trusted issuer and shows the right name. The handling rule also asks for a fresh check that it was not revoked, which means canceled early. That check gave no result. What should happen to the export?"
     },
     "scenario": "An analyst is authorized to send a confidential export to an approved partner. The transfer client reports encryption, but it does not validate the partner certificate chain or expected service name. The team has not established who owns trust-anchor updates or revocation checks.",
     "schemaVersion": 1,
@@ -264,32 +264,32 @@
         "trust-anchor",
         "certificate-validation"
       ],
-      "hint": "A changed key must be tied to the intended peer through a trusted update process.",
-      "id": "transit-transfer-d6f0a8a96833",
+      "hint": "Anybody can create a new key. What would show that this one belongs to the partner?",
+      "id": "transit-transfer-v2-c3a5318cee19",
       "options": [
         {
-          "correct": false,
-          "feedback": "Encryption still does not prove which peer controls the new key.",
-          "id": "t-encrypted",
-          "label": "Resume after confirming encryption works, without rebinding the peer",
-          "repairStateId": "transfer-key-gap"
-        },
-        {
           "correct": true,
-          "feedback": "Correct. Key rotation needs an owned validation path; accepting any new key would erase the peer binding.",
-          "id": "t-update",
-          "label": "Verify an authorized key rotation that rebinds the partner to the new key",
+          "feedback": "Right. A route you already trust ties the new key to the partner. After that, your program can be told to trust the new key, and the transfer can go on.",
+          "id": "trusted-route",
+          "label": "A new key that was confirmed as the partner’s by a trusted route",
           "repairStateId": "transfer-key-close"
         },
         {
           "correct": false,
-          "feedback": "That trades away the required identity assurance without an authorized, bounded exception.",
-          "id": "t-disable",
-          "label": "Disable peer validation permanently so the approved recipient stays reachable",
-          "repairStateId": "blocked"
+          "feedback": "Anybody can offer a key of their own and receive harmless data with it. The trial would succeed with an impostor as well, and the real export would follow.",
+          "id": "trial-transfer",
+          "label": "A successful trial transfer that uses the new key and harmless data",
+          "repairStateId": "transfer-key-gap"
+        },
+        {
+          "correct": false,
+          "feedback": "An email address can be copied or taken over. Somebody who wants the export could send you a key of their own in just the same way.",
+          "id": "usual-address",
+          "label": "An email with the new key from the partner’s usual address",
+          "repairStateId": "transfer-key-gap"
         }
       ],
-      "prompt": "After the partner rotates its pinned key, what evidence is needed before transfer resumes?"
+      "prompt": "The partner has replaced its key. Your transfer program still trusts only the old one, so the transfer has stopped. What do you need before you send the export again?"
     },
     "treatmentDispositions": [
       {
@@ -539,7 +539,7 @@
     "rel-d2-o02-to-d4-o03-handling-secure-channels",
     "rel-d2-o06-to-d3-o06-data-protection-crypto"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "title": "A sensitive export to a new partner endpoint",
   "unitIds": [
     "d2-o02-handling-requirements",

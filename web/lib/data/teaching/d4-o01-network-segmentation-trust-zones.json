@@ -427,98 +427,95 @@
     }
   ],
   "prediction": {
-    "id": "d4-o01-zone-predict-v1",
-    "prompt": "A route test confirms that the backup appliance can reach production without the privileged broker. What conclusion follows?",
+    "id": "d4-o01-zone-predict-v2",
+    "prompt": "A company says that production is isolated and that brokers guard every way in. A route test shows that the backup appliance can reach production directly. What does this test show?",
     "options": [
       {
-        "id": "claim-incomplete",
-        "label": "The isolation claim is incomplete until the alternate route is removed or equivalently enforced and logged",
+        "id": "unguarded-way",
+        "label": "There is another way into production, and no broker stands on it",
         "correct": true,
-        "feedback": "Correct. The direct route is an alternate crossing that bypasses the claimed enforcement and logging path.",
+        "feedback": "Right. The appliance goes around both brokers, so nothing checks it or writes the visit down. While this route is open, the company cannot say that every way in is guarded.",
         "repairStateId": "bypass"
       },
       {
-        "id": "approved-route-enough",
-        "label": "The broker’s scoped identity proves the approved route covers every production crossing",
+        "id": "brokers-too-loose",
+        "label": "The brokers accept requests that their rules should refuse",
         "correct": false,
-        "feedback": "The scoped identity supports one route. It does not govern the backup appliance’s separate direct path.",
-        "repairStateId": "approved-crossing"
+        "feedback": "The appliance never asked a broker for anything, so the test says nothing about how well the brokers work. Stricter broker rules would not touch this route.",
+        "repairStateId": "bypass"
       },
       {
-        "id": "subnet-trust",
-        "label": "Management-subnet membership makes the direct route an authorized crossing",
+        "id": "appliance-taken",
+        "label": "An attacker has taken control of the backup appliance",
         "correct": false,
-        "feedback": "A subnet label supplies location context, not authority. The direct route still needs an explicit identity, action, enforcement, and evidence decision.",
-        "repairStateId": "declared-zones"
+        "feedback": "The test shows that the appliance can reach production. It does not show that anybody has used the route to do harm. For that, you would need signs of an attack.",
+        "repairStateId": "bypass"
       }
     ],
     "conceptIds": [
       "trust-zone",
       "network-segmentation",
-      "traffic-flows",
-      "zero-trust"
+      "traffic-flows"
     ],
-    "hint": "A zone label supplies context; enforcement decides whether a crossing is authorized."
+    "hint": "The test followed one route. Which parts of the network did that route touch, and which did it not?"
   },
   "transfer": {
-    "id": "d4-o01-zone-transfer-v1",
-    "prompt": "The backup appliance sits in the named management subnet but bypasses the broker. What should the architect do?",
+    "id": "d4-o01-zone-transfer-v2",
+    "prompt": "The backup appliance sits in the management subnet and has a nightly job in production. An old, broad rule lets it go there directly, past the broker. The company wants a check on each way into production. What should the network’s designer do?",
     "options": [
       {
-        "id": "rename-zone",
-        "label": "Rename the subnet trusted-backup so the exception matches its intended purpose",
+        "id": "trust-subnet",
+        "label": "List the management subnet as trusted, with an owner and review date",
         "correct": false,
-        "feedback": "Renaming changes documentation, not reachability, authorization, enforcement, or evidence.",
+        "feedback": "The subnet says where the appliance sits, not what it may do. The paperwork would look tidy, while anybody who took over the appliance could still walk straight into production.",
         "repairStateId": "bypass-facts"
       },
       {
-        "id": "trust-subnet",
-        "label": "Keep the route because management-subnet membership proves administrative authority",
+        "id": "watch-route",
+        "label": "Watch the route closely, and raise an alert if it is misused",
         "correct": false,
-        "feedback": "A subnet label is not authorization. The appliance identity, destinations, actions, and evidence still require an enforcement decision.",
-        "repairStateId": "bypass-decision"
+        "feedback": "An alert arrives after something has already crossed. The broad rule would still let the appliance reach far more than its nightly job needs, with nothing in the way to refuse it.",
+        "repairStateId": "bypass-facts"
       },
       {
-        "id": "model-restrict",
-        "label": "Model the route as a crossing, restrict it, and enforce the broker or an equivalent logged control",
+        "id": "use-broker",
+        "label": "Delete the rule, and send the backup job through a broker",
         "correct": true,
-        "feedback": "Correct. The bypass becomes explicit, gets bounded policy, and can be tested against the original isolation claim.",
-        "repairStateId": "bypass-evidence"
+        "feedback": "Right. The backup can still run, but now something on the path allows this one job, refuses the rest and keeps a record. The old shortcut is gone.",
+        "repairStateId": "bypass-decision"
       }
     ],
     "conceptIds": [
       "network-segmentation",
       "traffic-flows",
-      "vlan",
-      "vrf",
       "zero-trust"
     ],
-    "hint": "The backup appliance’s stale rule is an actual path that bypasses the broker."
+    "hint": "Ask what each option would change on the real path between the appliance and production."
   },
   "retry": {
-    "id": "d4-o01-zone-retry-v1",
-    "prompt": "The routine route is removed and the teams call the environments air-gapped, but approved removable media still carries updates into production. Which conclusion is accurate?",
+    "id": "d4-o01-zone-retry-v2",
+    "prompt": "No network path joins production to the office any more, so the teams call production air-gapped. Staff still carry updates into it on USB drives. The gap is meant to keep harmful software out. What does it still need?",
     "options": [
       {
-        "id": "absolute",
-        "label": "Call the zone air-gapped and leave update media unapproved, uninspected, bidirectional, and unrecorded.",
+        "id": "vpn-link",
+        "label": "A VPN link that delivers the updates in place of the drives",
         "correct": false,
-        "feedback": "The permitted media movement is still a crossing. Separation does not govern the media, update provenance, scanning, or evidence.",
-        "repairStateId": "bypass-facts"
-      },
-      {
-        "id": "media-control",
-        "label": "Treat the media path as a governed crossing with authorization, inspection, direction, and evidence",
-        "correct": true,
-        "feedback": "Correct. The boundary remains useful only when every permitted transfer mechanism has explicit controls and failure behavior.",
+        "feedback": "A VPN is a network connection, even if it is encrypted. It would join the two sides again, and the gap that keeps harmful software out would be gone.",
         "repairStateId": "bypass-evidence"
       },
       {
-        "id": "vpn-media",
-        "label": "Treat removable media as equivalent to a VPN without governing custody, contents, direction, destination, or evidence.",
+        "id": "encrypt-drives",
+        "label": "A strong password on each drive that staff carry across",
         "correct": false,
-        "feedback": "A VPN is a tunnel with defined endpoints and selectors. Removable media has different custody, provenance, scanning, and transfer controls.",
-        "repairStateId": "bypass-decision"
+        "feedback": "A password protects the updates if somebody loses a drive. A harmful file would sit on the drive all the same, and it would reach production as soon as staff unlock it there.",
+        "repairStateId": "bypass-evidence"
+      },
+      {
+        "id": "scan-drives",
+        "label": "A scan and a log entry for each drive on its way in",
+        "correct": true,
+        "feedback": "Right. The drives are the one way across that is left. Checking them there can stop harmful software, and the log shows later what came in and when.",
+        "repairStateId": "bypass-evidence"
       }
     ],
     "conceptIds": [
@@ -527,7 +524,7 @@
       "network-segmentation",
       "traffic-flows"
     ],
-    "hint": "Remove or constrain the bypass and record source, destination, action, duration, and outcome."
+    "hint": "The network path is gone. What still travels between the two sides, and what could travel along with it?"
   },
   "takeaway": "A zone is a declared purpose, not proof. Validate every normal, denied, privileged, and alternate crossing at its actual enforcement point and through its evidence.",
   "assumptions": [

@@ -154,7 +154,7 @@
     "d2-o03-secure-provisioning",
     "d6-o02-control-testing"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Configuration management starts with provisioning and a complete inventory of configuration items and their relationships, followed by a desired-state baseline that records approved versions, settings, services, interfaces, identities, and dependencies. Provisioning should apply the approved state consistently and establish ownership, logging, and rollback evidence. Baselines can use hardened images, templates, or configuration-as-code, but they must be tested and maintained. Drift can be accidental, unauthorized, or an emergency response; detect it, classify it, and decide whether to remediate, approve, or investigate.",
@@ -186,7 +186,7 @@
       "title": "Automate repeatable correction safely"
     }
   ],
-  "sourceHash": "44bfed229c1cd6c89d8707f9d3b8c3daac674cde8fe7b0518508ba527c9571ce",
+  "sourceHash": "9683b898760982b479a8e81403afbfebe70a89790e4c9331d2892f104bd777a2",
   "sourcePath": "knowledge/domains/d7-security-operations/units/d7-o03-configuration-management.json",
   "sourceRefs": [
     {
@@ -342,32 +342,32 @@
         "desired-state",
         "secure-baseline"
       ],
-      "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step.",
-      "id": "d7-o03-configuration-management-prediction-9975925e4208",
+      "hint": "What could explain an open port besides an attack? Where would you look to find out?",
+      "id": "d7-o03-configuration-management-prediction-v2-016fb491f7f1",
       "options": [
         {
-          "correct": true,
-          "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Images age, dependencies change, and deployment context varies; baseline content requires review, patching, testing, and drift detection.",
-          "id": "relation",
-          "label": "Compare the host to approved desired state and disposition each difference",
+          "correct": false,
+          "feedback": "You might close the port and keep the newer package. You still would not know who made these changes. If it was an attacker, they could change the server again tomorrow.",
+          "id": "safer-setting",
+          "label": "Weigh the risk of each change and keep the safer setting on the server",
+          "repairStateId": "constraint-applied"
+        },
+        {
+          "correct": false,
+          "feedback": "The server would match the image again, but the traces of who changed it would be gone. If the newer package was a needed fix, that would be lost too.",
+          "id": "rebuild-compare",
+          "label": "Rebuild the server from the image and see which differences come back",
           "repairStateId": "failure-exposed"
         },
         {
-          "correct": false,
-          "feedback": "Incorrect: Images age, dependencies change, and deployment context varies; baseline content requires review, patching, testing, and drift detection.",
-          "id": "misconception",
-          "label": "A golden image stays permanently secure, so any later difference must be malicious.",
-          "repairStateId": "case-observed"
-        },
-        {
-          "correct": false,
-          "feedback": "Incorrect: a difference requires comparison with approved desired state, change records, security impact, owner, and rollback criteria. Drift is evidence to disposition, not automatic proof of compromise.",
-          "id": "overclaim",
-          "label": "Remove the open port and newer package immediately because every baseline difference is unauthorized.",
-          "repairStateId": "constraint-applied"
+          "correct": true,
+          "feedback": "Right. The port and the package may have different causes. An approved reason means that you can allow it. An unsafe mistake is corrected, and a change that looks suspicious is investigated.",
+          "id": "look-up-reason",
+          "label": "Look up the reason for each difference in the change record and treat them one by one",
+          "repairStateId": "control-enforced"
         }
       ],
-      "prompt": "When actual configuration differs, who decides remediation, exception, or investigation?"
+      "prompt": "A live server differs from its approved image. A diagnostic port is open, and one package is newer. How should the team decide whether to correct, allow or investigate these differences?"
     },
     "question": "When actual configuration differs, who decides remediation, exception, or investigation?",
     "representation": "state",
@@ -377,32 +377,32 @@
         "desired-state",
         "configuration-drift"
       ],
-      "hint": "The effective configuration includes changes applied after the image boots.",
-      "id": "d7-o03-configuration-management-retry-v2-8a818fd45ae1",
+      "hint": "Picture one of these servers a minute after it starts. How is it different from the image, and what made it so?",
+      "id": "d7-o03-configuration-management-retry-v3-58d574db5ee6",
       "options": [
         {
-          "correct": false,
-          "feedback": "The post-boot script changes effective state after the image hash is verified.",
-          "id": "image-passes",
-          "label": "Accept the hosts because their image hash matches the approved golden image",
-          "repairStateId": "failure-exposed"
-        },
-        {
-          "correct": false,
-          "feedback": "Automation that changes security state is part of the governed configuration path.",
-          "id": "ignore-runtime",
-          "label": "Exclude startup automation from configuration management because it is not stored in the image",
-          "repairStateId": "constraint-applied"
-        },
-        {
           "correct": true,
-          "feedback": "Correct. Image currency alone does not establish the runtime baseline.",
-          "id": "include-bootstrap",
-          "label": "Govern the bootstrap rule as runtime configuration; remediate or authorize its drift",
+          "feedback": "Right. The script is part of how these servers are set up, although it is not in the image. Remove the rule there, or approve and record it, and the running servers match what was agreed.",
+          "id": "fix-at-source",
+          "label": "Take the rule out of the start-up script, or have it approved and added to the baseline",
+          "repairStateId": "evidence-accepted"
+        },
+        {
+          "correct": false,
+          "feedback": "Nothing is wrong with the image. The script runs after the server has started from it, so the new servers would open the same rule a minute later.",
+          "id": "fresh-image",
+          "label": "Build a new image, have it tested and approved, and start the servers again from it",
+          "repairStateId": "evidence-accepted"
+        },
+        {
+          "correct": false,
+          "feedback": "The rule would be gone until the next start. Then the script opens it again, and it could stay open for days before the weekly check finds it.",
+          "id": "close-on-servers",
+          "label": "Close the rule on the running servers, and compare them with the baseline each week",
           "repairStateId": "evidence-accepted"
         }
       ],
-      "prompt": "A current golden image launches a bootstrap script that opens an unapproved firewall rule on every startup. What belongs in the baseline decision?"
+      "prompt": "A team builds its servers from a current golden image, and the image is as approved. At each start, a separate script opens a firewall rule that nobody agreed to. What should the team do about the rule?"
     },
     "scenario": "A production host differs from the approved image: a diagnostic port is open and a package version is newer than the baseline.",
     "schemaVersion": 1,
@@ -498,34 +498,34 @@
     "title": "Perform configuration management",
     "transfer": {
       "conceptIds": [
-        "configuration-item"
+        "configuration-documentation"
       ],
-      "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted.",
-      "id": "d7-o03-configuration-management-transfer-e82ba0e47f97",
+      "hint": "Somebody will find this rule in six months. What will they need to know about it, and could they find that out today?",
+      "id": "d7-o03-configuration-management-transfer-v2-343841fab041",
       "options": [
         {
           "correct": false,
-          "feedback": "Changed fact: An emergency firewall change restores service but bypasses normal review. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Confirm the host and configuration item, assess whether the change is authorized and security-relevant, preserve evidence, and compare the state against the change record. Repair target: Decision recomputed — Record the change and reason, validate the resulting configuration, monitor it, and schedule retrospective approval and cleanup. Emergency authority can accelerate action without making undocumented drift acceptable.",
-          "id": "surface-signal",
-          "label": "Reuse the original conclusion because the overall control family is unchanged",
-          "repairStateId": "changed-decision"
-        },
-        {
-          "correct": true,
-          "feedback": "Correct. Record the change and reason, validate the resulting configuration, monitor it, and schedule retrospective approval and cleanup. Emergency authority can accelerate action without making undocumented drift acceptable.",
-          "id": "evidence-action",
-          "label": "Record the change and reason, validate the resulting configuration, monitor it",
-          "repairStateId": "changed-evidence"
+          "feedback": "The service depends on this rule. Taking it out while the request waits for approval would bring back the outage that it ended.",
+          "id": "remove-reapply",
+          "label": "Take the rule out and send it through the normal approval route",
+          "repairStateId": "changed-fact"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: An emergency firewall change restores service but bypasses normal review. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Confirm the host and configuration item, assess whether the change is authorized and security-relevant, preserve evidence, and compare the state against the change record. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-          "id": "unbounded-action",
-          "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+          "feedback": "The records would look tidy, but nobody would have checked the rule. A rule made in a hurry would become the official setup, together with any mistake in it.",
+          "id": "update-baseline",
+          "label": "Add the rule to the approved setup so that the firewall and its records agree",
           "repairStateId": "changed-evidence"
+        },
+        {
+          "correct": true,
+          "feedback": "Right. The urgent need explains why the review came late, not why it should never happen. With a written reason and a review, the team can keep the rule properly or remove it.",
+          "id": "record-review",
+          "label": "Write down the reason for the rule and put it through the missed review",
+          "repairStateId": "changed-decision"
         }
       ],
-      "prompt": "An emergency firewall change restores service but bypasses normal review."
+      "prompt": "During an outage, someone who is allowed to make emergency changes added a firewall rule. The service came back and now depends on the rule, but the usual review was skipped. What should happen with the rule now?"
     },
     "treatmentDispositions": [
       {

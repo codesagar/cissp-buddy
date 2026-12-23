@@ -233,7 +233,7 @@
     "d1-o11-supply-chain-risk",
     "d6-o02-control-testing"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "CI/CD pipelines should isolate source, build, test, staging, and production privileges; protect runners and configuration; pin and inventory dependencies; preserve logs and provenance; and require authorized promotion. Configuration management detects drift and makes rollback reproducible.",
@@ -279,7 +279,7 @@
       "title": "Make release integrity a verifiable chain, not a vendor promise"
     }
   ],
-  "sourceHash": "1d4d5ffe515eb023e751e4e7c1f8caf5258f53a54a8780060c886df777189c56",
+  "sourceHash": "9e1e7a3a85a183347c633eeab46b7df58adae622d8111b86195bd0ba88a42d9c",
   "sourcePath": "knowledge/domains/d8-software-development-security/units/d8-o02-build-release-supply-chain.json",
   "sourceRefs": [
     {
@@ -463,32 +463,32 @@
         "sast",
         "artifact-provenance"
       ],
-      "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step.",
-      "id": "d8-o02-build-release-supply-chain-prediction-f39d61cbfb8b",
+      "hint": "Say in your own words what a signature shows and what a scan looks at. Which facts does neither of them cover?",
+      "id": "d8-o02-build-release-supply-chain-prediction-v2-d0ebf710c3e9",
       "options": [
         {
-          "correct": true,
-          "feedback": "Correct. The promotion identity must verify the linked evidence for this exact artifact.",
-          "id": "block",
-          "label": "No; bind this digest to approved source, builder, tests, signer, and approval",
+          "correct": false,
+          "feedback": "A DAST scan shows how the program behaves while it runs. It cannot tell you who built the file or which code went into it, so the open question would stay open.",
+          "id": "dast-scan",
+          "label": "Hold it until a DAST scan of the running program comes back clean as well",
           "repairStateId": "failure-exposed"
         },
         {
           "correct": false,
-          "feedback": "A signature attests a signer-controlled claim and SAST covers bounded code patterns; neither repairs missing builder/source provenance.",
-          "id": "signed",
-          "label": "Yes; signature plus SAST proves it is trustworthy.",
+          "feedback": "Watching may show that something is wrong after it has happened. It cannot tell you where the file came from, and by then it is running on your live system.",
+          "id": "small-release",
+          "label": "Release it to a small group of users and watch the live system for problems",
           "repairStateId": "case-observed"
         },
         {
-          "correct": false,
-          "feedback": "Monitoring supports operation and response; it does not establish where the artifact came from.",
-          "id": "runtime",
-          "label": "Deploy first and use runtime monitoring as provenance evidence.",
-          "repairStateId": "constraint-applied"
+          "correct": true,
+          "feedback": "Right. Nobody can say which code this file contains, and the system that built it was never approved. If no record can show both, the team builds the file again on a system it trusts.",
+          "id": "trace-origin",
+          "label": "Hold it until records tie it to reviewed code and an approved build",
+          "repairStateId": "control-enforced"
         }
       ],
-      "prompt": "An artifact has a valid signature and clean SAST result, but its builder identity is unapproved and no record ties its digest to the reviewed source revision. Promote it?"
+      "prompt": "A new file is waiting for release. Its signature is valid and its SAST scan is clean. But nobody approved the build system that made it, and no record links it to the code your team reviewed. What should you do with the file?"
     },
     "question": "Which linked identities, digests, attestations, tests, and approvals justify promoting this exact artifact, and which claim fails when one link changes?",
     "representation": "state",
@@ -498,32 +498,32 @@
         "dast",
         "sca"
       ],
-      "hint": "Identify what changed, who owns the resulting decision, and what evidence would demonstrate the bounded outcome.",
-      "id": "d8-o02-build-release-supply-chain-retry-bbcd86b5412c",
+      "hint": "Two tools each found something. Which finding could somebody use today, and what would it cost you?",
+      "id": "d8-o02-build-release-supply-chain-retry-v2-90641ad5519c",
       "options": [
         {
-          "correct": false,
-          "feedback": "That repeats the key misconception. It cannot cover runtime configuration, dependency provenance, deployment identity, or all dynamic and business-logic abuse.",
-          "id": "repeat-misconception",
-          "label": "Proceed on the assumption that a clean SAST report proves the release is secure",
-          "repairStateId": "failure-exposed"
-        },
-        {
-          "correct": false,
-          "feedback": "The visible signal does not establish Production artifact. Tool severity is not the same as business risk.",
-          "id": "accept-without-evidence",
-          "label": "Accept the visible success signal and defer scope, owner, exception, and evidence checks until later",
-          "repairStateId": "constraint-applied"
-        },
-        {
           "correct": true,
-          "feedback": "Correct. Tool severity is not the same as business risk.",
-          "id": "scoped-repair",
-          "label": "Rank both findings by exposure, reachability, and business consequence",
+          "feedback": "Right. Customers can see other people’s orders today, so this does harm now. The flaw in the component cannot be reached here. It gets an owner and a date, and it comes second.",
+          "id": "order-access",
+          "label": "Repair who can open which orders and then test the access again",
+          "repairStateId": "control-enforced"
+        },
+        {
+          "correct": false,
+          "feedback": "The component should be updated in time. But nobody can reach its flaw in your software, and customers could go on reading other people’s orders while the team works on it.",
+          "id": "component-update",
+          "label": "Update the outside component and then test the whole application again",
+          "repairStateId": "control-enforced"
+        },
+        {
+          "correct": false,
+          "feedback": "SAST reads code without running it. A clean result would not cancel what DAST has already seen in the live application, and the orders would stay open in the meantime.",
+          "id": "sast-compare",
+          "label": "Run SAST on the code and compare it with both findings",
           "repairStateId": "control-enforced"
         }
       ],
-      "prompt": "SCA finds a vulnerable component with no reachable exploit path, while a critical DAST authorization flaw is open. Which response is best?"
+      "prompt": "SCA finds a known flaw in an outside component, but your software never uses that part of it. DAST finds that customers can open other customers’ orders in the live application. What should the team do first?"
     },
     "scenario": "A pipeline can deploy any file placed in an artifact bucket, and SAST findings are merely reported.",
     "schemaVersion": 1,
@@ -627,34 +627,35 @@
     "title": "Secure build, test, and release supply chains",
     "transfer": {
       "conceptIds": [
-        "build-integrity"
+        "software-supply-chain",
+        "artifact-provenance"
       ],
-      "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted.",
-      "id": "d8-o02-build-release-supply-chain-transfer-bccfa39e9e20",
+      "hint": "For each option, ask what it relies on. Could the attackers have changed that?",
+      "id": "d8-o02-build-release-supply-chain-transfer-v2-38332998f2ff",
       "options": [
         {
           "correct": false,
-          "feedback": "Changed fact: A dependency is republished under a valid-looking signature from a compromised but previously trusted publisher identity, and affected versions may already be deployed. Why this answer fails: “Reuse the original conclusion because the overall control family is unchanged” does not account for that changed condition. Corrected consequence: Restrict artifact writes, sign or attest provenance, verify identity at promotion, bind deployment to approved commit and test evidence, triage high-risk findings, and provide rollback. Repair target: Decision recomputed — Affected promotion is frozen while build and deployment records identify prior artifacts; trusted publisher and integrity policy are revalidated before a clean rebuild.",
-          "id": "surface-signal",
-          "label": "Reuse the original conclusion because the overall control family is unchanged",
-          "repairStateId": "changed-decision"
+          "feedback": "The attackers sign with the publisher’s real key, so the harmful copies would pass. The check works as designed, but it relies on a publisher who can no longer be trusted.",
+          "id": "signature-check",
+          "label": "Check the signature on each copy and remove the copies that fail the check",
+          "repairStateId": "changed-fact"
         },
         {
           "correct": true,
-          "feedback": "Correct. Freeze affected promotion, trace builds and deployments from dependency/build records, validate trusted publisher and integrity policy, rebuild in a clean runner from approved inputs, rotate affected credentials as warranted, and investigate prior artifacts.",
-          "id": "evidence-action",
-          "label": "Freeze affected promotion, trace builds and deployments from dependency/build records",
-          "repairStateId": "changed-evidence"
+          "feedback": "Right. Pausing keeps the harmful version from spreading, and your own records show where it already went. After that you can rebuild from a source you trust and replace what is live.",
+          "id": "pause-and-trace",
+          "label": "Pause affected releases and find in the build records where the code is live",
+          "repairStateId": "changed-decision"
         },
         {
           "correct": false,
-          "feedback": "Changed fact: A dependency is republished under a valid-looking signature from a compromised but previously trusted publisher identity, and affected versions may already be deployed. Why this answer fails: “Bypass the normal owner and apply a permanent broad restriction immediately” does not account for that changed condition. Corrected consequence: Restrict artifact writes, sign or attest provenance, verify identity at promotion, bind deployment to approved commit and test evidence, triage high-risk findings, and provide rollback. Repair target: Changed outcome verified — The decision remains provisional until the changed dependency, enforcement result, and accountable evidence are verified.",
-          "id": "unbounded-action",
-          "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
-          "repairStateId": "changed-evidence"
+          "feedback": "A scan like this compares versions with a list of known flaws. Code that attackers have just added is not on that list yet, so the harmful version could look clean.",
+          "id": "flaw-scan",
+          "label": "Scan the software for known flaws and replace the versions that the scan reports",
+          "repairStateId": "changed-fact"
         }
       ],
-      "prompt": "A dependency is republished under a valid-looking signature from a compromised but previously trusted publisher identity, and affected versions may already be deployed."
+      "prompt": "Your software uses outside code from a publisher you trusted. Attackers now control this publisher and have released a new version with a valid signature. Some of your live systems may already contain it. What should the team do first?"
     },
     "treatmentDispositions": [
       {

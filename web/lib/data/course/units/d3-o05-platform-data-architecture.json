@@ -229,7 +229,7 @@
     "d3-o03-control-selection",
     "d1-o10-threat-modeling"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "A client is an execution and presentation endpoint, so its browser, local storage, credentials, patch state, and user interaction become part of the security claim. A server concentrates service logic and often privileged administration. A database separates persistent data from application logic but introduces schemas, service accounts, replication, backups, and administrator paths. Identify the data state, actor, interface, privilege, and allowed action at each boundary before selecting a control.",
@@ -285,7 +285,7 @@
       "title": "Treat the hypervisor and management plane as shared high-impact boundaries"
     }
   ],
-  "sourceHash": "a29249600b5bb41e2eb86e9e548bb211310a97880c2788eeb2d9b544d4d6a63c",
+  "sourceHash": "aafc48b09cc8fb3a471097bbe2c83289c07433e84e8aa64b5956703e3f892494",
   "sourcePath": "knowledge/domains/d3-security-architecture-engineering/units/d3-o05-platform-data-architecture.json",
   "sourceRefs": [
     {
@@ -601,32 +601,32 @@
         "service-account-management",
         "least-privilege"
       ],
-      "hint": "Follow the data copy into each new administrative and recovery boundary.",
-      "id": "d3-o05-platform-data-architecture-prediction-v1-d53ebae0d7a6",
+      "hint": "For each option, trace the path to the claims. Does it go through the API or around it?",
+      "id": "d3-o05-platform-data-architecture-prediction-v2-8dce87b1b68e",
       "options": [
         {
           "correct": true,
-          "feedback": "Private networking, VM separation, database controls, and encryption each leave shared administration, key, backup, and fallback dependencies.",
-          "id": "correct",
-          "label": "Assess every privileged and recovery path that can read, change, restore, or reconfigure the protected data.",
+          "feedback": "Right. The shared login opens the database directly, so the API never sees the request. A fault in any program that holds this login could reach every claim.",
+          "id": "shared-login",
+          "label": "Another program that uses the shared database login",
           "repairStateId": "decision"
         },
         {
           "correct": false,
-          "feedback": "Separate logical instances can share a hypervisor, controller, credential, power source, or failure domain.",
-          "id": "unit-specific-alternative",
-          "label": "Count two virtual hosts as independent redundancy because they have separate IP addresses.",
-          "repairStateId": "consequence"
+          "feedback": "People do try this. The request still goes through the API, which checks whether this partner may open that claim and can refuse it.",
+          "id": "changed-number",
+          "label": "A partner who changes the claim number in a web request",
+          "repairStateId": "case"
         },
         {
           "correct": false,
-          "feedback": "Network location does not establish workload identity, authorization, management-plane security, or recovery trust.",
-          "id": "unit-specific-primary-misconception",
-          "label": "A private network makes every distributed service and privileged path trustworthy.",
-          "repairStateId": "decision"
+          "feedback": "Being on the private network does not skip the check. The call still arrives at the API, which asks who this is and what they may open.",
+          "id": "private-network",
+          "label": "An employee on the private network who calls the API",
+          "repairStateId": "case"
         }
       ],
-      "prompt": "Which administrator, hypervisor, service-account, key, backup, or failover path can bypass the application’s intended data boundary?"
+      "prompt": "Partners send claims through a web page to an API. The API checks who is asking and which claim they may open. It then reads the database with a shared login, which several other programs also use. Who or what could reach the claims without passing the API’s checks?"
     },
     "question": "Which administrator, hypervisor, service-account, key, backup, or failover path can bypass the application’s intended data boundary?",
     "representation": "boundary",
@@ -637,32 +637,32 @@
         "database-security",
         "distributed-system"
       ],
-      "hint": "Require independent controls for the replica, key custody, and privileged recovery path.",
-      "id": "d3-o05-platform-data-architecture-retry-v1-2eb3f868dc70",
+      "hint": "Suppose the takeover has already happened. After each change, what could the attacker still read or alter?",
+      "id": "d3-o05-platform-data-architecture-retry-v2-0f8749e88f53",
       "options": [
         {
           "correct": true,
-          "feedback": "Correct. Separate workloads into scoped service identities and authorize actions at the server boundary; broad shared credentials defeat accountability and least privilege.",
-          "id": "evidence-based",
-          "label": "Separate workloads into scoped service identities and authorize actions at the server boundary",
-          "repairStateId": "consequence"
-        },
-        {
-          "correct": false,
-          "feedback": "Network placement does not establish an authenticated identity, authorized action, sound configuration, or safe behavior after compromise.",
-          "id": "misconception",
-          "label": "A private network makes distributed services trustworthy",
+          "feedback": "Right. An attacker could then reach only what that one program needs, and the other three would not be affected. The records would also show which program did what.",
+          "id": "own-logins",
+          "label": "Replace the account with four logins, each set up for one program’s tasks",
           "repairStateId": "decision"
         },
         {
           "correct": false,
-          "feedback": "That shortcut ignores the decisive changed fact. Separate workloads into scoped service identities and authorize actions at the server boundary; broad shared credentials defeat accountability and least privilege.",
-          "id": "shortcut",
-          "label": "Count two virtual hosts as independent redundancy because they have separate IP addresses",
-          "repairStateId": "changed-case"
+          "feedback": "A vault keeps the password out of files and makes theft harder. A program that is taken over can still fetch it, and it still opens everything.",
+          "id": "password-vault",
+          "label": "Keep the password in a vault and let each program fetch it when needed",
+          "repairStateId": "consequence"
+        },
+        {
+          "correct": false,
+          "feedback": "This keeps many outsiders away from the database. The four programs must still be let through, and an attacker inside one of them arrives with the same powerful account.",
+          "id": "network-firewall",
+          "label": "Move the database to a private network with a firewall in front of it",
+          "repairStateId": "consequence"
         }
       ],
-      "prompt": "An API uses one unrestricted database account because deployment is easier. What architecture change most directly reduces blast radius?"
+      "prompt": "An API signs in to its database with one account that can read and change everything. Three other programs use the same account. Which change would most reduce the damage if one of the programs were taken over?"
     },
     "scenario": "Partner claims platform: A browser submits claims to an API, which uses a shared service account to update a replicated database.",
     "schemaVersion": 1,
@@ -769,32 +769,32 @@
         "segmentation",
         "residual-risk"
       ],
-      "hint": "Scoped live access does not automatically constrain the backup administrator or recovery keys.",
-      "id": "d3-o05-platform-data-architecture-transfer-v1-5d66f36633c0",
+      "hint": "Ask who can open the claims in each of the two places, and which of those people each step would affect.",
+      "id": "d3-o05-platform-data-architecture-transfer-v2-6a99773764de",
       "options": [
         {
           "correct": false,
-          "feedback": "Production authorization does not automatically govern a copy in a different account and administration path.",
-          "id": "single-signal",
-          "label": "Treat the backup account as protected by production API identities without evaluating its separate administrators and data copies.",
-          "repairStateId": "consequence"
+          "feedback": "This protects the claims while they travel. Once they arrive, the administrators of the backup account can open them, and that is where the wide access is.",
+          "id": "encrypt-link",
+          "label": "Encrypt the connection that carries claims to the backup account",
+          "repairStateId": "variant-facts"
         },
         {
           "correct": false,
-          "feedback": "Encryption does not replace authorization, accountability, or controlled use of the live database.",
-          "id": "unchanged-rule",
-          "label": "Remove live database authorization because backup encryption is assumed to govern every user, service, and recovery action.",
-          "repairStateId": "changed-case"
+          "feedback": "Tighter logins help the live database. The administrators of the backup account do not use those logins, so the copy would stay as open as it is today.",
+          "id": "narrow-logins",
+          "label": "Narrow the programs’ new logins further and renew their passwords",
+          "repairStateId": "variant-facts"
         },
         {
           "correct": true,
-          "feedback": "Correct. Replication creates another protected data boundary whose identity and management paths must be assessed.",
-          "id": "recompute",
-          "label": "Keep scoped service identities and apply separate authorization, encryption, monitoring, retention, and recovery controls to the backup copy.",
-          "repairStateId": "changed-case"
+          "feedback": "Right. The claims now live in two places with different administrators. The copy needs its own limits, and keys held by somebody else keep one person from opening everything. Monitoring and a tested recovery belong there too.",
+          "id": "limit-copy",
+          "label": "Limit who can open the backup copy and keep its keys elsewhere",
+          "repairStateId": "variant-result"
         }
       ],
-      "prompt": "The API now uses per-service database identities, but the replication path copies the same claims data into a backup account with broader administrator access."
+      "prompt": "Each program now has its own limited login to the claims database. The same claims are also copied to a backup account, whose administrators can open everything in it. Which step would best protect the claims now?"
     },
     "treatmentDispositions": [
       {

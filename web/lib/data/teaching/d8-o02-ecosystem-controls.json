@@ -408,91 +408,93 @@
     }
   ],
   "prediction": {
-    "id": "d8-o02-ecosystem-controls-prediction",
-    "prompt": "How do development ecosystem controls prevent one compromised person, secret, dependency, or runner from becoming an untraceable production release?",
+    "id": "d8-o02-ecosystem-controls-prediction-v2",
+    "prompt": "Your build downloads the newest version of a popular package each time it runs. Attackers now control the publisher’s account. Which change to your build would keep their next version out of your product?",
     "options": [
       {
-        "id": "misconception",
-        "label": "A private repository makes source trustworthy.",
+        "id": "exact-version",
+        "label": "Ask for one exact version and refuse a file whose content has changed",
+        "correct": true,
+        "feedback": "Right. The build no longer takes whatever is newest, so a new version cannot slip in under the familiar name. If the file itself was altered, the build refuses it.",
+        "repairStateId": "control-enforced"
+      },
+      {
+        "id": "clean-machine",
+        "label": "Run each build on an isolated machine that is wiped clean afterwards",
         "correct": false,
-        "feedback": "Incorrect: Repository access, review, identity, dependencies, runners, and release provenance all require controls.",
+        "feedback": "A clean machine limits how far any harm can spread. But the build still downloads the newest version, so the harmful code would go into your product and on to your customers.",
         "repairStateId": "case-observed"
       },
       {
-        "id": "overclaim",
-        "label": "Keep the popular dependency because its familiar package name is enough to trust the update.",
+        "id": "two-approvals",
+        "label": "Have two developers approve each change to your own source code",
         "correct": false,
-        "feedback": "Incorrect: a hijacked maintainer account breaks a trust assumption. Verify publisher and artifact provenance, pin and review the exact version, assess behavior and exposure, and retain a rollback or replacement path.",
-        "repairStateId": "constraint-applied"
-      },
-      {
-        "id": "relation",
-        "label": "Freeze the version and verify publisher, artifact, build, exposure, and rollback evidence",
-        "correct": true,
-        "feedback": "Correct for this scenario: this answer uses the displayed relation and preserves its scope. Repository access, review, identity, dependencies, runners, and release provenance all require controls.",
+        "feedback": "Two approvals protect the code your team writes. This code comes in from outside with the package, so your developers would not see any change to approve.",
         "repairStateId": "failure-exposed"
       }
     ],
     "conceptIds": [
-      "source-control"
+      "source-control",
+      "dependency-management"
     ],
-    "hint": "Name the controlling relationship and the point where its result must be enforced; do not rely on a label or successful prior step."
+    "hint": "The package’s name is the same as last week. Follow the next version on its way to your customers. Where could each change stop it?"
   },
   "transfer": {
-    "id": "d8-o02-ecosystem-controls-transfer",
-    "prompt": "A CI runner has production credentials to simplify deployment.",
+    "id": "d8-o02-ecosystem-controls-transfer-v2",
+    "prompt": "The runner that builds your software also holds a password that can change the live system. This makes releases easy. Which change best limits what somebody could do after breaking into the runner?",
     "options": [
       {
-        "id": "evidence-action",
-        "label": "Reduce privilege, use short-lived scoped credentials and an approval/promotion boundary",
+        "id": "split-jobs",
+        "label": "Let the runner build, and release from a separate account",
         "correct": true,
-        "feedback": "Correct. Reduce privilege, use short-lived scoped credentials and an approval/promotion boundary. A build compromise would otherwise become a production compromise.",
-        "repairStateId": "changed-evidence"
-      },
-      {
-        "id": "surface-signal",
-        "label": "Reuse the original conclusion because the overall control family is unchanged",
-        "correct": false,
-        "feedback": "The changed fact is “A CI runner has production credentials to simplify deployment.” Reusing the earlier conclusion skips the changed condition and the model’s publishes version considered by dependency policy relation.",
+        "feedback": "Right. Somebody who breaks into the runner can still spoil a build, but they find no way into the live system. A separate account with narrow, short access does the release.",
         "repairStateId": "changed-decision"
       },
       {
-        "id": "unbounded-action",
-        "label": "Bypass the normal owner and apply a permanent broad restriction immediately",
+        "id": "vault",
+        "label": "Keep the password in an encrypted vault that the runner can open",
         "correct": false,
-        "feedback": "This bypasses the named decision owner and leaves Rollback owner unverified. Reduce privilege, use short-lived scoped credentials and an approval/promotion boundary. A build compromise would otherwise become a production compromise.",
-        "repairStateId": "changed-evidence"
+        "feedback": "A vault stops people from finding the password in a file. But the runner may still open the vault, so whoever controls the runner can use the password as before.",
+        "repairStateId": "changed-fact"
+      },
+      {
+        "id": "renew-and-alert",
+        "label": "Renew the password each month and send an alert when it is used",
+        "correct": false,
+        "feedback": "Between two renewals the password works for anybody on the runner. Normal releases use it too, so an alert would look like an ordinary day while the live system is being changed.",
+        "repairStateId": "changed-fact"
       }
     ],
     "conceptIds": [
-      "source-control"
+      "ci-cd",
+      "secrets-management"
     ],
-    "hint": "Trace the changed fact to the exact decision boundary, then identify the evidence needed before the outcome can be accepted."
+    "hint": "Imagine that you control this machine. After each change, which systems could you still reach from it?"
   },
   "retry": {
-    "id": "d8-o02-ecosystem-controls-retry-v2",
-    "prompt": "A build pins a dependency to a mutable release tag that the publisher can move. What strengthens the trust decision?",
+    "id": "d8-o02-ecosystem-controls-retry-v3",
+    "prompt": "Your build fetches a package by its release tag, a label such as “stable”. The publisher can later point a tag or a version number at different code. What should the build ask for, so that changed code is refused?",
     "options": [
       {
-        "id": "trust-tag",
-        "label": "Trust the tag because it comes from the official publisher namespace",
+        "id": "version-number",
+        "label": "The full version number listed in the publisher’s release notes",
         "correct": false,
-        "feedback": "A trusted namespace can still be compromised or retagged; the build needs immutable verified content.",
-        "repairStateId": "failure-exposed"
-      },
-      {
-        "id": "pin-verify",
-        "label": "Pin an immutable digest, verify provenance, and retain the dependency record",
-        "correct": true,
-        "feedback": "Correct. Immutable identity and provenance make later reproduction and incident tracing possible.",
+        "feedback": "A version number is a label too, and this publisher can point it at different code. Your build would download the new code under the same number and notice nothing.",
         "repairStateId": "evidence-accepted"
       },
       {
-        "id": "vendor-copy",
-        "label": "Copy the package into an internal folder without recording origin or digest",
+        "id": "official-site",
+        "label": "The same tag, fetched straight from the publisher’s official site",
         "correct": false,
-        "feedback": "Relocation alone does not establish provenance, integrity, or update accountability.",
-        "repairStateId": "constraint-applied"
+        "feedback": "The official site is where the tag is moved. If the publisher, or somebody who took over the account, points it at other code, the official site hands you that code.",
+        "repairStateId": "evidence-accepted"
+      },
+      {
+        "id": "recorded-digest",
+        "label": "The digest that your team recorded for the tested file",
+        "correct": true,
+        "feedback": "Right. A digest is worked out from the content of the file, so different code gives a different digest. The label can move, but the build then refuses the file.",
+        "repairStateId": "evidence-accepted"
       }
     ],
     "conceptIds": [
@@ -500,7 +502,7 @@
       "build-integrity",
       "supply-chain"
     ],
-    "hint": "A readable version label is not necessarily an immutable identity."
+    "hint": "For each option, ask who decides what it points to. Could that be different tomorrow?"
   },
   "takeaway": "Use dependency inventory and pinning, provenance and integrity checks, review, isolated builds, monitoring, and rapid rollback.",
   "assumptions": [

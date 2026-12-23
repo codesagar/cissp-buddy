@@ -177,7 +177,7 @@
     "threat-modeling",
     "control-selection"
   ],
-  "releaseId": "cissp-course-2026-09-94377842923795be",
+  "releaseId": "cissp-course-2026-09-9530590643f474eb",
   "sections": [
     {
       "body": "Cloud and serverless designs move responsibilities across provider and customer boundaries. Microservices and APIs multiply service identities, interfaces, and policy points. Containers and virtualization add images, orchestration, runtime, and management planes. IoT, embedded, edge, and industrial systems add physical exposure, constrained patching, safety, legacy protocols, and remote-support dependencies. Databases remain sensitive concentration points for data and privilege.",
@@ -207,7 +207,7 @@
       "title": "Use context-specific mitigations"
     }
   ],
-  "sourceHash": "ac5302a31166c6d2a081c45fa886ca97db7290a95dd4713f2a04f795f2574943",
+  "sourceHash": "b86f82da567eb6045bc518d91d83421c1f1136aac1e547a0d638ee1e5feddb72",
   "sourcePath": "knowledge/domains/d3-security-architecture-engineering/units/d3-o05-architecture-vulnerabilities.json",
   "sourceRefs": [
     {
@@ -412,70 +412,69 @@
       "conceptIds": [
         "architecture-vulnerability",
         "cloud-shared-responsibility",
-        "serverless",
-        "industrial-control-system"
+        "serverless"
       ],
-      "hint": "Locate the vulnerable interface and the privilege or data boundary it can cross.",
-      "id": "d3-o05-architecture-vulnerabilities-prediction-v1-cd6a6c6cf976",
+      "hint": "Follow the path from the supplier to the remote sites and on to the cloud. At each step, who trusts whom?",
+      "id": "d3-o05-architecture-vulnerabilities-prediction-v2-2e389d426bd2",
       "options": [
         {
+          "correct": false,
+          "feedback": "A recent list makes the scan better at finding flaws inside an image. It says nothing about who can replace that image tomorrow, or what a captured device could ask the cloud for.",
+          "id": "scan-coverage",
+          "label": "Who runs the scan and how recent its list of known flaws is",
+          "repairStateId": "case"
+        },
+        {
           "correct": true,
-          "feedback": "Cloud, serverless, container, IoT, or database labels are too broad to identify the identity, update, management, data, or safety failure that matters.",
-          "id": "correct",
-          "label": "Locate the actual path and consequence before selecting a control for the architecture family.",
+          "feedback": "Right. Trust passes from the supplier to the devices, and from each device to the cloud API. Those two handovers decide how far one bad update or one captured device can reach.",
+          "id": "change-and-request",
+          "label": "Who can change the device software and what each device may request",
           "repairStateId": "decision"
         },
         {
           "correct": false,
-          "feedback": "Image scanning does not constrain the orchestrator or management plane that can control all workloads.",
-          "id": "unit-specific-alternative",
-          "label": "Accept the workload because every image passed vulnerability scanning.",
+          "feedback": "The provider looks after those servers, and it is fair to ask for proof. The harm here would spread through your own side: the updates, the device accounts and what they may do.",
+          "id": "provider-servers",
+          "label": "How the provider maintains the servers under the analysis code",
           "repairStateId": "consequence"
-        },
-        {
-          "correct": false,
-          "feedback": "The provider operates infrastructure, while customer-controlled identities, functions, dependencies, data, and configuration still create paths.",
-          "id": "unit-specific-primary-misconception",
-          "label": "Serverless removes customer responsibility for identities, code, configuration, data, and events.",
-          "repairStateId": "decision"
         }
       ],
-      "prompt": "Where does a field-to-cloud analytics system change trust, authority, failure consequence, or operating responsibility?"
+      "prompt": "Devices at remote sites run software packed in containers and send data to a cloud API. A supplier sends updates that replace this software. The container images passed a scan for known flaws. What should the team examine to learn how far the harm could spread if one part is misused?"
     },
     "question": "Where does a field-to-cloud analytics system change trust, authority, failure consequence, or operating responsibility?",
     "representation": "comparison",
     "retry": {
       "conceptIds": [
         "architecture-vulnerability",
-        "cloud-shared-responsibility",
+        "supply-chain-risk",
         "containerization"
       ],
-      "hint": "Choose the mitigation that constrains the actual path and leaves testable evidence.",
-      "id": "d3-o05-architecture-vulnerabilities-retry-v1-13722afc6830",
+      "hint": "One check is about the person at the other end. What is known about the file at the moment it is installed?",
+      "id": "d3-o05-architecture-vulnerabilities-retry-v2-40d1dcdb9e46",
       "options": [
         {
           "correct": false,
-          "feedback": "Container scanning does not repair the device firmware authorization and recovery boundary.",
-          "id": "scan-container",
-          "label": "Scan the gateway container image and leave the firmware installation path unchanged",
-          "repairStateId": "decision"
-        },
-        {
-          "correct": true,
-          "feedback": "Correct. The update path must bind the artifact to an approved authority and preserve safe failure and recovery behavior.",
-          "id": "update-authority",
-          "label": "Establish firmware signing authority, device-side verification, rollback or recovery, and update evidence",
+          "feedback": "This makes it harder to pretend to be the vendor. The file itself is still not checked, so a file that was altered before it was sent would be installed.",
+          "id": "phone-code",
+          "label": "Require a one-time phone code before the support connection opens",
           "repairStateId": "consequence"
         },
         {
           "correct": false,
-          "feedback": "Channel authentication identifies the support path; it does not independently authorize the firmware artifact.",
-          "id": "tunnel-enough",
-          "label": "The authenticated tunnel already proves the firmware is approved for this device",
-          "repairStateId": "decision"
+          "feedback": "Firmware does not arrive inside a container image, so this scan looks in another place. The gateway would still install an altered firmware file.",
+          "id": "image-scan",
+          "label": "Scan the gateway’s container images before and after each installation",
+          "repairStateId": "consequence"
+        },
+        {
+          "correct": true,
+          "feedback": "Right. The connection tells the gateway who is there. The signature tells it that the vendor released this file and that nobody has changed it. That check belongs on the device, before anything is installed.",
+          "id": "file-signature",
+          "label": "Have the gateway check the vendor’s signature on each file",
+          "repairStateId": "consequence"
         }
       ],
-      "prompt": "An edge gateway accepts vendor firmware over an authenticated support tunnel but does not verify a signed update before installation. What boundary needs repair?"
+      "prompt": "A gateway at a remote site runs some programs in containers. A vendor sends it new firmware, the software built into the device. The support connection checks who is connecting, and the gateway then installs whatever file arrives. Which change would best keep an altered file from being installed?"
     },
     "scenario": "Containerized field analytics: Edge devices run containers that send operational data to a cloud analytics service.",
     "schemaVersion": 1,
@@ -583,32 +582,32 @@
         "api-security",
         "supply-chain-risk"
       ],
-      "hint": "A changed component can move the attack surface without changing the protected outcome.",
-      "id": "d3-o05-architecture-vulnerabilities-transfer-v1-af929cbb9f14",
+      "hint": "Suppose that one account is already stolen. For each step, ask what the thief could still do.",
+      "id": "d3-o05-architecture-vulnerabilities-transfer-v2-193821c16d01",
       "options": [
         {
-          "correct": false,
-          "feedback": "A scan covers the examined image; it does not constrain future update authority or a credential trusted across all devices.",
-          "id": "single-signal",
-          "label": "Accept the deployment because scanning the current images proves future vendor updates and shared device credentials remain safe.",
-          "repairStateId": "consequence"
-        },
-        {
           "correct": true,
-          "feedback": "Correct. The visible update and identity paths remain dominant boundaries even when image scanning improves.",
-          "id": "recompute",
-          "label": "Treat update authority and shared device trust as common compromise paths; separate duties, narrow credentials, verify updates, and test recovery.",
-          "repairStateId": "changed-case"
+          "feedback": "Right. Both weak points reach every device. With narrow access, one captured device can do little. With split duties, one stolen supplier account cannot send out an update by itself.",
+          "id": "narrow-and-split",
+          "label": "Narrow each device’s access and split the power to release updates",
+          "repairStateId": "variant-result"
         },
         {
           "correct": false,
-          "feedback": "An API still needs scoped workload identity and authorization; broad device trust can turn an edge compromise into protected-data access.",
-          "id": "unchanged-rule",
-          "label": "Rely on the cloud API alone even though a compromised edge identity can request the same broadly trusted operations.",
-          "repairStateId": "changed-case"
+          "feedback": "More scans find known flaws sooner. They do not reduce what one supplier account can replace, or what one captured device may ask the cloud to do.",
+          "id": "more-scans",
+          "label": "Scan each update before release and repeat the scan in the field",
+          "repairStateId": "variant-facts"
+        },
+        {
+          "correct": false,
+          "feedback": "This makes an account harder to steal and shortens the life of a stolen secret. While it works, though, a thief could still replace the software everywhere or use the same broad access.",
+          "id": "harder-to-steal",
+          "label": "Require two sign-in factors for the supplier and renew device secrets monthly",
+          "repairStateId": "variant-facts"
         }
       ],
-      "prompt": "Every edge image is scanned, but one vendor update authority can replace software on all field devices and the cloud API trusts every device credential equally."
+      "prompt": "Each device image has been scanned. One supplier account can replace the software on all the devices, and the cloud API gives every device the same broad access. Which step would do most to limit how far one stolen account could reach?"
     },
     "treatmentDispositions": [
       {

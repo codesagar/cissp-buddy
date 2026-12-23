@@ -335,36 +335,29 @@
     }
   ],
   "prediction": {
-    "id": "d5-o04-predict",
-    "prompt": "Only the care-team assignment changes from assigned to none. What should change the outcome, and where must the deny take effect?",
+    "id": "d5-o04-predict-v2",
+    "prompt": "Dr. Reyes is signed in and has read the record of patient 1842. Then her care-team assignment to this patient ends. Nothing else changes. What should happen when she asks for the record again?",
     "options": [
       {
-        "id": "pdp-pep",
-        "label": "The PDP reevaluates current context; the API PEP blocks the read",
+        "id": "next-sign-in",
+        "label": "The read goes through, and the change counts from her next sign-in",
+        "correct": false,
+        "feedback": "Her sign-in shows who she is, and that has not changed. But she no longer looks after this patient. Until her next sign-in, a private record would stay open to somebody outside the care team.",
+        "repairStateId": "relationship-removed"
+      },
+      {
+        "id": "api-refuses",
+        "label": "The decision point answers deny, and the record API refuses the read",
         "correct": true,
-        "feedback": "Correct. The PDP computes the scoped result and the PEP enforces it at the protected operation.",
+        "feedback": "Right. The care-team fact changed, so the decision point reaches a new answer. The record API stands in front of the record and carries that answer out.",
         "repairStateId": "deny-stops"
       },
       {
-        "id": "token-allows",
-        "label": "The valid sign-in token keeps the read permitted.",
+        "id": "tablet-hides",
+        "label": "The decision point answers deny, and the tablet hides the record from her",
         "correct": false,
-        "feedback": "Authentication identifies Dr. Reyes. It does not override the changed patient relationship used by authorization.",
-        "repairStateId": "current-inputs"
-      },
-      {
-        "id": "ui-hides",
-        "label": "Hide the record in the UI; the API may still return it.",
-        "correct": false,
-        "feedback": "UI hiding is not resource mediation. The API PEP must stop the operation before the record.",
-        "repairStateId": "deny-stops"
-      },
-      {
-        "id": "pdp-blocks-db",
-        "label": "The PDP directly blocks the database read.",
-        "correct": false,
-        "feedback": "The PDP returns a decision. The PEP mediates and blocks the resource operation.",
-        "repairStateId": "scoped-permit"
+        "feedback": "The tablet changes only what the screen shows. A request that goes straight to the record API would still get the record, because nothing stops it there.",
+        "repairStateId": "enforced-read"
       }
     ],
     "conceptIds": [
@@ -372,32 +365,32 @@
       "policy-decision-point",
       "policy-enforcement-point"
     ],
-    "hint": "Name the component that computes a result separately from the component placed on the resource path."
+    "hint": "One component gives answers, and one stands in the path to the record. Which facts do they work with, and when?"
   },
   "transfer": {
-    "id": "d5-o04-transfer",
-    "prompt": "A cached permit exists, but required current device-compliance context is missing. What is the defensible next action?",
+    "id": "d5-o04-transfer-v2",
+    "prompt": "The record API has saved an earlier yes for this doctor and this patient. The policy also requires current proof that the device meets the security rules. Today’s request comes without that proof. What should the API do before it opens the record?",
     "options": [
       {
-        "id": "reuse",
-        "label": "Reuse the permit because the token has not expired.",
+        "id": "ask-again",
+        "label": "Ask for a new decision that takes the missing proof into account",
+        "correct": true,
+        "feedback": "Right. The saved yes lacks a fact that the policy needs, so it cannot settle this request. The policy decision point will now answer deny or ask for more proof. The record stays closed until it says yes.",
+        "repairStateId": "fresh-decision"
+      },
+      {
+        "id": "use-and-mark",
+        "label": "Use the saved yes, and mark the read for a review at the end of the day",
         "correct": false,
-        "feedback": "Token lifetime does not prove authorization context is current. Reject or bypass the stale result.",
+        "feedback": "The review would come after the record has been opened. If the device is unsafe, the patient’s data is already on it, and looking at the list later does not bring it back.",
         "repairStateId": "cache-detected"
       },
       {
-        "id": "fresh",
-        "label": "Obtain a fresh result and apply deny or the defined step-up before access",
-        "correct": true,
-        "feedback": "Correct. The changed issue is evidence freshness, so the PEP must obtain and enforce a current policy result.",
-        "repairStateId": "variant-stop"
-      },
-      {
-        "id": "assume",
-        "label": "Treat missing compliance as compliant until the next review.",
+        "id": "check-token",
+        "label": "Look at the token’s end date, and start a new sign-in if it has passed",
         "correct": false,
-        "feedback": "Missing required evidence cannot silently become a favorable attribute.",
-        "repairStateId": "fresh-decision"
+        "feedback": "The token shows who is signed in and for how long. It says nothing about the device, so a valid token leaves the missing proof just as missing.",
+        "repairStateId": "cache-detected"
       }
     ],
     "conceptIds": [
@@ -405,31 +398,31 @@
       "policy-decision-point",
       "policy-enforcement-point"
     ],
-    "hint": "Ask whether the prior result contains every attribute the current policy requires."
+    "hint": "Compare the facts behind the earlier yes with the facts that the policy asks for today."
   },
   "retry": {
-    "id": "d5-o04-retry",
-    "prompt": "A broad administrator role grants one engineer both payment creation and approval. Which change repairs the authorization design?",
+    "id": "d5-o04-retry-v2",
+    "prompt": "One engineer’s administrator role lets them create a payment and also approve it. Company rules say that two people must take part in each payment. Which change makes sure of that?",
     "options": [
       {
-        "id": "longer-password",
-        "label": "Require a longer password while leaving the conflicting permissions unchanged.",
+        "id": "second-proof",
+        "label": "Have the engineer enter a one-time code from a phone before each approval",
         "correct": false,
-        "feedback": "Authentication strength does not remove the incompatible permission combination.",
-        "repairStateId": "request-frozen"
+        "feedback": "This makes it more certain that the engineer is the one approving. It is still the same person on both sides of the payment, just checked twice.",
+        "repairStateId": "enforced-read"
       },
       {
-        "id": "hide-button",
-        "label": "Hide the approval button for normal users.",
+        "id": "daily-list",
+        "label": "Send a manager a daily list of the payments that the engineer approved",
         "correct": false,
-        "feedback": "A hidden button does not prevent direct API use. The authorization boundary must mediate the action.",
-        "repairStateId": "deny-stops"
+        "feedback": "The manager would find out on the next day. By then the money may be gone, and the payment itself went through with one person.",
+        "repairStateId": "enforced-read"
       },
       {
-        "id": "split-actions",
-        "label": "Separate the actions into incompatible roles and enforce both at their APIs",
+        "id": "split-roles",
+        "label": "Split the actions into two roles, and have the system block anyone from holding both",
         "correct": true,
-        "feedback": "Correct. Separation of duties constrains the permission combination, and each protected action still needs enforcement.",
+        "feedback": "Right. Whoever creates a payment cannot be the one who approves it, so a second person has to take part. The system checks this for each payment, so going around the screen does not help.",
         "repairStateId": "enforced-read"
       }
     ],
@@ -439,7 +432,7 @@
       "separation-of-duties",
       "policy-enforcement-point"
     ],
-    "hint": "Focus on the incompatible actions and the points that actually execute them."
+    "hint": "Imagine that this engineer wants to pay out money alone. Which option would still stand in the way?"
   },
   "takeaway": "Authentication names the subject; authorization evaluates a current, scoped request; enforcement must stop an unauthorized operation at the resource boundary.",
   "assumptions": [
