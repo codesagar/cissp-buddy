@@ -306,7 +306,10 @@ function AuthorizationLab({ position, update }: Props) {
             <>
               <path d="M520 124H562M562 109V139" className="lab-blocked" />
               <text x="563" y="163" textAnchor="middle" className="lab-small">
-                STOP: no read
+                <tspan>STOP:</tspan>
+                <tspan x="563" dy="18">
+                  no read
+                </tspan>
               </text>
             </>
           )}

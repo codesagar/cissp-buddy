@@ -2,7 +2,9 @@
 /* eslint-disable jsx-a11y/prefer-tag-over-role -- Inline SVG and count partitions expose authored image semantics; replacing them with img would discard the editable figure. */
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex -- Keyboard users must be able to focus and scroll these local figure regions; complete text equivalents follow. */
 import { useId, useState } from 'react';
-import { RelationshipMap } from './course-relationship-map';
+import { VisualStage } from './visual-stage';
+import { NodeIcon } from './node-icon';
+import { nodeIcon } from '../lib/course/node-icon';
 import { RecoveryTimeline } from './course-recovery-timeline';
 import {
   EvidenceRecord,
@@ -21,7 +23,12 @@ type Props = {
   state: TeachingState;
   complete: boolean;
   beforePrediction?: boolean;
+  /** Concept to light wherever the diagram uses it. */
+  highlight?: string;
 };
+/** Some authored relations use typed arrows ("a --allows--> b"). */
+const readableArrows = (text: string) =>
+  text.replace(/\s*--\s*([^>]*?)\s*-->\s*/g, ' → $1 → ');
 function Node({
   node,
   state,
@@ -265,6 +272,7 @@ export function CourseFigure({
   state,
   complete,
   beforePrediction = false,
+  highlight,
 }: Props) {
   const [detail, setDetail] = useState(false);
   if (beforePrediction) {
@@ -290,7 +298,6 @@ export function CourseFigure({
     facts.lanes = model.lanes?.filter((l) =>
       facts.nodes.some((n) => n.lane === l.id),
     );
-    const factualState = { ...state, statuses: {}, activeEdgeIndexes: [] };
     return (
       <figure
         className="course-figure figure-case-facts"
@@ -300,6 +307,17 @@ export function CourseFigure({
         <div className="figure-heading">
           <h3>Case facts</h3>
         </div>
+        <ul className="case-cast" aria-label="Visible case entities">
+          {facts.nodes.map((n) => (
+            <li key={n.id}>
+              <NodeIcon name={nodeIcon(n.label)} size={26} />
+              <span>{n.label}</span>
+              {n.lane && facts.lanes && (
+                <small>{facts.lanes.find((l) => l.id === n.lane)?.label}</small>
+              )}
+            </li>
+          ))}
+        </ul>
         {model.openingFacts?.length ? (
           visibleFacts.length > 0 && (
             <div className="opening-fact-grid" aria-label="Neutral case facts">
@@ -311,10 +329,10 @@ export function CourseFigure({
               ))}
             </div>
           )
-        ) : model.quantitative ? (
-          <RecoveryTimeline data={model.quantitative} factual />
         ) : (
-          <RelationshipMap model={facts} state={factualState} factsOnly />
+          model.quantitative && (
+            <RecoveryTimeline data={model.quantitative} factual />
+          )
         )}
         <details className="figure-equivalent">
           <summary>Read the case facts as text</summary>
@@ -374,8 +392,8 @@ export function CourseFigure({
       {detail && (
         <p className="figure-guide">
           Highlighting directs attention; it does not prove an event occurred.
-          Every connection states its meaning. The case caption explains the
-          current outcome.{' '}
+          Solid arrows lead to the next thing, dashed arrows show evidence or a
+          dependency, and a barred arrow is a blocked path.{' '}
           {model.representation === 'sequence'
             ? 'Vertical spacing is reading order, not elapsed time.'
             : ''}
@@ -383,45 +401,19 @@ export function CourseFigure({
       )}
       {model.spatialPlan ? (
         <SpatialPlan plan={model.spatialPlan} />
-      ) : model.matrix ? (
-        <ReasoningMatrix matrix={model.matrix} state={state} />
       ) : model.quantitative ? (
         <RecoveryTimeline data={model.quantitative} />
       ) : model.representation === 'sequence' ? (
         <Sequence model={model} state={state} complete={complete} />
-      ) : model.representation === 'comparison' ? (
-        <div className="comparison-pairs" aria-label="Compared relationships">
-          {model.edges.map((edge, i) => {
-            const from = model.nodes.find((n) => n.id === edge.from)!,
-              to = model.nodes.find((n) => n.id === edge.to)!;
-            return (
-              <div
-                className={`comparison-pair ${state.activeEdgeIndexes?.includes(i) ? 'is-focused' : ''}`}
-                key={i}
-              >
-                <div>
-                  <h4>{from.label}</h4>
-                  <p>{state.statuses?.[from.id] || from.detail}</p>
-                </div>
-                <div className="comparison-relation">
-                  {edge.kind === 'blocked' ? (
-                    <CircleStop size={20} />
-                  ) : (
-                    <ArrowRight size={20} />
-                  )}
-                  <strong>{edge.label}</strong>
-                </div>
-                <div>
-                  <h4>{to.label}</h4>
-                  <p>{state.statuses?.[to.id] || to.detail}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
       ) : (
-        <RelationshipMap model={model} state={state} />
+        <VisualStage
+          model={model}
+          state={state}
+          complete={complete}
+          highlight={highlight}
+        />
       )}
+      {model.matrix && <ReasoningMatrix matrix={model.matrix} state={state} />}
       {model.evidenceRecord && <EvidenceRecord record={model.evidenceRecord} />}
       {model.representation !== 'sequence' && (
         <details className="figure-equivalent">
@@ -436,7 +428,7 @@ export function CourseFigure({
       )}
       <figcaption>
         <ChevronRight size={20} aria-hidden="true" />
-        <span>{model.focalRelation}</span>
+        <span>{readableArrows(model.focalRelation)}</span>
       </figcaption>
       {detail && model.learningJob && (
         <div className="learning-job">

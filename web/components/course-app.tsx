@@ -1,4 +1,5 @@
 'use client';
+import { conceptName } from '../lib/course/concept-name';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import {
@@ -7,13 +8,12 @@ import {
   BookOpen,
   ChevronRight,
   Home,
-  Leaf,
   Menu,
   Network,
   Pause,
   Play,
-  RotateCcw,
   Search,
+  Settings as SettingsIcon,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -21,6 +21,7 @@ import type {
   CourseManifest,
   ConnectionDetail,
   ConnectionIndex,
+  CourseConcept,
   CourseUnit,
   TeachingCheck,
   TeachingModel,
@@ -31,7 +32,9 @@ import {
   emptyDraft,
   emptyLearnerState,
   newPosition,
+  effectiveTeaching,
   markViewedOutcomes,
+  pictureIsSafe,
   recordCourseAnswer,
   repairPosition,
   stages,
@@ -44,6 +47,7 @@ import type {
   UnitPosition,
 } from '@/lib/course/learner-state';
 import { CourseFigure } from './course-figure';
+import { VisualStage } from './visual-stage';
 import { LearnerAccountPanel, useAccount } from '@/lib/learner/account';
 import { useLearningDataset } from '@/lib/learner/hooks';
 import { CourseLab, hasLab } from './course-labs';
@@ -59,6 +63,13 @@ import { CoursePractice } from './course-practice';
 import { CourseToday } from './course-today';
 import { CourseLearningEvidence } from './course-learning-evidence';
 import './course-learning-evidence.css';
+import './visual.css';
+import { StepGlyph, UnitGlyph } from './diagram-glyph';
+import { CourseMap, StationLegend, StatusIcon } from './course-map';
+import { ConceptLens } from './concept-lens';
+import { ConceptFinder } from './concept-finder';
+import { statusLabels, unitStatuses } from '@/lib/course/unit-status';
+import type { UnitStatus } from '@/lib/course/unit-status';
 
 type Setter = Dispatch<SetStateAction<LearnerState>>;
 const unitCache = new Map<string, CourseUnit>();
@@ -83,6 +94,16 @@ function useLearner() {
     empty: emptyLearnerState,
     validate: validateLearnerState,
   });
+}
+/** Two lines meeting at a station: the course is a network, not a list. */
+function BrandMark() {
+  return (
+    <svg className="course-brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path className="brand-a" d="M3 9H11L21 23H29" />
+      <path className="brand-b" d="M3 23H11L21 9H29" />
+      <circle cx="16" cy="16" r="5" />
+    </svg>
+  );
 }
 export default function CourseApp() {
   const learning = useLearner();
@@ -181,9 +202,7 @@ export default function CourseApp() {
         className={`course-sidebar ${menu ? 'is-open' : ''}`}
       >
         <a href="#/today" className="course-brand">
-          <span className="course-brand-mark">
-            <Leaf size={23} />
-          </span>
+          <BrandMark />
           CISSP <span>buddy</span>
         </a>
         <nav aria-label="Main navigation">
@@ -213,16 +232,17 @@ export default function CourseApp() {
               href={`#/domain/${d.id}`}
               onClick={closeNavigation}
               key={d.id}
+              className={`line-${d.id}`}
               aria-current={domain === d.id ? 'page' : undefined}
             >
-              <span>{d.id}</span>
+              <span className="line-bullet">{d.id}</span>
               {d.short}
             </a>
           ))}
         </div>
         <div className="course-sidebar-bottom">
           <a href="#/backup" onClick={closeNavigation}>
-            <ShieldCheck size={18} />
+            <SettingsIcon size={18} aria-hidden="true" />
             Settings
           </a>
           {/* oxlint-disable-next-line next/no-html-link-for-pages -- Intentional full-document transition avoids Vinext beta's broken RSC prefetch shim. */}
@@ -244,7 +264,7 @@ export default function CourseApp() {
         <header className="course-topbar">
           <div className="course-mobile-tools">
             <a href="#/today" className="course-brand">
-              <Leaf aria-hidden="true" />
+              <BrandMark />
               CISSP <span>buddy</span>
             </a>
             <button
@@ -257,13 +277,7 @@ export default function CourseApp() {
               {menu ? <X /> : <Menu />}
             </button>
           </div>
-          <a
-            className="course-topbar-search"
-            href="#/curriculum"
-            aria-label="Find a concept"
-          >
-            <Search size={17} aria-hidden="true" /> <span>Find a concept</span>
-          </a>
+          <ConceptFinder manifest={ready ? manifest : null} />
           {page !== 'backup' && (
             <LearnerAccountPanel learning={learning} variant="toolbar" />
           )}
@@ -287,9 +301,15 @@ export default function CourseApp() {
               </button>
             </div>
           ) : !manifest || !ready ? (
-            <output className="course-empty">
+            <output className={`course-empty ${account.phase === 'guest' ? 'course-welcome' : ''}`}>
               <h1>{account.phase === 'guest' ? 'Sign in to learn' : 'Opening your learning space…'}</h1>
               <p>{account.phase === 'guest' ? 'Use Google sign-in above to save and resume your learning.' : 'Bringing in the course outline and your saved place.'}</p>
+              {account.phase === 'guest' && manifest && (
+                // A preview only: lessons open after sign-in.
+                <div inert>
+                  <CourseMap manifest={manifest} statuses={new Map()} />
+                </div>
+              )}
             </output>
           ) : page === 'unit' ? (
             <UnitView
@@ -307,6 +327,7 @@ export default function CourseApp() {
               manifest={manifest}
               state={state}
               domain={page === 'domain' ? Number(id) : 0}
+              now={now}
             />
           ) : page === 'practice' ? (
             <CoursePractice manifest={manifest} state={state} now={now}>
@@ -322,7 +343,7 @@ export default function CourseApp() {
               setState={setState}
             />
           ) : page === 'connections' ? (
-            <Connections manifest={manifest} state={state} />
+            <Connections manifest={manifest} state={state} now={now} />
           ) : (
             <Today manifest={manifest} state={state} now={now} />
           )}
@@ -375,47 +396,35 @@ function Today({
     />
   );
 }
-function UnitRow({
+function UnitCard({
   unit,
-  state,
+  status,
   query = '',
 }: {
   unit: UnitSummary;
-  state: LearnerState;
+  status: UnitStatus;
   query?: string;
 }) {
-  const attempts = state.attempts.filter((a) => a.unitId === unit.id);
-  const status = state.reviews[unit.id]?.needsReview
-    ? 'Needs a changed retry'
-    : attempts.some((a) => a.kind === 'transfer')
-      ? 'Transfer attempted'
-      : state.units[unit.id]
-        ? 'In progress'
-        : '';
+  const text = query.trim().toLowerCase();
   return (
-    <div className="course-unit-result">
-      <a className="course-unit-row" href={unitLink(unit.id)}>
-        <div>
-          <span className="course-meta">{unit.estimatedMinutes} min</span>
-          <h3>{unit.title}</h3>
-        </div>
-        <div className="unit-row-status">
-          {status && <span>{status}</span>}
-          <ChevronRight size={20} />
-        </div>
+    <article className={`unit-card line-${unit.domainId}`}>
+      <a href={unitLink(unit.id)}>
+        <UnitGlyph id={unit.id} />
+        <h3>{unit.title}</h3>
+        <span className="unit-card-meta">
+          <StatusIcon status={status} />
+          <span>{statusLabels[status]}</span>
+          <span>{unit.estimatedMinutes} min</span>
+        </span>
       </a>
-      {query.trim() && (
+      {text && (
         <div className="matched-concepts">
           {unit.conceptIds
             .map((id, i) => ({
               id,
-              label: unit.conceptLabels?.[i] || pretty(id),
+              label: conceptName(unit.conceptLabels?.[i] || pretty(id)),
             }))
-            .filter((c) =>
-              `${c.id} ${c.label}`
-                .toLowerCase()
-                .includes(query.trim().toLowerCase()),
-            )
+            .filter((c) => `${c.id} ${c.label}`.toLowerCase().includes(text))
             .map((c) => (
               <a key={c.id} href={`${unitLink(unit.id, 'understand')}/${c.id}`}>
                 {c.label}
@@ -424,18 +433,21 @@ function UnitRow({
             ))}
         </div>
       )}
-    </div>
+    </article>
   );
 }
 function Curriculum({
   manifest,
   state,
   domain,
+  now,
 }: {
   manifest: CourseManifest;
   state: LearnerState;
   domain: number;
+  now: number;
 }) {
+  const statuses = unitStatuses(state, manifest, now);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const selected = manifest.domains.find((d) => d.id === domain);
@@ -466,9 +478,22 @@ function Curriculum({
           <span>Curriculum</span>
         )}
       </div>
-      <div className="course-page-heading">
-        <h1>{selected?.name || 'Curriculum'}</h1>
-      </div>
+      {selected ? (
+        <div className={`domain-banner line-${selected.id}`}>
+          <span className="line-bullet">{selected.id}</span>
+          <div>
+            <h1>{selected.name}</h1>
+            <p>
+              {selected.weight}% of the exam outline ·{' '}
+              {manifest.units.filter((u) => u.domainId === domain).length} units
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="course-page-heading">
+          <h1>Curriculum</h1>
+        </div>
+      )}
       <div className="course-filters">
         <label className="course-search">
           <Search size={20} />
@@ -509,18 +534,25 @@ function Curriculum({
       {manifest.domains
         .filter((d) => units.some((u) => u.domainId === d.id))
         .map((d) => (
-          <section className="curriculum-domain" key={d.id}>
+          <section className={`curriculum-domain line-${d.id}`} key={d.id}>
             {!domain && (
               <h2>
-                <span>{String(d.id).padStart(2, '0')}</span>
-                {d.name}
+                <a href={`#/domain/${d.id}`}>
+                  <span className="line-bullet">{d.id}</span>
+                  {d.name}
+                </a>
               </h2>
             )}
-            <div>
+            <div className="unit-cards">
               {units
                 .filter((u) => u.domainId === d.id)
                 .map((u) => (
-                  <UnitRow key={u.id} unit={u} state={state} query={query} />
+                  <UnitCard
+                    key={u.id}
+                    unit={u}
+                    status={statuses.get(u.id) || 'new'}
+                    query={query}
+                  />
                 ))}
             </div>
           </section>
@@ -670,7 +702,7 @@ function UnitView({
   };
   const domain = manifest.domains.find((d) => d.id === unit.domainId);
   return (
-    <>
+    <div className={`unit-page line-${unit.domainId}`}>
       <div className="course-breadcrumb">
         <a href="#/curriculum">Curriculum</a>
         <ChevronRight size={16} />
@@ -684,8 +716,12 @@ function UnitView({
             : `Objective ${unit.objectiveIds.join(', ')}`}
         </span>
       </div>
+      <div className="unit-top">
       <div className="unit-heading">
-        <h1>{unit.title}</h1>
+        <h1>
+          {!isConnection && <span className="line-bullet">{unit.domainId}</span>}
+          {unit.title}
+        </h1>
         <details className="unit-outcome">
           <summary>
             Learning goal · {unit.estimatedMinutes} minutes, at your pace
@@ -700,12 +736,14 @@ function UnitView({
             key={s}
             onClick={() => goStage(s)}
             aria-current={stage === s ? 'step' : undefined}
+            className={i < stages.indexOf(stage) ? 'is-passed' : undefined}
           >
-            <span>{i + 1}</span>
+            <span aria-hidden="true" />
             {stageNames[s]}
           </button>
         ))}
       </nav>
+      </div>
       {!model ? (
         <div className="course-notice">
           <h2>The source lesson is available.</h2>
@@ -717,6 +755,7 @@ function UnitView({
       ) : stage === 'understand' ? (
         <Understanding
           model={model}
+          concepts={unit.concepts}
           position={position}
           update={update}
           preferences={state.preferences}
@@ -766,21 +805,6 @@ function UnitView({
           }}
         />
       )}
-      {stage === 'understand' &&
-        model &&
-        (!!position.checks[model.prediction.id]?.submittedAttemptId ||
-          !!position.exploration?.workedOutcomeVisible ||
-          position.step > 0) && (
-          <div className="stage-next">
-            <button
-              className="course-primary"
-              onClick={() => goStage('predict')}
-            >
-              Make a prediction
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        )}
       {connection && (
         <section className="connection-sources" id="connection-source-ideas">
           <h2>Return to the source ideas</h2>
@@ -807,7 +831,7 @@ function UnitView({
                       <a
                         href={`${unitLink(sourceId, 'understand')}/${conceptId}`}
                       >
-                        {summary.conceptLabels?.[i] || pretty(conceptId)}
+                        {conceptName(summary.conceptLabels?.[i] || pretty(conceptId))}
                       </a>
                     </li>
                   ))}
@@ -861,7 +885,7 @@ function UnitView({
                 tabIndex={-1}
                 key={c.id}
               >
-                <h3>{c.label}</h3>
+                <h3>{conceptName(c.label)}</h3>
                 <p>{c.definition}</p>
                 <p>
                   <strong>Decision cue.</strong> {c.decision}
@@ -911,11 +935,12 @@ function UnitView({
           <ArrowRight size={18} />
         </a>
       </div>
-    </>
+    </div>
   );
 }
 function Understanding({
   model,
+  concepts,
   position,
   update,
   preferences,
@@ -924,6 +949,7 @@ function Understanding({
   onPredict,
 }: {
   model: TeachingModel;
+  concepts: CourseConcept[];
   position: UnitPosition;
   update: (patch: Partial<UnitPosition>) => void;
   preferences: LearnerState['preferences'];
@@ -937,18 +963,7 @@ function Understanding({
     position.exploration?.teachingView !== 'explore' ||
     (!predictionAnswered && !position.exploration?.workedOutcomeVisible);
   const variant = model.variants?.find((v) => v.id === position.variant);
-  const effectiveModel = variant
-    ? {
-        ...model,
-        nodes: variant.nodes || model.nodes,
-        edges: variant.edges || model.edges,
-        lanes: variant.lanes || model.lanes,
-        matrix: variant.matrix || model.matrix,
-        evidenceRecord: variant.evidenceRecord || model.evidenceRecord,
-        spatialPlan: variant.spatialPlan || model.spatialPlan,
-        quantitative: variant.quantitative || model.quantitative,
-      }
-    : model;
+  const effectiveModel = effectiveTeaching(model, variant);
   const states = variant?.states || model.states;
   const step = Math.min(position.step, states.length - 1);
   const current = states[step];
@@ -962,6 +977,11 @@ function Understanding({
     });
   const [playing, setPlaying] = useState(false),
     [complete, setComplete] = useState(false),
+    [concept, setConcept] = useState(''),
+    // On a phone the diagram should follow closely after the caption.
+    [showChanges, setShowChanges] = useState(
+      () => typeof window === 'undefined' || window.innerWidth > 760,
+    ),
     [systemReduced, setSystemReduced] = useState(false);
   const reduced = preferences.reducedMotion || systemReduced;
   useEffect(() => {
@@ -1002,11 +1022,46 @@ function Understanding({
     setPlaying(false);
     update({ step: Math.max(0, Math.min(states.length - 1, n)) });
   };
+  useEffect(() => {
+    if (!guided || checkpoint) return;
+    const travel = (event: KeyboardEvent) => {
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      const target = event.target as HTMLElement;
+      // Fields, scrollable figures and open dialogs keep their own arrow keys.
+      if (
+        !move ||
+        event.altKey ||
+        event.metaKey ||
+        event.ctrlKey ||
+        target.closest(
+          'input, select, textarea, dialog, [role="region"], .relationship-canvas',
+        )
+      )
+        return;
+      const next = step + move;
+      if (next < 0 || next >= states.length) return;
+      event.preventDefault();
+      setPlaying(false);
+      update({ step: next });
+    };
+    window.addEventListener('keydown', travel);
+    return () => window.removeEventListener('keydown', travel);
+  }, [guided, checkpoint, step, states.length, update]);
+  const variantId = variant?.id || 'base';
+  const statuses = Object.entries(current.statuses || {});
+  const names = new Map(effectiveModel.nodes.map((n) => [n.id, n.label]));
+  const lastStep = step === states.length - 1;
+  const predictButton = (
+    <button
+      className={lastStep || !guided ? 'course-primary' : undefined}
+      onClick={onPredict}
+    >
+      {predictionAnswered ? 'See your prediction' : 'Make a prediction'}
+      <ArrowRight size={18} />
+    </button>
+  );
   return (
     <div className="worked-learning">
-      <div className="case-introduction">
-        {guided && <p>{model.scenario}</p>}
-      </div>
       {lab && (
         <fieldset className="teaching-view-choice">
           <legend className="sr-only">Learning view</legend>
@@ -1041,141 +1096,191 @@ function Understanding({
           </button>
         </fieldset>
       )}
-      {guided && variant && (
-        <p className="current-case-change">
-          <strong>Changed fact.</strong> {variant.changedFact}
-        </p>
-      )}
-      {guided && (
-        <aside className="mobile-case-context" aria-label="Worked-case facts">
-          <p>{model.scenario}</p>
-        </aside>
-      )}
       {!guided ? (
-        <CourseLab unitId={model.unitId} position={position} update={update} />
-      ) : (
-        <CourseFigure
-          model={effectiveModel}
-          state={current}
-          complete={complete}
-          beforePrediction={checkpoint}
-        />
-      )}
-      {guided && (
         <>
-          {checkpoint && (
-            <aside className="prediction-checkpoint">
-              <h3>{model.prediction.prompt}</h3>
-              <div>
-                <button className="course-primary" onClick={onPredict}>
-                  Make my prediction
-                </button>
-                <button
-                  onClick={() => {
-                    unlock();
-                    move(1);
-                  }}
-                >
-                  Continue explanation
-                </button>
-              </div>
-              <small>
-                Continuing records no answer and no practice evidence.
-              </small>
-            </aside>
-          )}
-          {!checkpoint && (
-            <>
-              {model.variants?.length && (
-                <div className="scenario-selector">
-                  <label htmlFor={`variant-${model.unitId}`}>
-                    Change one fact
-                  </label>
-                  <select
-                    id={`variant-${model.unitId}`}
-                    disabled={checkpoint}
-                    value={variant?.id || 'base'}
-                    onChange={(e) => {
+          <CourseLab unitId={model.unitId} position={position} update={update} />
+          <div className="stage-next">{predictButton}</div>
+        </>
+      ) : (
+        <>
+          <div className="case-introduction">
+            <p>{model.scenario}</p>
+          </div>
+          {!checkpoint && !!model.variants?.length && (
+            <fieldset className="variant-switch">
+              <legend>Change one fact</legend>
+              {[{ id: 'base', label: 'Worked case' }, ...model.variants].map(
+                (v) => (
+                  <button
+                    type="button"
+                    key={v.id}
+                    aria-pressed={v.id === variantId}
+                    onClick={() => {
                       setPlaying(false);
-                      update({ variant: e.target.value, step: 0 });
+                      update({ variant: v.id, step: 0 });
                     }}
                   >
-                    <option value="base">Worked case</option>
-                    {model.variants.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.label}
-                      </option>
-                    ))}
-                  </select>
-                  {variant && <p>{variant.changedFact}</p>}
-                </div>
+                    {v.label}
+                  </button>
+                ),
               )}
-              <div
-                className="guided-caption"
-                aria-live="polite"
-                aria-atomic="true"
-              >
-                <span>
-                  {step + 1} / {states.length}
-                </span>
+              {variant && (
+                <p>
+                  <strong>Changed fact.</strong> {variant.changedFact}
+                </p>
+              )}
+            </fieldset>
+          )}
+          <div className="lesson-grid">
+            <div className="lesson-stage">
+              <CourseFigure
+                model={effectiveModel}
+                state={current}
+                complete={complete}
+                beforePrediction={checkpoint}
+                highlight={concept}
+              />
+            </div>
+            {checkpoint ? (
+              <aside className="lesson-guide prediction-checkpoint">
+                <h3>{model.prediction.prompt}</h3>
                 <div>
-                  <h3>
-                    {checkpoint
-                      ? 'Case facts'
-                      : `${lab ? 'Worked case: ' : ''}${current.title}`}
-                  </h3>
-                  <p>
-                    {checkpoint ? 'Outcome not revealed.' : current.caption}
-                  </p>
+                  <button className="course-primary" onClick={onPredict}>
+                    Make my prediction
+                  </button>
+                  <button
+                    onClick={() => {
+                      unlock();
+                      move(1);
+                    }}
+                  >
+                    Continue explanation
+                  </button>
                 </div>
-              </div>
-              <div className="teaching-controls">
-                <div>
+                <small>
+                  Continuing records no answer and no practice evidence.
+                </small>
+              </aside>
+            ) : (
+              <aside className="lesson-guide" aria-label="Guided explanation">
+                <div
+                  className="guided-caption"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <span>
+                    Step {step + 1} of {states.length}
+                  </span>
+                  <h3>
+                    {lab ? 'Worked case: ' : ''}
+                    {current.title}
+                  </h3>
+                  <p>{current.caption}</p>
+                </div>
+                {statuses.length > 0 && (
+                  <details
+                    className="step-changes"
+                    open={showChanges}
+                    onToggle={(event) =>
+                      setShowChanges(event.currentTarget.open)
+                    }
+                  >
+                    <summary>In this step</summary>
+                    <dl>
+                    {statuses.map(([id, status]) => (
+                      <div key={id}>
+                        <dt>{names.get(id)}</dt>
+                        <dd>{status}</dd>
+                      </div>
+                    ))}
+                    </dl>
+                  </details>
+                )}
+                <div className="teaching-controls">
                   <button
                     onClick={() => move(step - 1)}
                     disabled={step === 0}
                     aria-label="Previous explanation step"
                   >
                     <ArrowLeft size={18} />
-                    Previous
                   </button>
+                  {!reduced && (
+                    <button
+                      onClick={() => {
+                        if (lastStep) update({ step: 0 });
+                        setPlaying(!playing);
+                      }}
+                    >
+                      {playing ? <Pause size={17} /> : <Play size={17} />}
+                      {playing ? 'Pause' : 'Play'}
+                    </button>
+                  )}
                   <button
+                    className={lastStep ? undefined : 'course-primary'}
                     onClick={() => move(step + 1)}
-                    disabled={checkpoint || step === states.length - 1}
+                    disabled={lastStep}
                   >
                     Next
                     <ArrowRight size={18} />
                   </button>
                 </div>
-              </div>
+                <div className="guide-predict">{predictButton}</div>
+              </aside>
+            )}
+          </div>
+          {!checkpoint && (
+            <>
+              <ol className="filmstrip" aria-label="Explanation steps">
+                {states.map((s, i) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => move(i)}
+                      aria-current={i === step ? 'step' : undefined}
+                    >
+                      <StepGlyph model={effectiveModel} state={s} />
+                      <span>
+                        {i + 1}. {s.title}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <ConceptLens
+                concepts={concepts}
+                model={effectiveModel}
+                selected={concept}
+                onSelect={setConcept}
+              />
+            </>
+          )}
+          <div className="lesson-extras">
+            <button
+              className="text-button"
+              onClick={() => {
+                setPlaying(false);
+                if (checkpoint) unlock();
+                setComplete(!complete);
+              }}
+              aria-expanded={complete}
+            >
+              {complete
+                ? 'Return to focused steps'
+                : 'Read the complete static explanation'}
+            </button>
+            {complete && (
+              <ol className="static-explanation">
+                {states.map((s) => (
+                  <li key={s.id}>
+                    <h3>{s.title}</h3>
+                    <p>{s.caption}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {!checkpoint && (
               <details className="playback-options">
                 <summary>Playback options</summary>
-                <div className="teaching-controls">
-                  <div>
-                    <button
-                      onClick={() => {
-                        setPlaying(false);
-                        update({ step: 0 });
-                      }}
-                      aria-label="Replay explanation from the beginning"
-                    >
-                      <RotateCcw size={17} />
-                      Replay
-                    </button>
-                    {!reduced && (
-                      <button
-                        disabled={checkpoint}
-                        onClick={() => {
-                          if (step === states.length - 1) update({ step: 0 });
-                          setPlaying(!playing);
-                        }}
-                      >
-                        {playing ? <Pause size={17} /> : <Play size={17} />}{' '}
-                        {playing ? 'Pause' : 'Play'}
-                      </button>
-                    )}
-                  </div>
-                </div>
                 <label className="playback-pace">
                   Pace
                   <select
@@ -1199,42 +1304,20 @@ function Understanding({
                   {reduced
                     ? 'Reduced motion is on. Every step remains available manually.'
                     : 'Starts paused. Playback paces the explanation; it does not represent elapsed system time.'}{' '}
-                  Your answers stay saved when you replay.
+                  The left and right arrow keys also move between steps. Your
+                  answers stay saved when you replay.
                 </p>
               </details>
-            </>
-          )}
-          <button
-            className="text-button"
-            onClick={() => {
-              setPlaying(false);
-              if (checkpoint) unlock();
-              setComplete(!complete);
-            }}
-            aria-expanded={complete}
-          >
-            {complete
-              ? 'Return to focused steps'
-              : 'Read the complete static explanation'}
-          </button>
-          {complete && (
-            <ol className="static-explanation">
-              {states.map((s) => (
-                <li key={s.id}>
-                  <h3>{s.title}</h3>
-                  <p>{s.caption}</p>
-                </li>
-              ))}
-            </ol>
-          )}
-          <details className="case-assumptions">
-            <summary>Assumptions & limits of this case</summary>
-            <ul>
-              {model.assumptions.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ul>
-          </details>
+            )}
+            <details className="case-assumptions">
+              <summary>Assumptions & limits of this case</summary>
+              <ul>
+                {model.assumptions.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </details>
+          </div>
         </>
       )}
     </div>
@@ -1414,6 +1497,13 @@ function Assessment({
           </div>
         </output>
       )}
+      {attempt && (
+        <AnswerPicture
+          unit={unit}
+          repairStateId={chosen?.repairStateId}
+          state={state}
+        />
+      )}
       <details className="assessment-scope">
         <summary>What this question checks</summary>
         <ul>
@@ -1447,6 +1537,32 @@ function Assessment({
         </p>
       </details>
     </section>
+  );
+}
+/** Show the relevant step beside feedback, unless it would reveal an unanswered check. */
+function AnswerPicture({
+  unit,
+  repairStateId,
+  state,
+}: {
+  unit: CourseUnit;
+  repairStateId?: string;
+  state: LearnerState;
+}) {
+  const model = unit.teaching;
+  const position = state.units[unit.id];
+  if (!model || !position || !repairStateId || !pictureIsSafe(position, model, repairStateId))
+    return null;
+  const { step, variant: variantId } = repairPosition(model, repairStateId);
+  const variant = model.variants?.find((v) => v.id === variantId);
+  const pictured = effectiveTeaching(model, variant);
+  const frame = (variant?.states || model.states)[step];
+  return (
+    <div className="answer-picture">
+      <h4>{frame.title}</h4>
+      <VisualStage model={pictured} state={frame} />
+      <p>{frame.caption}</p>
+    </div>
   );
 }
 function UnitReview({
@@ -1664,10 +1780,14 @@ function Settings({ state, setState }: { state: LearnerState; setState: Setter }
 function Connections({
   manifest,
   state,
+  now,
 }: {
   manifest: CourseManifest;
   state: LearnerState;
+  now: number;
 }) {
+  const [active, setActive] = useState<string | null>(null);
+  const statuses = unitStatuses(state, manifest, now);
   const [index, setIndex] = useState<ConnectionIndex | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -1704,11 +1824,30 @@ function Connections({
         <output>Opening the linked cases…</output>
       ) : (
         <>
+          <section className="connections-map" aria-label="Where the cases meet">
+            <CourseMap
+              manifest={manifest}
+              statuses={statuses}
+              cases={index.cases}
+              activeCase={active}
+              onCase={setActive}
+            />
+            <StationLegend />
+          </section>
           <div className="connection-list">
             {index.cases.map((c) => (
-              <a href={unitLink(c.id)} key={c.id} className="course-unit-row">
+              <a
+                href={unitLink(c.id)}
+                key={c.id}
+                className={`connection-card ${active === c.id ? 'is-lit' : ''}`}
+                onMouseEnter={() => setActive(c.id)}
+                onMouseLeave={() => setActive(null)}
+                onFocus={() => setActive(c.id)}
+                onBlur={() => setActive(null)}
+              >
+                <UnitGlyph id={c.id} />
                 <div>
-                  <span className="course-meta">
+                  <span className="case-lines">
                     {Array.from(
                       new Set(
                         c.unitIds.map(
@@ -1718,14 +1857,18 @@ function Connections({
                         ),
                       ),
                     )
-                      .filter(Boolean)
-                      .map((id) => `Domain ${id}`)
-                      .join(' · ')}
+                      .filter((id) => id !== undefined)
+                      .sort((a, b) => a - b)
+                      .map((id) => (
+                        <span key={id} className={`line-bullet line-${id}`}>
+                          <span className="sr-only">Domain </span>
+                          {id}
+                        </span>
+                      ))}
                   </span>
                   <h2>{c.title}</h2>
                   {state.units[c.id] && <small>In progress</small>}
                 </div>
-                <ArrowRight size={20} />
               </a>
             ))}
           </div>

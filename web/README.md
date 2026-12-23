@@ -42,6 +42,8 @@ npm start -- --port=4173
 
 Open **http://127.0.0.1:4173/#/today** or **http://127.0.0.1:4173/pilot/#/practice**. For a project-path preview, build with `npm run build -- --base=/my-repository/`, then run `npm start -- --base=/my-repository/ --port=4174`.
 
+The interface is described in [docs/visual-system.md](docs/visual-system.md). Run `npm run course:topology` after adding or reshaping a lesson diagram.
+
 ## Hosting and progress
 
 GitHub Pages receives only `web/dist/`. The publication checkout has `.github/workflows/pages.yml` at its repository root and includes `web/`, required sibling `knowledge/`, `PRODUCT.md`, and selected validation/review fixtures. The workflow runs `npm ci`, focused checks, and the static build with a Pages base path. The site is live on GitHub Pages. See the deployment receipt in `planning/static-migration/DEPLOYMENT.json` for the verified run and browser/content checks.

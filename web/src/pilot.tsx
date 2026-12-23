@@ -5,7 +5,9 @@ import { AccountProvider } from '../lib/learner/account';
 import { CurriculumProvider } from '../lib/content-provider';
 import type { Curriculum } from '../lib/curriculum';
 import { loadPilot, appUrl } from '../lib/course/static-loader';
-import '../app/globals.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '../app/base.css';
+import '../app/pilot.css';
 function Pilot() {
   const [data, setData] = useState<Curriculum | null>(null);
   const [error, setError] = useState(false);

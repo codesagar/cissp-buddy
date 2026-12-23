@@ -1,8 +1,13 @@
-import { ArrowRight } from 'lucide-react';
+import { useMemo } from 'react';
+import { ArrowRight, History } from 'lucide-react';
 import type { ConnectionDetail, CourseManifest } from '../lib/course/types';
 import type { LearnerState } from '../lib/course/learner-state';
 import { dueUnits, recommendCourseUnit } from '../lib/course/learner-state';
+import { unitStatuses } from '../lib/course/unit-status';
+import { connectionCases } from '../lib/course/connection-cases';
 import { CourseLearningEvidence } from './course-learning-evidence';
+import { CourseMap, StationLegend } from './course-map';
+import { UnitGlyph } from './diagram-glyph';
 
 export function CourseToday({
   manifest,
@@ -34,12 +39,22 @@ export function CourseToday({
           title: resumedConnection.title,
           outcome: resumedConnection.model.scenario,
           estimatedMinutes: 15,
+          domainId: 0,
         }
       : crossResume
         ? null
         : recommendation?.unit || manifest.units[0]);
   const resuming = !!(resumedUnit || resumedConnection);
   const due = dueUnits(state, now);
+  const statuses = useMemo(
+    () => unitStatuses(state, manifest, now),
+    [state, manifest, now],
+  );
+  const domain = manifest.domains.find((d) => d.id === next?.domainId);
+  const other =
+    resuming && recommendation && recommendation.unit.id !== next?.id
+      ? recommendation
+      : null;
   return (
     <>
       <div className="course-page-heading">
@@ -47,12 +62,13 @@ export function CourseToday({
       </div>
       {next ? (
         <section
-          className="today-feature"
+          className={`today-feature line-${next.domainId}`}
           aria-label={resuming ? 'Resume learning' : 'Start learning'}
         >
-          <div>
+          <div className="today-words">
             <span className="course-meta">
-              {resuming ? 'Continue learning' : 'Next unit'} ·{' '}
+              {domain && <span className="line-bullet">{domain.id}</span>}
+              {domain ? domain.short : 'Cross-domain case'} ·{' '}
               {next.estimatedMinutes} min
             </span>
             <h2>{next.title}</h2>
@@ -67,6 +83,7 @@ export function CourseToday({
               <ArrowRight size={18} />
             </a>
           </div>
+          <UnitGlyph id={next.id} className="today-glyph" />
         </section>
       ) : (
         <section
@@ -86,29 +103,55 @@ export function CourseToday({
           )}
         </section>
       )}
-      {!!due.length && (
-        <p className="today-due">
-          <a href="#/practice">
-            {due.length} {due.length === 1 ? 'unit' : 'units'} ready to review{' '}
-            <ArrowRight size={16} />
-          </a>
-        </p>
+      {(!!due.length || other) && (
+        <div className="today-side">
+          {!!due.length && (
+            <a className="today-card today-due" href="#/practice">
+              <span className="today-due-count">{due.length}</span>
+              <span>
+                <strong>
+                  {due.length === 1 ? 'unit' : 'units'} ready to review
+                </strong>
+                <small>
+                  <History size={15} aria-hidden="true" /> Oldest first
+                </small>
+              </span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          )}
+          {other && (
+            <a
+              className={`today-card line-${other.unit.domainId}`}
+              href={`#/unit/${other.unit.id}`}
+            >
+              <UnitGlyph id={other.unit.id} />
+              <span>
+                <small>Next unanswered unit</small>
+                <strong>{other.unit.title}</strong>
+              </span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          )}
+        </div>
       )}
-      {resuming && recommendation && recommendation.unit.id !== next?.id && (
-        <section className="today-secondary">
-          <h2>Next unanswered unit</h2>
-          <a href={`#/unit/${recommendation.unit.id}`}>
-            {recommendation.unit.title} <ArrowRight size={16} />
-          </a>
-          <p>{recommendation.reason}</p>
-        </section>
-      )}
-      <CourseLearningEvidence
-        manifest={manifest}
-        state={state}
-        now={now}
-        compact
-      />
+      <section className="today-map" aria-labelledby="course-map-title">
+        <div className="section-heading">
+          <h2 id="course-map-title">Your course map</h2>
+          <CourseLearningEvidence
+            manifest={manifest}
+            state={state}
+            now={now}
+            compact
+          />
+        </div>
+        <CourseMap
+          manifest={manifest}
+          statuses={statuses}
+          currentId={next?.id}
+          cases={connectionCases(manifest)}
+        />
+        <StationLegend />
+      </section>
     </>
   );
 }

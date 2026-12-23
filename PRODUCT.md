@@ -35,7 +35,7 @@ The product combines visual explanations, a connected curriculum map, scenario p
 
 - The main course connects Today, Curriculum, Practice & review, Connections, and Saved progress & preferences through hash navigation. The original ten-lesson experience remains a separate static `/pilot/` entry.
 - React, TypeScript, and plain Vite produce static files for GitHub Pages. There is no custom application server or server API. Firebase Authentication and Firestore provide required managed identity and private learning persistence; curriculum stays static. The build needs sibling `knowledge/` authoring inputs; reference PDFs in `resources/` are excluded.
-- Keep the established visual teaching system and components. Desktop and mobile use the same learning model. Short resumable sessions are a product intention, not a measured learning outcome.
+- Keep the visual teaching system described in `web/docs/visual-system.md`: the diagram is the lesson, domains are coloured lines, units are stations, and connection cases link them. Desktop and mobile use the same learning model. Short resumable sessions are a product intention, not a measured learning outcome.
 - A loaded lesson can remain usable during a brief connection loss. Full offline reload support is not promised. Content failures must leave learner data untouched and offer retry/recovery.
 
 ## Capabilities and Constraints
@@ -62,13 +62,13 @@ The product combines visual explanations, a connected curriculum map, scenario p
 
 ### Deferred scope and evidence limits
 
-Public multi-user support, roles, administration, billing/subscriptions, custom domains, an editorial console, adaptive-learning engines, simulated CAT, pass probabilities, open-ended chat, social features, and a new curriculum or redesign are outside this MVP. Human learner testing and subject-expert review remain outstanding. AI and browser QA do not establish educational effectiveness.
+Public multi-user support, roles, administration, billing/subscriptions, custom domains, an editorial console, adaptive-learning engines, simulated CAT, pass probabilities, open-ended chat, social features, and a new curriculum are outside this MVP. The December 2026 visual-first interface redesign was requested by the owner; it changes presentation only, not curriculum, question identities, evidence rules or saved-progress format. Human learner testing and subject-expert review remain outstanding. AI and browser QA do not establish educational effectiveness.
 
 ## Brand Commitments
 
 The product name is CISSP Buddy. Teaching uses plain-language explanations, realistic examples, meaningful diagrams, and explicit misconceptions or comparisons. Progress and review language must describe evidence honestly.
 
-The main course retains its established light and dark themes, saved preferences, semantic styling, visible focus, and reduced-motion controls. Preserve the teaching design while correcting concrete usability defects.
+The main course retains its light and dark themes, saved preferences, semantic styling, visible focus, and reduced-motion controls. Preserve the teaching design while correcting concrete usability defects.
 
 Historical planning documents named in this record remain in the original production workspace. The minimal publication checkout includes only the selected review fixtures required by current checks; historical delivery reports are preserved locally.
 

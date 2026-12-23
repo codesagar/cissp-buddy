@@ -4,11 +4,9 @@ import type { CourseManifest } from '../lib/course/types';
 import type { LearnerState } from '../lib/course/learner-state';
 import { dueUnits } from '../lib/course/learner-state';
 import { learningEvidence } from '../lib/course/learning-evidence';
-import connectionIndex from '../lib/data/course/connections-index.json' with { type: 'json' };
-import {
-  sourceHash as packagedSourceHash,
-  releaseId as packagedReleaseId,
-} from '../lib/data/course/manifest.json' with { type: 'json' };
+import { connectionCases } from '../lib/course/connection-cases';
+import { UnitGlyph } from './diagram-glyph';
+import { ReviewHorizon } from './review-horizon';
 
 const unitLink = (id: string, stage: string) => `#/unit/${id}/${stage}`;
 
@@ -31,13 +29,9 @@ export function CoursePractice({
       .map((check) => [check.unitId, check]),
   );
   const titles = new Map(manifest.units.map((unit) => [unit.id, unit.title]));
-  if (
-    manifest.releaseId === packagedReleaseId &&
-    connectionIndex.releaseId === packagedReleaseId &&
-    manifest.sourceHash === packagedSourceHash
-  )
-    for (const connection of connectionIndex.cases)
-      titles.set(connection.id, connection.title);
+  for (const connection of connectionCases(manifest))
+    titles.set(connection.id, connection.title);
+  const lines = new Map(manifest.units.map((unit) => [unit.id, unit.domainId]));
   const queue = dueUnits(state, now).flatMap((id) => {
     const title = titles.get(id);
     return title ? [{ id, title }] : [];
@@ -58,6 +52,9 @@ export function CoursePractice({
       href={unitLink(unit.id, 'review')}
       key={unit.id}
     >
+      <span className={`review-glyph line-${lines.get(unit.id) || 0}`}>
+        <UnitGlyph id={unit.id} />
+      </span>
       <div>
         <h3>{unit.title}</h3>
         <p>
@@ -74,6 +71,7 @@ export function CoursePractice({
       <div className="course-page-heading">
         <h1>Practice &amp; review</h1>
       </div>
+      <ReviewHorizon reviews={state.reviews} titles={titles} lines={lines} now={now} />
       {queue.length ? (
         <>
           <div className="section-heading">
@@ -131,8 +129,12 @@ export function CoursePractice({
                 ? 'Revisit saved evidence'
                 : 'Explore this unit';
             return (
-              <a key={domain.id} href={unitLink(next.id, stage)}>
-                <span>{domain.id}</span>
+              <a
+                key={domain.id}
+                className={`line-${domain.id}`}
+                href={unitLink(next.id, stage)}
+              >
+                <span className="line-bullet">{domain.id}</span>
                 <div>
                   <h3>{domain.short}</h3>
                   <p>{next.title}</p>

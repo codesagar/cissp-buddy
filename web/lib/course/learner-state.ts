@@ -460,3 +460,40 @@ export function markViewedOutcomes(
   }
   return { ...position, checks };
 }
+
+type TeachingVariant = NonNullable<TeachingModel['variants']>[number];
+/** A changed case overrides only the parts its author restated. */
+export function effectiveTeaching(
+  model: TeachingModel,
+  variant?: TeachingVariant,
+): TeachingModel {
+  if (!variant) return model;
+  return {
+    ...model,
+    nodes: variant.nodes || model.nodes,
+    edges: variant.edges || model.edges,
+    lanes: variant.lanes || model.lanes,
+    matrix: variant.matrix || model.matrix,
+    evidenceRecord: variant.evidenceRecord || model.evidenceRecord,
+    spatialPlan: variant.spatialPlan || model.spatialPlan,
+    quantitative: variant.quantitative || model.quantitative,
+  };
+}
+
+/** A picture beside feedback must not expose the outcome of a check still to be answered. */
+export function pictureIsSafe(
+  position: UnitPosition,
+  model: TeachingModel,
+  stateId: string,
+): boolean {
+  const known = [model, ...(model.variants || [])].some((part) =>
+    part.states.some((s) => s.id === stateId),
+  );
+  if (!known) return false;
+  const { variant } = repairPosition(model, stateId);
+  const after = markViewedOutcomes(position, model, variant).checks;
+  return Object.keys(after).every(
+    (id) =>
+      !!after[id].outcomeViewed === !!position.checks[id]?.outcomeViewed,
+  );
+}
