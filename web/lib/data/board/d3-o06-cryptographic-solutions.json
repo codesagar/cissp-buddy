@@ -18,7 +18,7 @@
         "side": "above", "wide": 360
       },
       { "id": "scr", "draw": "text", "text": "#%&?! $&#!% ?!%#$", "width": 90, "on": "doc", "at": [-6, -2], "size": 0.9 },
-      { "id": "lock", "draw": "lock", "shape": "square", "on": "doc", "at": [44, 38], "size": 0.75 },
+      { "id": "lock", "draw": "lock", "shape": "square", "on": "doc", "at": [60, 44], "size": 0.75 },
       {
         "id": "sdoc", "draw": "paper", "title": "Loan", "shows": "lines", "at": [560, 206], "size": 1, "label": "Digital signature", "note": "shows who approved it",
         "side": "above", "wide": 300
@@ -37,7 +37,7 @@
         "x": "*Symmetric encryption* scrambles a contract with one secret key. The same key makes it readable again. This is quick, so it suits large files. But both sides need a copy of the key, and both must keep it safe.",
         "alt": "A scrambled document with a closed lock stands between two people. Each of them has a copy of the same square key.",
         "focus": ["doc", "lock"], "hide": ["beam", "p1", "p2", "p3", "ring", "k0", "pc", "cert", "sdoc", "sig"],
-        "change": { "doc": { "at": [400, 330], "size": 1.5 }, "scr": { "at": [-9, -3], "size": 1.35 }, "lock": { "at": [70, 60], "size": 1.1 } },
+        "change": { "doc": { "at": [400, 330], "size": 1.5 }, "scr": { "at": [-9, -3], "size": 1.35 }, "lock": { "at": [94, 74], "size": 1.1 } },
         "add": [
           { "id": "dev", "draw": "person", "who": "Dev", "at": [110, 520], "size": 1.3 },
           { "id": "mina", "draw": "person", "who": "Mina", "at": [690, 520], "size": 1.3 },
@@ -228,8 +228,12 @@
       ],
       "play": [{ "in": "ask" }],
       "answered": {
-        "alt": "The public key on the certificate fits the signature. A list is ticked: signature fits, right name, trusted issuer, in date, not withdrawn.",
-        "keep": ["doc", "scr", "lock", "sig"], "change": { "doc": { "at": [150, 250] } },
+        "alt": "The secret key has opened the lock, and the plan can be read. The public key from the certificate fits the signature on it. A list is ticked: signature fits, right name, trusted issuer, in date, not withdrawn.",
+        "keep": ["doc", "scr", "lock", "sig", "kb"],
+        "change": {
+          "doc": { "at": [150, 250], "title": "Plan", "shows": "ruler" }, "scr": { "temp": true },
+          "lock": { "open": true, "at": [98, -84] }, "sig": { "at": [-6, 86] }, "kb": { "at": [356, 180], "size": 1.1, "turn": 180 }
+        },
         "items": [
           { "id": "cert", "draw": "certificate", "text": "Your company", "at": [590, 150], "size": 1.8 },
           { "id": "cpub", "draw": "key", "wash": "blue", "on": "cert", "at": [118, -80], "size": 1 },
@@ -239,7 +243,15 @@
             "done": ["yes", "yes", "yes", "yes", "yes"], "at": [590, 410]
           }
         ],
-        "was": { "list": { "done": [] } }, "play": [{ "go": "pub", "from": "cert" }, { "pulse": "sig" }, { "now": "list" }]
+        "was": { "list": { "done": [] }, "doc": { "title": "", "shows": "empty" }, "lock": { "open": false } },
+        "play": [
+          { "in": "scr", "ms": 120 },
+          { "pulse": "kb" },
+          { "all": [{ "out": "scr" }, { "now": ["lock", "doc"] }] },
+          { "go": "pub", "from": "cert" },
+          { "pulse": "sig" },
+          { "now": "list" }
+        ]
       }
     },
     {
@@ -249,7 +261,7 @@
       "alt": "A stranger stands next to a false plan. The signature and the public key next to it have the same color and fit. Kai looks at them and thinks, with a warning sign above.",
       "items": [
         { "id": "imp", "draw": "person", "unknown": true, "at": [105, 480], "size": 1.35, "label": "impostor" },
-        { "id": "bad", "draw": "paper", "title": "Plan", "shows": "bug", "at": [315, 290], "size": 1.7 },
+        { "id": "bad", "draw": "paper", "title": "Plan", "shows": "ruler", "at": [315, 290], "size": 1.7, "label": "false plan", "side": "above" },
         { "id": "bsig", "draw": "approval", "text": "signed", "wash": "clay", "on": "bad", "at": [-4, 92], "size": 1.3 },
         { "id": "bkey", "draw": "key", "wash": "clay", "turn": 180, "at": [505, 380], "size": 1.2, "label": "public key" },
         { "id": "w", "draw": "warn", "at": [505, 200], "size": 1.4 },
