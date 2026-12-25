@@ -181,6 +181,8 @@ export function BoardPicture({
     return () => cancelAnimationFrame(frame);
   }, [aim, reduced]);
   return (
+    // Inline SVG needs an image role for its description.
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
     <svg ref={board} className="board-picture" viewBox={viewBox(whole)} role="img" aria-label={picture.alt}>
       <g ref={layer} />
     </svg>

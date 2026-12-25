@@ -43,11 +43,11 @@ function checkItems(where: string, items: Item[], f: Findings) {
     if (!i.at && !i.on) f.errors.push(`${where}: ${i.id} has no place.`);
     for (const [k, v] of Object.entries(i)) {
       if (placing.has(k)) continue;
-      if (k === 'wash') { if (!(washes as readonly string[]).includes(String(v))) f.errors.push(`${where}: ${i.id} has the wash "${v}". Use ${washes.join(', ')}.`); continue; }
+      if (k === 'wash') { if (!(washes as readonly string[]).includes(String(v))) f.errors.push(`${where}: ${i.id} has the wash ${JSON.stringify(v)}. Use ${washes.join(', ')}.`); continue; }
       const known = d.props?.[k];
       if (!known) { f.errors.push(`${where}: ${i.id} (${i.draw}) does not know "${k}". It knows ${Object.keys(d.props || {}).join(', ') || 'no props'}.`); continue; }
       const choices = /^(?:[^:]*: )?((?:[\w-]+, )+(?:or )?[\w-]+|[\w-]+ or [\w-]+)$/.exec(known.replace(/ or empty$/, ', empty'))?.[1]?.split(/, (?:or )?| or /);
-      if (choices && typeof v === 'string' && k !== 'who' && !choices.includes(v)) f.errors.push(`${where}: ${i.id} has ${k} "${v}". Use ${choices.join(', ')}.`);
+      if (choices && typeof v === 'string' && k !== 'who' && !choices.includes(v)) f.errors.push(`${where}: ${i.id} has ${k} ${JSON.stringify(v)}. Use ${choices.join(', ')}.`);
     }
     if (i.draw === 'person' || i.draw === 'face') { const cast = drawings.person.props!.who.split(': ')[1].split(', '); if (!i.unknown && !cast.includes(String(i.who))) f.errors.push(`${where}: ${i.id} is "${i.who}", who is not in the cast.`); }
     if ((i.size ?? 1) < 0.5 && !marks.has(i.draw)) f.look.push(`${where}: ${i.id} is drawn at size ${i.size}, which is hard to see.`);

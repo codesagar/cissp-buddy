@@ -14,5 +14,5 @@ export type Drawing = {
   draw: (p: Props) => string;
 };
 export type Drawings = Record<string, Drawing>;
-export const text = (v: unknown, otherwise = '') => (v === undefined || v === null || v === true || v === false ? otherwise : String(v));
+export const text = (v: unknown, otherwise = '') => (typeof v === 'string' ? v : typeof v === 'number' ? `${v}` : otherwise);
 export const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
