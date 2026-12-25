@@ -1,0 +1,408 @@
+{
+  "id": "d8-o05-secure-coding-memory-concurrency", "name": "Safe code when requests overlap",
+  "idea": "A busy program works on many requests at once. They share the same numbers, the same memory, the same limited supplies and the same rules. Each request can be correct and allowed, and together they can still spoil the result. Secure code is written for that overlap.",
+  "why": "Two patients take a number at a clinic in the same second, and both get number 8. Each request was fine on its own. A test with one patient at a time would never have shown it.",
+  "map": {
+    "alt": "Mina and Kai use a program at the same moment. Around them are the things they share: a book with a number and a door right next to it, a shelf with boxes, a dial that shows how full it is, and a radio mast that sends out rules.",
+    "items": [
+      { "id": "l1", "draw": "line", "from": "mina.top", "to": "door.bottom" },
+      { "id": "l3", "draw": "line", "from": "mina.left", "to": "shelf.top" },
+      { "id": "l4", "draw": "line", "from": "kai.right", "to": "gauge.top" },
+      { "id": "l5", "draw": "line", "from": "kai.top", "to": "tower.left" },
+      { "id": "mina", "draw": "face", "at": [340, 345], "who": "Mina", "size": 1.15 },
+      { "id": "kai", "draw": "face", "at": [544, 345], "who": "Kai", "size": 1.15 },
+      { "id": "clock", "draw": "clock", "at": [442, 345], "time": "9:00", "wash": "gold", "size": 0.95, "label": "Concurrency", "note": "many tasks at once" },
+      { "id": "book", "draw": "book", "at": [130, 92], "text": "7", "wash": "olive", "size": 1.2, "label": "Race condition", "note": "both take number 8", "wide": 215 },
+      { "id": "pm", "draw": "packet", "at": [229, 60], "text": "8", "wash": "plum", "size": 1 },
+      { "id": "pk", "draw": "packet", "at": [229, 122], "text": "8", "wash": "plum", "size": 1 },
+      { "id": "door", "draw": "door", "at": [340, 186], "sign": "in use", "wash": "teal", "size": 0.85, "label": "Atomic", "note": "one at a time", "side": "right" },
+      { "id": "tower", "draw": "tower", "at": [674, 162], "size": 0.9, "label": "Software-defined security", "note": "one rule reaches all", "wide": 230 },
+      {
+        "id": "shelf", "draw": "shelf", "at": [96, 530], "wash": "blue", "size": 1, "label": "Memory safety", "note": "only the memory it was given", "side": "right",
+        "wide": 170
+      },
+      {
+        "id": "gauge", "draw": "gauge", "at": [655, 448], "level": 96, "wash": "clay", "size": 1.3, "label": "Resource exhaustion", "note": "no limit on the use",
+        "wide": 280
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Four things that requests share",
+        "x": "Mina and Kai use one program at the same moment. Each line leads to something that they share. The door belongs to the number: only one request at a time may go in. *Next* goes through it part by part.",
+        "play": [{ "in": ["l1", "l3", "l4", "l5"] }]
+      },
+      {
+        "id": "same", "t": "Two requests at the same moment", "terms": ["concurrency"],
+        "x": "At 9:00, Mina and Kai both ask for a ticket number. The program works on both tasks at once. Both look into the same notebook, and the last number there is 7. That is *concurrency*: several tasks run at the same time and use the same data.",
+        "focus": ["mina", "kai", "clock", "book", "pm", "pk"], "hide": ["door", "l1", "l3", "l4", "l5"],
+        "change": {
+          "book": { "label": "last number", "note": "" }, "pm": { "at": [292, 62], "text": "number?", "size": 1.15 },
+          "pk": { "at": [292, 136], "text": "number?", "size": 1.15 }
+        },
+        "play": [
+          { "pulse": "clock" },
+          {
+            "all": [
+              { "all": [{ "in": "pm", "by": "fade", "ms": 1 }, { "go": "pm", "from": "mina" }] },
+              { "all": [{ "in": "pk", "by": "fade", "ms": 1 }, { "go": "pk", "from": "kai" }] }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "race", "t": "Both get number 8", "terms": ["race-condition"],
+        "x": "Mina’s task reads 7. Before it can save 8, Kai’s task reads 7 too. Now both hand out number 8. A fault that appears only when tasks overlap in an unlucky order is a *race condition*.",
+        "focus": ["mina", "kai", "clock", "book", "pm", "pk"], "hide": ["door", "l1", "l3", "l4", "l5"],
+        "change": { "book": { "text": "8" }, "pm": { "at": [206, 345], "text": "ticket 8", "size": 1.15 }, "pk": { "at": [678, 345], "text": "ticket 8", "size": 1.15 } },
+        "add": [{ "id": "bad", "draw": "no", "at": [456, 236], "size": 1.5 }],
+        "was": { "book": { "text": "7" }, "pm": { "text": "reads 7" }, "pk": { "text": "reads 7" } },
+        "play": [
+          { "all": [{ "in": "pm", "by": "fade", "ms": 1 }, { "go": "pm", "from": "book" }] },
+          { "all": [{ "in": "pk", "by": "fade", "ms": 1 }, { "go": "pk", "from": "book", "ms": 1100 }] },
+          { "now": "pm" },
+          { "now": "book" },
+          { "now": ["pk", "book"] },
+          { "in": "bad" }
+        ]
+      },
+      {
+        "id": "atomic", "t": "One goes in, the other waits",
+        "x": "Now a door stands before the notebook. Mina’s task goes in, reads 7 and saves 8. Kai’s task waits, then goes in and gets 9. Work done as one step that nothing can interrupt is called *atomic*.",
+        "focus": ["mina", "kai", "clock", "book", "door", "pm", "pk"], "hide": ["l1", "l3", "l4", "l5", "tower"],
+        "change": {
+          "book": { "text": "9", "label": "last number", "note": "" }, "pm": { "at": [206, 345], "text": "ticket 8", "size": 1.15 },
+          "pk": { "at": [678, 345], "text": "ticket 9", "size": 1.15 }, "door": { "at": [460, 186], "open": true }
+        },
+        "add": [{ "id": "ok", "draw": "yes", "at": [456, 236], "size": 1.5 }],
+        "was": { "book": { "text": "7" }, "pm": { "text": "number?" }, "pk": { "text": "number?" } },
+        "play": [
+          { "go": "pm", "via": [[330, 240], [450, 225], "door"], "to": [284, 92], "ms": 900 },
+          { "all": [{ "now": "door", "props": { "open": false } }, { "go": "pk", "to": [625, 218], "ms": 500 }] },
+          { "shake": "door" },
+          { "all": [{ "now": "pm" }, { "now": "book", "props": { "text": "8" } }] },
+          { "all": [{ "now": "door" }, { "go": "pm", "via": ["door", [450, 225], [330, 240]], "ms": 800 }] },
+          { "go": "pk", "via": [[470, 225], "door"], "to": [284, 92], "ms": 800 },
+          { "all": [{ "now": "door", "props": { "open": false } }, { "now": "book" }, { "now": "pk" }] },
+          { "all": [{ "now": "door" }, { "go": "pk", "via": ["door", [470, 225]], "ms": 800 }] },
+          { "in": "ok" }
+        ]
+      },
+      {
+        "id": "memory", "t": "A hand in the wrong box", "terms": ["memory-safety"],
+        "x": "Memory is like a shelf. A task was given boxes 1 and 2. By mistake, it reaches into box 3 and could read or spoil other data. Attackers use such mistakes. *Memory safety* means touching only the memory that was given. A managed runtime is the caretaker who stops it.",
+        "focus": ["shelf"], "hide": ["gauge", "pm", "pk", "mina", "kai", "clock", "l1", "l3", "l4", "l5"],
+        "add": [
+          { "id": "board", "draw": "line", "from": [336, 480], "to": [664, 480] },
+          { "id": "box1", "draw": "parcel", "at": [402, 436], "text": "1", "wash": "blue", "size": 0.9 },
+          { "id": "box2", "draw": "parcel", "at": [502, 436], "text": "2", "wash": "blue", "size": 0.9 },
+          { "id": "box3", "draw": "parcel", "at": [602, 436], "text": "3", "wash": "olive", "size": 0.9 },
+          { "id": "task", "draw": "packet", "at": [452, 350], "text": "task", "wash": "plum", "size": 1.1 },
+          { "id": "ok", "draw": "yes", "at": [452, 286], "size": 1 },
+          { "id": "bad", "draw": "no", "at": [602, 350], "size": 1.3 },
+          {
+            "id": "lee", "draw": "person", "at": [726, 484], "who": "Lee", "hat": "cap", "wear": "vest", "pose": "stop", "flip": true, "size": 0.85,
+            "label": "managed runtime", "wide": 130
+          }
+        ],
+        "play": [
+          { "all": [{ "in": "task", "by": "fade", "ms": 1 }, { "go": "task", "from": [330, 300], "to": [402, 350], "ms": 500 }] },
+          { "go": "task", "to": [502, 350], "ms": 450 },
+          { "in": "ok" },
+          { "go": "task", "to": [602, 350], "ms": 500 },
+          { "shake": "box3" },
+          { "all": [{ "pulse": "lee" }, { "go": "task" }] },
+          { "in": "bad" }
+        ]
+      },
+      {
+        "id": "limit", "t": "Too many for the space", "terms": ["resource-exhaustion"],
+        "x": "Every service has only so much memory and so many connections. If nothing limits the use, a flood of requests takes it all, and nobody else is served. That is *resource exhaustion*. A limit at the entrance keeps the rest waiting outside.",
+        "focus": ["gauge"], "hide": ["shelf", "pm", "pk", "mina", "kai", "clock", "l1", "l3", "l4", "l5"], "change": { "gauge": { "level": 60, "note": "" } },
+        "add": [
+          { "id": "line", "draw": "queue", "at": [200, 380], "n": 6, "wash": "plum", "size": 1.35 },
+          { "id": "gate", "draw": "gate", "at": [448, 450], "size": 1.15, "label": "a limit", "note": "prevents it" }
+        ],
+        "was": { "gauge": { "level": 15 } },
+        "play": [
+          { "all": [{ "in": "line", "by": "fade", "ms": 1 }, { "go": "line", "from": [180, 380], "to": [430, 380] }] },
+          { "now": "gauge", "props": { "level": 100 } },
+          { "shake": "gauge" },
+          { "all": [{ "in": "gate", "by": "down" }, { "go": "line" }] },
+          { "now": "gauge" }
+        ]
+      },
+      {
+        "id": "rules", "t": "One rule reaches every machine", "terms": ["software-defined-security"],
+        "x": "Rules such as “who gets in” can be kept as code and sent to many machines at once. That is *software-defined security*. One wrong rule can lock everybody out, or let everybody in, on all of them. So try a new rule on a few first, and keep the old one ready.",
+        "focus": ["tower"], "hide": ["gauge", "shelf", "pm", "pk", "mina", "kai", "clock", "l1", "l3", "l4", "l5", "book", "door"],
+        "add": [
+          { "id": "s1", "draw": "server", "at": [190, 510], "shows": "no", "wash": "blue", "size": 1.25 },
+          { "id": "s2", "draw": "server", "at": [420, 510], "shows": "ok", "wash": "blue", "size": 1.25 },
+          { "id": "s3", "draw": "server", "at": [650, 510], "shows": "ok", "wash": "blue", "size": 1.25 },
+          { "id": "old", "draw": "paper", "at": [480, 92], "title": "rule", "wash": "teal", "size": 0.95, "label": "old rule", "side": "left" },
+          { "id": "wrong", "draw": "paper", "at": [190, 236], "title": "rule", "wash": "clay", "size": 0.95, "label": "wrong rule", "side": "above" },
+          { "id": "back", "draw": "line", "from": "old", "to": "s1", "arrow": true, "look": "dash", "label": "put back" },
+          { "id": "r1", "draw": "paper", "at": [190, 300], "title": "rule", "wash": "teal", "size": 0.55, "temp": true },
+          { "id": "r2", "draw": "paper", "at": [420, 300], "title": "rule", "wash": "teal", "size": 0.55, "temp": true },
+          { "id": "r3", "draw": "paper", "at": [650, 300], "title": "rule", "wash": "teal", "size": 0.55, "temp": true }
+        ],
+        "was": { "s1": { "shows": "ok" } },
+        "play": [
+          {
+            "all": [
+              { "go": "r1", "from": [560, 90], "ms": 900 },
+              { "go": "r2", "from": [560, 90], "ms": 900 },
+              { "go": "r3", "from": [560, 90], "via": [[545, 250]], "ms": 900 }
+            ]
+          },
+          { "out": ["r1", "r2", "r3"] },
+          { "go": "wrong", "from": [560, 90], "ms": 900 },
+          { "now": "s1" },
+          { "wait": 300 },
+          { "in": "old" },
+          { "in": "back" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "account", "t": "Two people, one account", "tag": ["Shared data", "One number that more than one request uses."],
+      "x": "Mina and Kai share an account with $100 in it. Both may spend from it. One rule stands above everything: the balance must never go below zero.",
+      "alt": "An account book with $100 on a desk. Mina stands on the left, Kai on the right.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "mina", "draw": "person", "at": [130, 470], "who": "Mina", "size": 1.45, "label": "Mina" },
+        { "id": "kai", "draw": "person", "at": [670, 470], "who": "Kai", "size": 1.45, "flip": true, "label": "Kai" },
+        { "id": "desk", "draw": "desk", "at": [400, 470], "size": 1.25, "wash": "gold" },
+        { "id": "book", "draw": "book", "at": [400, 268], "text": "$100", "wash": "olive", "size": 2 }
+      ],
+      "play": [{ "in": "mina", "by": "left" }, { "in": "kai", "by": "right" }, { "pulse": "book" }]
+    },
+    {
+      "id": "pay", "t": "They pay in the same second", "tag": ["Concurrency", "Several tasks run at the same time and use the same data."],
+      "x": "At the bus stop, Mina buys a pass for $60. At home, Kai buys shoes for $60. Both press “pay” at 9:00, and two requests set off to the same program.",
+      "alt": "Mina stands at a bus, Kai is at home. Both hold a phone. A clock shows nine. Two parcels with $60 leave at the same moment.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 490], "to": [760, 490] },
+        { "id": "bus", "draw": "bus", "at": [122, 488], "size": 1.35 },
+        { "id": "mina", "draw": "person", "at": [290, 490], "who": "Mina", "hold": "phone", "size": 1.1 },
+        { "id": "house", "draw": "house", "at": [630, 490], "open": true, "size": 1.4 },
+        { "id": "kai", "draw": "person", "at": [630, 490], "who": "Kai", "hold": "phone", "flip": true, "size": 1.1 },
+        { "id": "clock", "draw": "clock", "at": [400, 112], "time": "9:00", "wash": "gold", "size": 1.7 },
+        { "id": "pm", "draw": "packet", "at": [250, 112], "text": "$60", "wash": "plum", "size": 1.5 },
+        { "id": "pk", "draw": "packet", "at": [548, 112], "text": "$60", "wash": "plum", "size": 1.5 }
+      ],
+      "play": [
+        { "pulse": "clock" },
+        {
+          "all": [
+            { "all": [{ "in": "pm", "by": "fade", "ms": 1 }, { "go": "pm", "from": "mina" }] },
+            { "all": [{ "in": "pk", "by": "fade", "ms": 1 }, { "go": "pk", "from": "kai" }] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three", "t": "Read, check, save", "tag": ["Separate steps", "Between two of them there is a small gap in time."],
+      "x": "The program handles every request in three steps. It reads the balance, checks that there is enough, and saves the new balance. Developers call saving *commit*. The team tested one request at a time, and it always worked.",
+      "alt": "Three steps. A magnifier reads $100 in the book, a balance weighs $60 against $100, and the book then says $40.",
+      "items": [
+        { "id": "b1", "draw": "book", "at": [128, 255], "text": "$100", "wash": "olive", "size": 1.85, "label": "1. read" },
+        { "id": "look", "draw": "magnifier", "at": [70, -80], "on": "b1", "size": 0.95 },
+        { "id": "weigh", "draw": "scale", "at": [400, 262], "left": "$60", "right": "$100", "tilt": "right", "size": 1.4, "label": "2. check" },
+        { "id": "b2", "draw": "book", "at": [666, 255], "text": "$40", "wash": "olive", "size": 1.85, "label": "3. save" },
+        { "id": "a1", "draw": "line", "from": [222, 290], "to": [262, 290], "arrow": true },
+        { "id": "a2", "draw": "line", "from": [538, 290], "to": [580, 290], "arrow": true }
+      ],
+      "play": [{ "in": ["b1", "look"] }, { "in": "a1" }, { "in": "weigh" }, { "in": "a2" }, { "in": "b2" }]
+    },
+    {
+      "id": "gap", "t": "Both read before either one saves", "tag": ["The gap", "The time between reading a number and saving the new one."],
+      "x": "Mina’s request reads $100. A blink later, before it has saved anything, Kai’s request reads $100 too. Neither request knows about the other.",
+      "alt": "The account book says $100. On its left Mina’s request and on its right Kai’s request, and both think that there is $100.",
+      "items": [
+        { "id": "book", "draw": "book", "at": [400, 290], "text": "$100", "wash": "olive", "size": 2.2 },
+        { "id": "pm", "draw": "packet", "at": [150, 345], "text": "$60", "wash": "plum", "size": 1.8, "label": "Mina’s request" },
+        { "id": "pk", "draw": "packet", "at": [650, 345], "text": "$60", "wash": "plum", "size": 1.8, "label": "Kai’s request" },
+        { "id": "tm", "draw": "bubble", "at": [165, 200], "text": "There is $100", "thought": true, "tail": "down", "size": 1.15 },
+        { "id": "tk", "draw": "bubble", "at": [635, 200], "text": "There is $100", "thought": true, "tail": "down", "size": 1.15 }
+      ],
+      "play": [{ "pulse": "book" }, { "in": "tm", "by": "pop" }, { "wait": 300 }, { "pulse": "book" }, { "in": "tk", "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The two requests come from Mina and Kai. The program runs on a managed runtime, which looks after memory.",
+      "alt": "The two requests and the account book, with a question mark.", "keep": true, "items": [{ "id": "a", "draw": "ask", "at": [400, 112], "size": 1.6 }],
+      "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "Mina and Kai both hold money and both have a tick. $120 has been paid out, but the account held $100.",
+        "items": [
+          { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+          { "id": "mina", "draw": "person", "at": [130, 470], "who": "Mina", "mood": "happy", "hold": "money", "size": 1.4 },
+          { "id": "kai", "draw": "person", "at": [670, 470], "who": "Kai", "mood": "happy", "hold": "money", "flip": true, "size": 1.4 },
+          { "id": "ym", "draw": "yes", "at": [130, 130], "size": 1.3 },
+          { "id": "yk", "draw": "yes", "at": [670, 130], "size": 1.3 },
+          { "id": "cash", "draw": "money", "at": [400, 110], "text": "$120", "size": 1.7, "label": "paid out" },
+          { "id": "book", "draw": "book", "at": [400, 325], "text": "$100", "wash": "olive", "size": 1.3, "label": "was in the account", "wide": 220 }
+        ],
+        "play": [
+          { "all": [{ "in": "ym" }, { "in": "yk" }] },
+          { "all": [{ "in": "cash", "by": "fade", "ms": 1 }, { "go": "cash", "from": "book.top" }] },
+          { "pulse": "cash" }
+        ]
+      }
+    },
+    {
+      "id": "fine", "t": "And the book looks fine", "tag": ["Race condition", "A fault that appears only when tasks overlap in an unlucky order."],
+      "x": "Each request worked out 100 minus 60 and saved $40. The book says $40, so nobody sees a problem. But $120 has been paid out of $100. The true balance is now minus $20.",
+      "alt": "Two requests both save $40 in the book. The book says $40.",
+      "items": [
+        { "id": "book", "draw": "book", "at": [400, 300], "text": "$40", "wash": "olive", "size": 2.6 },
+        { "id": "sm", "draw": "packet", "at": [138, 300], "text": "save $40", "wash": "plum", "size": 1.35, "label": "Mina’s request" },
+        { "id": "sk", "draw": "packet", "at": [664, 300], "text": "save $40", "wash": "plum", "size": 1.35, "label": "Kai’s request" }
+      ],
+      "was": { "book": { "text": "$100" } },
+      "play": [{ "go": "sm", "to": "book.left" }, { "now": "book" }, { "go": "sm" }, { "go": "sk", "to": "book.right" }, { "now": "book" }, { "go": "sk" }]
+    },
+    {
+      "id": "care", "t": "The managed runtime could not help",
+      "tag": ["Memory safety", "The program touches only the memory it was given. That says nothing about permissions or timing."],
+      "x": "The caretaker did its job: the program touched only memory that it was given. Who may spend, and in which order, is not its business. It cannot know that both requests depend on the same balance.",
+      "alt": "Lee, the managed runtime, stands at the boxes 1 and 2, both with a tick. The account book with $40 stands on a desk far away and has a warning sign.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        {
+          "id": "lee", "draw": "person", "at": [120, 470], "who": "Lee", "hat": "cap", "wear": "vest", "mood": "proud", "pose": "hips", "size": 1.45,
+          "label": "managed runtime"
+        },
+        { "id": "box1", "draw": "parcel", "at": [290, 412], "text": "1", "wash": "blue", "size": 1.2 },
+        { "id": "box2", "draw": "parcel", "at": [432, 412], "text": "2", "wash": "blue", "size": 1.2 },
+        { "id": "y1", "draw": "yes", "at": [290, 320], "size": 1.1 },
+        { "id": "y2", "draw": "yes", "at": [432, 320], "size": 1.1 },
+        { "id": "desk", "draw": "desk", "at": [660, 470], "size": 1, "wash": "gold" },
+        { "id": "book", "draw": "book", "at": [660, 310], "text": "$40", "wash": "olive", "size": 1.55 },
+        { "id": "bad", "draw": "warn", "at": [62, -76], "on": "book", "size": 1.1 }
+      ],
+      "play": [{ "in": ["y1", "y2"] }, { "wait": 200 }, { "in": "bad" }]
+    },
+    {
+      "id": "door", "t": "One goes in, the other waits", "tag": ["Atomic", "Work done as one step that nothing else can interrupt."],
+      "x": "The team puts reading, checking and saving behind one door. Mina’s request goes in, finds $100 and saves $40. Until it is done, Kai’s request has to wait outside.",
+      "alt": "A closed door with the sign in use. Mina’s request is inside with the account book. Kai’s request waits outside.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "door", "draw": "door", "at": [390, 470], "sign": "in use", "wash": "teal", "size": 1.75 },
+        { "id": "book", "draw": "book", "at": [650, 230], "text": "$40", "wash": "olive", "size": 1.7 },
+        { "id": "pm", "draw": "packet", "at": [650, 390], "text": "$60", "wash": "plum", "size": 1.5, "label": "Mina’s request" },
+        { "id": "pk", "draw": "packet", "at": [150, 330], "text": "$60", "wash": "plum", "size": 1.5, "label": "Kai’s request" },
+        { "id": "hit", "draw": "bump", "at": [236, 330], "size": 1.2 }
+      ],
+      "was": { "book": { "text": "$100" }, "door": { "open": true } },
+      "play": [
+        { "all": [{ "in": "pm", "by": "fade", "ms": 1 }, { "go": "pm", "from": [100, 300], "via": ["door"] }] },
+        { "now": "door" },
+        { "all": [{ "in": "pk", "by": "fade", "ms": 1 }, { "go": "pk", "from": [80, 330] }] },
+        { "in": "hit" },
+        { "now": "book" }
+      ]
+    },
+    {
+      "id": "no", "t": "Kai’s request gets a no", "tag": ["The rule holds", "In whatever order the requests come, the balance never goes below zero."],
+      "x": "Now Kai’s request goes in. It reads the balance as it is now, $40. That is not enough for $60, so the program says no. Kai is not happy, but the account is right.",
+      "alt": "A balance weighs $60 against $40, and $60 is heavier. Kai looks at a phone and gets a no.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "kai", "draw": "person", "at": [150, 470], "who": "Kai", "mood": "flat", "hold": "phone", "size": 1.45 },
+        { "id": "weigh", "draw": "scale", "at": [540, 310], "left": "$60", "right": "$40", "tilt": "left", "size": 2.1 },
+        { "id": "bad", "draw": "no", "at": [290, 190], "size": 1.8 }
+      ],
+      "was": { "weigh": { "tilt": "even" } }, "play": [{ "wait": 300 }, { "now": "weigh" }, { "in": "bad" }]
+    },
+    {
+      "id": "test", "t": "A test with a crowd", "tag": ["Testing for a race", "The fault shows only when requests overlap, so make them overlap."],
+      "x": "The old test sent one request at a time, so it always passed. The new test sends many at the same instant, again and again. Then it asks: was more paid out than the account held?",
+      "alt": "On the left the old test, requests wait in line for the book. On the right the new test, three requests rush to the book at once.",
+      "items": [
+        { "id": "mid", "draw": "line", "from": [300, 80], "to": [300, 500], "look": "dots" },
+        { "id": "old", "draw": "book", "at": [150, 360], "text": "$100", "wash": "olive", "size": 1.3, "label": "old test" },
+        { "id": "o1", "draw": "queue", "at": [150, 190], "n": 3, "wash": "plum", "size": 1.4 },
+        { "id": "book", "draw": "book", "at": [550, 360], "text": "$100", "wash": "olive", "size": 1.7, "label": "new test" },
+        { "id": "n1", "draw": "packet", "at": [400, 210], "text": "$60", "wash": "plum", "size": 1.5 },
+        { "id": "n2", "draw": "packet", "at": [550, 160], "text": "$60", "wash": "plum", "size": 1.5 },
+        { "id": "n3", "draw": "packet", "at": [700, 210], "text": "$60", "wash": "plum", "size": 1.5 }
+      ],
+      "play": [
+        { "in": "o1", "by": "down" },
+        {
+          "all": [
+            { "all": [{ "in": "n1", "by": "fade", "ms": 1 }, { "go": "n1", "from": [350, 60] }] },
+            { "all": [{ "in": "n2", "by": "fade", "ms": 1 }, { "go": "n2", "from": [550, 40] }] },
+            { "all": [{ "in": "n3", "by": "fade", "ms": 1 }, { "go": "n3", "from": [750, 60] }] }
+          ]
+        },
+        { "shake": "book" }
+      ]
+    },
+    {
+      "id": "rain", "t": "A new case: one umbrella left", "tag": ["Shared data", "This time it is the number in stock."],
+      "x": "It rains, and a shop has one umbrella left. Ruth and Omar each reserve it online. Every reservation carries its own request number, so the shop can tell when one is sent twice. Both read “1 left”, and nothing is saved yet.",
+      "alt": "Ruth and Omar stand on the left with their phones. On the right are the last umbrella and a stock book that says 1 left. Reservation 71 and reservation 72 are both on their way to the book.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "ruth", "draw": "person", "at": [96, 470], "who": "Ruth", "hold": "phone", "size": 1.2, "label": "Ruth" },
+        { "id": "omar", "draw": "person", "at": [250, 470], "who": "Omar", "hold": "phone", "size": 1.2, "label": "Omar" },
+        { "id": "brolly", "draw": "umbrella", "at": [655, 132], "size": 1.45 },
+        { "id": "book", "draw": "book", "at": [655, 322], "text": "1 left", "wash": "olive", "size": 1.5 },
+        { "id": "p1", "draw": "packet", "at": [460, 280], "text": "no. 71", "wash": "plum", "size": 1.2 },
+        { "id": "p2", "draw": "packet", "at": [460, 370], "text": "no. 72", "wash": "plum", "size": 1.2 }
+      ],
+      "play": [
+        { "in": "brolly", "by": "down" },
+        {
+          "all": [
+            { "all": [{ "in": "p1", "by": "fade", "ms": 1 }, { "go": "p1", "from": "ruth" }] },
+            { "all": [{ "in": "p2", "by": "fade", "ms": 1 }, { "go": "p2", "from": "omar" }] }
+          ]
+        },
+        { "pulse": "book" }
+      ]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The two customers are Ruth and Omar, and the item is the umbrella.",
+      "alt": "The last umbrella, the stock book and the two reservations, with a question mark.", "keep": true,
+      "items": [{ "id": "a", "draw": "ask", "at": [460, 150], "size": 1.5 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "Ruth has the umbrella. An open door stands between the two customers and the stock book, which says 0 left. Omar’s reservation 72 is inside at the book and gets a no.",
+        "items": [
+          { "id": "ruth", "draw": "person", "at": [96, 470], "who": "Ruth", "mood": "happy", "pose": "up", "size": 1.2 },
+          { "id": "brolly", "draw": "umbrella", "at": [62, -134], "on": "ruth", "size": 1.1 },
+          { "id": "omar", "draw": "person", "at": [250, 470], "who": "Omar", "mood": "worry", "hold": "phone", "size": 1.2 },
+          { "id": "p1", "draw": "packet", "at": [655, 440], "text": "no. 71", "wash": "plum", "size": 1.2, "temp": true },
+          { "id": "p2", "draw": "packet", "at": [655, 440], "text": "no. 72", "wash": "plum", "size": 1.2 },
+          { "id": "bad", "draw": "no", "at": [757, 440], "size": 1.1 },
+          { "id": "door", "draw": "door", "at": [475, 470], "open": true, "sign": "in use", "wash": "teal", "size": 1.35 }
+        ],
+        "was": { "book": { "text": "1 left" }, "ruth": { "mood": "calm", "pose": "still", "hold": "phone" }, "omar": { "mood": "calm" } },
+        "play": [
+          { "all": [{ "go": "p2", "to": [400, 160], "ms": 500 }, { "go": "p1", "via": ["door"], "ms": 800 }] },
+          { "now": "door", "props": { "open": false } },
+          { "all": [{ "now": "book" }, { "out": "p1" }] },
+          { "all": [{ "now": "door" }, { "go": "brolly", "via": [[400, 70]], "ms": 900 }] },
+          { "now": "ruth" },
+          { "go": "p2", "via": ["door"], "ms": 800 },
+          { "pulse": "book" },
+          { "all": [{ "in": "bad" }, { "now": "omar" }] }
+        ],
+        "keep": ["floor", "book"], "change": { "book": { "text": "0 left" } }
+      }
+    }
+  ],
+  "end": {
+    "x": "If a program reads, decides and saves in separate steps, another request can slip in between. Make it one step that nothing can interrupt, and test with requests that overlap.",
+    "ask": [
+      "What do the requests share: a number, memory, a limited supply, a rule?", "Can another request slip in between reading and saving?",
+      "What limits the use, and how many machines does one change reach?"
+    ]
+  }
+}

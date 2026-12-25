@@ -1,0 +1,334 @@
+{
+  "id": "d1-o02-security-concepts", "name": "The five security properties",
+  "idea": "“Secure” is too vague to test. So security is split into five properties, like five promises. It stays secret. It stays correct. It is there when needed. It is genuine. Nobody can deny what they did. One can break while the others hold.",
+  "why": "A shop pays for a strong lock on its price list. But the list was never secret. What hurts is that it does not open on busy days. The money went into the wrong promise.",
+  "map": {
+    "alt": "A signed payment order in the middle, with five things around it: a padlock, a sealed parcel, a phone that works, an ID card and a log. Below it lies a card with four lines to fill in.",
+    "items": [
+      { "id": "s1", "draw": "line", "from": "order", "to": "conf" },
+      { "id": "s2", "draw": "line", "from": "order", "to": "integ" },
+      { "id": "s3", "draw": "line", "from": "order", "to": "avail" },
+      { "id": "s4", "draw": "line", "from": "order", "to": "auth" },
+      { "id": "s5", "draw": "line", "from": "order", "to": "deny" },
+      { "id": "s6", "draw": "line", "from": "order.bottom", "to": "req.top", "look": "dots" },
+      { "id": "order", "draw": "paper", "at": [400, 196], "title": "pay $100", "shows": "sign", "size": 1.55 },
+      { "id": "conf", "draw": "lock", "at": [120, 64], "size": 0.95, "label": "Confidentiality", "note": "only the right eyes", "wash": "violet" },
+      { "id": "integ", "draw": "parcel", "at": [120, 250], "size": 0.85, "seal": true, "label": "Integrity", "note": "correct, complete", "wash": "olive" },
+      { "id": "avail", "draw": "phone", "at": [120, 428], "size": 0.76, "shows": "ok", "label": "Availability", "note": "there when needed", "wash": "blue" },
+      { "id": "auth", "draw": "badge", "at": [680, 72], "size": 1.15, "who": "Priya", "label": "Authenticity", "note": "really from Priya", "wash": "plum" },
+      { "id": "deny", "draw": "records", "at": [680, 262], "size": 0.66, "title": "log", "label": "Nonrepudiation", "note": "proof of who did it", "wash": "gold" },
+      {
+        "id": "req", "draw": "checklist", "at": [470, 432], "size": 0.62, "rows": ["what", "property", "owner", "target"], "label": "Security requirement",
+        "note": "a promise you can test", "side": "right", "wide": 170, "wash": "teal"
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "One order, five promises",
+        "x": "Priya orders her bank to pay $100 to Lee. Around the order stand the five promises. The card at the bottom turns a promise into a rule that you can test. *Next* goes through them one by one.",
+        "play": [{ "in": ["s1", "s2", "s3", "s4", "s5"] }]
+      },
+      {
+        "id": "conf", "t": "Can the wrong people read it?",
+        "x": "Whom does Priya pay, and how much? *Confidentiality* means that only the right people can see it. It fails as soon as a stranger can read the order.",
+        "terms": ["confidentiality"], "focus": ["order", "conf", "s1"], "hide": ["integ", "avail", "auth", "deny", "req", "s2", "s3", "s4", "s5", "s6"],
+        "change": { "order": { "title": "*** ***", "shows": "lines" } },
+        "add": [
+          { "id": "lk", "draw": "lock", "at": [0, 40], "on": "order", "size": 1, "wash": "violet" },
+          { "id": "x", "draw": "person", "at": [680, 500], "unknown": true, "size": 1.3 },
+          { "id": "what", "draw": "bubble", "at": [620, 150], "text": "What does it say?", "tail": "down", "thought": true },
+          { "id": "n1", "draw": "no", "at": [548, 330], "size": 1.2 }
+        ],
+        "was": { "order": { "title": "pay $100", "shows": "sign" } },
+        "play": [{ "go": "lk", "from": "conf" }, { "now": "order" }, { "in": "x", "by": "right" }, { "in": "what" }, { "in": "n1" }]
+      },
+      {
+        "id": "integ", "t": "Has anybody changed it?",
+        "x": "On the way, somebody turns $100 into $900. Nobody approved that. *Integrity* means that information stays correct and complete, and only approved changes are made. Here it is broken.",
+        "terms": ["integrity"], "focus": ["order", "integ", "s2"], "hide": ["conf", "avail", "auth", "deny", "req", "s1", "s3", "s4", "s5", "s6"],
+        "change": { "order": { "title": "pay $900" }, "integ": { "seal": false } },
+        "add": [
+          { "id": "x", "draw": "person", "at": [640, 500], "unknown": true, "size": 1.3, "hold": "pen", "flip": true },
+          { "id": "old", "draw": "text", "at": [400, 436], "text": "$100", "size": 1.6 },
+          { "id": "cut", "draw": "strike", "on": "old", "w": 110, "h": 26 },
+          { "id": "n2", "draw": "no", "at": [184, 206], "size": 1.2 }
+        ],
+        "was": { "order": { "title": "pay $100" }, "integ": { "seal": true } },
+        "play": [{ "in": "x", "by": "right" }, { "now": "order" }, { "in": ["old", "cut"] }, { "now": "integ" }, { "in": "n2" }]
+      },
+      {
+        "id": "avail", "t": "Does it work when you need it?",
+        "x": "Nobody has read or changed anything. But the bank’s app does not open, and Lee needs the money today. *Availability* means that people can use a service when they need it.",
+        "terms": ["availability"], "focus": ["avail", "order"], "hide": ["conf", "integ", "auth", "deny", "req", "s1", "s2", "s3", "s4", "s5", "s6"],
+        "change": { "avail": { "at": [230, 270], "size": 2.5, "shows": "no" }, "order": { "at": [470, 300], "size": 1, "faint": true } },
+        "add": [
+          { "id": "priya", "draw": "person", "at": [660, 500], "who": "Priya", "size": 1.35, "mood": "worry" },
+          { "id": "now", "draw": "bubble", "at": [590, 140], "text": "Lee needs it today!", "tail": "right" }
+        ],
+        "was": { "avail": { "shows": "ok" } }, "play": [{ "wait": 200 }, { "now": "avail" }, { "in": "priya", "by": "right" }, { "in": "now" }]
+      },
+      {
+        "id": "auth", "t": "Is it really from her?",
+        "x": "A stranger sends an order in Priya’s name. Not one number was changed on the way, and still it is not hers. *Authenticity* means that a person or a source really is who it claims to be.",
+        "terms": ["authenticity"], "focus": ["order", "auth", "s4"], "hide": ["conf", "integ", "avail", "deny", "req", "s1", "s2", "s3", "s5", "s6"],
+        "add": [
+          { "id": "x", "draw": "person", "at": [640, 520], "unknown": true, "size": 1.25, "flip": true, "pose": "reach" },
+          { "id": "say", "draw": "bubble", "at": [440, 404], "text": "I am Priya.", "tail": "right" },
+          { "id": "n4", "draw": "no", "at": [752, 42], "size": 1.1 }
+        ],
+        "play": [{ "in": "x", "by": "right" }, { "in": "say" }, { "go": "order", "from": "x" }, { "in": "n4" }]
+      },
+      {
+        "id": "deny", "t": "Can she deny it later?",
+        "x": "A month later, Priya says: “That was not me.” But the bank has a log that nobody can change unnoticed. It shows who, what and when. *Nonrepudiation* means that the evidence is solid: nobody can credibly deny what they did.",
+        "focus": ["deny"], "hide": ["conf", "integ", "avail", "auth", "req", "s1", "s2", "s3", "s4", "s5", "s6", "order"],
+        "change": { "deny": { "at": [660, 250], "size": 1.35 } },
+        "add": [
+          { "id": "priya", "draw": "person", "at": [130, 500], "who": "Priya", "size": 1.35, "pose": "shrug" },
+          { "id": "not", "draw": "bubble", "at": [170, 130], "text": "That was not me.", "tail": "down" },
+          { "id": "nx", "draw": "no", "at": [290, 84], "size": 1.1 },
+          { "id": "entry", "draw": "pass", "at": [420, 262], "rows": ["Priya", "pay $100", "3 May, 9:14"], "seal": true, "size": 1.5, "wash": "gold" }
+        ],
+        "play": [{ "in": "priya", "by": "left" }, { "in": "not" }, { "go": "entry", "from": "deny" }, { "in": "nx" }]
+      },
+      {
+        "id": "req", "t": "From a wish to a test",
+        "x": "“Make it secure” cannot be tested. A *security requirement* can. It names what is protected, which property matters, who owns it, and a target you can measure. The app was back after 40 minutes? Then it passed.",
+        "terms": ["security-requirements"], "focus": ["req"], "hide": ["conf", "integ", "avail", "auth", "deny", "s1", "s2", "s3", "s4", "s5", "s6", "order"],
+        "change": {
+          "req": {
+            "at": [370, 290], "size": 1.35, "rows": ["bank app", "availability", "owner: Max", "back in 1 hour"], "done": ["yes", "yes", "yes", "yes"], "side": "below",
+            "wide": 330
+          }
+        },
+        "add": [
+          { "id": "wish", "draw": "bubble", "at": [370, 70], "text": "Make it secure!", "tail": "none" },
+          { "id": "wx", "draw": "strike", "on": "wish", "w": 170, "h": 60 },
+          { "id": "watch", "draw": "stopwatch", "at": [690, 290], "text": "40 min", "size": 1.5 },
+          { "id": "wy", "draw": "yes", "at": [756, 206], "size": 1.2 }
+        ],
+        "was": { "req": { "rows": ["what", "property", "owner", "target"], "done": [] } },
+        "play": [{ "in": "wish" }, { "in": "wx" }, { "now": "req" }, { "in": "watch" }, { "in": "wy" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "page", "t": "A page that everybody may read",
+      "x": "The city transit service shows live arrival times on a web page. Dana’s team puts them there. Anybody may read them. Nothing on this page is secret.",
+      "tag": ["Confidentiality", "Only the right people can see it. Here, everybody is one of them."],
+      "alt": "Dana points at a large web page with the arrival times of two buses. Three riders look at it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "dana", "draw": "person", "at": [110, 478], "who": "Dana", "size": 1.3, "pose": "point", "label": "Dana" },
+        { "id": "page", "draw": "website", "at": [390, 260], "address": "transit", "shows": "empty", "size": 2 },
+        { "id": "page1", "draw": "text", "at": [0, 4], "on": "page", "text": "Bus 4 at 9:20", "size": 1.36 },
+        { "id": "page2", "draw": "text", "at": [0, 68], "on": "page", "text": "Bus 7 at 9:35", "size": 1.36 },
+        { "id": "riders", "draw": "crowd", "at": [680, 478], "who": ["Jo", "Alex", "Lee"], "size": 1.05 }
+      ],
+      "play": [{ "in": "page" }, { "in": ["page1", "page2"], "by": "left" }, { "in": "riders", "by": "right" }]
+    },
+    {
+      "id": "attack", "t": "Somebody changes the times", "x": "Later, an attacker gets in and changes some of the times. Bus 4 will come at 9:20. Now the page says 9:50.",
+      "tag": ["Five properties", "Secret, correct, there when needed, genuine, provable. Each one can break alone."],
+      "alt": "An unknown person with a pen stands beside the page. The time of bus 4 now says 9:50 instead of 9:20.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "page", "draw": "website", "at": [330, 260], "address": "transit", "shows": "empty", "size": 2 },
+        { "id": "page1", "draw": "text", "at": [0, 4], "on": "page", "text": "Bus 4 at 9:50", "size": 1.36, "wash": "clay" },
+        { "id": "page2", "draw": "text", "at": [0, 68], "on": "page", "text": "Bus 7 at 9:35", "size": 1.36 },
+        { "id": "x", "draw": "person", "at": [650, 478], "unknown": true, "size": 1.4, "hold": "pen", "flip": true }
+      ],
+      "was": { "page1": { "text": "Bus 4 at 9:20", "wash": "" } }, "play": [{ "in": "x", "by": "right" }, { "now": "page1" }, { "pulse": "page1" }]
+    },
+    {
+      "id": "loads", "t": "The page loads as usual",
+      "x": "Jo opens the page on the phone. It appears at once, like every day. Bus 4 at 9:50, it says. Nothing looks broken.",
+      "tag": ["Availability", "The people who need a service can use it when they need it."], "alt": "Jo looks at a large phone that shows bus 4 at 9:50.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "jo", "draw": "person", "at": [180, 478], "who": "Jo", "size": 1.45, "hold": "phone", "label": "Jo" },
+        { "id": "ph", "draw": "phone", "at": [540, 250], "shows": "empty", "size": 3.3 },
+        { "id": "ph1", "draw": "text", "at": [0, -50], "on": "ph", "text": "Bus 4", "size": 1.7 },
+        { "id": "ph2", "draw": "text", "at": [0, 30], "on": "ph", "text": "9:50", "size": 2.2 }
+      ],
+      "play": [{ "in": "ph", "by": "up" }, { "in": ["ph1", "ph2"] }]
+    },
+    {
+      "id": "harm", "t": "People act on the wrong time",
+      "x": "Jo comes for 9:50, but the bus has left. The *dispatchers*, who send out the buses, plan with the same wrong times. For riders, that is not only annoying. It can be unsafe.",
+      "tag": ["The harm", "Who is hurt, and by what? The harm points to the property that failed."],
+      "alt": "The bus drives away on the right. Jo stands alone under a street lamp and is shocked. A clock shows 9:50.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "lamp", "draw": "lamp", "at": [90, 478], "size": 1.6 },
+        { "id": "jo", "draw": "person", "at": [250, 478], "who": "Jo", "size": 1.4, "mood": "shock" },
+        { "id": "bus", "draw": "bus", "at": [650, 478], "size": 1.5 },
+        { "id": "time", "draw": "clock", "at": [420, 120], "time": "9:50", "size": 1.3 }
+      ],
+      "was": { "time": { "time": "9:20" } }, "play": [{ "in": "time", "by": "pop" }, { "go": "bus", "from": [330, 410] }, { "now": "time" }, { "in": "jo", "by": "left" }]
+    },
+    {
+      "id": "card", "t": "Ruth wants a rule to test",
+      "x": "Ruth owns the page. “Make it safe” is not enough for her. If there is a problem, she wants to know within five minutes. One line on her card is still empty.",
+      "tag": ["Security requirement", "What is protected, which property matters, who owns it, and a target you can measure."],
+      "alt": "Ruth stands beside a card. It names the transit page, Ruth as the owner and five minutes. The line for the property is open.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "ruth", "draw": "person", "at": [640, 478], "who": "Ruth", "size": 1.45, "hold": "pen", "flip": true, "label": "Ruth" },
+        {
+          "id": "card", "draw": "checklist", "at": [300, 260], "title": "requirement", "rows": ["transit page", "property: ?", "owner: Ruth", "in 5 minutes"],
+          "done": ["yes", "", "yes", "yes"], "size": 1.45, "wash": "teal"
+        }
+      ],
+      "play": [{ "go": "card", "from": "ruth" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "alt": "The page with the time 9:50 on the left. On the right the card with one open line, and a question mark on it.",
+      "items": [
+        { "id": "page", "draw": "website", "at": [225, 250], "address": "transit", "shows": "empty", "size": 1.9 },
+        { "id": "page1", "draw": "text", "at": [0, 3.8000000000000007], "on": "page", "text": "Bus 4 at 9:50", "size": 1.292, "wash": "clay" },
+        { "id": "page2", "draw": "text", "at": [0, 64.6], "on": "page", "text": "Bus 7 at 9:35", "size": 1.292 },
+        {
+          "id": "card", "draw": "checklist", "at": [600, 280], "title": "requirement", "rows": ["transit page", "property: ?", "owner: Ruth", "in 5 minutes"],
+          "done": ["yes", "", "yes", "yes"], "size": 1.25, "wash": "teal"
+        },
+        { "id": "q", "draw": "ask", "at": [738, 262], "size": 1.2 }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "The open line on the card now says integrity. The changed time on the page is marked with a cross, and a bell rings.", "keep": true,
+        "change": { "card": { "rows": ["transit page", "integrity", "owner: Ruth", "in 5 minutes"], "done": ["yes", "yes", "yes", "yes"] } },
+        "items": [
+          { "id": "q", "draw": "yes", "at": [738, 262], "size": 1.2 },
+          { "id": "bad", "draw": "no", "at": [394, 246], "size": 1.1 },
+          { "id": "bell", "draw": "bell", "at": [225, 466], "size": 1.25 }
+        ],
+        "play": [{ "in": "bad" }, { "now": "card" }, { "in": "q" }, { "in": "bell", "by": "pop" }, { "shake": "bell" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "An alarm that stays silent",
+      "x": "Suppose Ruth had asked for an alarm when the page is down. The page was never down. The bell would stay silent, and riders would go on reading 9:50.",
+      "tag": ["Availability", "It held the whole time. A test for it says nothing about wrong times."],
+      "alt": "The page with the wrong time is online and has a check mark. The bell beside it is silent.",
+      "items": [
+        { "id": "page", "draw": "website", "at": [280, 250], "address": "transit", "shows": "empty", "size": 2.3 },
+        { "id": "page1", "draw": "text", "at": [0, 4.6], "on": "page", "text": "Bus 4 at 9:50", "size": 1.564, "wash": "clay" },
+        { "id": "page2", "draw": "text", "at": [0, 78.2], "on": "page", "text": "Bus 7 at 9:35", "size": 1.564 },
+        { "id": "on", "draw": "text", "at": [250, 474], "text": "online", "size": 1.5 },
+        { "id": "up", "draw": "yes", "at": [344, 474], "size": 1.2 },
+        { "id": "bell", "draw": "bell", "at": [640, 250], "off": true, "size": 2, "label": "silent" }
+      ],
+      "play": [{ "in": ["on", "up"] }, { "in": "bell" }]
+    },
+    {
+      "id": "gate", "t": "Only approved changes get in",
+      "x": "Now Dana’s team *signs* each update, so that the page can check who approved it. A change without that approval is refused.",
+      "tag": ["Integrity", "Information stays correct and complete. Only approved changes are made."],
+      "alt": "Dana’s signed update has passed the barrier and reached the page. The attacker’s change is stopped in front of the closed barrier.",
+      "items": [
+        { "id": "dana", "draw": "person", "at": [84, 250], "who": "Dana", "size": 1.12, "pose": "point" },
+        { "id": "x", "draw": "person", "at": [84, 540], "unknown": true, "size": 1.12, "pose": "reach" },
+        { "id": "gate", "draw": "gate", "at": [420, 440], "size": 1.45 },
+        { "id": "page", "draw": "website", "at": [640, 150], "address": "transit", "shows": "empty", "size": 1.45 },
+        { "id": "page1", "draw": "text", "at": [0, 2.9000000000000004], "on": "page", "text": "Bus 4 at 9:20", "size": 0.986 },
+        { "id": "page2", "draw": "text", "at": [0, 49.3], "on": "page", "text": "Bus 7 at 9:35", "size": 0.986 },
+        { "id": "good", "draw": "packet", "at": [640, 386], "text": "9:20, signed", "wash": "olive", "size": 1.05 },
+        { "id": "ok", "draw": "yes", "at": [640, 322], "size": 1.1 },
+        { "id": "bad", "draw": "packet", "at": [234, 424], "text": "9:50", "size": 1.2, "wash": "clay" },
+        { "id": "no", "draw": "no", "at": [234, 362], "size": 1.1 }
+      ],
+      "play": [
+        { "now": "gate", "props": { "open": true } },
+        { "go": "good", "from": "dana.right", "via": [[300, 330], [470, 380]] },
+        { "in": "ok" },
+        { "now": "gate" },
+        { "go": "bad", "from": "x" },
+        { "shake": "bad" },
+        { "in": "no" }
+      ]
+    },
+    {
+      "id": "test", "t": "A test that fits the harm",
+      "x": "What if a change still slips in? The team tries it: one wrong time, put there on purpose. After three minutes, the bell rings. The target was five, so the test is passed.",
+      "tag": ["Security requirement", "A target with a number is met or missed. Everybody gets the same answer."],
+      "alt": "A line in time from zero to five minutes. A wrong time appears at zero, and a bell rings at three minutes, before the end.",
+      "items": [
+        { "id": "line", "draw": "timeline", "at": [400, 390], "marks": ["0", "3 min", "5 min"], "spots": [0, 60, 100], "w": 600, "stretch": [1, 2] },
+        { "id": "bad", "draw": "packet", "at": [110, 270], "text": "9:50", "size": 1.3, "wash": "clay" },
+        { "id": "bell", "draw": "bell", "at": [460, 220], "size": 1.7 },
+        { "id": "goal", "draw": "flag", "at": [716, 350], "size": 1, "label": "target", "side": "above" },
+        { "id": "ok", "draw": "yes", "at": [560, 150], "size": 1.4 }
+      ],
+      "play": [{ "in": "bad", "by": "down" }, { "wait": 300 }, { "in": "bell", "by": "pop" }, { "shake": "bell" }, { "in": "goal" }, { "in": "ok" }]
+    },
+    {
+      "id": "mirror", "t": "A copy of the page turns up",
+      "x": "A new case. Kai finds a *mirror*, a copy of the page at another address. Kai compares it with the transit service’s own *feed*, the times that the service itself sends out. They are the same.",
+      "tag": ["Five questions again", "Secret? Correct? There when needed? Genuine? Provable? Ask them one at a time."],
+      "alt": "Kai stands below two web pages with a magnifying glass between them. One is called transit, the other one mirror. Both show the same times.",
+      "items": [
+        { "id": "page", "draw": "website", "at": [200, 190], "address": "transit", "shows": "empty", "size": 1.75 },
+        { "id": "page1", "draw": "text", "at": [0, 3.5], "on": "page", "text": "Bus 4 at 9:20", "size": 1.1900000000000002 },
+        { "id": "page2", "draw": "text", "at": [0, 59.5], "on": "page", "text": "Bus 7 at 9:35", "size": 1.1900000000000002 },
+        { "id": "mir", "draw": "website", "at": [600, 190], "address": "mirror", "shows": "empty", "size": 1.75 },
+        { "id": "mir1", "draw": "text", "at": [0, 3.5], "on": "mir", "text": "Bus 4 at 9:20", "size": 1.1900000000000002 },
+        { "id": "mir2", "draw": "text", "at": [0, 59.5], "on": "mir", "text": "Bus 7 at 9:35", "size": 1.1900000000000002 },
+        { "id": "kai", "draw": "person", "at": [400, 540], "who": "Kai", "size": 1.15, "label": "" },
+        { "id": "lens", "draw": "magnifier", "at": [400, 150], "size": 0.75 },
+        { "id": "same", "draw": "text", "at": [400, 250], "text": "same", "size": 1.2 }
+      ],
+      "play": [{ "in": "mir", "by": "right" }, { "in": ["mir1", "mir2"] }, { "in": "kai", "by": "up" }, { "go": "lens", "from": "page" }, { "in": "same" }]
+    },
+    {
+      "id": "source", "t": "Where do its times come from?",
+      "x": "On the transit page, a signature shows that each update comes from the transit service. Kai looks for the same thing on the mirror. The mirror cannot confirm where its updates come from.",
+      "tag": ["Known and not known", "Write down both before you give the problem a name."],
+      "alt": "A line leads from the building of the transit service to the transit page, with a stamp on it. The line to the mirror starts at a question mark.",
+      "items": [
+        { "id": "off", "draw": "office", "at": [110, 250], "size": 1.05, "label": "transit service", "wide": 140, "wash": "blue" },
+        { "id": "page", "draw": "website", "at": [620, 152], "address": "transit", "shows": "empty", "size": 1.4 },
+        { "id": "page1", "draw": "text", "at": [0, 2.8000000000000007], "on": "page", "text": "Bus 4 at 9:20", "size": 0.952 },
+        { "id": "page2", "draw": "text", "at": [0, 47.6], "on": "page", "text": "Bus 7 at 9:35", "size": 0.952 },
+        { "id": "l1", "draw": "line", "from": "off.right", "to": "page.left" },
+        { "id": "seal", "draw": "seal", "at": [370, 140], "size": 0.8 },
+        { "id": "src", "draw": "ask", "at": [110, 424], "size": 1.6 },
+        { "id": "mir", "draw": "website", "at": [620, 420], "address": "mirror", "shows": "empty", "size": 1.4 },
+        { "id": "mir1", "draw": "text", "at": [0, 2.8000000000000007], "on": "mir", "text": "Bus 4 at 9:20", "size": 0.952 },
+        { "id": "mir2", "draw": "text", "at": [0, 47.6], "on": "mir", "text": "Bus 7 at 9:35", "size": 0.952 },
+        { "id": "l2", "draw": "line", "from": "src.right", "to": "mir.left", "look": "dash" }
+      ],
+      "play": [{ "in": "l1" }, { "in": "seal", "by": "down" }, { "in": "src" }, { "in": "l2" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "The mirror page, large, with a question mark. Kai stands beside it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "mir", "draw": "website", "at": [500, 240], "address": "mirror", "shows": "empty", "size": 2.2 },
+        { "id": "mir1", "draw": "text", "at": [0, 4.4], "on": "mir", "text": "Bus 4 at 9:20", "size": 1.4960000000000002 },
+        { "id": "mir2", "draw": "text", "at": [0, 74.8], "on": "mir", "text": "Bus 7 at 9:35", "size": 1.4960000000000002 },
+        { "id": "kai", "draw": "person", "at": [150, 478], "who": "Kai", "size": 1.4, "pose": "think" },
+        { "id": "q", "draw": "ask", "at": [716, 90], "size": 1.3 }
+      ],
+      "play": [{ "in": "kai", "by": "left" }, { "in": "q" }],
+      "answered": {
+        "alt": "Beside the mirror, a sealed parcel for integrity has a check mark. An ID card for authenticity has a question mark.", "keep": ["mir", "mir1", "mir2"],
+        "change": { "mir": { "at": [230, 250], "size": 1.9 }, "mir1": { "size": 1.29, "at": [0, 4] }, "mir2": { "size": 1.29, "at": [0, 65] } },
+        "items": [
+          { "id": "i", "draw": "parcel", "at": [590, 130], "seal": true, "size": 1.15, "wash": "olive", "label": "integrity" },
+          { "id": "iy", "draw": "yes", "at": [690, 110], "size": 1.4 },
+          { "id": "a", "draw": "badge", "at": [590, 340], "size": 1.35, "wash": "plum", "label": "authenticity" },
+          { "id": "aq", "draw": "ask", "at": [700, 330], "size": 1.4 }
+        ],
+        "play": [{ "in": "i" }, { "in": "iy" }, { "in": "a" }, { "in": "aq" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Before you choose a fix, ask what was harmed. Secret, correct, usable, genuine and provable are different promises. Each one needs its own test.",
+    "ask": [
+      "What exactly went wrong, and who is harmed by it?", "Which property broke, and which ones still hold?", "What number tells us that the fix works, and who owns it?"
+    ]
+  }
+}

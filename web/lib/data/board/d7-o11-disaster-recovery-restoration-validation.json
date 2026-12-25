@@ -1,0 +1,370 @@
+{
+  "id": "d7-o11-disaster-recovery-restoration-validation", "name": "Recovery: rebuild, prove, then open",
+  "idea": "After a disaster, a page that loads feels like success. But restoring and validating are two different jobs. Restoring builds the service again. Validating proves that its data, its protection and its everyday tasks can be relied on. Then somebody decides whether customers may use it.",
+  "why": "An online shop is back after two hours, and everybody cheers. The next morning, customers see the orders of strangers, and hundreds of payments are missing. Nobody can say what was tested, or who let people in.",
+  "map": {
+    "alt": "A bridge over water. Two pillars, network and sign-in, carry it. Customers wait on the left before a closed gate. Mina walks over the bridge with a banknote. On the right side stands a database. A log hangs above.",
+    "items": [
+      { "id": "river", "draw": "water", "at": [400, 496], "w": 430, "h": 50 },
+      { "id": "west", "draw": "line", "from": [8, 290], "to": [180, 548], "via": [[180, 290]], "w": 6 },
+      { "id": "east", "draw": "line", "from": [792, 290], "to": [620, 548], "via": [[620, 290]], "w": 6 },
+      {
+        "id": "p1", "draw": "pillar", "at": [262, 522], "text": "network", "h": 214, "wash": "teal", "label": "Restoration", "note": "from the ground up", "side": "right",
+        "wide": 170
+      },
+      { "id": "p2", "draw": "pillar", "at": [538, 522], "text": "sign-in", "h": 214, "wash": "teal" },
+      { "id": "deck", "draw": "line", "from": [180, 296], "to": [620, 296], "w": 16, "wash": "blue" },
+      { "id": "folk", "draw": "crowd", "at": [58, 287], "who": ["Jo", "Lee", "Kai"], "size": 0.5 },
+      {
+        "id": "gate", "draw": "gate", "at": [160, 287], "size": 0.74, "label": "Service acceptance", "note": "the owner opens it", "side": "above", "wide": 270,
+        "wash": "clay"
+      },
+      {
+        "id": "tester", "draw": "person", "at": [410, 287], "who": "Mina", "hold": "money", "pose": "walk", "size": 0.72, "label": "Service validation",
+        "note": "real tasks are tried", "side": "above", "wide": 260, "wash": "gold"
+      },
+      { "id": "db", "draw": "database", "at": [712, 287], "size": 0.85, "label": "Data integrity", "note": "complete and correct", "wide": 165, "wash": "olive" },
+      {
+        "id": "log", "draw": "records", "at": [606, 104], "title": "log", "size": 0.78, "label": "Recovery evidence", "note": "who, when, result", "side": "right",
+        "wide": 130, "wash": "olive"
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "It stands. May people cross?",
+        "x": "A service is like a bridge. Customers wait on the left, and their data is on the right. The bridge stands again, but the gate is still closed. *Next* goes through it part by part.",
+        "play": [{ "in": ["p1", "p2"], "by": "up" }, { "in": "deck" }, { "in": "tester" }, { "pulse": "gate" }]
+      },
+      {
+        "id": "build", "t": "Build from the ground up",
+        "x": "A storm destroyed a school’s lunch accounts. *Restoration* means rebuilding the service and its data from a clean source, here a copy from before the storm. What everything else needs comes first: the network, then sign-in.",
+        "alt": "Two pillars, network and sign-in, carry a bridge. A tape called clean copy lies above. Arrows lead from it to the bridge and to the database.",
+        "terms": ["restoration"], "focus": ["river", "west", "east", "p1", "p2", "deck", "db"], "hide": ["folk", "gate", "tester", "log"],
+        "change": { "db": { "label": "", "note": "" } },
+        "add": [
+          { "id": "tape", "draw": "tape", "at": [400, 92], "size": 1.2, "label": "clean copy", "side": "left", "wash": "olive" },
+          { "id": "c1", "draw": "line", "from": [400, 150], "to": [400, 276], "arrow": true },
+          { "id": "c2", "draw": "line", "from": "tape.right", "to": "db.top", "arrow": true }
+        ],
+        "play": [{ "in": "p1", "by": "up" }, { "in": "p2", "by": "up" }, { "in": "c1" }, { "in": "deck" }, { "in": "c2" }, { "in": "db", "by": "down" }]
+      },
+      {
+        "id": "closed", "t": "It runs, but the gate stays closed",
+        "x": "The page loads, and customers want to pay in money again. But is the money of last week still there? Does a payment work? Nobody knows yet. So the service runs, but stays closed to customers. This is called controlled recovery.",
+        "alt": "The bridge stands, but the gate before it is closed. Three customers wait on the left and ask: Can we go?",
+        "focus": ["folk", "gate", "river", "west", "east", "p1", "p2", "deck"], "hide": ["tester", "db", "log"],
+        "change": {
+          "gate": { "label": "controlled recovery", "note": "runs, but closed", "at": [246, 287], "size": 1, "side": "right", "wide": 290 },
+          "p1": { "label": "", "note": "" }, "folk": { "at": [88, 287], "size": 0.8 }
+        },
+        "add": [
+          { "id": "say", "draw": "bubble", "at": [130, 64], "text": "Can we go?", "tail": "left" },
+          { "id": "pay", "draw": "coin", "at": [176, 232], "size": 0.7, "wash": "gold", "temp": true }
+        ],
+        "play": [{ "in": "gate", "by": "down" }, { "in": "say" }, { "go": "pay", "from": "folk", "to": [182, 190] }, { "shake": "pay" }, { "go": "pay", "to": "folk" }]
+      },
+      {
+        "id": "data", "t": "Is the money right?",
+        "x": "*Data integrity* means that data is complete, consistent and changed only by people who may change it. Jo paid in $30 and ate for $10, so $20 must be left. The account says $30. A lunch is missing in the copy. Mina adds it from the kitchen’s list.",
+        "alt": "A scale is level. On the left lies what must be left, 20 dollars, on the right what the account says, also 20 dollars. A dotted line leads to the database.",
+        "terms": ["data-integrity"], "focus": ["db"], "hide": ["river", "west", "east", "p1", "p2", "deck", "folk", "gate", "tester", "log"],
+        "change": { "db": { "at": [650, 460], "size": 1.55, "wide": 240 } },
+        "add": [
+          { "id": "scale", "draw": "scale", "at": [290, 350], "tilt": "even", "left": "$20", "right": "$20", "size": 2.1 },
+          { "id": "w1", "draw": "text", "at": [150, 130], "text": "must be left" },
+          { "id": "w2", "draw": "text", "at": [430, 130], "text": "account says" },
+          { "id": "lunch", "draw": "packet", "at": [430, 210], "text": "lunch $10", "wash": "gold", "temp": true },
+          { "id": "ok", "draw": "yes", "at": [290, 80], "size": 1.4 },
+          { "id": "d", "draw": "line", "from": [518, 130], "to": "db.top", "look": "dots" }
+        ],
+        "was": { "scale": { "tilt": "right", "right": "$30" } },
+        "play": [{ "in": ["w1", "w2"] }, { "shake": "scale" }, { "go": "lunch", "from": [640, 120] }, { "out": "lunch" }, { "now": "scale" }, { "in": "ok" }]
+      },
+      {
+        "id": "test", "t": "Somebody tries a real task",
+        "x": "*Service validation* tests whether the service does its job. Mina pays in a dollar as a test. Can Mina sign in? Does the payment arrive? Is it fast enough? The parts that the service relies on must work as well, not only the page.",
+        "alt": "Mina walks over the bridge with a banknote and is on the way to the database. Beside Mina three rows are ticked: sign in, pay, fast enough.",
+        "terms": ["service-validation"], "focus": ["tester", "db", "river", "west", "east", "p1", "p2", "deck"], "hide": ["folk", "gate", "log"],
+        "change": { "tester": { "at": [450, 287], "size": 1, "side": "left", "wide": 190 }, "db": { "label": "", "note": "" }, "p1": { "label": "", "note": "" } },
+        "add": [
+          {
+            "id": "tasks", "draw": "checklist", "at": [676, 82], "title": "test payment", "rows": ["sign in", "pay", "fast enough"], "done": ["yes", "yes", "yes"],
+            "size": 0.9
+          }
+        ],
+        "was": { "tasks": { "done": ["", "", ""] } },
+        "play": [
+          { "go": "tester", "from": [210, 190], "to": [300, 190], "ms": 700 },
+          { "now": "tasks", "props": { "done": ["yes", "", ""] } },
+          { "go": "tester", "ms": 900 },
+          { "now": "tasks", "props": { "done": ["yes", "yes", ""] } },
+          { "now": "tasks" }
+        ]
+      },
+      {
+        "id": "evidence", "t": "Failed tests stay in the log",
+        "x": "*Recovery evidence* is the dated record of the work: what was changed or tested, by whom, and with which result. At nine the payment failed. At ten it worked. Both lines stay, so that anybody can see how it was proved.",
+        "alt": "A log beside a table with two rows. At 9:00 Mina’s payment failed, at 10:00 it worked.", "terms": ["recovery-evidence"], "focus": ["log"],
+        "hide": ["river", "west", "east", "p1", "p2", "deck", "folk", "gate", "tester", "db"],
+        "change": { "log": { "at": [128, 240], "size": 1.6, "side": "below", "wide": 220 } },
+        "add": [
+          {
+            "id": "rows", "draw": "table", "at": [520, 240], "head": ["test", "who", "result"], "rows": [["9:00", "pay", "Mina", "no"], ["10:00", "pay", "Mina", "yes"]],
+            "size": 1.4
+          }
+        ],
+        "was": { "rows": { "rows": [["9:00", "pay", "Mina", "no"], ["", "", "", ""]] } }, "play": [{ "in": "rows", "by": "left" }, { "wait": 500 }, { "now": "rows" }]
+      },
+      {
+        "id": "accept", "t": "The owner opens the gate",
+        "x": "*Service acceptance* is a decision, not one more test. Ruth is the business owner of the lunch accounts. Ruth reads the log and writes down a known limit: no refunds before Friday. Good enough? Then Ruth lets the customers cross.",
+        "alt": "Ruth stands at the open gate. A tag on the gate says: no refunds before Friday. The customers are on the bridge.", "terms": ["service-acceptance"],
+        "focus": ["gate", "folk", "river", "west", "east", "p1", "p2", "deck"], "hide": ["tester", "db", "log"],
+        "change": {
+          "p1": { "label": "", "note": "" }, "gate": { "open": true, "at": [246, 287], "size": 1, "label": "", "note": "" }, "folk": { "at": [490, 287], "size": 0.8 }
+        },
+        "add": [
+          {
+            "id": "ruth", "draw": "person", "at": [80, 287], "who": "Ruth", "pose": "reach", "size": 1.05, "label": "Service acceptance", "note": "Ruth decides",
+            "wide": 160, "wash": "plum"
+          },
+          { "id": "limit", "draw": "tag", "at": [400, 70], "text": "known limit", "lines": ["no refunds", "before Friday"], "size": 1 },
+          { "id": "tie", "draw": "line", "from": "limit.left", "to": [196, 196], "look": "dots", "curve": 20 }
+        ],
+        "was": { "gate": { "open": false } },
+        "play": [{ "in": "ruth", "by": "left" }, { "in": ["limit", "tie"] }, { "now": "gate" }, { "go": "folk", "from": [300, 215] }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "fire", "t": "The portal is gone",
+      "x": "A power company has a customer portal, a website where people see and pay their bills. A fire destroys the servers behind it. The disaster recovery plan starts. Now everything has to be built again.",
+      "tag": ["The service", "What customers need to do here: see a bill and pay it."],
+      "alt": "A cabinet with servers is on fire. The website of the customer portal shows a cross.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [420, 480] },
+        { "id": "rack", "draw": "rack", "at": [220, 478], "size": 1.7 },
+        { "id": "f1", "draw": "fire", "at": [96, 92], "on": "rack", "size": 1.5, "wash": "clay" },
+        { "id": "site", "draw": "website", "at": [590, 230], "address": "my bills", "shows": "no", "size": 1.75, "label": "customer portal", "wash": "blue" },
+        { "id": "w", "draw": "line", "from": "rack", "to": "site", "look": "dash" }
+      ],
+      "was": { "site": { "shows": "lines" } }, "play": [{ "in": "f1", "by": "up" }, { "shake": "rack" }, { "now": "site" }]
+    },
+    {
+      "id": "rebuilt", "t": "Max builds it again",
+      "x": "First Max brings back the network and sign-in. Then Max builds the portal again from a clean copy, one that is known to be good. At noon the page loads.",
+      "tag": ["Restoration", "Build again from a clean source, first what everything else needs."],
+      "alt": "Max stands beside a tape called clean copy. An arrow leads from it to the portal, which shows its page and stands on two pillars: network and sign-in.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "max", "draw": "person", "at": [130, 478], "who": "Max", "hold": "toolbox", "size": 1.4, "label": "Max" },
+        { "id": "p1", "draw": "pillar", "at": [520, 478], "text": "network", "h": 170, "wash": "teal" },
+        { "id": "p2", "draw": "pillar", "at": [690, 478], "text": "sign-in", "h": 170, "wash": "teal" },
+        { "id": "deck", "draw": "line", "from": [440, 304], "to": [770, 304], "w": 16, "wash": "blue" },
+        { "id": "tape", "draw": "tape", "at": [320, 170], "size": 1.4, "label": "clean copy", "side": "above", "wash": "olive" },
+        { "id": "site", "draw": "website", "at": [610, 200], "address": "my bills", "shows": "lines", "size": 1.45, "wash": "blue" },
+        { "id": "w", "draw": "line", "from": "tape", "to": "site", "arrow": true }
+      ],
+      "play": [{ "in": "p1", "by": "up" }, { "in": "p2", "by": "up" }, { "in": "deck" }, { "in": "w" }, { "in": "site" }]
+    },
+    {
+      "id": "key", "t": "Sign-in has a new key",
+      "x": "After each login, the sign-in service adds a signature, made with a secret, its *signing key*. The portal checks this signature to see whether the login is genuine. Since the fire, the key is a different one.",
+      "tag": ["A part it relies on", "The portal needs the sign-in service to know who somebody is."],
+      "alt": "The sign-in service has a violet key called new key. A signed login with Omar’s face is on its way to the portal.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [300, 480] },
+        { "id": "sso", "draw": "server", "at": [170, 478], "text": "sign-in", "size": 1.7 },
+        { "id": "key", "draw": "key", "at": [170, 130], "size": 1.7, "shape": "star", "wash": "violet", "label": "new signing key", "side": "right", "wide": 140 },
+        { "id": "pass", "draw": "pass", "at": [400, 340], "who": "Omar", "rows": ["login", "signed"], "seal": true, "size": 1.15, "wash": "plum" },
+        { "id": "site", "draw": "website", "at": [640, 220], "address": "my bills", "shows": "ask", "size": 1.5, "wash": "blue", "label": "customer portal" }
+      ],
+      "was": { "site": { "shows": "lines" } }, "play": [{ "in": "key", "by": "down" }, { "go": "pass", "from": "sso" }, { "now": "site" }]
+    },
+    {
+      "id": "silent", "t": "And nobody is watching",
+      "x": "Monitoring watches all systems and raises an alarm when something is wrong. The rebuilt portal is not connected to it yet. And so far, nobody has tried to pay a bill there.",
+      "tag": ["Monitoring", "Notices faults and attacks, and raises the alarm."],
+      "alt": "On the left the portal, on the right a screen called monitoring with a silent bell. The plug between them is not connected.",
+      "items": [
+        { "id": "site", "draw": "website", "at": [170, 250], "address": "my bills", "shows": "lines", "size": 1.5, "wash": "blue", "label": "customer portal" },
+        { "id": "w", "draw": "line", "from": "plug.right", "to": [540, 350], "look": "dots" },
+        { "id": "plug", "draw": "plug", "at": [400, 350], "size": 1.3 },
+        { "id": "mon", "draw": "monitor", "at": [640, 440], "shows": "empty", "size": 1.3, "label": "monitoring" },
+        { "id": "bell", "draw": "bell", "at": [640, 150], "off": true, "size": 1.3 }
+      ],
+      "play": [{ "go": "plug", "from": [330, 350] }, { "shake": "plug" }, { "pulse": "bell" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Max rebuilt the portal. No customer has used it yet.",
+      "alt": "The portal at the top. Below it three things, each with a question mark: a copy, a signed login beside a bell, and a stopwatch.",
+      "items": [
+        { "id": "site", "draw": "website", "at": [400, 112], "address": "my bills", "shows": "lines", "size": 1.2, "wash": "blue" },
+        { "id": "tape", "draw": "tape", "at": [130, 390], "size": 1.25, "label": "same as the copy", "wide": 180 },
+        { "id": "pass", "draw": "pass", "at": [356, 390], "who": "Omar", "rows": ["login"], "seal": true, "size": 0.8 },
+        { "id": "bell", "draw": "bell", "at": [476, 390], "size": 1 },
+        { "id": "lab", "draw": "text", "at": [408, 462], "text": "genuine logins, an alarm" },
+        { "id": "time", "draw": "stopwatch", "at": [670, 384], "size": 1.2, "label": "as fast as before", "wide": 180 },
+        { "id": "a1", "draw": "ask", "at": [130, 262], "size": 1.2 },
+        { "id": "a2", "draw": "ask", "at": [408, 262], "size": 1.2 },
+        { "id": "a3", "draw": "ask", "at": [670, 262], "size": 1.2 }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "The gate to the portal stays closed, and customers wait. Two things under the portal are not settled yet: is a login genuine, and does the alarm ring?",
+        "keep": ["site", "pass", "bell"],
+        "change": {
+          "site": { "at": [600, 130], "size": 1.4 }, "pass": { "at": [500, 350], "size": 1.15, "label": "genuine?" },
+          "bell": { "at": [700, 350], "size": 1.25, "label": "does it ring?" }
+        },
+        "items": [
+          { "id": "floor", "draw": "line", "from": [20, 480], "to": [400, 480] },
+          { "id": "folk", "draw": "crowd", "at": [110, 478], "who": ["Omar", "Lee", "Dana"], "size": 1 },
+          { "id": "gate", "draw": "gate", "at": [300, 478], "size": 1.15, "label": "still closed", "wash": "clay" }
+        ],
+        "play": [{ "in": "gate", "by": "down" }, { "pulse": ["pass"] }, { "pulse": ["bell"] }]
+      }
+    },
+    {
+      "id": "open", "t": "The tempting mistake",
+      "x": "Suppose Max had opened it at noon. The portal cannot check logins with the new key, so it turns everybody away. Somebody switches the check off to help. Now a stranger says “I am Omar” and reads Omar’s bills. No alarm rings.",
+      "tag": ["It loads, and that is all", "A service that runs can still let the wrong people in."],
+      "alt": "An unknown person shows a login that says I am Omar. The portal shows a bill. The bell is silent.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [300, 480] },
+        { "id": "thief", "draw": "person", "at": [150, 478], "unknown": true, "pose": "reach", "size": 1.4 },
+        { "id": "pass", "draw": "pass", "at": [326, 190], "rows": ["I am Omar"], "size": 1.1, "wash": "clay" },
+        { "id": "site", "draw": "website", "at": [590, 310], "address": "my bills", "shows": "lines", "size": 1.75, "wash": "blue", "label": "Omar’s bills" },
+        { "id": "bell", "draw": "bell", "at": [590, 96], "off": true, "size": 1.2 }
+      ],
+      "play": [{ "go": "pass", "from": "thief" }, { "pulse": "site" }, { "shake": "bell" }]
+    },
+    {
+      "id": "trust", "t": "A false login is refused again",
+      "x": "Max sets up the portal so that it trusts the new key. A genuine login gets in, a false one is refused. Then Max connects monitoring and plays an attack on purpose. The alarm rings.",
+      "tag": ["Service validation", "The parts that the service relies on are tested too."],
+      "alt": "A signed login beside the portal has a check mark. A login without a seal has turned round and has a cross. The bell rings.",
+      "items": [
+        { "id": "site", "draw": "website", "at": [600, 320], "address": "my bills", "shows": "lock", "size": 1.65, "wash": "blue", "label": "customer portal" },
+        { "id": "good", "draw": "pass", "at": [320, 220], "who": "Omar", "rows": ["login", "signed"], "seal": true, "size": 1.05, "wash": "plum" },
+        { "id": "bad", "draw": "pass", "at": [130, 410], "rows": ["I am Omar"], "size": 1.05, "wash": "clay" },
+        { "id": "ok", "draw": "yes", "at": [320, 130], "size": 1.3 },
+        { "id": "no", "draw": "no", "at": [130, 320], "size": 1.3 },
+        { "id": "bell", "draw": "bell", "at": [600, 100], "size": 1.3, "wash": "gold" }
+      ],
+      "was": { "bell": { "off": true } },
+      "play": [
+        { "go": "good", "from": [110, 220] },
+        { "in": "ok" },
+        { "go": "bad", "from": [110, 410], "to": [336, 410] },
+        { "shake": "bad" },
+        { "go": "bad" },
+        { "in": "no" },
+        { "now": "bell" },
+        { "shake": "bell" }
+      ]
+    },
+    {
+      "id": "bills", "t": "Two payments are missing",
+      "x": "Max signs in as a test customer and pays a bill. That works. Then Max compares: the bank has 412 payments, the portal shows 410. Two are missing in the copy. Max adds them and writes it into the log.",
+      "tag": ["Data integrity", "Complete and consistent. The numbers on both sides must agree."],
+      "alt": "A level scale: 412 payments at the bank, 412 in the portal. Max stands beside it, and a log lies on the right.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [20, 480], "to": [230, 480] },
+        { "id": "max", "draw": "person", "at": [120, 478], "who": "Max", "hold": "laptop", "screen": "ok", "size": 1.35, "label": "Max" },
+        { "id": "scale", "draw": "scale", "at": [420, 370], "tilt": "even", "left": "412", "right": "412", "size": 1.8 },
+        { "id": "w1", "draw": "text", "at": [300, 170], "text": "bank" },
+        { "id": "w2", "draw": "text", "at": [540, 170], "text": "portal" },
+        { "id": "two", "draw": "packet", "at": [540, 250], "text": "2 payments", "wash": "gold", "temp": true },
+        { "id": "log", "draw": "records", "at": [708, 330], "title": "log", "size": 1.15, "wash": "olive" }
+      ],
+      "was": { "scale": { "tilt": "left", "right": "410" } },
+      "play": [{ "shake": "scale" }, { "go": "two", "from": "max" }, { "out": "two" }, { "now": "scale" }, { "in": "log", "by": "right" }]
+    },
+    {
+      "id": "accept", "t": "Priya opens the portal",
+      "x": "Priya is the business owner of the portal. Security has agreed. The log shows every test, also those that failed. One limit is known: no refunds before Monday. Priya writes it down, accepts the service and opens the gate.",
+      "tag": ["Service acceptance", "The business owner decides, with the known limits written down."],
+      "alt": "Priya stands beside an open gate with a tag: no refunds before Monday. Omar walks through to the portal.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [20, 480], "to": [780, 480] },
+        {
+          "id": "priya", "draw": "person", "at": [100, 478], "who": "Priya", "pose": "reach", "mood": "happy", "size": 1.35, "label": "Priya", "note": "business owner",
+          "wash": "plum"
+        },
+        { "id": "gate", "draw": "gate", "at": [312, 478], "size": 1.3, "open": true, "wash": "clay" },
+        { "id": "limit", "draw": "tag", "at": [270, 110], "text": "known limit", "lines": ["no refunds", "before Monday"], "size": 1.15 },
+        { "id": "omar", "draw": "person", "at": [530, 478], "who": "Omar", "pose": "walk", "mood": "happy", "size": 1.1, "label": "Omar" },
+        { "id": "site", "draw": "website", "at": [660, 170], "address": "my bills", "shows": "ok", "size": 1.35, "wash": "blue" }
+      ],
+      "was": { "gate": { "open": false } }, "play": [{ "in": "limit" }, { "now": "gate" }, { "go": "omar", "from": [370, 370] }]
+    },
+    {
+      "id": "fast", "t": "A new case: back in two hours",
+      "x": "The booking service of a clinic fails. A stand-in, a second copy at another place, takes over after two hours. The time target was four hours. Such a target is called RTO, recovery time objective.",
+      "tag": ["Time target (RTO)", "How soon a service must run again after it stops."],
+      "alt": "A line in time from the stop to four hours. The stand-in server stands at two hours, a flag called RTO at four hours.",
+      "items": [
+        { "id": "line", "draw": "timeline", "at": [400, 400], "marks": ["stop", "2 h", "4 h"], "w": 600, "stretch": [1, 2] },
+        { "id": "zap", "draw": "zap", "at": [100, 330], "size": 1.2 },
+        { "id": "srv", "draw": "server", "at": [400, 378], "shows": "ok", "size": 1.3, "label": "stand-in", "side": "above", "wash": "blue" },
+        { "id": "flag", "draw": "flag", "at": [700, 378], "size": 1.2, "label": "RTO", "side": "above", "wash": "gold" }
+      ],
+      "play": [{ "in": "zap" }, { "go": "srv", "from": [180, 277] }]
+    },
+    {
+      "id": "rights", "t": "Two checks find trouble",
+      "x": "Alex checks the stand-in. Sam changed to another team in spring, but may still read patient bookings there. Then an administrator changes such a permission as a test. An alert should appear, but nothing happens.",
+      "tag": ["Service validation", "Checks what the service does, and also who may do what."],
+      "alt": "Alex holds a magnifying glass over a card with Sam’s face that says: may read bookings. A bell on the right is silent.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [300, 480] },
+        { "id": "alex", "draw": "person", "at": [150, 478], "who": "Alex", "pose": "reach", "mood": "worry", "size": 1.4, "label": "Alex" },
+        {
+          "id": "card", "draw": "pass", "at": [460, 150], "who": "Sam", "rows": ["may read", "bookings"], "size": 1.5, "wash": "clay", "label": "Sam’s old permission",
+          "wide": 300
+        },
+        { "id": "look", "draw": "magnifier", "at": [330, 320], "size": 1.2 },
+        { "id": "bell", "draw": "bell", "at": [650, 370], "off": true, "size": 1.6, "label": "no alert" }
+      ],
+      "play": [{ "in": "card" }, { "go": "look", "from": "alex" }, { "pulse": "card" }, { "shake": "bell" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The stand-in is the copy that took over the clinic’s bookings.",
+      "alt": "The stand-in at the top. Below it are a gate, an older tape and a stopwatch with two hours, each with a question mark.",
+      "items": [
+        { "id": "srv", "draw": "server", "at": [400, 190], "size": 1.1, "label": "stand-in", "side": "right", "wash": "blue" },
+        { "id": "gate", "draw": "gate", "at": [140, 440], "size": 1.05, "label": "keep it limited", "wash": "clay", "wide": 200 },
+        { "id": "tape", "draw": "tape", "at": [400, 394], "size": 1.2, "label": "older backup" },
+        { "id": "sign", "draw": "stopwatch", "at": [656, 390], "text": "2 h", "size": 1.2, "label": "accept, it is on time", "wide": 150 },
+        { "id": "a1", "draw": "ask", "at": [140, 268], "size": 1.2 },
+        { "id": "a2", "draw": "ask", "at": [400, 268], "size": 1.2 },
+        { "id": "a3", "draw": "ask", "at": [656, 268], "size": 1.2 }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "The gate before the stand-in stays down. On the other side, wrenches lie beside the old permission and beside the bell, and both now have a check mark.",
+        "keep": ["srv", "gate"], "change": { "srv": { "at": [420, 478], "size": 1.5, "side": "below" }, "gate": { "at": [230, 478], "size": 1.2, "label": "limited" } },
+        "items": [
+          { "id": "floor", "draw": "line", "from": [40, 480], "to": [560, 480] },
+          { "id": "card", "draw": "pass", "at": [640, 150], "who": "Sam", "rows": ["no access"], "size": 1.2, "wash": "plum" },
+          { "id": "bell", "draw": "bell", "at": [640, 370], "size": 1.4, "wash": "gold" },
+          { "id": "w1", "draw": "wrench", "at": [486, 150], "size": 0.9 },
+          { "id": "w2", "draw": "wrench", "at": [530, 370], "size": 0.9 },
+          { "id": "y1", "draw": "yes", "at": [744, 92], "size": 1.2 },
+          { "id": "y2", "draw": "yes", "at": [724, 310], "size": 1.2 }
+        ],
+        "was": { "card": { "rows": ["may read", "bookings"], "wash": "clay" }, "bell": { "off": true } },
+        "play": [{ "pulse": "gate" }, { "in": "w1" }, { "now": "card" }, { "in": "y1" }, { "in": "w2" }, { "now": "bell" }, { "in": "y2" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "“It responds” is where checking begins. Prove the data, the permissions, the monitoring and real customer tasks. Then the owner opens the gate, with the known limits written down.",
+    "ask": [
+      "What does the service rely on, and has any of it changed since the disaster?", "Which real tasks, data and alarms were tried, and where is that written down?",
+      "Who owns the service, and do they know its limits before it opens?"
+    ]
+  }
+}

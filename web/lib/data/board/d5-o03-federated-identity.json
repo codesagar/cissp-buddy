@@ -1,0 +1,376 @@
+{
+  "id": "d5-o03-federated-identity", "name": "Federated identity",
+  "idea": "With federated identity, you use your own company’s sign-in to enter another company’s service. You need no new account or password there. Your company vouches for you: in a signed message, it confirms who you are. The other side checks the message and decides what you may do.",
+  "why": "Without it, you need a new password for every service. When you leave your job, somebody forgets one of those accounts, and it stays open. But a service that believes the wrong message lets a stranger in under your name.",
+  "map": {
+    "alt": "A dotted line separates two companies. At the top, a person signs in on the left, a stamp signs a message, and the message crosses the line to a service that checks it. At the bottom, an application from the other side uses a key to reach some folders.",
+    "items": [
+      { "id": "border", "draw": "line", "from": [404, 242], "to": [404, 392], "look": "dots" },
+      { "id": "l1", "draw": "line", "from": [128, 200], "to": [184, 172] },
+      { "id": "l2", "draw": "line", "from": "idp.right", "to": "msg.left" },
+      { "id": "l3", "draw": "line", "from": "msg.right", "to": "portal.left" },
+      { "id": "l4", "draw": "line", "from": "app.left", "to": "key.right" },
+      { "id": "l5", "draw": "line", "from": "key.left", "to": "f3.right" },
+      { "id": "here", "draw": "text", "text": "Your company", "at": [130, 34], "size": 0.85 },
+      { "id": "there", "draw": "text", "text": "Another company", "at": [674, 34], "size": 0.85 },
+      { "id": "priya", "draw": "person", "who": "Priya", "at": [68, 316], "size": 0.95 },
+      { "id": "idp", "draw": "seal", "at": [236, 162], "size": 1.05, "label": "Identity provider", "note": "signs you in, vouches", "wide": 140 },
+      {
+        "id": "msg", "draw": "paper", "title": "Priya", "shows": "sign", "wash": "plum", "at": [402, 160], "size": 1, "label": "Federated assertion",
+        "note": "a signed message", "side": "above", "wide": 300
+      },
+      { "id": "look", "draw": "magnifier", "at": [530, 160], "size": 0.85, "label": "Trust validation", "note": "checked each time", "wide": 120 },
+      {
+        "id": "portal", "draw": "website", "address": "service", "shows": "lock", "wash": "blue", "at": [690, 159], "size": 0.98, "label": "Relying party",
+        "note": "the service decides", "wide": 160
+      },
+      { "id": "f1", "draw": "folder", "text": "repairs", "wash": "olive", "at": [62, 436], "size": 0.86 },
+      { "id": "f2", "draw": "folder", "text": "costs", "wash": "olive", "at": [168, 436], "size": 0.86, "label": "Your data", "note": "some of it, not all" },
+      { "id": "f3", "draw": "folder", "text": "staff", "wash": "olive", "at": [274, 436], "size": 0.86 },
+      { "id": "key", "draw": "key", "at": [446, 436], "size": 1.1, "label": "OAuth", "note": "opens what it lists", "wide": 200, "turn": 180 },
+      { "id": "app", "draw": "window", "text": "app", "at": [690, 436], "size": 0.9, "label": "Application", "note": "needs some data" }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "One side vouches, the other side decides",
+        "x": "Two things cross the line between the companies. A signed message lets a person in. A key lets an application reach some data. *Next* goes through both, part by part.",
+        "play": [{ "in": ["l1", "l2", "l3"] }, { "in": ["l4", "l5"] }]
+      },
+      {
+        "id": "home", "t": "You sign in at your own company",
+        "x": "Priya wants to use a service of another company. But the password goes only to Priya’s own company. Its *identity provider* is the system that signs people in and vouches for them.",
+        "terms": ["identity-provider"], "focus": ["priya", "idp", "l1", "here", "border"], "hide": ["l4", "l5", "f1", "f2", "f3", "key", "app"],
+        "change": { "border": { "to": [404, 540] } },
+        "add": [
+          { "id": "pw", "draw": "password", "at": [244, 390], "size": 1.15, "label": "never crosses the line", "wide": 300 },
+          { "id": "ok", "draw": "yes", "at": [180, 112], "size": 1 }
+        ],
+        "play": [{ "in": "pw", "by": "draw", "go": "pw", "from": "priya.right", "to": "idp" }, { "pulse": "idp" }, { "in": "ok" }, { "go": "pw" }]
+      },
+      {
+        "id": "message", "t": "A signed message, not a password",
+        "x": "The identity provider signs a *federated assertion*. This message says who signed in, which service it is for (the *audience*) and when it ends. Each detail is a *claim*. Two common standards for this message are *SAML* and *OpenID Connect*.",
+        "terms": ["federated-assertion"], "focus": ["msg", "idp"],
+        "hide": ["priya", "here", "there", "border", "l1", "l2", "l3", "l4", "l5", "f1", "f2", "f3", "key", "app", "look", "portal"],
+        "change": {
+          "msg": { "at": [400, 270], "size": 2.1, "label": "", "note": "" },
+          "idp": { "at": [670, 410], "size": 1.3, "label": "issuer", "note": "who signed it", "wide": 200 }
+        },
+        "add": [
+          { "id": "c1", "draw": "line", "from": [286, 196], "to": [200, 158] },
+          { "id": "c2", "draw": "line", "from": [524, 196], "to": [594, 158] },
+          { "id": "c3", "draw": "line", "from": [286, 356], "to": [200, 392] },
+          { "id": "c4", "draw": "line", "from": [600, 392], "to": [530, 356], "arrow": true },
+          { "id": "who", "draw": "face", "who": "Priya", "at": [130, 130], "size": 1.25, "label": "who signed in" },
+          { "id": "until", "draw": "clock", "time": "10:00", "at": [130, 410], "size": 1.25, "label": "when it ends" },
+          {
+            "id": "aud", "draw": "website", "address": "service", "shows": "lines", "wash": "blue", "at": [676, 130], "size": 0.85, "label": "audience",
+            "note": "which service it is for", "wide": 230
+          }
+        ],
+        "play": [{ "in": ["c1", "who"] }, { "in": ["c2", "aud"] }, { "in": ["c3", "until"] }, { "in": "c4" }]
+      },
+      {
+        "id": "check", "t": "The other side checks it",
+        "x": "Anybody can write a message, so the service asks four questions. Who issued it? Is the signature genuine? Was it meant for this service? Is it still in date? This is *trust validation*.",
+        "terms": ["trust-validation"], "focus": ["msg", "look", "portal", "l3"],
+        "hide": ["priya", "idp", "here", "there", "border", "l1", "l2", "l4", "l5", "f1", "f2", "f3", "key", "app"],
+        "change": {
+          "msg": { "at": [148, 182], "size": 1.5 }, "portal": { "at": [646, 180], "size": 1.4, "wide": 260 }, "look": { "at": [392, 180], "size": 1.35, "wide": 240 }
+        },
+        "add": [
+          {
+            "id": "four", "draw": "checklist", "rows": ["known issuer", "genuine signature", "meant for us", "still in date"], "done": ["yes", "yes", "yes", "yes"],
+            "at": [440, 446], "size": 1.08
+          }
+        ],
+        "was": { "four": { "done": [] } }, "play": [{ "in": "look", "by": "draw", "go": "look", "from": "portal", "to": "msg" }, { "go": "look" }, { "now": "four" }]
+      },
+      {
+        "id": "wrong", "t": "A genuine signature, the wrong service",
+        "x": "This message is genuine and in date, but it was made for a shop. So the service refuses it. Otherwise, somebody who steals one message could use it everywhere.",
+        "focus": ["msg", "portal", "l3"], "hide": ["priya", "idp", "here", "there", "border", "l1", "l2", "l4", "l5", "f1", "f2", "f3", "key", "app", "look"],
+        "change": { "msg": { "at": [148, 182], "size": 1.5 }, "portal": { "at": [646, 180], "size": 1.4, "wide": 260 } },
+        "add": [
+          { "id": "addr", "draw": "tag", "text": "for: shop", "at": [0, 118], "size": 1.1, "on": "msg" },
+          { "id": "no", "draw": "no", "at": [392, 180], "size": 1.7 },
+          {
+            "id": "four", "draw": "checklist", "rows": ["known issuer", "genuine signature", "meant for us", "still in date"], "done": ["yes", "yes", "no", "yes"],
+            "at": [440, 446], "size": 1.08
+          }
+        ],
+        "was": { "four": { "done": ["yes", "yes", "", "yes"] } },
+        "play": [
+          { "in": "addr", "by": "up" },
+          { "all": [{ "go": "msg", "to": [400, 180] }, { "go": "addr", "to": [400, 298] }] },
+          { "now": "four" },
+          { "all": [{ "shake": "msg" }, { "shake": "addr" }] },
+          { "all": [{ "go": "msg" }, { "go": "addr" }] },
+          { "in": "no" }
+        ]
+      },
+      {
+        "id": "decide", "t": "The service keeps its own rules",
+        "x": "The service that receives the message is the *relying party*. The message tells it who you are. What you may do there comes from the service’s own rules.",
+        "terms": ["relying-party"], "focus": ["msg", "portal", "l3"],
+        "hide": ["priya", "idp", "here", "there", "border", "l1", "l2", "l4", "l5", "f1", "f2", "f3", "key", "app", "look"],
+        "change": { "msg": { "at": [148, 182], "size": 1.5 }, "portal": { "at": [646, 180], "size": 1.4, "wide": 260, "shows": "face" } },
+        "add": [
+          {
+            "id": "may", "draw": "checklist", "title": "Priya may", "rows": ["see repairs", "order parts", "change prices"], "done": ["yes", "yes", "no"],
+            "at": [646, 444], "size": 1.05
+          }
+        ],
+        "was": { "portal": { "shows": "lock" }, "may": { "done": [] } }, "play": [{ "go": "msg", "to": "portal" }, { "now": "portal" }, { "go": "msg" }, { "now": "may" }]
+      },
+      {
+        "id": "thief", "t": "Everything depends on one system",
+        "x": "The service trusts one signature, the one of the identity provider. If a thief breaks into that system, the thief can sign a message for anybody. It passes every check, and a stranger gets in. Trouble at one company reaches the other.",
+        "focus": ["idp", "portal", "here", "there", "border"], "hide": ["priya", "l1", "msg", "look", "l2", "l3", "l4", "l5", "f1", "f2", "f3", "key", "app"],
+        "change": {
+          "border": { "from": [404, 14], "to": [404, 540] }, "idp": { "at": [236, 290], "size": 1.3, "note": "" },
+          "portal": { "at": [672, 290], "size": 1.25, "shows": "face", "note": "", "wide": 200 }
+        },
+        "add": [
+          { "id": "n2", "draw": "line", "from": "fake.right", "to": "portal.left", "arrow": true },
+          { "id": "thief", "draw": "person", "unknown": true, "pose": "reach", "at": [84, 400], "size": 1.1 },
+          { "id": "fake", "draw": "paper", "title": "anybody", "shows": "sign", "wash": "clay", "at": [404, 290], "size": 1.2 }
+        ],
+        "play": [{ "in": "thief", "by": "left" }, { "shake": "idp" }, { "in": "fake", "by": "draw", "go": "fake", "from": "idp" }, { "in": "n2" }, { "now": "portal" }],
+        "was": { "portal": { "shows": "lock" } }
+      },
+      {
+        "id": "oauth", "t": "A different key, for data",
+        "x": "*OAuth* lets an application reach some of your data. Its *scopes* list what it may reach: here repairs and costs, not staff. OAuth does not prove who signed in. The signed message does that.",
+        "terms": ["oauth"], "focus": ["f1", "f2", "f3", "key", "app", "l4"],
+        "hide": ["look", "priya", "idp", "msg", "portal", "here", "there", "border", "l1", "l2", "l3", "l5"],
+        "change": {
+          "f1": { "at": [130, 104], "size": 1.3 }, "f2": { "at": [130, 236], "size": 1.3, "label": "", "note": "" },
+          "f3": { "at": [130, 368], "size": 1.3, "label": "Your data", "note": "some of it, not all" }, "key": { "at": [440, 236], "size": 1.4, "wide": 240 },
+          "app": { "at": [676, 236], "size": 1.45, "note": "needs some data" }
+        },
+        "add": [
+          { "id": "scopes", "draw": "tag", "text": "scopes", "lines": ["repairs", "costs"], "wash": "violet", "at": [490, 440], "size": 1.2 },
+          { "id": "y1", "draw": "yes", "at": [214, 64], "size": 1.2 },
+          { "id": "y2", "draw": "yes", "at": [214, 196], "size": 1.2 },
+          { "id": "n3", "draw": "no", "at": [214, 328], "size": 1.2 }
+        ],
+        "play": [
+          { "in": "scopes", "by": "pop" },
+          { "in": "key", "by": "draw", "go": "key", "from": "app", "to": [322, 110], "ms": 1000 },
+          { "in": "y1" },
+          { "go": "key", "to": [322, 242], "ms": 500 },
+          { "in": "y2" },
+          { "go": "key", "to": [322, 374], "ms": 500 },
+          { "shake": "key" },
+          { "in": "n3" },
+          { "go": "key" },
+          { "in": "l4" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "need", "t": "Priya needs the vendor’s portal",
+      "x": "Priya repairs a bridge. The work orders are in an online portal, and it belongs to another company, the *vendor*. Priya has no password there. Priya’s company does not want one more account to look after.",
+      "tag": ["Relying party", "The service that relies on somebody else to say who you are. Here it is the vendor’s portal."],
+      "alt": "Priya stands with a toolbox in front of the vendor’s portal, which is locked.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "toolbox", "mood": "flat", "at": [170, 468], "size": 1.45, "label": "Priya" },
+        { "id": "portal", "draw": "website", "address": "portal", "shows": "lock", "wash": "blue", "at": [540, 262], "size": 2, "label": "the vendor’s portal" }
+      ],
+      "play": [{ "in": "priya", "by": "left" }, { "shake": "portal" }]
+    },
+    {
+      "id": "home", "t": "The password stays in Priya’s company",
+      "x": "The portal does not ask for a password. It sends Priya to the sign-in page of Priya’s own company. The normal work password goes in there, and the vendor never sees it.",
+      "tag": ["Identity provider", "The system that signs people in and vouches for them. This one belongs to Priya’s company."],
+      "alt": "Priya with a laptop. A password goes to a large stamp, the identity provider of Priya’s company.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "laptop", "at": [170, 468], "size": 1.45 },
+        { "id": "idp", "draw": "seal", "at": [620, 372], "size": 2.3, "label": "identity provider", "side": "above", "wide": 260 },
+        { "id": "pw", "draw": "password", "at": [390, 330], "size": 1.3 }
+      ],
+      "play": [{ "in": "idp", "by": "pop" }, { "in": "pw", "by": "draw", "go": "pw", "from": "priya" }, { "pulse": "idp" }]
+    },
+    {
+      "id": "pass", "t": "A signed message opens the portal",
+      "x": "The identity provider signs a message: this is Priya, for the portal, until 10:00. The portal checks the issuer, the signature, the audience and the time. Everything fits, so it lets Priya in.",
+      "tag": ["Federated assertion and trust validation", "A signed message that vouches for one person, and the check before anybody believes it."],
+      "alt": "A signed message with the name Priya, made out for the portal until ten o’clock. The portal shows Priya’s work orders.",
+      "items": [
+        { "id": "idp", "draw": "seal", "at": [90, 200], "size": 1.5, "temp": true },
+        { "id": "msg", "draw": "paper", "title": "Priya", "shows": "sign", "wash": "plum", "at": [230, 240], "size": 1.9 },
+        { "id": "facts", "draw": "tag", "text": "for the portal", "lines": ["until 10:00"], "wash": "plum", "at": [230, 440] },
+        { "id": "look", "draw": "magnifier", "at": [420, 330], "size": 1.4, "temp": true },
+        { "id": "portal", "draw": "website", "address": "portal", "shows": "lines", "wash": "blue", "at": [590, 250], "size": 1.75 },
+        { "id": "ok", "draw": "yes", "at": [732, 140], "size": 1.5 }
+      ],
+      "was": { "portal": { "shows": "lock" } },
+      "play": [
+        { "in": "msg", "by": "left" },
+        { "go": "idp", "to": [262, 290], "ms": 600 },
+        { "out": "idp" },
+        { "in": "facts", "by": "up" },
+        { "go": "look", "from": "portal", "to": [250, 220], "ms": 800 },
+        { "go": "look", "to": [240, 430], "ms": 500 },
+        { "out": "look" },
+        { "now": "portal" },
+        { "in": "ok" }
+      ]
+    },
+    {
+      "id": "groups", "t": "The vendor asks for more details",
+      "x": "It works well. Then Max from the vendor writes. Max wants each message to list all the company groups that a person is in, such as “night shift”. The portal has its own rules for who may do what.",
+      "tag": ["Claim", "One detail in the signed message. The group list would be one more claim."],
+      "alt": "Max from the vendor reaches for a clipboard with a long list of groups, next to Priya’s signed message.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "msg", "draw": "paper", "title": "Priya", "shows": "sign", "wash": "plum", "at": [130, 330], "size": 1.5 },
+        { "id": "groups", "draw": "records", "title": "groups", "at": [350, 320], "size": 1.7 },
+        { "id": "max", "draw": "person", "who": "Max", "pose": "reach", "flip": true, "wear": "tie", "at": [640, 468], "size": 1.45, "label": "Max, the vendor" },
+        { "id": "say", "draw": "bubble", "text": "All their groups, please", "tail": "right", "at": [440, 90] }
+      ],
+      "play": [{ "in": "max", "by": "right" }, { "in": "say" }, { "in": "groups", "by": "pop" }]
+    },
+    {
+      "id": "projects", "t": "The vendor also asks for a key",
+      "x": "Max has a second wish. The portal’s own application wants to read project data by itself. Max asks for a *token*, a kind of key, that opens every project: Bridge, Tower and Harbor. Priya’s work is about the Bridge.",
+      "tag": ["OAuth and its scopes", "OAuth gives an application limited access to data. The scopes list what it may reach."],
+      "alt": "Three project folders named Bridge, Tower and Harbor. Max asks for one key that opens all of them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "b", "draw": "folder", "text": "Bridge", "wash": "olive", "at": [120, 150], "size": 1.3 },
+        { "id": "t", "draw": "folder", "text": "Tower", "wash": "olive", "at": [120, 276], "size": 1.3 },
+        { "id": "h", "draw": "folder", "text": "Harbor", "wash": "olive", "at": [120, 402], "size": 1.3 },
+        { "id": "key", "draw": "key", "at": [360, 276], "size": 1.9, "label": "key to everything?", "turn": 180 },
+        { "id": "max", "draw": "person", "who": "Max", "pose": "reach", "flip": true, "wear": "tie", "at": [640, 468], "size": 1.45 }
+      ],
+      "play": [{ "in": ["b", "t", "h"], "by": "left" }, { "in": "key", "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Omar decides for Priya’s company. The vendor is Max’s company, and the work is about the Bridge.",
+      "alt": "Omar thinks about two requests: a list of all groups, and a key to three project folders. Each has a question mark.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "think", "at": [120, 468], "size": 1.4, "label": "Omar" },
+        { "id": "groups", "draw": "records", "title": "groups", "at": [400, 140], "size": 1.25 },
+        { "id": "a1", "draw": "ask", "at": [556, 130], "size": 1.4 },
+        { "id": "b", "draw": "folder", "text": "Bridge", "wash": "olive", "at": [440, 424] },
+        { "id": "t", "draw": "folder", "text": "Tower", "wash": "olive", "at": [556, 424] },
+        { "id": "h", "draw": "folder", "text": "Harbor", "wash": "olive", "at": [672, 424] },
+        { "id": "key", "draw": "key", "at": [312, 424], "size": 1.25 },
+        { "id": "a2", "draw": "ask", "at": [556, 320], "size": 1.4 }
+      ],
+      "play": [{ "in": ["a1", "a2"] }],
+      "answered": {
+        "alt": "The group list is crossed out, and the signed message about Priya goes out instead. The key opens the Bridge folder only.",
+        "keep": ["omar", "groups", "key", "b", "t", "h"],
+        "change": { "omar": { "pose": "point", "mood": "happy" }, "groups": { "faint": true }, "t": { "faint": true }, "h": { "faint": true } },
+        "items": [
+          { "id": "x", "draw": "strike", "on": "groups", "w": 130, "h": 150 },
+          { "id": "msg", "draw": "paper", "title": "Priya", "shows": "sign", "wash": "plum", "at": [604, 140], "size": 1.3 },
+          { "id": "y1", "draw": "yes", "at": [692, 90], "size": 1.4 },
+          { "id": "y2", "draw": "yes", "at": [440, 326], "size": 1.4 }
+        ],
+        "play": [{ "in": "x" }, { "in": "msg", "by": "left" }, { "in": "y1" }, { "go": "key", "to": [262, 424] }, { "go": "key" }, { "in": "y2" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake: allow all, log all",
+      "x": "Suppose Omar had said: “Open every project and keep a log.” That sounds careful. But somebody who steals that key reads Tower and Harbor too. The log shows it a day later, when the data is gone.",
+      "tag": ["Scopes that are too wide", "The key opens everything on its list, no matter who holds it."],
+      "alt": "A stranger holds a key and stands before the three project folders. Tower and Harbor are marked in red. A log appears a day later.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "thief", "draw": "person", "unknown": true, "hold": "key", "at": [160, 468], "size": 1.45, "label": "somebody" },
+        { "id": "b", "draw": "folder", "text": "Bridge", "wash": "olive", "at": [430, 150], "size": 1.3 },
+        { "id": "t", "draw": "folder", "text": "Tower", "at": [430, 276], "size": 1.3, "wash": "clay" },
+        { "id": "h", "draw": "folder", "text": "Harbor", "at": [430, 402], "size": 1.3, "wash": "clay" },
+        { "id": "log", "draw": "records", "title": "log", "at": [660, 300], "size": 1.3, "label": "a day later" }
+      ],
+      "play": [{ "in": "thief", "by": "left" }, { "pulse": "t" }, { "pulse": "h" }, { "wait": 400 }, { "in": "log", "by": "up" }]
+    },
+    {
+      "id": "two", "t": "The key is not a name tag",
+      "x": "The application shows its key, and the Bridge folder opens. But the key does not say who sits at the screen. To know that it is Priya, the portal still needs the signed message.",
+      "tag": ["Two different jobs", "SAML and OpenID Connect carry the sign-in. OAuth carries access to data."],
+      "alt": "On the left, the signed message shows that it is Priya. On the right, the key opens the Bridge folder.",
+      "items": [
+        { "id": "mid", "draw": "line", "from": [400, 40], "to": [400, 520], "look": "dots" },
+        { "id": "q1", "draw": "text", "text": "Who is it?", "at": [200, 60] },
+        { "id": "q2", "draw": "text", "text": "What may it reach?", "at": [600, 60] },
+        { "id": "msg", "draw": "paper", "title": "Priya", "shows": "sign", "wash": "plum", "at": [200, 190], "size": 1.4 },
+        { "id": "me", "draw": "face", "who": "Priya", "mood": "happy", "at": [200, 420], "size": 1.8 },
+        { "id": "key", "draw": "key", "at": [600, 190], "size": 1.9, "turn": 90 },
+        { "id": "b", "draw": "folder", "text": "Bridge", "wash": "olive", "at": [600, 420], "size": 1.8 }
+      ],
+      "play": [{ "in": "msg", "by": "down" }, { "in": "me", "by": "pop" }, { "in": "key", "by": "down" }, { "in": "b", "by": "pop" }]
+    },
+    {
+      "id": "leave", "t": "Priya leaves the company",
+      "x": "Priya takes another job. Omar closes the work account, so no new message goes out. But Priya is still signed in at the portal. The vendor has to end that visit too. Then Omar tests that both are closed.",
+      "tag": ["Access ends on both sides", "Closing the account at your company does not end a visit that has already started."],
+      "alt": "Priya’s work account is crossed out. Priya’s open visit at the portal is crossed out too. Omar points at both.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "point", "at": [120, 468], "size": 1.4 },
+        { "id": "acc", "draw": "badge", "who": "Priya", "at": [330, 250], "size": 1.6, "label": "work account" },
+        { "id": "x", "draw": "strike", "on": "acc", "w": 150, "h": 110 },
+        { "id": "portal", "draw": "website", "address": "portal", "shows": "empty", "wash": "blue", "at": [620, 262], "size": 1.7, "label": "open visit" },
+        { "id": "me", "draw": "face", "who": "Priya", "on": "portal", "at": [0, 26], "size": 1.1 },
+        { "id": "x2", "draw": "strike", "on": "portal", "at": [0, 26], "w": 130, "h": 120 }
+      ],
+      "play": [{ "in": "x" }, { "wait": 500 }, { "pulse": "me" }, { "in": "x2" }]
+    },
+    {
+      "id": "later", "t": "A new case: Ruth’s cloud service",
+      "x": "Ruth is an administrator. Ruth’s team looks after a cloud service that the whole company needs. They sign in through an identity provider too, but this one is run by a vendor.",
+      "tag": ["Identity as a service", "A vendor runs the identity provider. The company is still responsible for who gets in."],
+      "alt": "Ruth signs in at the vendor’s stamp. A signed message with Ruth’s name goes to a large cloud service.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "laptop", "at": [120, 468], "size": 1.4, "label": "Ruth" },
+        { "id": "idp", "draw": "seal", "at": [334, 300], "size": 1.5, "label": "the vendor’s identity provider", "wide": 215 },
+        { "id": "msg", "draw": "paper", "title": "Ruth", "shows": "sign", "wash": "plum", "at": [478, 300], "size": 1.05 },
+        { "id": "cloud", "draw": "cloud", "wash": "blue", "at": [668, 300], "size": 1.2, "label": "critical service" }
+      ],
+      "play": [{ "in": "ruth", "by": "left" }, { "pulse": "idp" }, { "in": "msg", "by": "draw", "go": "msg", "from": "idp" }]
+    },
+    {
+      "id": "down", "t": "What if the provider goes down?",
+      "x": "Ruth imagines a bad morning. The provider is down, so it cannot sign a message for anybody. The cloud service still runs, but not one administrator can get in.",
+      "tag": ["Dependency", "If everybody signs in at one place, one outage stops everybody."],
+      "alt": "Lightning strikes the vendor’s stamp. No message comes out, and Ruth cannot reach the cloud service.", "keep": ["floor", "ruth", "idp", "cloud"],
+      "change": { "ruth": { "mood": "worry" } },
+      "items": [{ "id": "zap", "draw": "zap", "at": [334, 166], "size": 1.6 }, { "id": "no", "draw": "no", "at": [484, 300], "size": 1.6 }],
+      "play": [{ "in": "zap" }, { "shake": "idp" }, { "in": "no" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Ruth is one of the administrators.",
+      "alt": "The vendor’s stamp is down. Ruth cannot reach the cloud service. A question mark stands between them.", "keep": ["floor", "ruth", "idp", "cloud", "zap"],
+      "items": [{ "id": "a", "draw": "ask", "at": [484, 300], "size": 1.5 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "The provider is still down. A safe is open and a camera watches it. The password from the safe opens the cloud service for Ruth.",
+        "keep": ["floor", "ruth", "cloud"], "change": { "ruth": { "mood": "happy" } },
+        "items": [
+          { "id": "idp", "draw": "seal", "at": [540, 86], "size": 0.9, "faint": true },
+          { "id": "zap", "draw": "zap", "at": [606, 76] },
+          { "id": "safe", "draw": "safe", "open": true, "at": [410, 468], "size": 1.4, "label": "emergency login", "wide": 260 },
+          { "id": "cam", "draw": "camera", "at": [400, 190], "size": 1.1 },
+          { "id": "pw", "draw": "password", "on": "cloud", "at": [0, 14], "size": 0.95 }
+        ],
+        "was": { "safe": { "open": false } }, "play": [{ "in": "cam", "by": "down" }, { "now": "safe" }, { "in": "pw", "by": "draw", "go": "pw", "from": "safe" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Your company vouches for the person, and the service still decides what to allow. Send only the details and the access that the job needs.",
+    "ask": [
+      "Who signs the person in, and who decides what they may do?", "Is the message genuine, meant for this service and still in date?",
+      "What happens when the provider is down, or when somebody leaves?"
+    ]
+  }
+}

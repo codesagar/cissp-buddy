@@ -1,0 +1,414 @@
+{
+  "id": "d5-o04-authorization-mechanisms", "name": "Authorization: decide and enforce",
+  "idea": "Signing in proves who you are. It does not settle what you may do. That is a second decision, called authorization, and it is made for each request: this person, this record, this action, right now. One part works out the answer. Another part carries it out.",
+  "why": "A nurse is signed in at a hospital. Out of curiosity, the nurse opens the record of a neighbor. The password was right, so nothing stops it.",
+  "map": {
+    "alt": "A doctor with a pass stands on a road. The road leads to an open gate, and a patient record lies behind it. Above the gate, a balance weighs facts against the policy and sends the answer permit down to the gate.",
+    "items": [
+      { "id": "road", "draw": "line", "from": [40, 456], "to": [596, 456] },
+      { "id": "fl", "draw": "line", "from": [242, 80], "to": [298, 80], "arrow": true },
+      { "id": "down", "draw": "line", "from": "scale.bottom", "to": "gate.top", "arrow": true },
+      { "id": "zone", "draw": "zone", "w": 214, "h": 96, "at": [126, 78], "label": "Attributes (ABAC)", "note": "facts of this request", "wide": 260 },
+      { "id": "f1", "draw": "face", "who": "Mina", "at": [54, 78], "size": 0.56 },
+      { "id": "f2", "draw": "records", "title": "1842", "at": [106, 78], "size": 0.5 },
+      { "id": "f3", "draw": "packet", "text": "read", "at": [156, 80], "size": 0.5 },
+      { "id": "f4", "draw": "clock", "time": "14:00", "at": [205, 78], "size": 0.5 },
+      {
+        "id": "scale", "draw": "scale", "tilt": "even", "left": "facts", "right": "policy", "wash": "teal", "at": [392, 94], "label": "Policy decision point (PDP)",
+        "note": "weighs the facts against the policy", "side": "right", "wide": 230
+      },
+      {
+        "id": "slip", "draw": "approval", "text": "permit", "at": [478, 242], "size": 0.95, "label": "Authorization", "note": "the answer to one request", "side": "right",
+        "wide": 190
+      },
+      { "id": "doc", "draw": "person", "who": "Mina", "wear": "coat", "at": [72, 456], "size": 0.92 },
+      {
+        "id": "pass", "draw": "pass", "who": "Mina", "rows": ["Dr. Reyes"], "seal": true, "wash": "plum", "at": [220, 392], "size": 0.84, "label": "Authentication",
+        "note": "who is asking", "side": "above"
+      },
+      {
+        "id": "gate", "draw": "gate", "open": true, "wash": "clay", "at": [396, 456], "label": "Policy enforcement point (PEP)", "note": "lets it through or stops it",
+        "wide": 440
+      },
+      { "id": "rec", "draw": "records", "title": "1842", "wash": "olive", "at": [696, 374], "size": 0.95, "label": "Record", "note": "what she asks for" }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "A judge above, a guard below",
+        "x": "Think of a judge and a guard. The balance at the top decides, like a judge. The gate below opens or stays shut, like a guard. Neither does the job of the other.",
+        "play": [{ "in": "fl" }, { "in": "down" }, { "now": "gate" }], "was": { "gate": { "open": false } }
+      },
+      {
+        "id": "two", "t": "Two different questions",
+        "x": "Mina Reyes is a doctor. *Authentication* asks who she is, and her pass shows it. *Authorization* asks what she may do: may she read this record, right now? The pass does not answer that. Each request gets an answer of its own.",
+        "terms": ["authorization"], "focus": ["pass", "slip"], "hide": ["road", "fl", "down", "zone", "f1", "f2", "f3", "f4", "scale", "doc", "gate", "rec"],
+        "change": {
+          "pass": { "at": [200, 280], "size": 1.5, "side": "below", "note": "who are you?", "wide": 260 },
+          "slip": { "at": [600, 280], "size": 1.5, "side": "below", "note": "may you do this, now?", "wide": 260 }
+        },
+        "add": [
+          { "id": "mid", "draw": "line", "from": [400, 60], "to": [400, 500], "look": "dots" },
+          { "id": "req", "draw": "packet", "text": "read 1842", "at": [600, 150], "size": 1.05 },
+          { "id": "ok", "draw": "yes", "at": [200, 150], "size": 1.3 },
+          { "id": "hm", "draw": "ask", "at": [600, 280], "size": 1.6, "temp": true }
+        ],
+        "play": [{ "in": "ok" }, { "in": "req", "by": "down" }, { "in": "hm" }, { "wait": 500 }, { "out": "hm" }, { "in": "slip", "by": "pop" }]
+      },
+      {
+        "id": "facts", "t": "The answer depends on facts",
+        "x": "Some facts are about the person, some about the record, the action and the moment. Each fact is an *attribute*. Deciding this way is *attribute-based access control*, or *ABAC*. The facts have to be true and up to date.",
+        "terms": ["abac"], "focus": ["zone", "f2", "f3", "f4"], "hide": ["f1", "road", "fl", "down", "scale", "slip", "doc", "pass", "gate", "rec"],
+        "change": {
+          "zone": { "w": 750, "h": 350, "at": [400, 236], "wide": 400 },
+          "f2": { "at": [312, 208], "size": 1.05, "label": "record", "note": "patient 1842, private", "wide": 150 },
+          "f3": { "at": [500, 252], "size": 1.3, "label": "action", "note": "read, not change", "wide": 150 },
+          "f4": { "at": [682, 224], "size": 1.4, "label": "moment", "note": "on shift, hospital tablet", "wide": 150 }
+        },
+        "add": [
+          {
+            "id": "p1", "draw": "person", "who": "Mina", "wear": "coat", "at": [122, 288], "size": 0.95, "label": "person", "note": "doctor, on the care team",
+            "wide": 150
+          }
+        ],
+        "play": [{ "in": "p1", "by": "pop" }, { "in": "f2", "by": "pop" }, { "in": "f3", "by": "pop" }, { "in": "f4", "by": "pop" }]
+      },
+      {
+        "id": "pdp", "t": "The balance decides",
+        "x": "The *policy decision point*, or PDP, compares the facts with the policy, the written rules. It has three answers: permit, deny or *step-up*, which means “show more proof first”. It only decides. It cannot open or close anything.",
+        "terms": ["policy-decision-point"], "focus": ["scale", "slip"], "hide": ["road", "fl", "down", "zone", "f1", "f2", "f3", "f4", "doc", "pass", "gate", "rec"],
+        "change": {
+          "scale": { "at": [400, 160], "size": 1.5, "side": "below", "note": "", "wide": 400 },
+          "slip": { "at": [150, 430], "size": 1.25, "label": "go ahead", "note": "", "side": "below" }
+        },
+        "was": { "scale": { "left": "", "right": "" } },
+        "add": [
+          { "id": "su", "draw": "approval", "text": "step-up", "wash": "gold", "at": [400, 430], "size": 1.25, "label": "more proof first", "wide": 220 },
+          { "id": "de", "draw": "approval", "text": "deny", "wash": "clay", "at": [650, 430], "size": 1.25, "label": "no" },
+          { "id": "pf", "draw": "packet", "text": "facts", "at": [320, 120], "temp": true },
+          { "id": "pb", "draw": "book", "text": "policy", "at": [480, 110], "size": 0.8, "temp": true }
+        ],
+        "play": [
+          { "all": [{ "go": "pf", "from": [90, 90] }, { "go": "pb", "from": [710, 90] }] },
+          { "all": [{ "out": "pf" }, { "out": "pb" }, { "now": "scale" }] },
+          { "in": ["slip", "su", "de"], "by": "pop" }
+        ]
+      },
+      {
+        "id": "pep", "t": "The gate carries it out",
+        "x": "The *policy enforcement point*, or PEP, stands in front of the record. It stops every request and asks the PDP. On a permit, it opens for this one request. Without one, it stays shut.",
+        "terms": ["policy-enforcement-point"], "focus": ["doc", "gate", "scale", "slip", "rec", "road", "down"], "hide": ["zone", "f1", "f2", "f3", "f4", "fl", "pass"],
+        "change": { "scale": { "label": "PDP", "note": "" }, "slip": { "label": "", "note": "" }, "rec": { "note": "", "label": "" } },
+        "was": { "gate": { "open": false } },
+        "add": [
+          { "id": "read", "draw": "packet", "text": "read 1842", "at": [560, 400], "size": 0.8 },
+          { "id": "q", "draw": "packet", "text": "may she?", "at": [392, 170], "size": 0.8, "temp": true }
+        ],
+        "play": [
+          { "go": "read", "from": "doc", "to": [220, 400], "ms": 700 },
+          { "go": "q", "from": [392, 290], "to": [392, 190], "ms": 600 },
+          { "out": "q" },
+          { "in": "slip", "by": "draw", "go": "slip", "from": "scale", "ms": 700 },
+          { "now": "gate" },
+          { "go": "read", "ms": 900 }
+        ]
+      },
+      {
+        "id": "deny", "t": "Another action, another answer",
+        "x": "Now Mina wants to delete the same record. The policy does not allow doctors to do that, so the PDP answers deny, and the gate stays shut. Mina is the same person with the same pass, but this is a new request.",
+        "focus": ["doc", "gate", "scale", "slip", "road", "down"], "hide": ["zone", "f1", "f2", "f3", "f4", "fl", "pass"],
+        "change": {
+          "doc": { "mood": "flat" }, "scale": { "label": "PDP", "note": "", "tilt": "right" }, "slip": { "text": "deny", "wash": "clay", "label": "", "note": "" },
+          "gate": { "open": false, "label": "PEP", "note": "" }, "rec": { "note": "", "label": "" }
+        },
+        "add": [
+          { "id": "del", "draw": "packet", "text": "delete 1842", "at": [214, 404], "size": 0.78 },
+          { "id": "q", "draw": "packet", "text": "may she?", "at": [392, 170], "size": 0.8, "temp": true },
+          { "id": "no", "draw": "no", "at": [290, 326], "size": 1.1 }
+        ],
+        "play": [
+          { "go": "del", "from": "doc", "to": [224, 404], "ms": 700 },
+          { "go": "q", "from": [392, 290], "to": [392, 190], "ms": 600 },
+          { "out": "q" },
+          { "now": "scale" },
+          { "in": "slip", "by": "draw", "go": "slip", "from": "scale", "ms": 700 },
+          { "shake": "gate" },
+          { "in": "no" },
+          { "go": "del", "ms": 400 }
+        ],
+        "was": { "scale": { "tilt": "even" } }
+      },
+      {
+        "id": "around", "t": "A way around the gate",
+        "x": "The gate only helps if nobody can walk around it. Here, a second way leads straight to the record and never meets the PEP. The PDP has said deny, and the record still gets out.",
+        "focus": ["gate", "slip", "rec"], "hide": ["zone", "f1", "f2", "f3", "f4", "fl", "pass", "scale", "down", "doc", "road"],
+        "change": {
+          "slip": { "text": "deny", "wash": "clay", "label": "", "note": "", "at": [410, 180], "size": 1.2 },
+          "gate": { "open": false, "label": "PEP", "note": "", "at": [404, 380] }, "rec": { "note": "", "label": "", "at": [690, 320] }
+        },
+        "add": [
+          { "id": "who", "draw": "person", "unknown": true, "at": [90, 400], "size": 0.92 },
+          { "id": "round", "draw": "line", "from": [140, 380], "to": [640, 380], "curve": -150, "look": "dash", "wash": "clay", "arrow": "both" },
+          { "id": "sneak", "draw": "packet", "text": "read 1842", "at": [600, 400], "size": 0.8, "temp": true },
+          { "id": "got", "draw": "packet", "text": "1842", "wash": "olive", "at": [196, 330], "size": 0.95 }
+        ],
+        "play": [
+          { "in": "who", "by": "left" },
+          { "in": "round" },
+          { "go": "sneak", "along": "round", "ms": 1300 },
+          { "out": "sneak" },
+          { "go": "got", "along": "round", "back": true, "ms": 1300 }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "ask", "t": "Mina needs one record",
+      "x": "Mina Reyes is a doctor in a hospital, and she is on her normal shift. Patient 1842 waits for her. On a hospital tablet, she asks to read the patient’s record.",
+      "tag": ["One request", "This person, this record, this action, right now."],
+      "alt": "Mina, a doctor in a white coat, stands on the left, a patient on the right. Between them is a large tablet that sends the request read 1842.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "mina", "draw": "person", "who": "Mina", "wear": "coat", "pose": "reach", "at": [130, 468], "size": 1.45, "label": "Mina" },
+        { "id": "tab", "draw": "tablet", "shows": "form", "wash": "blue", "at": [396, 300], "size": 1.7, "label": "hospital tablet" },
+        { "id": "read", "draw": "packet", "text": "read 1842", "at": [396, 130], "size": 1.25 },
+        { "id": "pat", "draw": "person", "who": "Ruth", "mood": "worry", "at": [670, 468], "size": 1.45, "label": "patient 1842" }
+      ],
+      "play": [{ "in": "mina", "by": "left" }, { "go": "read", "from": "tab" }]
+    },
+    {
+      "id": "signin", "t": "She has already signed in",
+      "x": "Mina signed in when her shift began. Since then, the tablet holds her *token*, a digital pass that has not expired yet. It shows who she is. It does not say who her patients are.",
+      "tag": ["Authentication", "Proving who somebody is. This check comes first."],
+      "alt": "A large tablet shows a pass with Mina’s face and the name Dr. Reyes. A check mark stands beside it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "mina", "draw": "person", "who": "Mina", "wear": "coat", "mood": "happy", "at": [130, 468], "size": 1.45, "label": "Mina" },
+        { "id": "tab", "draw": "tablet", "shows": "empty", "wash": "blue", "at": [500, 268], "size": 3 },
+        { "id": "pass", "draw": "pass", "who": "Mina", "rows": ["Dr. Reyes"], "seal": true, "wash": "plum", "on": "tab", "at": [-4, -2], "size": 1.45 },
+        { "id": "ok", "draw": "yes", "at": [716, 130], "size": 1.5 }
+      ],
+      "play": [{ "in": "pass", "by": "pop" }, { "in": "ok" }]
+    },
+    {
+      "id": "rule", "t": "Only for her own patients",
+      "x": "The hospital’s policy asks for two things about the person. The job role has to be doctor. And she has to be on the *care team* of this patient, the group that treats the patient. Mina is both.",
+      "tag": ["Attributes (ABAC)", "Facts that decide a request. Here, the job role and the care team."],
+      "alt": "A list of what the policy asks for has two rows, doctor and care team, both ticked. On the right stands the care team of patient 1842. Mina is one of its three people.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "list", "draw": "checklist", "title": "policy asks for", "rows": ["doctor", "care team"], "done": ["yes", "yes"], "at": [190, 260], "size": 1.3 },
+        { "id": "team", "draw": "crowd", "who": ["Omar", "Mina", "Jo"], "at": [560, 468], "size": 1.6, "label": "care team of 1842", "wide": 320 }
+      ],
+      "was": { "list": { "done": ["", ""] } }, "play": [{ "in": "team", "by": "right" }, { "now": "list" }]
+    },
+    {
+      "id": "permit", "t": "The answer is yes, for this read",
+      "x": "The tablet cannot fetch the record itself. It asks the *record API*, a service that stands in front of all records. The API asks the PDP. The facts fit the policy, so the record comes out.",
+      "tag": ["PDP and PEP", "The PDP gives the answer. The record API is the PEP: it carries the answer out."],
+      "alt": "The tablet on the left, an open gate called record API in the middle, the record on the right. Above the gate, the balance has answered permit. The record’s content has come through to the tablet.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 456], "to": [760, 456] },
+        { "id": "down", "draw": "line", "from": "scale.bottom", "to": "gate.top", "arrow": true },
+        {
+          "id": "scale", "draw": "scale", "tilt": "even", "left": "facts", "right": "policy", "wash": "teal", "at": [400, 100], "size": 1.05, "label": "PDP",
+          "side": "left"
+        },
+        { "id": "slip", "draw": "approval", "text": "permit", "at": [490, 250], "size": 1.05 },
+        { "id": "tab", "draw": "tablet", "shows": "lines", "wash": "blue", "at": [108, 360], "size": 1.3 },
+        { "id": "gate", "draw": "gate", "open": true, "wash": "clay", "at": [404, 456], "size": 1.05, "label": "record API" },
+        { "id": "rec", "draw": "records", "title": "1842", "wash": "olive", "at": [680, 350], "size": 1.25 },
+        { "id": "read", "draw": "packet", "text": "read 1842", "at": [250, 290], "size": 0.85, "temp": true },
+        { "id": "q", "draw": "packet", "text": "may she?", "at": [400, 190], "size": 0.8, "temp": true },
+        { "id": "out", "draw": "packet", "text": "1842", "wash": "olive", "at": [262, 420], "size": 0.95 }
+      ],
+      "was": { "gate": { "open": false }, "tab": { "shows": "form" } },
+      "play": [
+        { "go": "read", "from": "tab", "to": [246, 410], "ms": 600 },
+        { "go": "q", "from": [400, 290], "to": [400, 190], "ms": 500 },
+        { "out": "q" },
+        { "go": "slip", "from": "scale", "ms": 600 },
+        { "now": "gate" },
+        { "go": "read", "to": "rec", "ms": 700 },
+        { "out": "read" },
+        { "go": "out", "from": "rec", "ms": 700 },
+        { "now": "tab" }
+      ]
+    },
+    {
+      "id": "ends", "t": "Lee takes over the patient",
+      "x": "In the afternoon, another doctor, Lee, takes over patient 1842. Mina’s place on this care team ends. Her role, her shift, the tablet and her pass stay as they were.",
+      "tag": ["One fact has changed", "Attributes can change at any time, also between two requests."],
+      "alt": "Lee now stands in the care team of patient 1842. Mina has left the group and stands on the left with her pass.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "mina", "draw": "person", "who": "Mina", "wear": "coat", "at": [130, 468], "size": 1.45, "label": "Mina" },
+        { "id": "pass", "draw": "pass", "who": "Mina", "rows": ["Dr. Reyes"], "seal": true, "wash": "plum", "at": [150, 96], "size": 1.05 },
+        { "id": "team", "draw": "crowd", "who": ["Omar", "Lee", "Jo"], "at": [560, 468], "size": 1.6, "label": "care team of 1842", "wide": 340 },
+        { "id": "new", "draw": "text", "text": "Lee", "at": [560, 132], "size": 1.1 }
+      ],
+      "was": { "team": { "who": ["Omar", "Mina", "Jo"] } },
+      "play": [{ "wait": 400 }, { "now": "team" }, { "in": "new" }, { "go": "mina", "from": [430, 330] }, { "in": "pass", "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Dr. Reyes is Mina.",
+      "alt": "Mina stands with the tablet and sends the request read 1842. A large question mark stands between the request and the record.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "mina", "draw": "person", "who": "Mina", "wear": "coat", "pose": "reach", "at": [120, 468], "size": 1.45 },
+        { "id": "tab", "draw": "tablet", "shows": "form", "wash": "blue", "at": [290, 300], "size": 1.15 },
+        { "id": "read", "draw": "packet", "text": "read 1842", "at": [300, 196], "size": 0.95 },
+        { "id": "hm", "draw": "ask", "at": [492, 270], "size": 2 },
+        { "id": "rec", "draw": "records", "title": "1842", "wash": "olive", "at": [672, 280], "size": 1.5 }
+      ],
+      "play": [{ "go": "read", "from": "tab" }, { "in": "hm" }],
+      "answered": {
+        "alt": "The balance has answered deny. The gate of the record API stays shut, and the request turns back to Mina’s tablet. The record stays behind the gate.",
+        "items": [
+          { "id": "floor", "draw": "line", "from": [40, 456], "to": [760, 456] },
+          { "id": "down", "draw": "line", "from": "scale.bottom", "to": "gate.top", "arrow": true },
+          {
+            "id": "scale", "draw": "scale", "tilt": "right", "left": "facts", "right": "policy", "wash": "teal", "at": [400, 100], "size": 1.05, "label": "PDP",
+            "side": "left"
+          },
+          { "id": "slip", "draw": "approval", "text": "deny", "wash": "clay", "at": [484, 250], "size": 1.05 },
+          { "id": "tab", "draw": "tablet", "shows": "form", "wash": "blue", "at": [110, 330], "size": 1.3 },
+          { "id": "gate", "draw": "gate", "wash": "clay", "at": [404, 456], "size": 1.05, "label": "record API" },
+          { "id": "rec", "draw": "records", "title": "1842", "wash": "olive", "at": [680, 350], "size": 1.25 },
+          { "id": "read", "draw": "packet", "text": "read 1842", "at": [212, 420], "size": 0.85 },
+          { "id": "q", "draw": "packet", "text": "may she?", "at": [400, 190], "size": 0.8, "temp": true },
+          { "id": "no", "draw": "no", "at": [302, 330], "size": 1.3 }
+        ],
+        "play": [
+          { "go": "read", "to": [242, 420], "ms": 700 },
+          { "go": "q", "from": [400, 290], "to": [400, 190], "ms": 500 },
+          { "out": "q" },
+          { "now": "scale" },
+          { "go": "slip", "from": "scale", "ms": 600 },
+          { "shake": "gate" },
+          { "in": "no" },
+          { "go": "read", "ms": 500 }
+        ],
+        "was": { "scale": { "tilt": "even" } }
+      }
+    },
+    {
+      "id": "hide", "t": "The tempting mistake: hide the button",
+      "x": "Suppose the hospital had only changed the tablet. The button for patient 1842 is gone, and that looks safe. But a request can also go straight to the record API, without the tablet. Nothing would stop it there.",
+      "tag": ["Hiding is not enforcing", "A screen only changes what you see. The stop belongs in front of the record."],
+      "alt": "The tablet at the top is empty. Below, somebody sends the request from a laptop straight through the open gate, and the record comes out.",
+      "items": [
+        { "id": "tab", "draw": "tablet", "shows": "empty", "wash": "blue", "at": [130, 104], "size": 1.4, "label": "the button is gone", "side": "right", "wide": 260 },
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "who", "draw": "person", "unknown": true, "hold": "laptop", "at": [110, 478], "size": 1.2 },
+        { "id": "gate", "draw": "gate", "open": true, "wash": "clay", "at": [440, 478], "size": 1.2, "label": "record API" },
+        { "id": "rec", "draw": "records", "title": "1842", "wash": "olive", "at": [686, 370], "size": 1.25 },
+        { "id": "direct", "draw": "packet", "text": "read 1842", "at": [280, 420], "size": 0.85, "temp": true },
+        { "id": "out", "draw": "packet", "text": "1842", "wash": "olive", "at": [266, 420], "size": 1.1 }
+      ],
+      "was": { "tab": { "shows": "form" } },
+      "play": [
+        { "in": "tab" },
+        { "now": "tab" },
+        { "in": "who", "by": "left" },
+        { "go": "direct", "from": "who", "to": "rec", "ms": 1100 },
+        { "out": "direct" },
+        { "go": "out", "from": "rec", "ms": 1100 }
+      ]
+    },
+    {
+      "id": "sos", "t": "What if it is an emergency?",
+      "x": "Suppose patient 1842 collapses, and only Mina is near. The policy can include an emergency way in, called *break-glass*. Mina gives a reason and gets in. It is recorded closely, and somebody reviews it later.",
+      "tag": ["Part of the policy", "It is still a decision, and the API still carries it out. It is no way around the gate."],
+      "alt": "Mina reaches for an emergency box with broken glass. Beside it lies a log.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "mina", "draw": "person", "who": "Mina", "wear": "coat", "pose": "reach", "mood": "worry", "at": [150, 468], "size": 1.45, "label": "Mina" },
+        { "id": "sos", "draw": "breakglass", "broken": true, "at": [400, 260], "size": 2.1, "label": "break-glass" },
+        { "id": "log", "draw": "records", "title": "log", "at": [660, 280], "size": 1.5, "label": "who, when, why" }
+      ],
+      "was": { "sos": { "broken": false } }, "play": [{ "in": "mina", "by": "left" }, { "now": "sos" }, { "in": "log", "by": "left" }]
+    },
+    {
+      "id": "saved", "t": "A new case: a saved yes",
+      "x": "Yesterday, Lee read the record of patient 1842. The record API asked the PDP and got a permit. To save time, the API kept a copy of that answer.",
+      "tag": ["Cached permit", "A saved answer. It is ready without asking the PDP again."],
+      "alt": "Lee stands on the left, the open gate of the record API in the middle. Beside the gate, a notebook with saved answers holds the word permit.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "lee", "draw": "person", "who": "Lee", "wear": "coat", "mood": "happy", "at": [120, 468], "size": 1.45, "label": "Lee" },
+        { "id": "gate", "draw": "gate", "open": true, "wash": "clay", "at": [380, 468], "size": 1.35, "label": "record API" },
+        { "id": "memo", "draw": "notebook", "at": [630, 270], "size": 1.8, "label": "saved answers" },
+        { "id": "keep", "draw": "approval", "text": "permit", "on": "memo", "at": [60, 0], "size": 0.74 }
+      ],
+      "play": [{ "in": "lee", "by": "left" }, { "in": "memo" }, { "go": "keep", "from": "gate" }]
+    },
+    {
+      "id": "proof", "t": "Today, one proof is missing",
+      "x": "Today, Lee asks again, on another tablet. The policy also wants current proof that the device meets the security rules, such as the latest updates. This time, no such proof comes with the request.",
+      "tag": ["A fact about the device", "Attributes are not only about people. An unsafe tablet can leak what it shows."],
+      "alt": "Lee holds up a tablet with a question mark. A list beside it has checks for doctor and care team. The row for a safe device is empty.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "lee", "draw": "person", "who": "Lee", "wear": "coat", "pose": "reach", "at": [130, 468], "size": 1.45, "label": "Lee" },
+        { "id": "tab2", "draw": "tablet", "shows": "ask", "wash": "blue", "at": [350, 290], "size": 1.6, "label": "another tablet" },
+        {
+          "id": "list", "draw": "checklist", "title": "policy asks for", "rows": ["doctor", "care team", "safe device"], "done": ["yes", "yes", ""], "at": [626, 270],
+          "size": 1.25
+        }
+      ],
+      "was": { "list": { "done": ["", "", ""] } }, "play": [{ "in": "tab2", "by": "pop" }, { "now": "list" }, { "pulse": "tab2" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The doctor is Lee.",
+      "alt": "Lee’s tablet sends the request read 1842. Above lies the notebook with the permit from yesterday. A question mark stands between them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "lee", "draw": "person", "who": "Lee", "wear": "coat", "pose": "reach", "at": [110, 468], "size": 1.4 },
+        { "id": "tab2", "draw": "tablet", "shows": "ask", "wash": "blue", "at": [282, 320], "size": 1.15 },
+        { "id": "read", "draw": "packet", "text": "read 1842", "at": [292, 216], "size": 0.95 },
+        { "id": "memo", "draw": "notebook", "at": [500, 104], "size": 1.4, "label": "saved yesterday", "wide": 260 },
+        { "id": "keep", "draw": "approval", "text": "permit", "on": "memo", "at": [47, 0], "size": 0.6 },
+        { "id": "hm", "draw": "ask", "at": [488, 330], "size": 1.8 },
+        { "id": "rec", "draw": "records", "title": "1842", "wash": "olive", "at": [680, 340], "size": 1.4 }
+      ],
+      "play": [{ "go": "read", "from": "tab2" }, { "in": "hm" }],
+      "answered": {
+        "alt": "The permit from yesterday is crossed out in the notebook. The gate has asked the balance again, and the new answer is step-up, more proof first. The gate stays shut, and the request waits.",
+        "items": [
+          { "id": "floor", "draw": "line", "from": [40, 456], "to": [760, 456] },
+          { "id": "down", "draw": "line", "from": "scale.bottom", "to": "gate.top", "arrow": true },
+          {
+            "id": "scale", "draw": "scale", "tilt": "right", "left": "facts", "right": "policy", "wash": "teal", "at": [400, 100], "size": 1.05, "label": "PDP",
+            "side": "left"
+          },
+          {
+            "id": "slip", "draw": "approval", "text": "step-up", "wash": "gold", "at": [506, 236], "size": 1.05, "label": "more proof first", "note": "or deny",
+            "side": "right", "wide": 180
+          },
+          { "id": "memo", "draw": "notebook", "at": [130, 104], "size": 1.2, "label": "saved yesterday", "wide": 260 },
+          { "id": "keep", "draw": "approval", "text": "permit", "on": "memo", "at": [40, 0], "size": 0.52 },
+          { "id": "x", "draw": "strike", "on": "keep", "w": 80, "h": 50 },
+          { "id": "gate", "draw": "gate", "wash": "clay", "at": [404, 456], "size": 1.05, "label": "record API" },
+          { "id": "rec", "draw": "records", "title": "1842", "wash": "olive", "at": [680, 372], "size": 1 },
+          { "id": "read", "draw": "packet", "text": "read 1842", "at": [190, 400], "size": 1.1 },
+          { "id": "q", "draw": "packet", "text": "and now?", "at": [400, 190], "size": 0.8, "temp": true }
+        ],
+        "play": [
+          { "go": "read", "ms": 600 },
+          { "in": "x" },
+          { "go": "q", "from": [400, 290], "to": [400, 190], "ms": 600 },
+          { "out": "q" },
+          { "now": "scale" },
+          { "go": "slip", "from": "scale", "ms": 600 },
+          { "pulse": "gate" }
+        ],
+        "was": { "scale": { "tilt": "even" } }
+      }
+    }
+  ],
+  "end": {
+    "x": "A sign-in says who is asking. A current decision says what they may do. A gate in front of the record has to carry it out.",
+    "ask": ["Who asks for what, and which facts decide it?", "Who gives the answer, and are its facts up to date?", "Does every way to the record lead through the gate?"]
+  }
+}

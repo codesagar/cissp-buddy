@@ -1,0 +1,363 @@
+{
+  "id": "d7-o10-recovery-strategy-selection", "name": "Choosing a recovery site",
+  "idea": "A company can lose its main site, in a fire for example. Then the work has to move to another place. That place can be an empty room or a running copy of the original. The more ready it is, the sooner you are back, and usually the more it costs.",
+  "why": "After a fire, a company moves to its second place and finds an empty room with a power socket. The servers arrive next week. The customers will not wait that long.",
+  "map": {
+    "alt": "On the right, a large thermometer stands beside three rooms. The hot room at the top has a running server and data. The warm room in the middle has two servers that are off. The cold room at the bottom has only a socket and a fan. On the left are the main site and, below it, two buildings side by side.",
+    "items": [
+      { "id": "rec", "draw": "zone", "w": 540, "h": 542, "text": "Recovery site", "at": [522, 280] },
+      { "id": "main", "draw": "datacenter", "wash": "blue", "at": [122, 150], "size": 0.98, "label": "Main site", "note": "runs the shop today" },
+      { "id": "thermo", "draw": "thermometer", "hot": true, "at": [336, 300], "size": 3.7 },
+      {
+        "id": "hot", "draw": "room", "w": 190, "h": 148, "gap": "left", "at": [540, 114], "label": "Hot site", "note": "running, data in step", "side": "right",
+        "wide": 146
+      },
+      { "id": "hs", "draw": "server", "shows": "ok", "wash": "blue", "at": [496, 180], "size": 0.74 },
+      { "id": "hd", "draw": "database", "wash": "olive", "at": [584, 180], "size": 0.72 },
+      {
+        "id": "warm", "draw": "room", "w": 190, "h": 148, "gap": "left", "at": [540, 284], "label": "Warm site", "note": "servers, but not ready", "side": "right",
+        "wide": 146
+      },
+      { "id": "w1", "draw": "server", "wash": "blue", "at": [496, 350], "size": 0.74 },
+      { "id": "w2", "draw": "server", "wash": "blue", "at": [584, 350], "size": 0.74 },
+      { "id": "cold", "draw": "room", "w": 190, "h": 148, "gap": "left", "at": [540, 454], "label": "Cold site", "note": "space and power", "side": "right", "wide": 146 },
+      { "id": "plug", "draw": "plug", "at": [590, 448], "size": 0.8, "wash": "gold" },
+      { "id": "fan", "draw": "fan", "at": [498, 448], "size": 0.66, "wash": "teal" },
+      { "id": "both", "draw": "zone", "w": 228, "h": 106, "at": [124, 366], "label": "Multiple processing sites", "note": "both work all day" },
+      { "id": "a", "draw": "datacenter", "wash": "blue", "at": [70, 404], "size": 0.5 },
+      { "id": "b", "draw": "datacenter", "wash": "blue", "at": [178, 404], "size": 0.5 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "From cold to hot",
+        "x": "An online toy shop runs at its main site, on the left. On the right are three kinds of second places. The thermometer shows how ready each of them is, not how warm. *Next* goes through it part by part.",
+        "play": [{ "in": ["cold", "plug", "fan"], "by": "left" }, { "in": ["warm", "w1", "w2"], "by": "left" }, { "in": ["hot", "hs", "hd"], "by": "left" }]
+      },
+      {
+        "id": "lost", "t": "The main site is lost",
+        "x": "Fire destroys the main site, but orders still come in. A *recovery site* is another place that can run a service when the main one is lost. Some of these places are ready almost at once. Others need a lot of work first.",
+        "terms": ["recovery-site"], "focus": ["main", "rec"], "hide": ["both", "a", "b"],
+        "alt": "The main site burns. An order turns away from it and stands at the edge of the area called recovery site.",
+        "change": { "main": { "label": "Main site", "note": "" } },
+        "add": [
+          { "id": "fire", "draw": "fire", "on": "main", "at": [0, -26], "size": 1.3 },
+          { "id": "ord", "draw": "packet", "text": "order", "wash": "gold", "at": [334, 88], "size": 0.95 }
+        ],
+        "play": [
+          { "go": "ord", "from": [60, 330], "to": [122, 240], "ms": 700 },
+          { "in": "fire" },
+          { "shake": "ord" },
+          { "go": "ord", "via": [[334, 240]], "ms": 1300 },
+          { "pulse": "rec" }
+        ]
+      },
+      {
+        "id": "cold", "t": "Cold: an empty room with power",
+        "x": "A *cold site* offers space, power and basic facilities, such as cooling. The equipment is still missing. Servers have to be brought in and set up, and that takes time.",
+        "terms": ["cold-site"], "focus": ["thermo", "cold", "plug", "fan"], "hide": ["rec", "main", "hot", "hs", "hd", "warm", "w1", "w2", "both", "a", "b"],
+        "alt": "The thermometer is low. A truck brings a server into a big room that has only a socket and a fan. An hourglass runs beside it.",
+        "change": {
+          "thermo": { "at": [92, 262], "size": 3.4, "hot": false }, "cold": { "at": [590, 250], "w": 390, "h": 320, "side": "below", "wide": 330, "note": "" },
+          "plug": { "at": [486, 160], "size": 1.1 }, "fan": { "at": [704, 164], "size": 1 }
+        },
+        "add": [
+          { "id": "truck", "draw": "truck", "at": [290, 408], "size": 0.98 },
+          { "id": "new", "draw": "server", "wash": "blue", "at": [540, 396], "size": 1.1 },
+          { "id": "sand", "draw": "hourglass", "at": [690, 330], "size": 1.3 }
+        ],
+        "was": { "thermo": { "hot": true } },
+        "play": [
+          { "now": "thermo" },
+          { "go": "truck", "from": [240, 362], "ms": 700 },
+          { "go": "new", "from": "truck", "via": [[395, 250]], "ms": 1500 },
+          { "in": "sand" },
+          { "shake": "sand" }
+        ]
+      },
+      {
+        "id": "warm", "t": "Warm: the servers wait",
+        "x": "A *warm site* is partly prepared. Some equipment is in place, here the servers. Jo from the shop still has to load its data and set everything up. Only then can the shop run there.",
+        "terms": ["warm-site"], "focus": ["thermo", "warm", "w1", "w2"], "hide": ["rec", "main", "hot", "hs", "hd", "cold", "plug", "fan", "both", "a", "b"],
+        "alt": "The thermometer is in the middle. Jo brings a tape with data to a room with two servers. One of them runs already, the other is still off.",
+        "change": {
+          "thermo": { "at": [92, 262], "size": 3.4, "hot": false }, "warm": { "at": [590, 250], "w": 390, "h": 320, "side": "below", "wide": 330, "note": "" },
+          "w1": { "at": [520, 396], "size": 1.2, "shows": "ok" }, "w2": { "at": [680, 396], "size": 1.2 }
+        },
+        "add": [
+          { "id": "merc", "draw": "line", "from": [92, 356], "to": [92, 222], "w": 9, "wash": "clay" },
+          { "id": "jo", "draw": "person", "who": "Jo", "at": [290, 410], "size": 1.05, "pose": "reach" },
+          { "id": "tape", "draw": "tape", "wash": "olive", "at": [520, 146], "size": 0.95, "label": "data", "side": "right" }
+        ],
+        "was": { "w1": { "shows": "" } }, "play": [{ "in": "merc", "by": "draw" }, { "go": "tape", "from": [350, 300], "via": [[395, 250]], "ms": 1300 }, { "now": "w1" }]
+      },
+      {
+        "id": "hot", "t": "Hot: ready almost at once",
+        "x": "A *hot site* is kept close to ready. Its servers run, and its data is kept in step with the main site: each new order is copied there too. If the main site is lost, little is left to do.",
+        "terms": ["hot-site"], "focus": ["thermo", "main", "hot", "hs", "hd"], "hide": ["rec", "warm", "w1", "w2", "cold", "plug", "fan", "both", "a", "b"],
+        "alt": "The thermometer is high. An order reaches the main site, and a line carries a copy of it to the database in the hot site, where a server runs.",
+        "change": {
+          "thermo": { "at": [92, 262], "size": 3.4, "hot": true }, "hot": { "at": [590, 250], "w": 390, "h": 320, "side": "below", "wide": 330, "note": "" },
+          "hs": { "at": [700, 396], "size": 1.2 }, "hd": { "at": [530, 366], "size": 1.1 }, "main": { "at": [288, 410], "size": 0.95, "note": "" }
+        },
+        "was": { "thermo": { "hot": false } },
+        "add": [
+          { "id": "step", "draw": "line", "from": [288, 308], "to": [462, 290], "via": [[288, 250], [430, 250]], "arrow": true },
+          { "id": "o1", "draw": "packet", "text": "order", "wash": "gold", "at": [240, 190], "size": 0.9 },
+          { "id": "o2", "draw": "packet", "text": "order", "wash": "gold", "at": [530, 192], "size": 0.9 }
+        ],
+        "play": [
+          { "now": "thermo" },
+          { "go": "o1", "from": [240, 40], "ms": 700 },
+          { "pulse": "main" },
+          { "go": "o2", "from": [288, 300], "via": [[288, 250], [400, 250]], "ms": 1500 },
+          { "pulse": "hd" }
+        ]
+      },
+      {
+        "id": "price", "t": "Less waiting costs more",
+        "x": "The more ready a place is, the shorter the wait, and usually the higher the price. So do not start with the price. First ask how soon the shop must be back, and how much recent data it may lose.",
+        "focus": ["thermo", "hot", "hs", "hd", "warm", "w1", "w2", "cold", "plug", "fan"], "hide": ["main", "both", "a", "b", "rec"],
+        "alt": "Beside each room stand an hourglass and coins. The hot site has a tiny hourglass and three coins, the warm site a middle one and two coins, the cold site a big hourglass and one coin.",
+        "change": { "hot": { "note": "" }, "warm": { "note": "" }, "cold": { "note": "" } },
+        "add": [
+          { "id": "t1", "draw": "text", "text": "wait", "at": [58, 40] },
+          { "id": "t2", "draw": "text", "text": "price", "at": [176, 40] },
+          { "id": "h3", "draw": "hourglass", "at": [58, 114], "size": 0.55 },
+          { "id": "h2", "draw": "hourglass", "at": [58, 284], "size": 0.9 },
+          { "id": "h1", "draw": "hourglass", "at": [58, 454], "size": 1.4 },
+          { "id": "c1", "draw": "coin", "at": [132, 454], "size": 0.62 },
+          { "id": "c2", "draw": "coin", "at": [132, 284], "size": 0.62 },
+          { "id": "c3", "draw": "coin", "at": [178, 284], "size": 0.62 },
+          { "id": "c4", "draw": "coin", "at": [132, 114], "size": 0.62 },
+          { "id": "c5", "draw": "coin", "at": [178, 114], "size": 0.62 },
+          { "id": "c6", "draw": "coin", "at": [224, 114], "size": 0.62 }
+        ],
+        "play": [{ "all": [{ "in": ["h1", "c1"] }] }, { "in": ["h2", "c2", "c3"] }, { "in": ["h3", "c4", "c5", "c6"] }]
+      },
+      {
+        "id": "multi", "t": "Two places that both work",
+        "x": "With *multiple processing sites*, two or more places do the work every day. If one is lost, the other carries on. But they may still share a weakness. Here, both use one sign-in system. If that fails, both stop.",
+        "terms": ["multiple-processing-sites"], "focus": ["both", "a", "b"],
+        "hide": ["rec", "main", "thermo", "hot", "hs", "hd", "warm", "w1", "w2", "cold", "plug", "fan"],
+        "alt": "Two sites stand side by side. The left one burns, and both orders go to the right one, which has a check mark. Lines lead from both down to one sign-in page with a warning sign.",
+        "change": {
+          "both": { "at": [400, 196], "w": 760, "h": 210, "label": "", "note": "" }, "a": { "at": [190, 280], "size": 1.35 }, "b": { "at": [610, 280], "size": 1.35 }
+        },
+        "add": [
+          { "id": "fire", "draw": "fire", "on": "a", "at": [0, -10], "size": 1.4 },
+          { "id": "ok", "draw": "yes", "on": "b", "at": "top-right", "size": 1.2 },
+          { "id": "o1", "draw": "packet", "text": "order", "wash": "gold", "at": [480, 48], "size": 1 },
+          { "id": "o2", "draw": "packet", "text": "order", "wash": "gold", "at": [610, 48], "size": 1 },
+          { "id": "signin", "draw": "login", "wash": "plum", "at": [400, 450], "size": 0.95, "label": "one sign-in", "side": "left" },
+          { "id": "l1", "draw": "line", "from": [190, 310], "to": "signin.top", "via": [[190, 340], [400, 340]] },
+          { "id": "l2", "draw": "line", "from": [610, 310], "to": "signin.top", "via": [[610, 340], [400, 340]] },
+          { "id": "w", "draw": "warn", "wash": "clay", "at": [540, 450], "size": 1.2 }
+        ],
+        "play": [
+          { "all": [{ "go": "o1", "from": [400, 30], "to": [190, 48] }, { "go": "o2", "from": [400, 30] }] },
+          { "in": "fire" },
+          { "shake": "o1" },
+          { "go": "o1", "ms": 800 },
+          { "in": "ok" },
+          { "in": ["l1", "l2"] },
+          { "in": "signin" },
+          { "in": "w" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "claim", "t": "Sam’s roof is broken",
+      "x": "A storm has broken Sam’s roof. Sam’s insurance company has an online *claims service*. There, customers report damage and ask for money. Sam sends a claim.",
+      "tag": ["The service", "What customers need, most of all on a bad day."],
+      "alt": "Rain falls on a house. Sam stands beside it with a phone and sends a claim to a big screen called claims.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "rain", "draw": "rain", "zap": true, "at": [140, 120], "size": 1.5 },
+        { "id": "house", "draw": "house", "at": [130, 468], "size": 1.45 },
+        { "id": "sam", "draw": "person", "who": "Sam", "at": [330, 468], "size": 1.35, "hold": "phone", "mood": "worry", "label": "Sam" },
+        { "id": "pc", "draw": "monitor", "text": "claims", "wash": "blue", "at": [630, 468], "size": 1.5 },
+        { "id": "m", "draw": "packet", "text": "claim", "wash": "gold", "at": [630, 190], "size": 1.2 }
+      ],
+      "play": [{ "in": "rain", "by": "down" }, { "go": "m", "from": [400, 300], "to": [480, 200], "ms": 800 }, { "go": "m", "ms": 500 }, { "pulse": "pc" }]
+    },
+    {
+      "id": "targets", "t": "What if we lose the main site?",
+      "x": "Omar owns the claims service, and Priya plans for bad days. Omar says: if the main site is lost, claims must be back within four hours. At most 15 minutes of recent claims may be lost.",
+      "tag": ["Two targets", "RTO is the longest time until it is back. RPO is how much recent data may be lost."],
+      "alt": "Priya asks what if. Omar stands on the other side. Between them hang two stopwatches, one with four hours and one with fifteen minutes.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [110, 468], "size": 1.35, "label": "Priya" },
+        { "id": "omar", "draw": "person", "who": "Omar", "at": [690, 468], "size": 1.35, "label": "Omar", "flip": true, "pose": "point" },
+        { "id": "say", "draw": "bubble", "text": "What if?", "tail": "left", "at": [190, 110] },
+        { "id": "rto", "draw": "stopwatch", "text": "4 h", "wash": "gold", "at": [310, 290], "size": 1.5, "label": "RTO" },
+        { "id": "rpo", "draw": "stopwatch", "text": "15 min", "wash": "olive", "at": [480, 290], "size": 1.5, "label": "RPO" }
+      ],
+      "play": [{ "in": "say" }, { "in": "rto", "by": "right" }, { "in": "rpo", "by": "right" }]
+    },
+    {
+      "id": "lend", "t": "A cheap idea",
+      "x": "Another insurance company makes an offer: if one of us loses its site, the other lends space and computers. It costs almost nothing. But on a busy day, would they have any to spare? Priya keeps looking.",
+      "tag": ["Reciprocal agreement", "Two companies promise to help each other. It works only if the partner can spare the space."],
+      "alt": "Two office buildings with a handshake between them. Priya stands in the middle and thinks: any to spare?",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "o1", "draw": "office", "at": [130, 468], "size": 1.45, "label": "Omar’s company" },
+        { "id": "o2", "draw": "office", "at": [670, 468], "size": 1.45, "label": "partner" },
+        { "id": "shake", "draw": "handshake", "at": [400, 150], "size": 1.7 },
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [400, 468], "size": 1.05, "mood": "flat", "pose": "think" }
+      ],
+      "play": [{ "in": "o2", "by": "right" }, { "in": "shake", "by": "pop" }, { "in": "priya", "by": "up" }]
+    },
+    {
+      "id": "warm", "t": "Priya finds a warm site",
+      "x": "It is in another town. The servers are already there, ready to use. A copy of the claims data is planned as well. Omar likes it, and the price is fine.",
+      "tag": ["Warm site", "Partly prepared. Some equipment is in place, but more work is needed."],
+      "alt": "Priya points at a large room with two servers. A database stands there only as a faint outline.",
+      "items": [
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [130, 440], "size": 1.35, "pose": "point", "mood": "happy" },
+        { "id": "room", "draw": "room", "w": 460, "h": 340, "gap": "left", "at": [540, 268], "label": "warm site" },
+        { "id": "s1", "draw": "server", "wash": "blue", "at": [420, 410], "size": 1.45 },
+        { "id": "s2", "draw": "server", "wash": "blue", "at": [570, 410], "size": 1.45 },
+        { "id": "db", "draw": "database", "at": [700, 410], "size": 0.95, "faint": true, "label": "planned", "side": "above", "wide": 110 }
+      ],
+      "play": [{ "in": "room", "by": "right" }, { "in": ["s1", "s2"], "by": "up" }, { "in": "db" }]
+    },
+    {
+      "id": "needs", "t": "What one claim needs",
+      "x": "Priya follows one claim. First, the customer signs in. Then a key unlocks the stored data, because it is *encrypted*: nobody can read it without the key. In the end, Max looks at the claim and decides.",
+      "tag": ["What the service leans on", "A sign-in, keys and people. Servers alone cannot do any of this."],
+      "alt": "A claim passes three stations: a sign-in page, a safe with keys, and Max with a paper.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "way", "draw": "line", "from": [60, 130], "to": [740, 130], "arrow": true },
+        { "id": "signin", "draw": "login", "wash": "plum", "at": [150, 360], "size": 1.3 },
+        { "id": "keys", "draw": "keysafe", "wash": "violet", "at": [410, 468], "size": 1.45 },
+        { "id": "key", "draw": "key", "wash": "violet", "at": [410, 214], "size": 1.15 },
+        { "id": "max", "draw": "person", "who": "Max", "at": [660, 468], "size": 1.4, "hold": "paper", "label": "Max" },
+        { "id": "m", "draw": "packet", "text": "claim", "wash": "gold", "at": [640, 92], "size": 1.1 }
+      ],
+      "play": [
+        { "go": "m", "from": [70, 92], "to": [150, 92], "ms": 600 },
+        { "pulse": "signin" },
+        { "go": "m", "to": [410, 92], "ms": 700 },
+        { "go": "key", "from": "keys", "ms": 700 },
+        { "go": "m", "ms": 700 },
+        { "pulse": "max" }
+      ]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "This is the company of Omar and Priya.",
+      "alt": "A large room with two servers, the warm site. Outside, on the left, wait a sign-in page, a safe with keys and Max. A question mark hangs between them.",
+      "items": [
+        { "id": "room", "draw": "room", "w": 460, "h": 470, "gap": "left", "at": [550, 265], "label": "warm site" },
+        { "id": "s1", "draw": "server", "wash": "blue", "at": [480, 240], "size": 1.2 },
+        { "id": "s2", "draw": "server", "wash": "blue", "on": "s1", "at": [150, 0], "size": 1.2 },
+        { "id": "signin", "draw": "login", "wash": "plum", "at": [100, 90], "size": 0.95 },
+        { "id": "keys", "draw": "keysafe", "wash": "violet", "at": [100, 310], "size": 0.95 },
+        { "id": "max", "draw": "person", "who": "Max", "at": [100, 530], "size": 0.92 },
+        { "id": "q", "draw": "ask", "at": [245, 130], "size": 1.8 }
+      ],
+      "play": [{ "in": ["s1", "s2"] }, { "in": "q" }],
+      "answered": {
+        "alt": "The sign-in page, the safe with keys and Max are now inside the warm site, below the servers. A claim comes out of it with a check mark. A stopwatch shows four hours.",
+        "keep": ["room", "s1", "s2", "signin", "keys", "max"],
+        "change": {
+          "s1": { "shows": "ok" }, "s2": { "shows": "ok" }, "signin": { "at": [410, 410] }, "keys": { "at": [560, 476] }, "max": { "at": [705, 480], "mood": "happy" }
+        },
+        "was": { "s1": { "shows": "" }, "s2": { "shows": "" } },
+        "items": [
+          { "id": "m", "draw": "packet", "text": "test claim", "wash": "gold", "at": [160, 330], "size": 1.15 },
+          { "id": "ok", "draw": "yes", "at": [160, 256], "size": 1.4 },
+          { "id": "t", "draw": "stopwatch", "text": "4 h", "wash": "gold", "at": [160, 110], "size": 1.2, "label": "RTO", "side": "right" }
+        ],
+        "play": [{ "wait": 500 }, { "now": ["s1", "s2"] }, { "go": "m", "from": [90, 330], "to": [480, 330], "ms": 900 }, { "go": "m", "ms": 900 }, { "in": "ok" }]
+      }
+    },
+    {
+      "id": "later", "t": "Arrange the rest when it happens?",
+      "x": "Suppose Priya had only made a list of the missing parts. Then the main site stops at two in the morning, and the four hours begin. Priya calls: one office is closed, one person is on a plane.",
+      "tag": ["Time target (RTO)", "The clock starts when the service stops, not when everybody is ready."],
+      "alt": "Priya calls somebody and looks shocked. A clock shows two at night, a plane flies away, and an hourglass runs.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [210, 468], "size": 1.45, "hold": "call", "mood": "shock" },
+        { "id": "clock", "draw": "clock", "time": "2:00", "at": [90, 100], "size": 1.4 },
+        { "id": "plane", "draw": "plane", "at": [600, 130], "size": 1.6 },
+        { "id": "sand", "draw": "hourglass", "wash": "gold", "at": [520, 376], "size": 1.9, "label": "4 hours", "side": "right" }
+      ],
+      "play": [{ "in": "clock" }, { "in": "sand" }, { "go": "plane", "from": [400, 190], "ms": 1300 }, { "shake": "sand" }]
+    },
+    {
+      "id": "hot", "t": "Would a hot site be enough?",
+      "x": "A hot site costs more, and its provider promises four hours in the contract. But the promise covers the provider’s own servers. Your sign-in, your keys and your people would be missing there, too.",
+      "tag": ["Hot site", "Kept close to ready. But the word says nothing about the parts that only you can bring."],
+      "alt": "A room with two running servers and a contract. Outside, on the left, the sign-in page, the safe with keys and Max still wait.",
+      "items": [
+        { "id": "room", "draw": "room", "w": 460, "h": 470, "gap": "left", "at": [550, 265], "label": "hot site" },
+        { "id": "s1", "draw": "server", "wash": "blue", "shows": "ok", "at": [480, 460], "size": 1.2 },
+        { "id": "s2", "draw": "server", "wash": "blue", "shows": "ok", "on": "s1", "at": [150, 0], "size": 1.2 },
+        { "id": "deal", "draw": "paper", "title": "contract", "shows": "sign", "at": [550, 150], "size": 1.3 },
+        { "id": "four", "draw": "packet", "text": "4 h", "wash": "gold", "at": [680, 150], "size": 1.1 },
+        { "id": "signin", "draw": "login", "wash": "plum", "at": [100, 90], "size": 0.95 },
+        { "id": "keys", "draw": "keysafe", "wash": "violet", "at": [100, 310], "size": 0.95 },
+        { "id": "max", "draw": "person", "who": "Max", "at": [100, 530], "size": 0.92, "mood": "flat" }
+      ],
+      "play": [{ "in": "room", "by": "right" }, { "in": ["s1", "s2"] }, { "in": "deal", "by": "down" }, { "in": "four" }, { "pulse": ["signin", "keys", "max"] }]
+    },
+    {
+      "id": "try", "t": "The second try is fast enough",
+      "x": "Priya gets a current copy of the sign-in, access to the keys and an agreement with the staff. Then they try all of it with one claim. The first try takes six hours. They practice, and the second takes three.",
+      "tag": ["Tested as a whole", "Data, sign-in, keys and people together, with a clock running."],
+      "alt": "Two bars show how long each try took: six hours and three hours. A dashed line marks four hours. Only the second bar stays below it. Priya cheers.",
+      "items": [
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [650, 470], "size": 1.4, "pose": "cheer", "mood": "happy" },
+        { "id": "bars", "draw": "bars", "values": [6, 3], "rows": ["1st", "2nd"], "mark": 2, "wash": "blue", "at": [290, 280], "size": 2.1 },
+        { "id": "lim", "draw": "line", "from": [124, 245], "to": [480, 245], "look": "dash", "wash": "clay" },
+        { "id": "four", "draw": "text", "text": "4 h", "wash": "gold", "at": [84, 245] },
+        { "id": "six", "draw": "text", "text": "6 h", "on": "bars", "at": [-54, 23] },
+        { "id": "thr", "draw": "text", "text": "3 h", "on": "bars", "at": [47, 33] }
+      ],
+      "play": [{ "in": "bars", "by": "up" }, { "in": ["six", "thr"] }, { "in": ["four", "lim"] }, { "in": "priya", "by": "up" }]
+    },
+    {
+      "id": "offer", "t": "A new case: a cheap hot site",
+      "x": "A year later, Lee from a provider makes an offer: a hot site, kept almost ready to run the claims service. It costs less than expected. It is in the same region as the main site, where the live service runs.",
+      "tag": ["Production", "The live service that customers use now. It runs at the main site."],
+      "alt": "An area called one region holds two buildings, the main site and the hot site. Lee stands beside it. A price tag that says low price hangs on the hot site.",
+      "items": [
+        { "id": "reg", "draw": "zone", "w": 560, "h": 400, "text": "one region", "at": [300, 270] },
+        { "id": "main", "draw": "datacenter", "wash": "blue", "at": [155, 400], "size": 1.2, "label": "main site", "side": "above" },
+        { "id": "hs", "draw": "datacenter", "wash": "blue", "at": [440, 400], "size": 1.2, "label": "hot site", "side": "above" },
+        { "id": "price", "draw": "tag", "text": "low price", "wash": "gold", "at": [440, 190], "size": 1.2 },
+        { "id": "lee", "draw": "person", "who": "Lee", "at": [690, 468], "size": 1.3, "pose": "point", "flip": true, "mood": "happy", "label": "Lee" }
+      ],
+      "play": [{ "in": "lee", "by": "right" }, { "in": "hs", "by": "up" }, { "in": "price", "by": "pop" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Omar owns the claims service. Ruth looks after the budget.",
+      "alt": "The region with the main site and the hot site with its price tag. A big question mark stands beside it.", "keep": ["reg", "main", "hs", "price"],
+      "items": [{ "id": "q", "draw": "ask", "at": [690, 270], "size": 2.2 }], "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "A storm cloud hangs over the region, and water stands in front of both sites. Omar stands beside it with a pen and thinks: accept this risk?",
+        "keep": ["reg", "main", "hs"],
+        "items": [
+          { "id": "rain", "draw": "rain", "at": [300, 150], "size": 1.6 },
+          { "id": "water", "draw": "water", "w": 540, "h": 84, "at": [300, 370] },
+          { "id": "omar", "draw": "person", "who": "Omar", "at": [690, 468], "size": 1.25, "hold": "pen", "label": "Omar", "flip": true },
+          { "id": "say", "draw": "bubble", "text": "Accept this risk?", "thought": true, "tail": "right", "width": 130, "at": [684, 120] }
+        ],
+        "play": [{ "in": "rain", "by": "down" }, { "in": "water", "by": "up" }, { "shake": "main" }, { "shake": "hs" }, { "in": "omar", "by": "right" }, { "in": "say" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Cold, warm and hot say how ready a site is. Only a test with real data, sign-in, keys and people shows whether you can meet the target. Then ask what could hit both sites at once.",
+    "ask": [
+      "How soon must the service be back, and how much recent data may it lose?", "What is still missing at the second place: data, sign-in, keys, people?",
+      "Could one event stop both places?"
+    ]
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "id": "d7-o12-dr-plan-testing", "name": "Testing a disaster recovery plan",
+  "idea": "A recovery test is like a fire drill for a computer service. You see what goes wrong while mistakes are still safe. Some tests only talk, some start a second site, some stop the real service. The result speaks only for what took part.",
+  "why": "The report says: “The test went well.” Everybody feels safe. Then the building burns, and nothing starts at the second site. The test was only a talk around a table, and nobody had said so.",
+  "map": {
+    "alt": "Above, a line leads from customers past a power switch to the real service. Below, a line leads from Sam and Jo at a table to a second site, and a test order lies on it. Between the two lines, arrows lead from the second site to a log, on to a wrench and back to the table.",
+    "items": [
+      { "id": "r1", "draw": "line", "from": [165, 106], "to": [640, 106] },
+      { "id": "r2", "draw": "line", "from": [246, 440], "to": [640, 440] },
+      { "id": "l1", "draw": "line", "from": "second.top", "to": "log.right", "arrow": true },
+      { "id": "l2", "draw": "line", "from": "log.left", "to": "wr.right", "arrow": true },
+      { "id": "l3", "draw": "line", "from": "wr.left", "to": [96, 334], "via": [[96, 254]], "arrow": true },
+      { "id": "cust", "draw": "crowd", "at": [86, 170], "size": 0.72 },
+      {
+        "id": "sw", "draw": "powerswitch", "at": [400, 106], "is": "on", "size": 0.85, "wash": "clay", "label": "Full-interruption test", "note": "the real service stops",
+        "wide": 300
+      },
+      { "id": "real", "draw": "rack", "at": [706, 190], "size": 0.86, "wash": "blue" },
+      { "id": "tr", "draw": "text", "at": [706, 208], "text": "real service", "size": 0.95 },
+      { "id": "sam", "draw": "person", "at": [96, 492], "who": "Sam", "size": 0.7 },
+      { "id": "jo", "draw": "person", "at": [88, 0], "on": "sam", "who": "Jo", "size": 0.7 },
+      {
+        "id": "table", "draw": "stage", "at": [44, 40], "on": "sam", "size": 0.72, "text": "plan", "wash": "gold", "label": "Walkthrough", "note": "go through the steps",
+        "wide": 230
+      },
+      {
+        "id": "test", "draw": "packet", "at": [440, 440], "text": "test", "size": 1.1, "wash": "violet", "label": "Parallel test", "note": "runs beside the real one",
+        "wide": 260
+      },
+      { "id": "second", "draw": "rack", "at": [706, 494], "size": 0.86, "wash": "blue" },
+      { "id": "ts", "draw": "text", "at": [706, 512], "text": "second site", "size": 0.95 },
+      {
+        "id": "log", "draw": "paper", "at": [539, 256], "size": 0.68, "title": "log", "shows": "lines", "wash": "olive", "label": "Test evidence",
+        "note": "what ran, what not", "wide": 300
+      },
+      { "id": "wr", "draw": "wrench", "at": [311, 254], "size": 0.82, "wash": "teal", "label": "Lessons learned", "note": "changes with owners", "wide": 300 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "How much really runs?",
+        "x": "Above, customers use the real service. Below, a team practices with a second site. The three kinds of test differ in one thing: how much really runs. *Next* goes through it part by part.",
+        "play": [{ "in": ["r1", "r2"] }, { "in": ["l1", "l2", "l3"], "by": "draw" }]
+      },
+      {
+        "id": "walk", "t": "Sam and Jo go through the plan", "terms": ["walkthrough"],
+        "x": "A shop sells tickets online. Sam and Jo go through its recovery plan: who does what, and in which order. This is a *walkthrough*. No system is started. It shows that step 3 has no name. It cannot show whether the second site works.",
+        "alt": "Sam and Jo sit at a table with the plan. Beside them, a plan with three steps. The first two have a check mark, the third has a question mark.",
+        "focus": ["sam", "jo", "table"], "hide": ["r1", "r2", "l1", "l2", "l3", "cust", "sw", "real", "tr", "test", "second", "ts", "log", "wr"],
+        "change": { "sam": { "at": [150, 440], "size": 1.15 }, "jo": { "at": [145, 0], "size": 1.15 }, "table": { "at": [72, 66], "size": 1.2, "side": "below" } },
+        "add": [
+          {
+            "id": "steps", "draw": "recipe", "at": [590, 250], "title": "plan", "rows": ["load the data: Sam", "start the shop: Jo", "tell customers"],
+            "done": ["yes", "yes", ""], "size": 1.1
+          },
+          { "id": "q", "draw": "ask", "at": [720, 345], "size": 1.1 }
+        ],
+        "was": { "steps": { "done": [] } },
+        "play": [
+          { "in": "steps", "by": "right" },
+          { "now": "steps", "props": { "done": ["yes", "", ""] } },
+          { "wait": 300 },
+          { "now": "steps" },
+          { "wait": 300 },
+          { "in": "q" }
+        ]
+      },
+      {
+        "id": "par", "t": "The second site runs beside it", "terms": ["parallel-test"],
+        "x": "Now the second site really starts, and Jo sends it test orders. The real shop goes on selling, so no customer notices. This is a *parallel test*. It shows that systems start. It does not show what happens when real customers move over.",
+        "alt": "Above, an order has reached the real service. Below, a test order has reached the second site. Both have a check mark.",
+        "focus": ["cust", "r1", "real", "tr", "sam", "jo", "table", "r2", "test", "second", "ts"], "hide": ["sw", "l1", "l2", "l3", "log", "wr"],
+        "change": { "test": { "at": [470, 440] }, "table": { "label": "", "note": "" } },
+        "add": [
+          { "id": "ord", "draw": "packet", "at": [470, 106], "text": "order", "size": 1.1, "wash": "gold" },
+          { "id": "y1", "draw": "yes", "at": [616, 58], "size": 1 },
+          { "id": "y2", "draw": "yes", "at": [616, 386], "size": 1 }
+        ],
+        "play": [{ "go": "ord", "from": [200, 106], "along": "r1" }, { "in": "y1" }, { "go": "test", "from": [250, 440], "along": "r2" }, { "in": "y2" }]
+      },
+      {
+        "id": "full", "t": "Now the real service stops", "terms": ["full-interruption"],
+        "x": "The real shop is switched off on purpose, and real orders move to the second site. This is a *full-interruption test*. Nothing proves more, and nothing risks more. If the second site fails, nobody can buy. So leaders must agree, and a way back must be ready.",
+        "alt": "The switch of the real service is off, and the real service is pale. A second line leads from the customers down to the second site, and an order has reached it.",
+        "focus": ["cust", "r1", "sw", "second", "ts", "tr"], "hide": ["sam", "jo", "table", "r2", "test", "l1", "l2", "l3", "log", "wr"],
+        "change": { "sw": { "is": "off" }, "r1": { "look": "dots" } },
+        "add": [
+          { "id": "r3", "draw": "line", "from": [90, 200], "to": [640, 430], "via": [[90, 430]] },
+          { "id": "order", "draw": "packet", "at": [560, 430], "text": "order", "size": 1.1, "wash": "gold" },
+          { "id": "y2", "draw": "yes", "at": [620, 356], "size": 1 }
+        ],
+        "was": { "sw": { "is": "on" }, "r1": { "look": "solid" } },
+        "play": [{ "wait": 300 }, { "now": "sw" }, { "now": "r1" }, { "in": "r3" }, { "go": "order", "from": [90, 230], "along": "r3" }, { "in": "y2" }]
+      },
+      {
+        "id": "log", "t": "What did the test show?", "terms": ["dr-test-evidence"],
+        "x": "*Test evidence* is the record of a test: what you expected, what really happened, how long it took, and what was not covered. A list of who came to the test says nothing about the systems.",
+        "alt": "A large log says: expected 2 hours, real 3 hours, not covered refunds.", "focus": ["log", "second", "ts", "l1"],
+        "hide": ["r1", "r2", "l2", "l3", "cust", "sw", "real", "tr", "sam", "jo", "table", "test", "wr"],
+        "change": { "log": { "at": [290, 250], "size": 2.7, "shows": "empty", "side": "below" } },
+        "add": [
+          { "id": "e1", "draw": "text", "at": [-8, -36], "on": "log", "text": "expected: 2 h", "size": 1 },
+          { "id": "e2", "draw": "text", "at": [-8, 14], "on": "log", "text": "real: 3 h", "size": 1 },
+          { "id": "e3", "draw": "text", "at": [-8, 78], "on": "log", "text": "not covered:", "size": 1 },
+          { "id": "e4", "draw": "text", "at": [-8, 108], "on": "log", "text": "refunds", "size": 1 }
+        ],
+        "play": [{ "in": "e1" }, { "go": "e2", "from": "second" }, { "in": ["e3", "e4"] }]
+      },
+      {
+        "id": "learn", "t": "The log changes something", "terms": ["lessons-learned"],
+        "x": "The second site was one hour late, because the data had to be copied first. So from now on, the shop copies its data every night. Such changes are the *lessons learned*. Each one has an owner, here Jo. The next test shows whether it helps.",
+        "alt": "An arrow leads from the log to a wrench and on to Sam and Jo with the plan. A tag says copy every night, owner Jo.",
+        "focus": ["log", "l2", "wr", "l3", "sam", "jo", "table"], "hide": ["r1", "r2", "l1", "cust", "sw", "real", "tr", "test", "second", "ts"],
+        "change": {
+          "table": { "label": "", "note": "", "at": [63, 57], "size": 1.03 }, "sam": { "at": [116, 480], "size": 1 }, "jo": { "at": [126, 0], "size": 1 },
+          "log": { "at": [680, 150], "size": 1.15 }, "wr": { "at": [400, 142], "size": 1.3 }, "l3": { "via": [[116, 142]], "to": [116, 255] }
+        },
+        "add": [{ "id": "tag", "draw": "tag", "at": [520, 400], "text": "copy every night", "lines": ["owner: Jo"], "size": 1.2, "wash": "teal" }],
+        "play": [{ "in": "l2" }, { "pulse": "wr" }, { "in": "tag", "by": "down" }, { "in": "l3" }, { "pulse": "table" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "ask", "t": "What if our building burns down?",
+      "x": "Ruth runs a clinic, and patients book their visits online. “If this building burns down, can they still book?” asks Ruth. Priya, who looks after the systems, does not know. So far, nobody has tried it.",
+      "tag": ["Recovery test", "Like a fire drill, but for a computer service."], "alt": "Ruth asks: Can they still book? Priya shrugs. The clinic stands beside them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "hos", "draw": "hospital", "at": [150, 478], "size": 1.3, "label": "the clinic" },
+        { "id": "ruth", "draw": "person", "at": [400, 478], "who": "Ruth", "size": 1.4, "label": "Ruth" },
+        { "id": "say", "draw": "bubble", "at": [440, 120], "text": "Can they still book?", "tail": "left" },
+        { "id": "priya", "draw": "person", "at": [640, 478], "who": "Priya", "pose": "shrug", "mood": "worry", "size": 1.4, "label": "Priya" }
+      ],
+      "play": [{ "in": "say" }, { "shake": "priya" }]
+    },
+    {
+      "id": "beside", "t": "A second site starts up",
+      "x": "Priya’s team starts the booking systems at a second site, far away from the clinic. The real ones keep running all the time. Lee, a patient, books a visit there as always.",
+      "tag": ["Parallel test", "The recovery systems run beside the real ones."],
+      "alt": "Lee holds a phone, and a line leads from Lee to the real service. Apart from it, a second site has started and has a check mark.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "lee", "draw": "person", "at": [120, 478], "who": "Lee", "hold": "phone", "mood": "happy", "size": 1.3, "label": "Lee" },
+        { "id": "real", "draw": "rack", "at": [390, 478], "size": 1.3, "wash": "blue", "label": "real service" },
+        { "id": "second", "draw": "rack", "at": [650, 478], "size": 1.3, "wash": "blue", "label": "second site" },
+        { "id": "r1", "draw": "line", "from": [190, 350], "to": [305, 350] },
+        { "id": "v", "draw": "packet", "at": [250, 300], "text": "visit", "wash": "gold", "size": 1.2, "temp": true },
+        { "id": "ok", "draw": "yes", "at": [736, 214], "size": 1.3 }
+      ],
+      "play": [{ "in": "second", "by": "right" }, { "in": "ok" }, { "go": "v", "from": "lee", "along": "r1", "to": "real" }, { "out": "v" }, { "pulse": "real" }]
+    },
+    {
+      "id": "up", "t": "Two parts come up",
+      "x": "First comes the *application*, the program that patients see. It starts after 40 minutes. Then comes the *database*, where all visits are stored. It starts after 55. Priya writes down each time, and how the two behave.",
+      "tag": ["Test evidence", "Real results and times, written down as they happen."],
+      "alt": "A program window called booking with a stopwatch at 40 minutes, and a database with a stopwatch at 55 minutes. Both have a check mark.",
+      "items": [
+        { "id": "app", "draw": "window", "at": [210, 220], "text": "booking", "size": 1.7, "wash": "blue", "label": "application" },
+        { "id": "db", "draw": "database", "at": [580, 310], "size": 1.5, "wash": "olive", "label": "database", "shows": "ok" },
+        { "id": "s1", "draw": "stopwatch", "at": [210, 440], "text": "40 min", "size": 1.25, "wash": "gold" },
+        { "id": "s2", "draw": "stopwatch", "at": [580, 440], "text": "55 min", "size": 1.25, "wash": "gold" },
+        { "id": "y1", "draw": "yes", "at": [325, 128], "size": 1.3 }
+      ],
+      "was": { "db": { "shows": "" } }, "play": [{ "in": "app" }, { "in": ["s1", "y1"] }, { "in": "db" }, { "now": "db" }, { "in": "s2" }]
+    },
+    {
+      "id": "out", "t": "Two parts stay outside",
+      "x": "The *identity provider* checks who signs in. The *key-management service* holds the keys that open locked data. Other teams run these two. Nobody invited those teams, so their systems take no part.",
+      "tag": ["Scope", "What takes part in a test, and what does not."],
+      "alt": "A dashed area called in the test holds the application and the database. A sign-in page and a safe with keys stand outside it.",
+      "items": [
+        { "id": "z", "draw": "zone", "at": [240, 280], "w": 420, "h": 320, "text": "in the test" },
+        { "id": "app", "draw": "window", "at": [150, 290], "text": "booking", "size": 1.15, "wash": "blue", "label": "application" },
+        { "id": "db", "draw": "database", "at": [350, 360], "size": 1.15, "wash": "olive", "label": "database" },
+        { "id": "login", "draw": "login", "at": [630, 140], "size": 1.15, "wash": "plum", "label": "identity provider", "wide": 260 },
+        { "id": "keys", "draw": "keysafe", "at": [630, 470], "size": 1.1, "wash": "violet", "label": "key management", "wide": 260 }
+      ],
+      "play": [{ "in": "z" }, { "in": ["login", "keys"], "by": "right" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "It is Priya’s team, and Ruth is waiting for the report.",
+      "alt": "An empty report with a question mark. Priya stands beside it with a pen.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "rep", "draw": "paper", "at": [260, 270], "shows": "empty", "size": 2.7, "wash": "olive" },
+        { "id": "r0", "draw": "text", "at": [-20, -92], "on": "rep", "text": "report", "size": 1.5 },
+        { "id": "q", "draw": "ask", "at": [-6, 30], "on": "rep", "size": 2 },
+        { "id": "priya", "draw": "person", "at": [590, 478], "who": "Priya", "hold": "pen", "pose": "think", "flip": true, "size": 1.4, "label": "Priya" }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "The report has four lines. Application and database have a check mark. Sign-in and keys have a question mark. Priya stands beside it.",
+        "keep": ["floor", "rep", "r0", "priya"], "change": { "priya": { "pose": "still", "mood": "happy" } },
+        "items": [
+          { "id": "a0", "draw": "text", "at": [-34, -34], "on": "rep", "text": "application" },
+          { "id": "m0", "draw": "yes", "at": [88, -34], "on": "rep", "size": 0.8 },
+          { "id": "a1", "draw": "text", "at": [-34, 14], "on": "rep", "text": "database" },
+          { "id": "m1", "draw": "yes", "at": [88, 14], "on": "rep", "size": 0.8 },
+          { "id": "a2", "draw": "text", "at": [-34, 62], "on": "rep", "text": "sign-in" },
+          { "id": "m2", "draw": "ask", "at": [88, 62], "on": "rep", "size": 0.8 },
+          { "id": "a3", "draw": "text", "at": [-34, 110], "on": "rep", "text": "keys" },
+          { "id": "m3", "draw": "ask", "at": [88, 110], "on": "rep", "size": 0.8 }
+        ],
+        "play": [{ "in": ["a0", "m0"] }, { "in": ["a1", "m1"] }, { "in": ["a2", "m2"] }, { "in": ["a3", "m3"] }]
+      }
+    },
+    {
+      "id": "much", "t": "“We can recover” says too much",
+      "x": "Suppose Priya had written: “We can recover.” Then the clinic burns. The second site starts, but nobody can sign in there, and the visits stay locked. The sentence spoke for four parts. Only two had been tried.",
+      "tag": ["The tempting mistake", "A test speaks only for the parts that took part."],
+      "alt": "Lee looks at a phone and worries. The sign-in page has a cross, and the database is locked.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "lee", "draw": "person", "at": [130, 478], "who": "Lee", "hold": "phone", "mood": "worry", "size": 1.4, "label": "Lee" },
+        { "id": "login", "draw": "login", "at": [400, 370], "size": 1.35, "wash": "plum" },
+        { "id": "no", "draw": "no", "at": [496, 262], "size": 1.5 },
+        { "id": "db", "draw": "database", "at": [660, 478], "size": 1.4, "wash": "olive", "shows": "lock" }
+      ],
+      "play": [{ "in": "login" }, { "shake": "login" }, { "in": "no" }, { "in": "db" }, { "shake": "db" }]
+    },
+    {
+      "id": "names", "t": "Each gap gets a name",
+      "x": "The test did not fail. It did its job and showed what is missing. Dev runs the sign-in and takes that gap. Mina runs the keys and takes the other one. Both prepare their systems for a new test in June.",
+      "tag": ["Lessons learned", "Changes that come from the evidence. Each one needs an owner."],
+      "alt": "Dev stands beside a sign-in page, Mina beside a safe with keys. Each part has a tag with the name of its owner.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "dev", "draw": "person", "at": [110, 478], "who": "Dev", "size": 1.3, "label": "Dev" },
+        { "id": "login", "draw": "login", "at": [290, 390], "size": 1.15, "wash": "plum" },
+        { "id": "t1", "draw": "tag", "at": [266, 150], "text": "owner: Dev", "wash": "teal", "size": 1.1 },
+        { "id": "mina", "draw": "person", "at": [690, 478], "who": "Mina", "size": 1.3, "label": "Mina" },
+        { "id": "keys", "draw": "keysafe", "at": [520, 478], "size": 1.15, "wash": "violet" },
+        { "id": "t2", "draw": "tag", "at": [540, 150], "text": "owner: Mina", "wash": "teal", "size": 1.1 }
+      ],
+      "play": [{ "in": "dev", "by": "left" }, { "in": "t1", "by": "down" }, { "in": "mina", "by": "right" }, { "in": "t2", "by": "down" }]
+    },
+    {
+      "id": "june", "t": "In June, all four take part",
+      "x": "Again the real service keeps running. At the second site, a tester signs in, the keys open the data, and the visit is booked. It takes 70 minutes. Now the report may say more, because more was tried.",
+      "tag": ["Parallel test", "The same kind of test, with more parts in it."],
+      "alt": "The dashed area called in the test now holds all four parts. Arrows lead from the sign-in page to the application and on to the database, and from the safe with keys to the database. A stopwatch says 70 minutes.",
+      "items": [
+        { "id": "z", "draw": "zone", "at": [330, 280], "w": 600, "h": 460, "text": "in the test" },
+        { "id": "login", "draw": "login", "at": [170, 200], "size": 0.95, "wash": "plum" },
+        { "id": "app", "draw": "window", "at": [470, 200], "text": "booking", "size": 1.15, "wash": "blue" },
+        { "id": "keys", "draw": "keysafe", "at": [170, 470], "size": 1, "wash": "violet" },
+        { "id": "db", "draw": "database", "at": [470, 470], "size": 1.1, "wash": "olive", "shows": "ok" },
+        { "id": "s", "draw": "stopwatch", "at": [718, 230], "text": "70 min", "size": 1.2, "wash": "gold" },
+        { "id": "ok", "draw": "yes", "at": [718, 360], "size": 1.5 },
+        { "id": "g1", "draw": "line", "from": "login.right", "to": "app.left", "arrow": true },
+        { "id": "g2", "draw": "line", "from": "app.bottom", "to": "db.top", "arrow": true },
+        { "id": "g3", "draw": "line", "from": "keys.right", "to": "db.left", "arrow": true },
+        { "id": "v", "draw": "packet", "at": [320, 200], "text": "visit", "wash": "gold", "temp": true }
+      ],
+      "play": [
+        { "in": ["login", "keys", "g1", "g2", "g3"] },
+        { "go": "v", "from": "login", "to": "app" },
+        { "pulse": "keys" },
+        { "go": "v", "to": "db" },
+        { "out": "v" },
+        { "in": ["s", "ok"] }
+      ]
+    },
+    {
+      "id": "hotel", "t": "A new case: Kai wants more proof",
+      "x": "Kai looks after the systems of a large hotel. The hotel has a second site, too. Kai wants to switch the real systems off for one night, and see whether the second site takes over.",
+      "tag": ["Full-interruption test", "The real service stops on purpose. Strong proof, great risk."],
+      "alt": "Kai reaches for a big power switch. The hotel stands on the right.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "kai", "draw": "person", "at": [180, 478], "who": "Kai", "pose": "reach", "mood": "happy", "size": 1.4, "label": "Kai" },
+        { "id": "sw", "draw": "powerswitch", "at": [380, 300], "is": "on", "size": 1.6, "wash": "clay" },
+        { "id": "hotel", "draw": "office", "at": [630, 478], "text": "hotel", "size": 1.6 }
+      ],
+      "play": [{ "in": "kai", "by": "left" }, { "pulse": "sw" }]
+    },
+    {
+      "id": "alarm", "t": "The fire alarms need the same systems",
+      "x": "The real systems also run the fire alarms. Alarms are *life-safety systems*: they protect people’s lives. With the switch off, no bell can ring while 200 guests sleep. Dana, the safety manager, says no.",
+      "tag": ["The risk of a full test", "Everything that needs the real systems stops as well."],
+      "alt": "A line leads from the power switch to a cabinet of computers and on to an alarm bell. Dana holds up a hand to say stop.",
+      "items": [
+        { "id": "sw", "draw": "powerswitch", "at": [120, 190], "is": "on", "size": 1.4, "wash": "clay" },
+        { "id": "real", "draw": "rack", "at": [370, 296], "size": 1.08, "wash": "blue" },
+        { "id": "bell", "draw": "bell", "at": [370, 430], "size": 1.35, "wash": "gold", "label": "fire alarm" },
+        { "id": "c1", "draw": "line", "from": "sw.right", "to": "real.left" },
+        { "id": "c2", "draw": "line", "from": "real.bottom", "to": "bell.top" },
+        { "id": "dana", "draw": "person", "at": [640, 500], "who": "Dana", "pose": "stop", "flip": true, "size": 1.5, "label": "Dana" }
+      ],
+      "play": [{ "in": "c1" }, { "in": "c2" }, { "pulse": "bell" }, { "in": "dana", "by": "right" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "It is Kai’s team, and the safety manager is Dana.", "alt": "Kai stands beside a switch with a cross and thinks: How else?",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "sw", "draw": "powerswitch", "at": [230, 300], "is": "on", "size": 1.6, "wash": "clay" },
+        { "id": "no", "draw": "no", "at": [310, 200], "size": 1.4 },
+        { "id": "kai", "draw": "person", "at": [520, 478], "who": "Kai", "pose": "think", "size": 1.4, "label": "Kai" },
+        { "id": "th", "draw": "bubble", "at": [560, 120], "text": "How else?", "thought": true, "tail": "left" }
+      ],
+      "play": [{ "in": "no" }, { "in": "th" }],
+      "answered": {
+        "alt": "The real service keeps running, and the fire alarm is on. Beside it, the second site has started. A log says it starts, with a check mark, and real move, with a question mark.",
+        "items": [
+          { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+          { "id": "real", "draw": "rack", "at": [130, 478], "size": 1.15, "wash": "blue", "label": "real service" },
+          { "id": "bell", "draw": "bell", "at": [130, 150], "size": 1.1, "wash": "gold" },
+          { "id": "c1", "draw": "line", "from": "bell.bottom", "to": "real.top" },
+          { "id": "second", "draw": "rack", "at": [360, 478], "size": 1.15, "wash": "blue", "label": "second site" },
+          { "id": "ok", "draw": "yes", "at": [440, 240], "size": 1.3 },
+          { "id": "log", "draw": "paper", "at": [630, 280], "title": "log", "shows": "empty", "size": 2.3, "wash": "olive" },
+          { "id": "w1", "draw": "text", "at": [-24, -14], "on": "log", "text": "it starts" },
+          { "id": "m1", "draw": "yes", "at": [76, -14], "on": "log", "size": 0.8 },
+          { "id": "w2", "draw": "text", "at": [-24, 44], "on": "log", "text": "real move", "size": 0.9 },
+          { "id": "m2", "draw": "ask", "at": [76, 44], "on": "log", "size": 0.8 }
+        ],
+        "play": [{ "in": ["real", "bell", "c1"] }, { "in": "second", "by": "right" }, { "in": "ok" }, { "in": "log" }, { "in": ["w1", "m1"] }, { "in": ["w2", "m2"] }]
+      }
+    }
+  ],
+  "end": {
+    "x": "A test speaks only for what really ran. Say what you tried, what you measured and what you left out. Give each gap an owner.",
+    "ask": [
+      "What really ran: only the talk, the second site, or the real move?", "What was left out, and who takes care of it?", "What could this test itself stop or harm?"
+    ]
+  }
+}

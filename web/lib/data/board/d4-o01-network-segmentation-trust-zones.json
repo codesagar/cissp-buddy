@@ -1,0 +1,406 @@
+{
+  "id": "d4-o01-network-segmentation-trust-zones", "name": "Network segmentation and trust zones",
+  "idea": "A network can be divided into zones, such as one for research and one for production. That limits how far trouble can spread. But a name on a diagram stops nothing. Something on the real path has to check each request, allow or refuse it, and write it down.",
+  "why": "One laptop catches a harmful program. If every machine can reach every other, the same program is in the order system by the evening, and nobody can buy anything.",
+  "map": {
+    "alt": "Two zones side by side, research with Priya on the left and production with a database on the right. A brick wall with one turnstile stands between them. Below, one switch connects both.",
+    "items": [
+      { "id": "zr", "draw": "zone", "at": [170, 205], "w": 312, "h": 230, "text": "Research" },
+      {
+        "id": "zp", "draw": "zone", "at": [630, 205], "w": 312, "h": 230, "text": "Production", "wash": "olive", "label": "Trust zone", "note": "one purpose, one owner",
+        "wide": 280
+      },
+      { "id": "f1", "draw": "line", "from": [166, 264], "to": [350, 264] },
+      { "id": "f2", "draw": "line", "from": [450, 264], "to": [626, 264], "arrow": true },
+      { "id": "c1", "draw": "line", "from": [40, 322], "to": "sw.left", "via": [[40, 461]], "wash": "blue" },
+      { "id": "c2", "draw": "line", "from": "sw.right", "to": [768, 322], "via": [[768, 461]], "wash": "olive" },
+      { "id": "priya", "draw": "person", "at": [90, 318], "who": "Priya", "hold": "laptop", "wash": "plum", "size": 0.95 },
+      { "id": "db", "draw": "database", "at": [694, 318], "wash": "olive" },
+      {
+        "id": "wall", "draw": "firewall", "at": [400, 234], "size": 1.04, "wash": "clay", "label": "Network segmentation", "note": "a wall, and a checked opening",
+        "side": "above", "wide": 330
+      },
+      { "id": "gate", "draw": "turnstile", "at": [400, 320], "size": 0.8, "wash": "teal", "label": "Zero trust", "note": "asks every time" },
+      {
+        "id": "pk", "draw": "packet", "at": [250, 264], "text": "1 report", "wash": "gold", "size": 0.86, "label": "Traffic flow", "note": "one journey", "side": "above",
+        "wide": 130
+      },
+      { "id": "sw", "draw": "switchbox", "at": [400, 490], "size": 1.2, "wash": "blue", "label": "VLAN", "note": "one switch, two networks", "wide": 280 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "A name, a wall and a check",
+        "x": "Two zones of one network. The names say what each zone is for. The wall and its one opening do the real work. *Next* goes through it part by part.",
+        "play": [{ "in": ["f1", "f2"] }, { "in": ["c1", "c2"] }]
+      },
+      {
+        "id": "zone", "t": "A zone has a purpose and an owner",
+        "x": "A *trust zone* is a group of systems with one stated purpose. This one takes the customers’ orders. Its *owner* decides who may come in, and for what.",
+        "terms": ["trust-zone"], "focus": ["zp", "db"], "hide": ["wall", "gate", "f1", "f2", "pk", "sw", "c1", "c2", "zr", "priya"],
+        "add": [
+          { "id": "own", "draw": "person", "at": [160, 398], "who": "Ruth", "hold": "paper", "size": 1.35, "wash": "plum", "label": "owner" },
+          { "id": "why", "draw": "text", "at": [430, 280], "text": "takes the orders", "width": 160, "size": 1.25 }
+        ],
+        "play": [{ "in": "why" }, { "in": "own", "by": "left" }], "change": { "zp": { "at": [520, 235], "w": 440, "h": 330 }, "db": { "at": [640, 398], "size": 1.35 } }
+      },
+      {
+        "id": "name", "t": "A name stops nothing",
+        "x": "On a diagram, a zone is a dashed line with a name. Say Priya’s laptop in research catches *malware*, a harmful program. Nothing on the path checks it, so it walks across the line into production.",
+        "focus": ["zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk"], "change": { "priya": { "mood": "worry" }, "zp": { "label": "", "note": "" } },
+        "add": [
+          { "id": "path", "draw": "line", "from": [180, 240], "to": [540, 240], "look": "dots" },
+          { "id": "bug", "draw": "bug", "at": [588, 240], "size": 1.05 },
+          { "id": "oh", "draw": "warn", "at": [694, 144], "size": 0.8 }
+        ],
+        "play": [{ "in": "path" }, { "all": [{ "in": "bug", "by": "fade", "ms": 1 }, { "go": "bug", "from": "priya" }] }, { "shake": "db" }, { "in": "oh" }]
+      },
+      {
+        "id": "wall", "t": "The wall holds the malware back",
+        "x": "*Network segmentation* means: split the network, and check the traffic where it crosses. Now the malware runs into a wall. Trouble in research can no longer move freely into production.",
+        "terms": ["network-segmentation"], "focus": ["zr", "priya", "wall", "gate", "zp", "db"], "hide": ["f1", "f2", "pk"],
+        "change": { "priya": { "mood": "worry" }, "gate": { "label": "", "note": "" }, "zp": { "label": "", "note": "" } },
+        "add": [{ "id": "bug", "draw": "bug", "at": [270, 176], "size": 1.05 }, { "id": "hit", "draw": "no", "at": [354, 176], "size": 1.05 }],
+        "play": [
+          { "in": "wall", "by": "down" },
+          { "all": [{ "in": "bug", "by": "fade", "ms": 1 }, { "go": "bug", "from": "priya" }] },
+          { "shake": "bug" },
+          { "in": "hit" }
+        ]
+      },
+      {
+        "id": "flow", "t": "One journey is allowed",
+        "x": "The wall has an opening for work that has to cross. A *traffic flow* is one specific journey: from Priya’s laptop, through this opening, to the order data, for one report. The gate writes the journey down.",
+        "terms": ["traffic-flows"], "focus": ["priya", "pk", "f1", "f2", "gate", "db"],
+        "change": { "gate": { "label": "", "note": "" }, "zp": { "text": "", "label": "", "note": "" }, "wall": { "label": "", "note": "" }, "zr": { "text": "" } },
+        "add": [
+          { "id": "go1", "draw": "packet", "at": [250, 264], "text": "1 report", "wash": "gold", "size": 0.86, "temp": true },
+          { "id": "log", "draw": "records", "at": [400, 410], "title": "log", "size": 0.9 },
+          { "id": "ok", "draw": "yes", "at": [490, 206] }
+        ],
+        "play": [
+          { "all": [{ "in": "go1", "by": "fade", "ms": 1 }, { "go": "go1", "from": "priya", "to": "gate" }] },
+          { "in": "ok" },
+          { "in": "log", "by": "pop" },
+          { "go": "go1", "to": "db" },
+          { "go": "go1" },
+          { "all": [{ "in": "pk", "by": "fade", "ms": 1 }, { "out": "go1", "ms": 60 }] }
+        ],
+        "hide": ["sw", "c1", "c2"]
+      },
+      {
+        "id": "ask", "t": "Asked again, every time",
+        "x": "*Zero trust* means that being inside the network proves nothing. Each request has to say who asks, from what device and for what. Today the laptop is unknown, so the answer is no.",
+        "terms": ["zero-trust"], "focus": ["priya", "gate", "pk", "f1"], "hide": ["sw", "c1", "c2", "wall", "zr", "zp", "db", "f2"],
+        "change": {
+          "pk": { "label": "", "note": "", "at": [340, 262], "size": 1.25 }, "priya": { "mood": "worry", "at": [130, 340], "size": 1.35 },
+          "gate": { "note": "", "at": [590, 340], "size": 1.4 }, "f1": { "from": [216, 262], "to": [500, 262] }
+        },
+        "add": [
+          { "id": "q", "draw": "checklist", "at": [400, 462], "rows": ["who: Priya", "device: unknown", "for what: 1 report"], "done": ["yes", "no", "yes"] },
+          { "id": "no", "draw": "no", "at": [466, 190], "size": 1.25 }
+        ],
+        "was": { "q": { "done": ["", "", ""] } }, "play": [{ "go": "pk", "from": "priya" }, { "in": "q" }, { "now": "q" }, { "shake": "pk" }, { "in": "no" }]
+      },
+      {
+        "id": "vlan", "t": "One switch, two networks",
+        "x": "Both zones are often plugged into the same box, a *switch*. A *VLAN* splits this one physical network into several logical ones: VLAN 10 for research, VLAN 20 for production.",
+        "terms": ["vlan"], "focus": ["sw", "c1", "c2", "zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk"],
+        "change": { "zp": { "label": "", "note": "" } },
+        "add": [
+          { "id": "v1", "draw": "tag", "at": [190, 414], "text": "VLAN 10", "wash": "blue" },
+          { "id": "v2", "draw": "tag", "at": [620, 414], "text": "VLAN 20", "wash": "olive" }
+        ],
+        "play": [{ "pulse": "sw" }, { "in": "c1" }, { "in": "v1" }, { "in": "c2" }, { "in": "v2" }]
+      },
+      {
+        "id": "router", "t": "The router joins them again",
+        "x": "A *router* carries traffic from one VLAN to the other. Unless a *rule* stops it, everything passes, malware too. This rule is the wall, on the real cable. The check has to be here, where the traffic really crosses.",
+        "terms": ["vlan"], "focus": ["sw", "c1", "c2", "priya", "db", "zr", "zp"], "hide": ["gate", "f1", "f2", "pk", "wall"],
+        "change": { "zp": { "label": "", "note": "" }, "sw": { "label": "switch", "note": "" } },
+        "add": [
+          { "id": "r1", "draw": "line", "from": [400, 300], "to": [400, 426] },
+          { "id": "rt", "draw": "router", "at": [400, 290], "size": 1.05, "label": "router", "side": "above", "wash": "blue" },
+          { "id": "bar", "draw": "firewall", "on": "rt", "at": [-43, 58], "size": 0.55, "turn": 90, "wash": "clay" },
+          { "id": "bug", "draw": "bug", "at": [400, 392], "size": 0.62 },
+          { "id": "no", "draw": "no", "at": [462, 396], "size": 0.9 },
+          { "id": "rl", "draw": "text", "at": [482, 342], "text": "rule", "wash": "clay" },
+          { "id": "v1", "draw": "tag", "at": [190, 414], "text": "VLAN 10", "wash": "blue" },
+          { "id": "v2", "draw": "tag", "at": [620, 414], "text": "VLAN 20", "wash": "olive" }
+        ],
+        "play": [
+          { "in": "rt" },
+          {
+            "all": [
+              { "in": "bug", "by": "fade", "ms": 1 },
+              { "go": "bug", "from": "priya", "via": [[40, 300], [40, 461], [400, 461], [400, 270], [400, 461], [768, 461], [768, 300]], "to": "db", "ms": 2500 }
+            ]
+          },
+          { "shake": "db" },
+          { "out": "bug" },
+          { "in": ["bar", "rl"], "by": "down" },
+          { "go": "bug", "from": [40, 461], "via": [[400, 461]], "ms": 900 },
+          { "shake": "bug" },
+          { "in": "no" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "need", "t": "Priya needs one report",
+      "x": "Priya studies what customers buy. The order data is in *production*, the part of the network that the business runs on. A mistake there would stop the sales.",
+      "tag": ["Two trust zones", "Research and production have different purposes, so each has its own owner and its own rules."],
+      "alt": "Priya stands on the left with a laptop and asks for one report. A large database stands on the right in a zone called production.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "zp", "draw": "zone", "at": [614, 306], "w": 300, "h": 430, "text": "Production" },
+        { "id": "priya", "draw": "person", "at": [170, 468], "who": "Priya", "hold": "laptop", "size": 1.45, "label": "Priya" },
+        { "id": "db", "draw": "database", "at": [614, 468], "size": 1.75, "wash": "olive", "label": "order data" },
+        { "id": "want", "draw": "bubble", "at": [290, 120], "text": "One report, please.", "tail": "left", "width": 180 }
+      ],
+      "play": [{ "in": "priya", "by": "left" }, { "in": "db" }, { "in": "want", "by": "pop" }]
+    },
+    {
+      "id": "broker", "t": "A go-between fetches it",
+      "x": "Nobody from research walks into production. Priya’s request passes a *checkpoint*, which lets only this job through. Then a *broker*, a program that works like a clerk, runs the job and hands over the report.",
+      "tag": ["Traffic flow", "One specific journey: Priya’s laptop, checkpoint, broker, order data, for one report."],
+      "alt": "Priya’s request passes a turnstile and reaches a counter called broker. A robot arm behind the counter hands over the report from the order data.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "priya", "draw": "person", "at": [96, 468], "who": "Priya", "hold": "laptop", "mood": "happy", "size": 1.2 },
+        { "id": "cp", "draw": "turnstile", "at": [270, 468], "size": 1.15, "wash": "teal", "label": "checkpoint" },
+        { "id": "b1", "draw": "desk", "at": [486, 468], "size": 1.05, "text": "broker", "wash": "blue" },
+        { "id": "arm", "draw": "robot", "at": [0, -126], "on": "b1", "size": 1.15, "wash": "blue" },
+        { "id": "db", "draw": "database", "at": [706, 468], "size": 1.2, "wash": "olive" },
+        { "id": "rep", "draw": "paper", "at": [250, 220], "title": "report", "shows": "chart", "size": 1.05 },
+        { "id": "rq", "draw": "packet", "at": [486, 250], "text": "1 report", "wash": "gold", "temp": true }
+      ],
+      "play": [
+        { "go": "rq", "from": "priya", "via": ["cp"], "to": "b1" },
+        { "out": "rq" },
+        { "shake": "arm" },
+        { "all": [{ "in": "rep", "by": "fade", "ms": 1 }, { "go": "rep", "from": "db", "via": [[590, 220]] }] }
+      ]
+    },
+    {
+      "id": "admin", "t": "Omar gets one hour",
+      "x": "Omar is an *administrator*: somebody who keeps the systems running. Administrators have a broker of their own. It checks who is asking, opens for one hour and writes everything down.",
+      "tag": ["Zero trust", "Omar works here, and is still checked every time."],
+      "alt": "Omar stands at a counter called broker. Above it are a stopwatch with one hour and a list of visits.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "omar", "draw": "person", "at": [180, 468], "who": "Omar", "hold": "toolbox", "size": 1.45, "label": "Omar" },
+        { "id": "b2", "draw": "desk", "at": [520, 468], "size": 1.7, "text": "broker", "wash": "blue" },
+        { "id": "t", "draw": "stopwatch", "at": [430, 210], "text": "1 h", "size": 1.35, "wash": "gold" },
+        { "id": "log", "draw": "records", "at": [620, 212], "title": "visits", "size": 1.05 }
+      ],
+      "play": [{ "in": "b2" }, { "in": "omar", "by": "left" }, { "in": "t" }, { "in": "log", "by": "down" }]
+    },
+    {
+      "id": "claim", "t": "The plan looks perfect",
+      "x": "Ruth is responsible for production. The plan of the network shows two ways in, with a broker on each. “Every way in is guarded,” says Ruth. “Production is *isolated*, cut off from the rest.”",
+      "tag": ["A claim", "A plan shows what was meant. It does not show how the traffic really runs."],
+      "alt": "Ruth points at a plan on the wall. It shows production with two brokers in front. A small turnstile stands before the upper broker.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "ruth", "draw": "person", "at": [130, 468], "who": "Ruth", "pose": "point", "mood": "proud", "size": 1.4, "label": "Ruth" },
+        { "id": "board", "draw": "zone", "at": [520, 230], "w": 470, "h": 360, "solid": true, "text": "Network plan" },
+        { "id": "b1", "draw": "desk", "at": [470, 200], "size": 0.85, "text": "broker", "wash": "blue" },
+        { "id": "b2", "draw": "desk", "at": [470, 350], "size": 0.85, "text": "broker", "wash": "blue" },
+        { "id": "db", "draw": "database", "at": [670, 300], "size": 1.05, "wash": "olive", "label": "production" },
+        { "id": "l0", "draw": "line", "from": [300, 163], "to": "b1.left" },
+        { "id": "l2", "draw": "line", "from": "b1.right", "to": "db.left" },
+        { "id": "l3", "draw": "line", "from": [300, 313], "to": "b2.left" },
+        { "id": "l4", "draw": "line", "from": "b2.right", "to": "db.left" },
+        { "id": "cp", "draw": "turnstile", "at": [340, 189], "size": 0.5, "wash": "teal" }
+      ],
+      "play": [{ "in": "ruth", "by": "left" }, { "in": ["l0", "l3"] }, { "in": ["l2", "l4"] }]
+    },
+    {
+      "id": "test", "t": "Dana tests the wall",
+      "x": "Dana designs networks and wants proof. Dana sends a test straight to production from Priya’s laptop, twice. The wall stops it both times.",
+      "tag": ["Network segmentation", "The wall is a *firewall*. A router passes everything until a rule says no. A firewall stops everything until a *rule* says yes."],
+      "alt": "Dana sends a test from a laptop toward the order data. It hits a brick wall and stops.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "dana", "draw": "person", "at": [130, 468], "who": "Dana", "hold": "laptop", "size": 1.4, "label": "Dana" },
+        { "id": "w1", "draw": "firewall", "at": [490, 468], "size": 2, "wash": "clay", "label": "firewall" },
+        { "id": "db", "draw": "database", "at": [702, 468], "size": 1.15, "wash": "olive" },
+        { "id": "tst", "draw": "packet", "at": [300, 300], "text": "test", "size": 1.25, "wash": "gold" },
+        { "id": "hit", "draw": "bump", "at": [378, 300], "size": 1.2 }
+      ],
+      "play": [
+        { "in": "w1", "by": "down" },
+        { "all": [{ "in": "tst", "by": "fade", "ms": 1 }, { "go": "tst", "from": "dana", "ms": 600 }] },
+        { "shake": "tst" },
+        { "go": "tst", "from": "dana", "ms": 600 },
+        { "shake": "tst" },
+        { "in": "hit" }
+      ]
+    },
+    {
+      "id": "left", "t": "One place is left to test",
+      "x": "Dana has not tested from the *management subnet* yet. The *backup appliance* stands there, a machine that copies the order data every night. Dana sends the same test from here.",
+      "tag": ["Management subnet", "A part of the network with its own range of addresses. This one is for the administrators’ machines."],
+      "alt": "A machine called Backup stands in a zone called management subnet, next to a clock and a tape. Dana stands beside it with a laptop.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "zm", "draw": "zone", "at": [510, 280], "w": 460, "h": 380, "text": "Management subnet" },
+        { "id": "bk", "draw": "server", "at": [440, 466], "text": "Backup", "size": 1.75, "wash": "blue" },
+        { "id": "moon", "draw": "clock", "at": [634, 200], "time": "2:00", "size": 1.15, "wash": "gold", "label": "every night" },
+        { "id": "tape", "draw": "tape", "at": [634, 400], "size": 1.1 },
+        { "id": "dana", "draw": "person", "at": [130, 468], "who": "Dana", "hold": "laptop", "size": 1.4 }
+      ],
+      "play": [{ "in": "bk" }, { "in": ["moon", "tape"], "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Ruth made the claim. Dana ran the test.",
+      "alt": "Priya reaches production through a checkpoint and a broker, Omar through a broker. The test from the backup appliance has arrived in production too.",
+      "items": [
+        { "id": "zr", "draw": "zone", "at": [136, 112], "w": 250, "h": 190, "text": "Research" },
+        { "id": "zm", "draw": "zone", "at": [142, 386], "w": 262, "h": 330, "text": "Management subnet" },
+        { "id": "zp", "draw": "zone", "at": [654, 280], "w": 264, "h": 530, "text": "Production" },
+        { "id": "w1", "draw": "firewall", "at": [404, 192], "size": 1.15, "wash": "clay" },
+        { "id": "w2", "draw": "firewall", "at": [0, 178], "on": "w1", "size": 1.15, "wash": "clay" },
+        { "id": "w3", "draw": "firewall", "at": [0, 356], "on": "w1", "size": 1.15, "wash": "clay" },
+        { "id": "b1", "draw": "desk", "at": [0, 34], "on": "w1", "size": 0.84, "text": "broker", "wash": "blue" },
+        { "id": "b2", "draw": "desk", "at": [0, 22], "on": "w2", "size": 0.84, "text": "broker", "wash": "blue" },
+        { "id": "priya", "draw": "person", "at": [110, 200], "who": "Priya", "hold": "laptop", "size": 0.72 },
+        { "id": "omar", "draw": "person", "at": [110, 378], "who": "Omar", "hold": "laptop", "size": 0.62 },
+        { "id": "bk", "draw": "server", "at": [116, 546], "text": "Backup", "size": 0.95, "wash": "blue" },
+        { "id": "db", "draw": "database", "at": [676, 390], "size": 1.3, "wash": "olive" },
+        { "id": "l1", "draw": "line", "from": "priya.right", "to": "b1.left" },
+        { "id": "l2", "draw": "line", "from": "b1.right", "to": "db.left" },
+        { "id": "l3", "draw": "line", "from": "omar.right", "to": "b2.left" },
+        { "id": "l4", "draw": "line", "from": "b2.right", "to": "db.left" },
+        { "id": "cp", "draw": "turnstile", "at": [-112, 1], "size": 0.5, "wash": "teal", "on": "b1" },
+        { "id": "tst", "draw": "packet", "at": [630, 470], "text": "test", "wash": "gold", "size": 1.1 },
+        { "id": "a", "draw": "ask", "at": [720, 470], "size": 1.1 }
+      ],
+      "play": [{ "in": ["l1", "l3"] }, { "all": [{ "in": "tst", "by": "fade", "ms": 1 }, { "go": "tst", "from": "bk" }] }, { "in": "a" }],
+      "answered": {
+        "alt": "The wall has an open side door near the backup appliance. The test went through it, and no broker is there.", "keep": true,
+        "items": [
+          { "id": "door", "draw": "door", "at": [0, 14], "on": "w3", "open": true, "size": 0.64, "wash": "clay" },
+          { "id": "a", "draw": "warn", "at": [726, 470], "size": 0.8 },
+          { "id": "s1", "draw": "line", "from": "bk.right", "to": [346, 470], "wash": "clay" },
+          { "id": "s2", "draw": "line", "from": [460, 470], "to": [560, 470], "wash": "clay", "arrow": true }
+        ],
+        "play": [{ "in": "door", "by": "pop" }, { "in": "s1" }, { "in": "s2" }, { "in": "a" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "A stronger lock in the wrong place",
+      "x": "“Then make the brokers stricter,” says Ruth, and puts a lock on the counter. The next night, the backup takes its own way again, like an open side door. It never comes to the counter.",
+      "tag": ["Traffic flow", "A check only sees the journeys that pass it."],
+      "alt": "Ruth stands beside a counter with a big lock. On the right a side door is open, and a parcel called copy comes out through it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "ruth", "draw": "person", "at": [120, 468], "who": "Ruth", "pose": "hips", "size": 1.4 },
+        { "id": "b1", "draw": "desk", "at": [310, 468], "size": 1.1, "text": "broker", "wash": "blue" },
+        { "id": "lock", "draw": "lock", "at": [310, 320], "size": 1.25 },
+        { "id": "door", "draw": "door", "at": [610, 468], "open": true, "size": 1.45, "wash": "clay", "label": "side door" },
+        { "id": "copy", "draw": "packet", "at": [26, 0], "on": "door", "text": "copy", "wash": "gold", "size": 1.15 }
+      ],
+      "play": [{ "in": "lock", "by": "down" }, { "all": [{ "in": "copy", "by": "fade", "ms": 1 }, { "go": "copy", "from": [750, 370] }] }]
+    },
+    {
+      "id": "real", "t": "The checkpoint says no to Priya",
+      "x": "On Priya’s way, the check works. Today Priya asks for the names of all customers. The checkpoint knows only one job, the report. It refuses the names and writes that down.",
+      "tag": ["A check on the path", "It compares each request with a rule, says yes or no, and leaves a *record*."],
+      "alt": "Priya’s request for all names is stopped at the checkpoint. A record shows the report with a tick and the names with a cross.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "priya", "draw": "person", "at": [110, 468], "who": "Priya", "hold": "laptop", "mood": "flat", "size": 1.4 },
+        { "id": "cp", "draw": "turnstile", "at": [490, 468], "size": 1.75, "wash": "teal", "label": "checkpoint" },
+        { "id": "rq", "draw": "packet", "at": [300, 300], "text": "all names", "size": 1.05, "wash": "gold" },
+        { "id": "no", "draw": "no", "at": [384, 238], "size": 1.2 },
+        { "id": "rec", "draw": "checklist", "at": [650, 190], "title": "record", "rows": ["1 report", "all names"], "done": ["yes", "no"] }
+      ],
+      "was": { "rec": { "rows": ["1 report"], "done": ["yes"] } }, "play": [{ "go": "rq", "from": "priya" }, { "shake": "rq" }, { "in": "no" }, { "now": "rec" }]
+    },
+    {
+      "id": "rule", "t": "Who opened the side door?",
+      "x": "An old *rule* on the firewall did. Somebody needed a quick fix for one day and wrote: everything in the management subnet may go to production. The day passed. The rule is still there.",
+      "tag": ["A broad rule", "It names a whole subnet instead of one machine, and everything instead of one job."],
+      "alt": "An open side door. A sign beside it says that everything from management may pass. A calendar page says one day.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "door", "draw": "door", "at": [250, 468], "open": true, "size": 1.6, "wash": "clay", "label": "side door" },
+        {
+          "id": "rl", "draw": "tag", "at": [580, 210], "text": "Allow", "lines": ["from: management subnet", "to: production", "for: everything"], "size": 1.1,
+          "wash": "teal"
+        },
+        { "id": "cal", "draw": "calendar", "at": [600, 376], "text": "1 day", "size": 1.15, "label": "planned for", "side": "left" }
+      ],
+      "play": [{ "in": "rl", "by": "pop" }, { "in": "cal", "by": "pop" }]
+    },
+    {
+      "id": "job", "t": "A small job, a wide door",
+      "x": "The backup appliance has one real job: one copy of the order data, once a night. The company needs that copy. But the old rule lets everything through, at any time. Now Ruth wants every way in checked.",
+      "tag": ["Need and permission", "The job needs one small journey. The old rule allows far more."],
+      "alt": "On the left a small door, just big enough for one copy. On the right a huge open door.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "copy", "draw": "packet", "at": [86, 430], "text": "1 copy", "wash": "gold", "size": 1 },
+        { "id": "d1", "draw": "door", "at": [230, 468], "open": true, "size": 0.55, "label": "what the job needs", "wide": 150 },
+        { "id": "door", "draw": "door", "at": [570, 468], "open": true, "size": 1.95, "wash": "clay", "label": "what the rule allows", "wide": 300 }
+      ],
+      "play": [{ "in": "copy", "by": "left" }, { "in": "d1", "by": "pop" }, { "in": "door", "by": "pop" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Ruth asks Dana, who designs the network.",
+      "alt": "The network again. Two brokers guard two ways, and a checkpoint stands on Priya’s. The backup appliance goes through an open side door in the wall.",
+      "items": [
+        { "id": "zr", "draw": "zone", "at": [136, 112], "w": 250, "h": 190, "text": "Research" },
+        { "id": "zm", "draw": "zone", "at": [142, 386], "w": 262, "h": 330, "text": "Management subnet" },
+        { "id": "zp", "draw": "zone", "at": [654, 280], "w": 264, "h": 530, "text": "Production" },
+        { "id": "w1", "draw": "firewall", "at": [404, 192], "size": 1.15, "wash": "clay" },
+        { "id": "w2", "draw": "firewall", "at": [0, 178], "on": "w1", "size": 1.15, "wash": "clay" },
+        { "id": "w3", "draw": "firewall", "at": [0, 356], "on": "w1", "size": 1.15, "wash": "clay" },
+        { "id": "b1", "draw": "desk", "at": [0, 34], "on": "w1", "size": 0.84, "text": "broker", "wash": "blue" },
+        { "id": "b2", "draw": "desk", "at": [0, 22], "on": "w2", "size": 0.84, "text": "broker", "wash": "blue" },
+        { "id": "priya", "draw": "person", "at": [110, 200], "who": "Priya", "hold": "laptop", "size": 0.72, "faint": true },
+        { "id": "omar", "draw": "person", "at": [110, 378], "who": "Omar", "hold": "laptop", "size": 0.62, "faint": true },
+        { "id": "bk", "draw": "server", "at": [116, 546], "text": "Backup", "size": 0.95, "wash": "blue" },
+        { "id": "db", "draw": "database", "at": [676, 390], "size": 1.3, "wash": "olive" },
+        { "id": "l1", "draw": "line", "from": "priya.right", "to": "b1.left", "faint": true },
+        { "id": "l2", "draw": "line", "from": "b1.right", "to": "db.left", "faint": true },
+        { "id": "l3", "draw": "line", "from": "omar.right", "to": "b2.left", "faint": true },
+        { "id": "l4", "draw": "line", "from": "b2.right", "to": "db.left", "faint": true },
+        { "id": "cp", "draw": "turnstile", "at": [-112, 1], "size": 0.5, "wash": "teal", "faint": true, "on": "b1" },
+        { "id": "door", "draw": "door", "at": [0, 14], "on": "w3", "open": true, "size": 0.64, "wash": "clay" },
+        { "id": "s1", "draw": "line", "from": "bk.right", "to": [346, 470] },
+        { "id": "s2", "draw": "line", "from": [460, 470], "to": [590, 470], "arrow": true },
+        { "id": "a", "draw": "ask", "at": [640, 470], "size": 1.2 }
+      ],
+      "play": [{ "in": ["s1", "s2"] }, { "in": "a" }],
+      "answered": {
+        "alt": "The side door is gone. A third broker is in its place, with a log on its counter. One copy has come out of the order data, through this broker, to the backup appliance.",
+        "keep": ["zr", "zm", "zp", "w1", "w2", "w3", "b1", "b2", "priya", "omar", "bk", "db", "l1", "l2", "l3", "l4", "cp"],
+        "items": [
+          { "id": "door", "draw": "door", "at": [0, 14], "on": "w3", "open": true, "size": 0.64, "wash": "clay", "temp": true },
+          { "id": "b3", "draw": "desk", "at": [0, 14], "on": "w3", "size": 0.84, "text": "broker", "wash": "blue" },
+          { "id": "s1", "draw": "line", "from": "bk.right", "to": "b3.left" },
+          { "id": "n2", "draw": "line", "from": "b3.right", "to": "db.bottom" },
+          { "id": "log", "draw": "records", "at": [0, -80], "on": "b3", "title": "log", "size": 0.6 },
+          { "id": "copy", "draw": "packet", "at": [232, 474], "text": "1 copy", "wash": "gold", "size": 0.95 },
+          { "id": "ok", "draw": "yes", "at": [232, 424], "size": 0.9 }
+        ],
+        "play": [
+          { "shake": "door" },
+          { "out": "door" },
+          { "in": "b3", "by": "down" },
+          { "in": ["s1", "n2"] },
+          { "all": [{ "in": "copy", "by": "fade", "ms": 1 }, { "go": "copy", "from": "db", "via": [[676, 472], "b3"], "ms": 1800 }] },
+          { "in": "ok" },
+          { "in": "log", "by": "pop" }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "x": "The name of a zone says what somebody meant. Test each route into it, old rules included, and look for the check and the record on every one.",
+    "ask": ["Which routes really lead into this zone?", "What on this route checks who asks, and for what?", "Where is the record of what it allowed and refused?"]
+  }
+}

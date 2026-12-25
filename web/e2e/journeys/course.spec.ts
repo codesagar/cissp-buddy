@@ -1,5 +1,5 @@
 import { expect, guard, savedRecords, signIn, signOut, test } from '../support/fixtures.ts';
-import { expectSaved, goTo, Lesson, manifest, openMenu, optionOf, press } from '../support/course.ts';
+import { expectSaved, goTo, Lesson, manifest, openMenu, optionOf, press, Whiteboard } from '../support/course.ts';
 
 test('search finds a lesson by one of its concepts', async ({ course: page }) => {
   await press(page.getByRole('button', { name: 'Find a concept' }));
@@ -60,8 +60,8 @@ test('progress and theme follow the learner to another device', async ({
   browser,
   contextOptions,
 }) => {
-  const lesson = new Lesson(page, 'd1-o06-policy-framework');
-  await lesson.open('predict');
+  const lesson = new Whiteboard(page, 'd1-o06-policy-framework');
+  await lesson.toQuestion('prediction');
   const option = await lesson.answer('prediction', false);
   await press(page.getByRole('switch', { name: 'Dark mode' }));
   await expectSaved(page);
@@ -74,23 +74,24 @@ test('progress and theme follow the learner to another device', async ({
   await signIn(device, learner);
   await expect(device.locator('html')).toHaveAttribute('data-theme', 'dark');
   await press(device.getByRole('link', { name: 'Resume learning' }));
-  const resumed = new Lesson(device, lesson.content.id);
-  await resumed.expectStage('Predict');
+  // The other device opens the very page of the story that was open here.
+  const resumed = new Whiteboard(device, lesson.content.id);
+  await resumed.expectStage('Story');
   await resumed.expectResult(option.id, false);
   await other.close();
 });
 
 test('signing out leaves the lessons open and none of the records', async ({ course: page }) => {
-  const lesson = new Lesson(page, 'd1-o06-policy-framework');
-  await lesson.open('predict');
+  const lesson = new Whiteboard(page, 'd1-o06-policy-framework');
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', true);
   await expectSaved(page);
   await openMenu(page);
   await press(page.getByRole('link', { name: 'Settings & account' }));
   await signOut(page);
-  await lesson.open('predict');
-  await expect(lesson.question.getByRole('radio').first()).toBeEnabled();
-  await expect(lesson.feedback).toBeHidden();
+  await lesson.toQuestion('prediction');
+  await expect(lesson.options.first()).toBeEnabled();
+  await expect(lesson.result).toBeHidden();
 });
 
 test('an answer is saved although the database refuses the connection that carries it', async ({
@@ -99,8 +100,8 @@ test('an answer is saved although the database refuses the connection that carri
 }) => {
   await page.goto('./');
   await signIn(page, learner);
-  const lesson = new Lesson(page, 'd1-o06-policy-framework');
-  await lesson.open('predict');
+  const lesson = new Whiteboard(page, 'd1-o06-policy-framework');
+  await lesson.toQuestion('prediction');
   await expectSaved(page);
   // The next message to be saved goes to a connection that the database does not know.
   let refused = 0;
@@ -133,8 +134,8 @@ test('a dropped database connection repairs itself while the course opens', asyn
   await page.goto('./');
   await signIn(page, learner);
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
-  const lesson = new Lesson(page, 'd1-o06-policy-framework');
-  await lesson.open('predict');
+  const lesson = new Whiteboard(page, 'd1-o06-policy-framework');
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', true);
   await expectSaved(page);
   expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(1);

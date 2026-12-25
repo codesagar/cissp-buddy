@@ -1,0 +1,345 @@
+{
+  "id": "d1-o11-supply-chain-risk", "name": "Supply chain risk",
+  "idea": "When you buy a product, you also rely on the company that makes it. You rely on that company’s own suppliers, and on every update they send. Trouble at any of them can become yours. Managing this risk means that you check them, put promises in a contract and keep watch.",
+  "why": "A shop buys cash registers from a famous brand. A thief breaks into the small company that builds the brand’s updates. The next morning, every register sends card numbers to the thief. The shop itself did nothing wrong.",
+  "map": {
+    "alt": "A house cut open, with three floors. On top a lit town and a small network device. Below it the supplier’s factory with an update. At the bottom the companies that supply the supplier. Around the house: a camera, a magnifying glass, a contract, a tag with a list of parts and a warning sign.",
+    "items": [
+      { "id": "house", "draw": "floors", "at": [400, 544], "rows": ["your town", "the supplier", "its own suppliers"], "w": 370, "h": 150 },
+      { "id": "town", "draw": "city", "at": [-70, -126], "size": 0.72, "on": "house", "wash": "gold" },
+      { "id": "device", "draw": "router", "at": [100, -110], "size": 0.8, "on": "house", "wash": "blue" },
+      { "id": "factory", "draw": "factory", "at": [-78, 22], "size": 0.74, "on": "house", "wash": "teal" },
+      { "id": "update", "draw": "parcel", "at": [100, 38], "size": 0.8, "on": "house", "text": "update", "wash": "olive" },
+      { "id": "store", "draw": "warehouse", "at": [-78, 186], "size": 0.74, "on": "house", "wash": "plum" },
+      { "id": "small", "draw": "office", "at": [100, 196], "size": 0.5, "on": "house" },
+      { "id": "look", "draw": "magnifier", "at": [98, 296], "size": 1, "label": "Third-party assessment", "note": "more harm, deeper check", "wide": 170, "wash": "teal" },
+      {
+        "id": "watch", "draw": "camera", "at": [98, 64], "size": 1, "flip": true, "label": "Continuous monitoring", "note": "as long as you use it", "wide": 170,
+        "wash": "blue"
+      },
+      {
+        "id": "sla", "draw": "paper", "at": [702, 84], "size": 0.9, "title": "contract", "shows": "lines", "label": "SLA", "note": "a promise in numbers", "wide": 180,
+        "wash": "teal"
+      },
+      {
+        "id": "sbom", "draw": "tag", "at": [706, 284], "size": 0.8, "text": "inside", "lines": ["login 2.1", "clock 4.0"], "label": "SBOM", "note": "the parts inside",
+        "wide": 180, "wash": "olive"
+      },
+      { "id": "risk", "draw": "warn", "at": [702, 438], "size": 0.85, "label": "Supplier risk", "note": "their trouble becomes yours", "wide": 180 },
+      { "id": "string", "draw": "line", "from": "update.right", "to": "sbom.left", "look": "dots" },
+      { "id": "up1", "draw": "line", "from": "small.top", "to": "update.bottom", "arrow": true },
+      { "id": "up2", "draw": "line", "from": "update.top", "to": "device.bottom", "arrow": true }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Your town stands on other companies",
+        "x": "Say you bring power to a town. The top floor is yours. The floors below belong to others, and their updates come up to your device. *Next* goes through it part by part.",
+        "play": [{ "in": "up1" }, { "pulse": "update" }, { "in": "up2" }, { "in": "string" }]
+      },
+      {
+        "id": "risk",
+        "alt": "A bug has gone up from the lowest floor, with the update, to the device on the top floor. The town is dark, with a flash of lightning. A warning sign stands beside the house.",
+        "t": "Trouble below comes up", "terms": ["supplier-risk"],
+        "x": "Somebody slips harmful code into a part at the bottom. It goes up with the next update, and your town goes dark. *Supplier risk* is the danger of relying on others: how they work, whether they last and who they rely on.",
+        "focus": ["house", "risk"], "hide": ["watch", "look", "sla", "sbom", "string"],
+        "add": [
+          { "id": "town", "draw": "city", "at": [-70, -126], "size": 0.72, "on": "house" },
+          { "id": "up1", "draw": "line", "from": "small.top", "to": "update.bottom", "arrow": true, "wash": "clay" },
+          { "id": "up2", "draw": "line", "from": "update.top", "to": "device.bottom", "arrow": true, "wash": "clay" },
+          { "id": "bug", "draw": "bug", "at": [34, -100], "size": 0.55, "on": "house", "wash": "clay" },
+          { "id": "dark", "draw": "zap", "at": [-70, -146], "size": 0.95, "on": "house" }
+        ],
+        "was": { "town": { "wash": "gold" } },
+        "play": [
+          { "go": "bug", "from": [690, 500], "to": [560, 500] },
+          { "go": "bug", "via": [[500, 440], [500, 336], [500, 236]], "ms": 2300 },
+          { "in": "dark" },
+          { "now": "town" },
+          { "pulse": "risk" }
+        ]
+      },
+      {
+        "id": "depth",
+        "alt": "A gauge shows high possible harm. The magnifying glass has looked at the supplier, which has a tick, and now looks at the lowest floor, which has a tick too.",
+        "t": "The more harm, the deeper you look", "terms": ["third-party-assessment"],
+        "x": "A *third-party assessment* checks an outside company or its product by evidence, not by its famous name. If a coffee machine fails, nobody is hurt, so one look is enough. This device can leave a town dark, so look below the supplier, too.",
+        "focus": ["house", "look"], "hide": ["watch", "sla", "sbom", "string", "risk"], "change": { "look": { "at": [98, 470], "side": "above" } },
+        "add": [
+          { "id": "harm", "draw": "gauge", "at": [700, 150], "size": 1.2, "level": 90, "label": "possible harm", "wash": "clay" },
+          { "id": "ok1", "draw": "yes", "at": [10, 52], "size": 0.8, "on": "house" },
+          { "id": "ok2", "draw": "yes", "at": [10, 206], "size": 0.8, "on": "house" },
+          { "id": "deep", "draw": "line", "from": "look.right", "to": [236, 470], "arrow": true }
+        ],
+        "play": [
+          { "in": "harm" },
+          { "go": "look", "to": [412, 340] },
+          { "in": "ok1" },
+          { "go": "look", "to": [412, 480] },
+          { "in": "ok2" },
+          { "go": "look" },
+          { "in": "deep" }
+        ]
+      },
+      {
+        "id": "list",
+        "alt": "A large tag on an update lists login 2.1, clock 4.0 and map 1.3. A megaphone calls out a weakness in clock 4.0, and a warning sign stands beside that line.",
+        "t": "A list of what is inside", "terms": ["software-bill-of-materials"],
+        "x": "A *software bill of materials*, or SBOM, lists the software parts in a product, like the ingredients on a food label. When a weakness is found in one part, the list tells you if you have it. It does not prove that the product is safe.",
+        "focus": ["update", "sbom", "string"], "hide": ["up1", "up2", "house", "town", "device", "factory", "store", "small", "look", "watch", "sla", "risk"],
+        "change": { "update": { "on": null, "at": [180, 360], "size": 2 }, "sbom": { "at": [530, 360], "size": 1.9, "lines": ["login 2.1", "clock 4.0", "map 1.3"] } },
+        "add": [
+          { "id": "news", "draw": "megaphone", "at": [180, 110], "size": 1.2, "wash": "gold" },
+          { "id": "say", "draw": "bubble", "at": [430, 104], "size": 1.1, "text": "weakness in clock 4.0!", "tail": "left" },
+          { "id": "weak", "draw": "warn", "at": [738, 362], "size": 0.9 }
+        ],
+        "play": [{ "in": "sbom", "by": "left" }, { "in": "string" }, { "in": "news" }, { "in": "say", "by": "left" }, { "in": "weak" }]
+      },
+      {
+        "id": "promise", "alt": "A large contract between you and the supplier. It says repair, in 5 days, or pay less.", "t": "A promise that you can measure",
+        "terms": ["service-level-agreement"],
+        "x": "The *service level agreement*, or SLA, is a part of the contract. It says what service you get, how it is measured and what happens if it falls short. Here: every weakness is repaired within 5 days, or you pay less.",
+        "focus": ["sla"], "hide": ["up1", "up2", "house", "town", "device", "factory", "update", "store", "small", "look", "watch", "sbom", "string", "risk"],
+        "change": { "sla": { "at": [400, 262], "size": 2.7, "shows": "empty", "label": "", "note": "" } },
+        "add": [
+          { "id": "you", "draw": "person", "at": [120, 480], "size": 1.35, "who": "Omar", "label": "you" },
+          { "id": "they", "draw": "person", "at": [682, 480], "size": 1.35, "who": "Lee", "flip": true, "label": "supplier" },
+          { "id": "i1", "draw": "wrench", "at": [-84, -38], "size": 0.62, "on": "sla" },
+          { "id": "t1", "draw": "text", "at": [30, -38], "text": "repair", "on": "sla" },
+          { "id": "i2", "draw": "stopwatch", "at": [-84, 36], "size": 0.72, "on": "sla", "text": "5" },
+          { "id": "t2", "draw": "text", "at": [30, 36], "text": "in 5 days", "on": "sla" },
+          { "id": "i3", "draw": "coin", "at": [-84, 110], "size": 0.8, "on": "sla" },
+          { "id": "t3", "draw": "text", "at": [30, 110], "text": "or pay less", "on": "sla" }
+        ],
+        "play": [{ "go": "sla", "from": "you" }, { "in": ["i1", "t1"] }, { "in": ["i2", "t2"] }, { "in": ["i3", "t3"] }]
+      },
+      {
+        "id": "watch",
+        "alt": "A camera watches the house. A tag at the supplier’s factory says new owner. An arrow leads from the camera to the magnifying glass, which looks at the supplier again.",
+        "t": "A check is a photo of one day", "terms": ["continuous-monitoring"],
+        "x": "*Continuous monitoring* means that you keep watch for as long as you use the product. Here the supplier gets a new owner. That is a big change, so you check again. Is the risk too high now? Get it fixed, or leave.",
+        "focus": ["house", "watch", "look"], "hide": ["sla", "sbom", "string", "risk", "update", "up1", "up2"],
+        "change": { "look": { "at": [98, 384], "label": "check again", "note": "" } },
+        "add": [
+          { "id": "owner", "draw": "tag", "at": [84, 34], "size": 0.86, "on": "house", "text": "new owner", "wash": "gold" },
+          { "id": "again", "draw": "line", "from": [98, 240], "to": [98, 322], "arrow": true },
+          { "id": "see", "draw": "line", "from": "look.right", "to": [236, 384], "arrow": true }
+        ],
+        "play": [{ "in": "owner", "by": "right" }, { "shake": "watch" }, { "in": "again" }, { "go": "look", "to": [412, 340] }, { "go": "look" }, { "in": "see" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "town", "t": "One small device for a whole town",
+      "x": "Omar buys for a *utility*, a company that brings power to a town. Every power station needs one small network device. Its supplier can reach it over the network and send it updates.",
+      "tag": ["What you depend on", "The device, the company that makes it and every update that it sends."],
+      "alt": "Omar stands beside a small network device. A cable runs from it to a town with lit windows.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "omar", "draw": "person", "at": [120, 478], "size": 1.45, "who": "Omar", "mood": "happy", "pose": "point", "label": "Omar" },
+        { "id": "device", "draw": "router", "at": [340, 478], "size": 1.25, "wash": "blue", "label": "network device", "wide": 240 },
+        { "id": "town", "draw": "city", "at": [640, 478], "size": 1.15, "wash": "gold", "label": "the town" },
+        { "id": "wire", "draw": "line", "from": [430, 430], "to": [510, 430] }
+      ],
+      "play": [{ "in": "device", "by": "down" }, { "in": "wire" }, { "pulse": "town" }]
+    },
+    {
+      "id": "harm", "t": "What if a stranger takes it over?",
+      "x": "Priya looks after security and does not start with the price. What happens if this device stops, or obeys a stranger? The answer: the whole town goes dark.",
+      "tag": ["Supplier risk", "Trouble at another company becomes your trouble. The more harm it can do, the deeper you check."],
+      "alt": "A stranger reaches for the network device. The windows of the town are dark, with a flash of lightning above. Priya looks worried.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "priya", "draw": "person", "at": [116, 478], "size": 1.45, "who": "Priya", "mood": "worry", "pose": "think", "label": "Priya" },
+        { "id": "thief", "draw": "person", "at": [296, 478], "size": 1.15, "unknown": true, "pose": "reach" },
+        { "id": "device", "draw": "router", "at": [458, 478], "size": 1, "wash": "blue" },
+        { "id": "town", "draw": "city", "at": [664, 478], "size": 1, "label": "the town" },
+        { "id": "dark", "draw": "zap", "at": [664, 250], "size": 1.4 }
+      ],
+      "was": { "town": { "wash": "gold" } }, "play": [{ "in": "thief", "by": "left" }, { "shake": "device" }, { "in": "dark" }, { "now": "town" }]
+    },
+    {
+      "id": "check", "t": "So Priya checks deep",
+      "x": "First come the supplier’s answers to a list of questions. Then there is a certificate from an *auditor*, somebody from outside who examines companies. Last, Priya visits the supplier’s own team, which builds the updates. All of it is good.",
+      "tag": ["Third-party assessment", "You look at evidence, not at a famous name."],
+      "alt": "Priya with a magnifying glass. Beside her are a page with answers, a certificate of the supplier and the team that builds the updates. Each has a tick.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "priya", "draw": "person", "at": [110, 478], "size": 1.45, "who": "Priya", "mood": "happy", "label": "Priya" },
+        { "id": "answers", "draw": "paper", "at": [330, 150], "size": 1.35, "title": "answers", "shows": "lines" },
+        { "id": "cert", "draw": "certificate", "at": [590, 150], "size": 1.45, "text": "supplier", "wash": "teal" },
+        { "id": "team", "draw": "crowd", "at": [520, 478], "size": 1, "who": ["Kai", "Jo", "Max"], "label": "the supplier’s team", "wide": 300 },
+        { "id": "look", "draw": "magnifier", "at": [300, 400], "size": 1.2, "wash": "teal" },
+        { "id": "y1", "draw": "yes", "at": [410, 70] },
+        { "id": "y2", "draw": "yes", "at": [700, 76] },
+        { "id": "y3", "draw": "yes", "at": [630, 300] }
+      ],
+      "play": [{ "go": "look", "from": "priya", "to": [330, 240] }, { "in": "y1" }, { "go": "look", "to": [540, 250] }, { "in": "y2" }, { "go": "look" }, { "in": "y3" }]
+    },
+    {
+      "id": "promise", "alt": "A large contract says repair, in 5 days, or pay less. Omar stands beside it with a pen.", "t": "The promises go on paper",
+      "x": "In the contract, the supplier promises to repair any weakness in the device within 5 days. If it is late, the utility pays less. The supplier must also report attacks and tell the utility about big changes. Omar signs.",
+      "tag": ["Service level agreement (SLA)", "What you get, how it is measured and what happens if it falls short."],
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "sla", "draw": "paper", "at": [320, 300], "size": 2.6, "title": "contract", "shows": "empty", "wash": "teal" },
+        { "id": "i1", "draw": "wrench", "at": [-80.9, -36.6], "size": 0.6, "on": "sla" },
+        { "id": "t1", "draw": "text", "at": [28.9, -36.6], "size": 0.96, "on": "sla", "text": "repair" },
+        { "id": "i2", "draw": "stopwatch", "at": [-80.9, 34.7], "size": 0.69, "on": "sla", "text": "5" },
+        { "id": "t2", "draw": "text", "at": [28.9, 34.7], "size": 0.96, "on": "sla", "text": "in 5 days" },
+        { "id": "i3", "draw": "coin", "at": [-80.9, 105.9], "size": 0.77, "on": "sla" },
+        { "id": "t3", "draw": "text", "at": [28.9, 105.9], "size": 0.96, "on": "sla", "text": "or pay less" },
+        { "id": "omar", "draw": "person", "at": [610, 478], "size": 1.45, "who": "Omar", "hold": "pen", "mood": "proud", "flip": true, "label": "Omar" }
+      ],
+      "play": [{ "in": "sla", "by": "up" }, { "in": ["i1", "t1"] }, { "in": ["i2", "t2"] }, { "in": ["i3", "t3"] }, { "in": "omar", "by": "right" }]
+    },
+    {
+      "id": "letter", "t": "A year later, a letter comes",
+      "x": "Every power station now has the device. The supplier writes: from now on, another company builds our updates. That company is a *subcontractor*. The supplier hires it to do a part of its work.",
+      "tag": ["Continuous monitoring", "You keep watch on the supplier for as long as you use its product."],
+      "alt": "A new office building stands behind the supplier’s factory. A letter goes from the factory to Omar, who looks worried.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "sub", "draw": "office", "at": [110, 478], "size": 1, "wash": "gold", "label": "subcontractor" },
+        { "id": "factory", "draw": "factory", "at": [350, 478], "size": 1.15, "wash": "teal", "label": "supplier" },
+        { "id": "mail", "draw": "envelope", "at": [540, 250], "size": 1.1 },
+        { "id": "omar", "draw": "person", "at": [690, 478], "size": 1.4, "who": "Omar", "mood": "worry", "flip": true, "label": "Omar" }
+      ],
+      "play": [{ "in": "sub", "by": "left" }, { "go": "mail", "from": "factory" }, { "now": "omar" }], "was": { "omar": { "mood": "calm" } }
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The utility is the company of Omar and Priya.",
+      "alt": "The subcontractor builds an update, it goes to the supplier and on to the network device. A question mark stands above the device.",
+      "keep": ["floor", "sub", "factory"],
+      "items": [
+        { "id": "device", "draw": "router", "at": [660, 478], "size": 1.25, "wash": "blue", "label": "device" },
+        { "id": "update", "draw": "parcel", "at": [230, 190], "size": 1, "text": "update", "wash": "olive" },
+        { "id": "p1", "draw": "line", "from": "sub.top", "to": "update.left" },
+        { "id": "p2", "draw": "line", "from": "update.right", "to": [350, 300], "arrow": true },
+        { "id": "p3", "draw": "line", "from": [466, 400], "to": [566, 400], "arrow": true },
+        { "id": "a", "draw": "ask", "at": [660, 290], "size": 1.6 }
+      ],
+      "play": [{ "go": "update", "from": "sub" }, { "in": "p2" }, { "in": "p3" }, { "in": "a" }],
+      "answered": {
+        "alt": "A magnifying glass follows the update. The words built, approved and sent mark the three places that it looks at.",
+        "keep": ["floor", "sub", "factory", "device", "update", "p1", "p2", "p3"],
+        "items": [
+          { "id": "w1", "draw": "text", "at": [-52, -150], "size": 1.1, "on": "sub", "text": "built", "wash": "teal" },
+          { "id": "w2", "draw": "text", "at": [94, -124], "size": 1.1, "on": "factory", "text": "approved", "wash": "teal" },
+          { "id": "w3", "draw": "text", "at": [-146, -51], "size": 1.1, "on": "device", "text": "sent", "wash": "teal" },
+          { "id": "look", "draw": "magnifier", "at": [396, 136], "size": 1.3, "wash": "teal" }
+        ],
+        "play": [
+          { "go": "look", "from": [600, 60], "to": [150, 330], "ms": 900 },
+          { "in": "w1" },
+          { "go": "look", "to": [380, 370], "ms": 700 },
+          { "in": "w2" },
+          { "go": "look", "to": [530, 440], "ms": 600 },
+          { "in": "w3" },
+          { "go": "look", "ms": 800 }
+        ]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake: a new certificate",
+      "x": "The supplier offers one at once. Suppose Omar had been content with that. The auditor looked at the supplier’s offices, and all is well there. But the updates now come from a company that nobody has looked at.",
+      "tag": ["A certificate", "It speaks only for the place and the day that somebody checked."],
+      "alt": "An auditor stands at the supplier’s factory, and a certificate with a tick hangs above it. On the other side a stranger carries a bug into the subcontractor’s building.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "thief", "draw": "person", "at": [84, 478], "size": 1.2, "unknown": true, "pose": "reach" },
+        { "id": "sub", "draw": "office", "at": [262, 478], "size": 1, "wash": "gold", "label": "subcontractor" },
+        { "id": "factory", "draw": "factory", "at": [490, 478], "size": 1.15, "wash": "teal", "label": "supplier" },
+        { "id": "auditor", "draw": "person", "at": [690, 478], "size": 1.3, "who": "Max", "wear": "badge", "mood": "happy", "flip": true, "label": "auditor" },
+        { "id": "cert", "draw": "certificate", "at": [490, 190], "size": 1.3, "text": "supplier", "wash": "teal" },
+        { "id": "ok", "draw": "yes", "at": [590, 130] },
+        { "id": "bug", "draw": "bug", "at": [262, 240], "size": 0.9, "wash": "clay" }
+      ],
+      "play": [{ "go": "cert", "from": "auditor" }, { "in": "ok" }, { "in": "thief", "by": "left" }, { "go": "bug", "from": "thief" }, { "shake": "sub" }]
+    },
+    {
+      "id": "visit", "t": "So Priya goes there and looks",
+      "x": "At the subcontractor, twelve people share one password for the computer that builds the updates. Anybody who knows it could slip something in. The supplier has this changed. Now each person has their own sign-in.",
+      "tag": ["Third-party assessment", "It goes where the update is really made."],
+      "alt": "Priya looks at the computer that builds the updates. The shared password above it is crossed out. The three people beside it each have their own card now.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "priya", "draw": "person", "at": [110, 478], "size": 1.4, "who": "Priya", "pose": "point", "label": "Priya" },
+        { "id": "build", "draw": "monitor", "at": [376, 478], "size": 1.3, "shows": "gear", "wash": "blue", "label": "builds the updates", "wide": 260 },
+        { "id": "team", "draw": "crowd", "at": [656, 478], "size": 1.1, "who": ["Dev", "Sam", "Lee"], "label": "subcontractor" },
+        { "id": "pw", "draw": "password", "at": [376, 180], "size": 1.4, "text": "update123" },
+        { "id": "x", "draw": "strike", "at": [376, 180], "w": 210, "h": 24 },
+        { "id": "b1", "draw": "badge", "at": [-94, -170], "size": 1, "on": "team", "who": "Dev", "wash": "plum" },
+        { "id": "b2", "draw": "badge", "at": [2, -200], "size": 1, "on": "team", "who": "Sam", "wash": "plum" },
+        { "id": "b3", "draw": "badge", "at": [92, -170], "size": 1, "on": "team", "who": "Lee", "wash": "plum" }
+      ],
+      "play": [{ "in": "pw", "by": "down" }, { "shake": "build" }, { "in": "x" }, { "in": ["b1", "b2", "b3"], "by": "pop" }]
+    },
+    {
+      "id": "sign", "t": "Who may change the device?",
+      "x": "The supplier checks each finished update and *signs* it. A signature is like a seal that nobody else can make. The device looks for this seal. An update without it is turned away.",
+      "tag": ["Two questions, not one", "Where does the device come from? And who may change what runs on it later?"],
+      "alt": "An update with a seal has passed the barrier and stands beside the device. An update without a seal is stopped in front of the closed barrier.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "gate", "draw": "gate", "at": [286, 478], "size": 1.4, "label": "seal?" },
+        { "id": "device", "draw": "router", "at": [676, 478], "size": 1.25, "wash": "blue", "label": "device" },
+        { "id": "good", "draw": "parcel", "at": [492, 420], "size": 1.25, "text": "update", "seal": true, "wash": "olive", "label": "signed" },
+        { "id": "bad", "draw": "parcel", "at": [96, 420], "size": 1.25, "text": "update", "wash": "clay", "label": "not signed" },
+        { "id": "no", "draw": "no", "at": [96, 300], "size": 1.5 }
+      ],
+      "play": [
+        { "go": "good", "from": [96, 180], "to": [96, 420] },
+        { "now": "gate", "props": { "open": true } },
+        { "go": "good" },
+        { "now": "gate" },
+        { "go": "bad", "from": [96, 180] },
+        { "shake": "bad" },
+        { "in": "no" }
+      ]
+    },
+    {
+      "id": "support", "t": "A new case: the help will end",
+      "x": "Two years later comes another letter. One part of the device, its clock, comes from a single maker. On 1 March its *support* ends: no more help and no more repairs. The town needs the device, and no other part is ready.",
+      "tag": ["Supplier risk", "You also rely on the supplier’s suppliers, and on whether they go on."],
+      "alt": "A puzzle piece called clock belongs to the device, and the lit town needs the device. A line in time runs from today to 1 March. Before that day there is a wrench, after it the wrench is crossed out.",
+      "items": [
+        { "id": "part", "draw": "puzzle", "at": [120, 150], "size": 1.4, "label": "clock", "wash": "violet" },
+        { "id": "device", "draw": "router", "at": [366, 200], "size": 1.1, "wash": "blue" },
+        { "id": "town", "draw": "city", "at": [640, 200], "size": 1, "wash": "gold" },
+        { "id": "c1", "draw": "line", "from": [200, 150], "to": [284, 150] },
+        { "id": "c2", "draw": "line", "from": [448, 150], "to": [522, 150] },
+        { "id": "time", "draw": "timeline", "at": [400, 440], "size": 1, "marks": ["today", "1 March"], "spots": [8, 62], "w": 640 },
+        { "id": "help", "draw": "wrench", "at": [280, 374], "size": 1, "label": "repairs", "side": "above" },
+        { "id": "nohelp", "draw": "wrench", "at": [620, 374], "size": 1, "wash": "clay", "label": "no repairs", "side": "above" },
+        { "id": "x", "draw": "strike", "at": [620, 374], "w": 100, "h": 90 }
+      ],
+      "play": [{ "in": "time" }, { "in": "help" }, { "in": "nohelp" }, { "in": "x" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The part is the clock.",
+      "alt": "The clock part, the device, the lit town and the line in time to 1 March, with a question mark.", "keep": true,
+      "items": [{ "id": "a", "draw": "ask", "at": [120, 330], "size": 1.4 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "The town stays lit. In the time before 1 March stand the contract and, under a magnifying glass, a new part. After 1 March there are no repairs.",
+        "keep": ["part", "device", "town", "c1", "c2", "time", "nohelp", "x"], "change": { "time": { "stretch": [1, 2] } },
+        "items": [
+          {
+            "id": "sla", "draw": "paper", "at": [196, 358], "size": 0.92, "title": "contract", "shows": "lines", "wash": "teal", "label": "still promised?",
+            "side": "above", "wide": 230
+          },
+          { "id": "new", "draw": "puzzle", "at": [400, 372], "size": 1, "wash": "violet", "label": "a new part", "side": "above" },
+          { "id": "look", "draw": "magnifier", "at": [34, 20], "size": 0.8, "on": "new", "mark": "ask", "wash": "teal" }
+        ],
+        "play": [{ "now": "time" }, { "in": "sla", "by": "up" }, { "go": "look", "from": "sla" }, { "in": "new" }, { "pulse": "town" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "A supplier check is true only on the day you do it. If the company, the parts or the way updates are made have changed, check again.",
+    "ask": [
+      "What stops if this product fails? That tells you how deep to check.",
+      "What has changed since the last check: the owner, the parts, the people who build the updates?", "What does the contract promise, and how could you leave?"
+    ]
+  }
+}

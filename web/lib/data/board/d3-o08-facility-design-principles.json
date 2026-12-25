@@ -1,0 +1,284 @@
+{
+  "id": "d3-o08-facility-design-principles", "name": "Designing a secure site",
+  "idea": "A building has two jobs that can pull against each other. It keeps the wrong people out, and it lets everybody get out fast in an emergency. So you first ask what could go wrong at this site. Then you plan light, doors, staff and alarms together.",
+  "why": "A company buys the strongest lock in the shop. One day a fire starts, the power fails, and the people behind that lock cannot leave.",
+  "map": {
+    "alt": "A site inside a dashed line. The way in leads from a lamp and a low bush on the right, past a guard at reception, to a closed room on the left. A second way leads from the room back to the street, under an exit sign.",
+    "items": [
+      {
+        "id": "site", "draw": "zone", "w": 772, "h": 480, "at": [400, 308], "label": "Facility security", "note": "the whole plan for the site", "side": "above",
+        "wide": 400
+      },
+      { "id": "in1", "draw": "line", "from": [604, 236], "to": [536, 236], "arrow": true, "label": "way in", "side": "above" },
+      { "id": "in2", "draw": "line", "from": [350, 236], "to": [288, 236], "arrow": true },
+      { "id": "out", "draw": "line", "from": [226, 326], "via": [[226, 526]], "to": [764, 526], "arrow": true },
+      { "id": "room", "draw": "zone", "solid": true, "w": 196, "h": 204, "at": [124, 212], "label": "Restricted area", "note": "approved people only", "wash": "clay" },
+      { "id": "rack", "draw": "rack", "at": [84, 304], "size": 0.76, "wash": "gold" },
+      { "id": "door", "draw": "door", "at": [226, 303], "size": 0.8, "wash": "clay" },
+      { "id": "guard", "draw": "person", "who": "Ruth", "hat": "cap", "at": [442, 296], "size": 0.86, "wash": "blue" },
+      {
+        "id": "desk", "draw": "desk", "text": "reception", "at": [442, 312], "size": 0.86, "wide": 182, "label": "Physical security",
+        "note": "guards, locks, cameras, alarms", "wash": "blue"
+      },
+      { "id": "cam", "draw": "camera", "at": [546, 146], "size": 0.72, "wash": "blue" },
+      {
+        "id": "lamp", "draw": "lamp", "at": [654, 312], "size": 0.9, "label": "Crime prevention through environmental design", "note": "light and clear views",
+        "wide": 262, "wash": "gold"
+      },
+      { "id": "bush", "draw": "tree", "bush": true, "at": [736, 312], "size": 0.8, "wash": "olive" },
+      { "id": "exit", "draw": "exit", "at": [288, 488], "size": 0.84, "label": "Safety", "note": "people get out alive", "side": "right" }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "One way in, one way out",
+        "x": "The way in leads from the street on the right to the most important room on the left. The way out leads back to the street. *Next* goes through it part by part.",
+        "play": [{ "in": "in1", "by": "draw" }, { "in": "in2", "by": "draw" }, { "in": "out", "by": "draw", "ms": 900 }]
+      },
+      {
+        "id": "plan", "t": "First ask what could go wrong", "terms": ["facility-security"], "focus": ["site"],
+        "x": "*Facility security* is the whole plan for a site: its people, its equipment, the work done there and how it recovers. It starts with the dangers of this place: a burglar, a flood, a power cut, a fire.",
+        "hide": ["exit", "out"],
+        "add": [
+          { "id": "d1", "draw": "face", "unknown": true, "at": [100, 494], "size": 0.86 },
+          { "id": "d2", "draw": "drop", "at": [250, 494], "size": 1, "wash": "blue" },
+          { "id": "d3", "draw": "zap", "at": [400, 494], "size": 0.98 },
+          { "id": "d4", "draw": "fire", "at": [530, 500], "size": 0.76, "wash": "clay" }
+        ],
+        "play": [{ "in": "d1", "by": "down" }, { "in": "d2", "by": "down" }, { "in": "d3", "by": "down" }, { "in": "d4", "by": "down" }, { "pulse": "site" }]
+      },
+      {
+        "id": "outside", "t": "Outside, nobody can hide", "terms": ["crime-prevention-through-environmental-design"], "focus": ["lamp", "bush"],
+        "x": "A tall tree hid whoever stood here. Now a lamp and a low bush make the entrance easy to see. This is *crime prevention through environmental design*: layout, light and clear views make crime harder.",
+        "was": { "bush": { "bush": false } }, "add": [{ "id": "who", "draw": "person", "unknown": true, "at": [736, 312], "size": 0.5, "temp": true }],
+        "play": [{ "wait": 500 }, { "all": [{ "now": "bush" }, { "in": "who", "by": "fade" }] }, { "shake": "who" }, { "out": "who" }]
+      },
+      {
+        "id": "check", "t": "Stopped at reception", "terms": ["physical-security"], "focus": ["guard", "desk", "cam"],
+        "x": "*Physical security* means barriers, locks, cameras, alarms and guards. They put intruders off, slow them down, spot them and respond. The camera sees this one, and the guard stops them.",
+        "hide": ["in1"],
+        "add": [
+          { "id": "who", "draw": "person", "unknown": true, "flip": true, "at": [572, 312], "size": 0.66 },
+          { "id": "no1", "draw": "no", "at": [538, 226], "size": 0.9 }
+        ],
+        "play": [{ "go": "who", "from": [740, 250] }, { "pulse": "cam" }, { "shake": "who" }, { "in": "no1" }]
+      },
+      {
+        "id": "room", "t": "The room has its own check", "terms": ["restricted-area"], "focus": ["room", "rack", "door"],
+        "x": "The *restricted area* is a zone that only approved people may enter, because of what is kept or done inside. A visitor’s badge stops at its door. An approved badge opens it, and the entry is recorded.",
+        "change": { "door": { "open": true } }, "hide": ["in2"], "was": { "door": { "open": false } },
+        "add": [
+          { "id": "vis", "draw": "packet", "text": "visitor", "at": [326, 236], "temp": true, "size": 0.8 },
+          { "id": "no2", "draw": "no", "at": [296, 190], "temp": true, "size": 0.9 },
+          { "id": "bad", "draw": "badge", "who": "Omar", "at": [324, 236], "size": 0.76 },
+          { "id": "ok2", "draw": "yes", "at": [356, 206], "size": 0.8 },
+          { "id": "rec", "draw": "records", "title": "entries", "at": [322, 130], "size": 0.66 }
+        ],
+        "play": [
+          { "go": "vis", "from": "desk" },
+          { "shake": "vis" },
+          { "in": "no2" },
+          { "out": ["vis", "no2"] },
+          { "go": "bad", "from": "desk" },
+          { "in": "ok2" },
+          { "now": "door" },
+          { "in": "rec" }
+        ]
+      },
+      {
+        "id": "way", "t": "In a fire, lives come first", "terms": ["safety"], "focus": ["exit", "out"], "change": { "lamp": { "label": "", "note": "" } },
+        "x": "A fire breaks out in the room. Whoever is inside has to reach the street, and fast. This is *safety*: protecting people’s lives in normal use, in an emergency and when equipment fails.",
+        "add": [
+          { "id": "fire", "draw": "fire", "on": "rack", "at": [0, 20], "size": 0.9, "wash": "clay" },
+          { "id": "run", "draw": "person", "who": "Omar", "pose": "walk", "at": [650, 520], "size": 0.8, "wash": "plum" }
+        ],
+        "play": [{ "in": "fire" }, { "pulse": "exit" }, { "go": "run", "from": [226, 330], "via": [[226, 440]], "ms": 1500 }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "move", "t": "A new home for Omar’s team",
+      "x": "Omar’s support team works for a utility, a company that supplies power. It moves into an office building where other companies work too. Dana plans the security. The first question is not which lock to buy.",
+      "tag": ["Facility security", "The whole plan for the site. It starts with what could go wrong there."],
+      "alt": "Omar carries a box toward a large office building. Dana stands in front of it and wonders what could go wrong here.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "house", "draw": "office", "text": "Offices", "at": [630, 468], "size": 1.75, "wash": "blue" },
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "box", "pose": "walk", "at": [130, 468], "size": 1.35, "label": "Omar" },
+        { "id": "dana", "draw": "person", "who": "Dana", "hold": "paper", "at": [356, 468], "size": 1.35, "label": "Dana" },
+        { "id": "q", "draw": "bubble", "text": "What could go wrong here?", "thought": true, "tail": "down", "at": [350, 110] }
+      ],
+      "play": [{ "in": "omar", "by": "left" }, { "in": "dana", "by": "pop" }, { "in": "q" }]
+    },
+    {
+      "id": "side", "t": "Dana clears the side entrance",
+      "x": "Deliveries come in at the side. A tall tree hid whoever stood next to the door, and there was no light. Dana has it changed: a low bush, a lamp and a clear view.",
+      "tag": ["Crime prevention through environmental design", "Layout, light and clear views make crime harder."],
+      "alt": "A side door with a street lamp and a low bush next to it. Nobody can hide there now.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "who", "draw": "person", "unknown": true, "at": [474, 466], "size": 1, "temp": true },
+        { "id": "sdoor", "draw": "door", "sign": "SIDE", "at": [676, 468], "size": 1.3 },
+        { "id": "lamp", "draw": "lamp", "at": [296, 468], "size": 1.7, "wash": "gold" },
+        { "id": "bush", "draw": "tree", "bush": true, "at": [474, 468], "size": 1.8, "wash": "olive" },
+        { "id": "dana", "draw": "person", "who": "Dana", "pose": "point", "at": [112, 468], "size": 1.3 }
+      ],
+      "was": { "bush": { "bush": false } },
+      "play": [{ "in": "who", "by": "fade" }, { "wait": 500 }, { "in": "lamp" }, { "now": "bush" }, { "shake": "who" }, { "out": "who" }]
+    },
+    {
+      "id": "recep", "t": "Lee stops at reception",
+      "x": "Anybody can walk in at the main entrance. So visitors stop at reception. Lee is here to see Omar’s team. Ruth checks the name and asks who expects this visit. Then Lee gets a visitor’s badge for today.",
+      "tag": ["Physical security", "Guards, locks, cameras and alarms: they put people off, slow them down, spot them and respond."],
+      "alt": "Ruth sits behind the reception counter. A visitor’s badge for today travels from the counter to Lee.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "counter", "draw": "counter", "who": "Ruth", "text": "reception", "at": [190, 468], "size": 1.45, "wash": "blue", "label": "Ruth" },
+        { "id": "lee", "draw": "person", "who": "Lee", "flip": true, "at": [650, 468], "size": 1.35, "label": "Lee" },
+        { "id": "pass", "draw": "pass", "rows": ["visitor", "today"], "who": "Lee", "at": [440, 290], "size": 1.15, "wash": "plum" }
+      ],
+      "play": [{ "in": "lee", "by": "right" }, { "go": "pass", "from": "counter" }]
+    },
+    {
+      "id": "ops", "t": "The room that stays closed",
+      "x": "The team’s equipment stands in the *operations room*. Its door asks for an approved badge. A stranger can walk through the building, but not in here.",
+      "tag": ["Restricted area", "A zone that only approved people may enter, with its own door check and entry record."],
+      "alt": "Equipment on the left, behind the closed door of the operations room. A stranger on the right is refused at the door.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "rack", "draw": "rack", "at": [140, 468], "size": 1.35, "wash": "gold", "label": "equipment" },
+        { "id": "door", "draw": "door", "sign": "OPS", "at": [380, 468], "size": 1.4, "wash": "clay", "label": "operations room" },
+        { "id": "str", "draw": "person", "unknown": true, "flip": true, "at": [610, 468], "size": 1.35 },
+        { "id": "no", "draw": "no", "at": [506, 210], "size": 1.3 }
+      ],
+      "play": [{ "go": "str", "from": [744, 332] }, { "shake": "str" }, { "in": "no" }]
+    },
+    {
+      "id": "fail", "t": "What if the power fails?",
+      "x": "The lock runs on power. Dana has to decide what the door does without it. A *fail-secure* door stays locked when the power or the system fails. A *fail-safe* door unlocks.",
+      "tag": ["Fail-secure and fail-safe", "What a door does by itself when the power or the system fails."],
+      "alt": "Lightning in the middle: the power is out. The left door stays shut with a closed padlock. The right door stands open with an open padlock.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "fsec", "draw": "door", "at": [190, 468], "size": 1.35, "wash": "clay", "label": "fail-secure", "side": "above" },
+        { "id": "l1", "draw": "lock", "at": [326, 330], "size": 0.9 },
+        { "id": "fsafe", "draw": "door", "open": true, "at": [610, 468], "size": 1.35, "wash": "clay", "label": "fail-safe", "side": "above" },
+        { "id": "l2", "draw": "lock", "open": true, "at": [450, 330], "size": 0.9 },
+        { "id": "z", "draw": "zap", "at": [400, 130], "size": 1.8 }
+      ],
+      "was": { "fsafe": { "open": false }, "l2": { "open": false } }, "play": [{ "in": "z" }, { "shake": "fsec" }, { "now": ["l2", "fsafe"] }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Omar is in the operations room. The stranger is outside.",
+      "alt": "The closed door of the operations room with a question mark. Omar stands inside on the left, a stranger outside on the right. An alarm sounds above the door.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "worry", "at": [120, 468], "size": 1.35, "label": "inside" },
+        { "id": "door", "draw": "door", "sign": "OPS", "at": [400, 468], "size": 1.4, "wash": "clay" },
+        { "id": "str", "draw": "person", "unknown": true, "flip": true, "at": [680, 468], "size": 1.35, "label": "outside" },
+        { "id": "siren", "draw": "siren", "at": [400, 130], "size": 1.1 },
+        { "id": "a", "draw": "ask", "at": [384, 380], "size": 1.3 }
+      ],
+      "play": [{ "in": "siren" }, { "shake": "siren" }, { "in": "a" }],
+      "answered": {
+        "alt": "One arrow leads from Omar through the door to the outside, with a check mark. The stranger’s arrow stops at the door, with a cross.",
+        "keep": ["floor", "omar", "door", "str", "siren"], "change": { "omar": { "mood": "happy" } },
+        "items": [
+          { "id": "aout", "draw": "line", "from": [212, 330], "to": [576, 330], "arrow": true, "wash": "green" },
+          { "id": "y", "draw": "yes", "at": [250, 284], "size": 1.3 },
+          { "id": "ain", "draw": "line", "from": [592, 396], "to": [500, 396], "arrow": true, "wash": "clay" },
+          { "id": "n", "draw": "no", "at": [544, 436], "size": 1.1 }
+        ],
+        "play": [{ "in": "aout", "by": "draw", "ms": 900 }, { "in": "y" }, { "in": "ain", "by": "draw" }, { "shake": "str" }, { "in": "n" }]
+      }
+    },
+    {
+      "id": "open", "t": "Open for everybody?",
+      "x": "Suppose the alarm unlocked the door on both sides. Omar gets out, which is good. But a stranger only has to set off the alarm to walk in and reach the equipment.",
+      "tag": ["Physical security, lost", "The alarm has switched off the door’s only check."],
+      "alt": "The alarm sounds and the door stands open. Omar is outside on the right. The stranger walks in toward the equipment.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "rack", "draw": "rack", "at": [110, 468], "size": 1.3, "wash": "gold" },
+        { "id": "door", "draw": "door", "open": true, "at": [490, 468], "size": 1.4, "wash": "clay" },
+        { "id": "siren", "draw": "siren", "at": [490, 110], "size": 1.1 },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "worry", "at": [690, 468], "size": 1.35 },
+        { "id": "str", "draw": "person", "unknown": true, "flip": true, "pose": "walk", "at": [290, 468], "size": 1.35 }
+      ],
+      "was": { "door": { "open": false, "sign": "OPS" } },
+      "play": [{ "in": "siren" }, { "now": "door" }, { "go": "omar", "from": [290, 332], "ms": 900 }, { "go": "str", "from": [700, 332], "ms": 1100 }]
+    },
+    {
+      "id": "shut", "t": "Locked for everybody?",
+      "x": "Suppose the door stayed locked until reception had checked the alarm. The stranger stays out, but Omar stays in. In a real fire, these minutes can cost lives.",
+      "tag": ["Safety", "Protecting people’s lives. No lock may keep them from getting out."],
+      "alt": "Fire on the left. Omar stands at the locked door and cannot get out while time runs.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "fire", "draw": "fire", "at": [130, 390], "size": 1.7, "wash": "clay" },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "shock", "pose": "reach", "at": [330, 468], "size": 1.35 },
+        { "id": "door", "draw": "door", "barred": true, "at": [540, 468], "size": 1.4, "wash": "clay" },
+        { "id": "hour", "draw": "hourglass", "at": [700, 300], "size": 1.2 },
+        { "id": "hit", "draw": "bump", "at": [438, 220], "size": 1.2 }
+      ],
+      "play": [{ "in": "fire" }, { "go": "omar", "from": [240, 332] }, { "shake": "door" }, { "in": "hit" }, { "in": "hour" }]
+    },
+    {
+      "id": "rules", "t": "Two rules for one door",
+      "x": "So Dana plans each direction on its own. Whoever leaves gets out at once, on any day. Whoever comes in needs an approved badge, on any day, and the entry is recorded.",
+      "tag": ["Facility security", "One plan for doors, people and alarms, so that no part works against another."],
+      "alt": "Dana next to a plan for the door. Leaving is always open. Entering always needs a badge: on a normal day, in a fire alarm and in a power cut.",
+      "items": [
+        { "id": "dana", "draw": "person", "who": "Dana", "pose": "point", "mood": "happy", "at": [120, 470], "size": 1.35, "label": "Dana" },
+        {
+          "id": "tab", "draw": "table", "head": ["way out", "way in"],
+          "rows": [["normal day", "opens", "badge"], ["fire alarm", "opens", "badge"], ["power cut", "opens", "badge"]], "at": [498, 280], "size": 1.25
+        }
+      ],
+      "play": [{ "in": "dana", "by": "left" }, { "in": "tab" }]
+    },
+    {
+      "id": "dark", "t": "A real alarm in the dark",
+      "x": "Months later, the power fails and the fire alarm sounds. Omar is in the room with Lee, who is visiting. They pull at the door, and it does not move. Nobody ever tried it without power.",
+      "tag": ["Safety in an emergency", "The way out has to work when equipment fails, not only on a normal day."],
+      "alt": "Omar and Lee stand at the locked door of the operations room. A smoke detector reports smoke, and the power is out.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "worry", "pose": "reach", "at": [246, 468], "size": 1.35, "label": "Omar" },
+        { "id": "lee", "draw": "person", "who": "Lee", "mood": "shock", "at": [96, 468], "size": 1.35, "label": "Lee" },
+        { "id": "door", "draw": "door", "barred": true, "at": [450, 468], "size": 1.4, "wash": "clay" },
+        { "id": "smoke", "draw": "smoke", "at": [176, 80], "size": 1.3 },
+        { "id": "z", "draw": "zap", "at": [450, 110], "size": 1.3 }
+      ],
+      "play": [{ "in": "z" }, { "in": "smoke" }, { "go": "omar", "from": [214, 332] }, { "shake": "door" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The visitor is Lee.", "alt": "Omar and Lee are still behind the locked door. A question mark stands beside it.",
+      "keep": true, "items": [{ "id": "a", "draw": "ask", "at": [630, 300], "size": 1.7 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "The door is open under an exit sign. Omar is already outside, and Lee follows. A bell rings at the door.", "keep": ["floor"],
+        "items": [
+          { "id": "door", "draw": "door", "open": true, "at": [450, 468], "size": 1.4, "wash": "clay" },
+          { "id": "exit", "draw": "exit", "at": [450, 140], "size": 1.1 },
+          { "id": "z", "draw": "zap", "at": [220, 110], "size": 1.2 },
+          { "id": "bell", "draw": "bell", "at": [592, 150], "size": 1.1, "wash": "gold" },
+          { "id": "lee", "draw": "person", "who": "Lee", "mood": "calm", "pose": "walk", "at": [220, 468], "size": 1.35, "label": "Lee" },
+          { "id": "omar", "draw": "person", "who": "Omar", "mood": "happy", "pose": "walk", "at": [680, 468], "size": 1.35, "label": "Omar" }
+        ],
+        "was": { "door": { "open": false } },
+        "play": [
+          { "in": "exit" },
+          { "now": "door" },
+          { "in": "bell" },
+          { "shake": "bell" },
+          { "go": "omar", "from": [254, 332], "ms": 1000 },
+          { "go": "lee", "from": [96, 332], "ms": 700 }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "x": "Plan the way in and the way out as two separate things. Check who comes in, and never let that check stop people from getting out.",
+    "ask": ["What could go wrong at this site?", "Who may come in here, and what checks them?", "Can everybody inside get out, even in a fire without power?"]
+  }
+}

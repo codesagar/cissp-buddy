@@ -1,10 +1,14 @@
 # Lesson guides
 
-A lesson guide is the plain-language teaching a person sees before and around a question. There is one per lesson in `lib/data/guides/<lesson-id>.json`: 90 units and 11 cross-domain cases. The owner opened objective 1.6 in December 2026 and found one box, no facts and a question about ideas nobody had explained. Guides exist so that cannot happen again.
+A lesson guide is the plain-language teaching around the questions of a lesson. There is one per lesson in `lib/data/guides/<lesson-id>.json`: 90 units and 11 cross-domain cases. The owner opened objective 1.6 in December 2026 and found one box, no facts and a question about ideas nobody had explained. Guides exist so that cannot happen again.
 
 A guide never changes a question, its options, its ID or what counts as evidence. It adds the explanation, the case, readable step texts and real reasons around them.
 
 ## The order a learner meets things
+
+**A unit** is taught on the [whiteboard](whiteboard.md): the memory map explains every term of the guide, then a story tells the case and asks the two questions. The board has its own words and pictures. From the guide it takes the reasons for every option (`why`), the hints, the plain wording of the second question (`ask`) and the words explained under a question (`words`). The guide's terms and its case are also what a board has to teach, so write the guide first.
+
+**A cross-domain case, and the detailed view of every unit,** show the whole guide:
 
 1. **The idea** in plain words, with a picture of the key terms.
 2. **The case**: who, what, and the facts needed to answer.
@@ -46,7 +50,7 @@ A capable adult who works near IT and has never studied for this exam. Often rea
 
 ## Do not give the answer away
 
-The learner predicts before the explanation. The idea, terms and facts must give them enough to reason with, but must not say which option is right. Worked steps come before the changed case, so they must not answer the changed case either. The one exception is a step the brief marks “shown only after the changed case is answered”.
+On the detailed view and in a cross-domain case the learner predicts before the explanation. The idea, terms and facts must give them enough to reason with, but must not say which option is right. Worked steps come before the changed case, so they must not answer the changed case either. The one exception is a step the brief marks “shown only after the changed case is answered”.
 
 ## Working on a guide
 

@@ -9,13 +9,14 @@ import type {
   TeachingModel,
 } from '../../lib/course/types';
 import type { LessonGuide } from '../../lib/course/guide';
+import type { BoardLesson } from '../../lib/board/types';
 import { splitPrompt } from '../../lib/course/questions.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { siteFile } from './env.ts';
 
 export type Kind = 'prediction' | 'transfer' | 'retry';
-export type Stage = 'Understand' | 'Predict' | 'Transfer' | 'Review';
+export type Stage = 'Understand' | 'Predict' | 'Transfer' | 'Memory map' | 'Story' | 'Review';
 export type LessonContent = {
   id: string;
   title: string;
@@ -29,6 +30,10 @@ export const connectionIndex = () =>
 const guideOf = (id: string): LessonGuide =>
   JSON.parse(
     readFileSync(new URL(`../../lib/data/guides/${id}.json`, import.meta.url), 'utf8'),
+  );
+export const boardOf = (id: string): BoardLesson =>
+  JSON.parse(
+    readFileSync(new URL(`../../lib/data/board/${id}.json`, import.meta.url), 'utf8'),
   );
 export function lessonContent(id: string): LessonContent {
   const guide = guideOf(id);
@@ -99,7 +104,10 @@ export async function readSteps(lesson: Lesson, from = 1) {
   return total;
 }
 
-/** One lesson as the learner sees it. Selectors live here, so a wording change needs one edit. */
+/**
+ * One guided lesson as the learner sees it: a cross-domain case, the detailed view of a unit, or its
+ * review. Selectors live here, so a wording change needs one edit.
+ */
 export class Lesson {
   readonly page: Page;
   readonly content: LessonContent;
@@ -175,5 +183,131 @@ export class Lesson {
     expect((await this.feedback.locator('p').first().innerText()).split(/\s+/).length).toBeGreaterThan(4);
     await expect(this.option(optionId)).toBeChecked();
     await expect(this.option(optionId)).toBeDisabled();
+  }
+}
+
+/** Marked terms carry stars in the lesson files and none on the page. */
+export const plain = (text: string) => text.replace(/\*/g, '');
+/** A unit on the whiteboard: its memory map, then its story, which asks the two published questions. */
+export class Whiteboard extends Lesson {
+  readonly lesson: BoardLesson;
+  readonly area: Locator;
+  readonly picture: Locator;
+  readonly words: Locator;
+  readonly next: Locator;
+  readonly back: Locator;
+  readonly dots: Locator;
+  readonly options: Locator;
+  /** The verdict, the reason and the right answer. */
+  readonly result: Locator;
+  /** The question again, with the marks on its options. */
+  readonly recap: Locator;
+  /** From the map to the detailed view and back. */
+  readonly switchView: Locator;
+  override readonly assisted: Locator;
+  constructor(page: Page, id: string) {
+    super(page, id);
+    this.lesson = boardOf(id);
+    this.area = page.locator('.board');
+    this.picture = this.area.locator('.board-frame').getByRole('img');
+    this.words = this.area.locator('.board-words');
+    this.next = this.area.locator('.board-next');
+    this.back = this.area.getByRole('button', { name: 'Back', exact: true });
+    this.dots = this.area.locator('.board-dots').getByRole('button');
+    this.options = this.area.locator('button.board-option');
+    this.result = this.area.locator('.board-feedback');
+    this.recap = this.area.locator('.board-recap');
+    this.switchView = page.locator('.board-switch');
+    this.assisted = this.area.locator('.board-question .board-small', { hasText: /assisted/i });
+  }
+  /** Each page has the ID of its step. An answered question has an exclamation mark behind it. */
+  expectPage = (id: string) => expect(this.area).toHaveAttribute('data-page', id);
+  /** The page in the story that asks a question. */
+  asks(kind: 'prediction' | 'transfer') {
+    const at = this.lesson.story.findIndex((step) => 'ask' in step && step.ask === kind);
+    return { at, id: this.lesson.story[at].id };
+  }
+  /** Read on with Next until a page is there, as a learner does. */
+  async readTo(id: string) {
+    for (let turns = 0; turns < 30; turns++) {
+      const now = await this.area.getAttribute('data-page');
+      if (now === id) return;
+      await press(this.next);
+      await expect(this.area).not.toHaveAttribute('data-page', now!);
+    }
+    throw new Error(`Next never leads to ${id}.`);
+  }
+  /** From anywhere in the course to a question of the story, answered or not. */
+  async toQuestion(kind: 'prediction' | 'transfer') {
+    const { at, id } = this.asks(kind);
+    await this.open(kind === 'prediction' ? 'predict' : 'transfer');
+    await this.expectStage('Story');
+    await press(this.dots.nth(at));
+    await expect(this.area).toHaveAttribute('data-page', new RegExp(`^${id}!?$`));
+  }
+  /** One press answers. The question on screen must be the published one, and must not tell its answer. */
+  override async choose(kind: Kind, correct: boolean) {
+    if (kind === 'retry') return super.choose(kind, correct);
+    const check = this.content.model[kind],
+      option = optionOf(check, correct),
+      { situation, question } = splitPrompt(check.prompt);
+    await expect(this.area.getByRole('heading', { level: 2 })).toHaveText(question);
+    if (situation) await expect(this.area.locator('.board-facts')).toContainText(situation);
+    await expect(this.options).toHaveText(
+      check.options.map(({ label }, i) => `${i + 1}${label.replace(/\.$/, '')}`),
+    );
+    await expect(this.area.locator('.is-best')).toHaveCount(0);
+    await expect(this.result).toHaveCount(0);
+    await expect(this.next, 'Nobody goes past a question by accident').toHaveCount(0);
+    await press(this.options.nth(check.options.indexOf(option)));
+    return option;
+  }
+  override async answer(kind: Kind, correct: boolean) {
+    const option = await this.choose(kind, correct);
+    if (kind === 'retry') await press(this.question.getByRole('button', { name: 'Check my reasoning' }));
+    await this.expectResult(option.id, correct, kind);
+    return option;
+  }
+  /** The verdict and the reason, and after a wrong answer the right one with its reason too. */
+  override async expectResult(optionId: string, correct: boolean, kind: Kind = 'prediction') {
+    if (kind === 'retry') return super.expectResult(optionId, correct);
+    const { options } = this.content.model[kind],
+      label = (id: string) => options.find((option) => option.id === id)!.label.replace(/\.$/, ''),
+      best = optionOf(this.content.model[kind], true).id;
+    await expect(this.result).toBeVisible();
+    await expect(this.result.getByRole('heading', { level: 2 })).toHaveText(
+      correct ? 'Yes, that’s right.' : 'Not this one.',
+    );
+    // A verdict alone teaches nothing: the reason must be there too.
+    const reasons = this.result.locator('p');
+    expect((await reasons.first().innerText()).split(/\s+/).length).toBeGreaterThan(4);
+    const right = this.result.locator('.board-right');
+    if (correct) await expect(right).toHaveCount(0);
+    else {
+      await expect(right.getByRole('heading')).toHaveText('The right answer:');
+      await expect(right.locator('strong')).toHaveText(label(best));
+      expect((await right.locator('p').last().innerText()).split(/\s+/).length).toBeGreaterThan(4);
+      await expect(this.recap.locator('.is-wrong')).toContainText(label(optionId));
+      await expect(this.recap.locator('.is-wrong')).toContainText('Your answer, not the right one');
+    }
+    await expect(this.recap.locator('.is-best')).toHaveCount(1);
+    await expect(this.recap.locator('.is-best')).toContainText(label(best));
+    await expect(this.recap.locator('.is-best')).toContainText(
+      correct ? 'Your answer, and the right one' : 'The right answer',
+    );
+    await expect(this.options, 'A saved answer cannot be changed').toHaveCount(0);
+  }
+  /** Go back to an answered question, from anywhere. */
+  async expectAnswered(kind: 'prediction' | 'transfer', optionId: string, correct: boolean) {
+    await this.toQuestion(kind);
+    await this.expectResult(optionId, correct, kind);
+  }
+  /** The diagram, the changed cases and the labs that every unit still has. */
+  async openDetail() {
+    await this.open('understand');
+    await expect(this.switchView).toBeVisible();
+    if (await this.area.isVisible()) await press(this.switchView);
+    await expect(this.switchView).toHaveText('Back to the whiteboard');
+    await expect(this.area).toBeHidden();
   }
 }

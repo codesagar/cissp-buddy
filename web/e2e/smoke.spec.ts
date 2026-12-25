@@ -41,7 +41,11 @@ test('a link to a lesson opens the lesson for anybody', async ({ page, request }
   const { units } = (await (await request.get('content/course/manifest.json')).json()) as CourseManifest;
   await page.goto(`./#/unit/${units[0].id}`, { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { level: 1, name: units[0].title })).toBeVisible();
-  await expect(page.locator('[data-lesson-opening]')).toBeVisible();
+  // The memory map: a picture, its words and the way on.
+  const map = page.getByRole('region', { name: 'Memory map' });
+  await expect(map.getByRole('img')).toBeVisible();
+  await expect(map.getByRole('heading', { level: 2 })).toBeVisible();
+  await expect(map.getByRole('button', { name: 'Next', exact: true })).toBeEnabled();
 });
 
 test('the course outline and its lessons are published', async ({ request }) => {

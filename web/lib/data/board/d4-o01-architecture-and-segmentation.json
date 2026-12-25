@@ -1,0 +1,367 @@
+{
+  "id": "d4-o01-architecture-and-segmentation", "name": "Secure networks: more than a front door",
+  "idea": "A network is more than its front door. Traffic arrives from outside, moves between the services inside, and carries the commands that change the network itself. Every protection covers only one stretch of the way. So it matters where it starts and where it stops.",
+  "why": "An attacker finds one mistake in the website of a shop and gets in. Nothing stands between the website and the customer data. By the evening, a stranger has all of it.",
+  "map": {
+    "alt": "A customer at the top reaches a front door called gateway. Behind it, in one large area, stand a website, an API and a database in a row, with brick walls between them. The database has a tag that says API only. At the top right is a stack of three planes, at the bottom a camera.",
+    "items": [
+      { "id": "net", "draw": "zone", "solid": true, "at": [400, 356], "w": 760, "h": 240 },
+      { "id": "n1", "draw": "line", "from": "cust.bottom", "to": "gate.top", "arrow": true, "wash": "gold", "label": "North-south traffic", "side": "right" },
+      { "id": "n2", "draw": "line", "from": "gate.bottom", "to": "web.top", "arrow": true, "wash": "gold" },
+      { "id": "ew", "draw": "line", "from": [250, 412], "to": [428, 412], "arrow": "both", "wash": "blue", "label": "East-west traffic", "side": "below" },
+      { "id": "cust", "draw": "face", "who": "Jo", "at": [105, 42], "size": 0.74 },
+      { "id": "gate", "draw": "door", "at": [105, 262], "size": 0.68, "wash": "plum", "label": "Gateway", "note": "front door", "side": "right" },
+      { "id": "web", "draw": "website", "address": "shop", "shows": "lines", "at": [105, 356], "size": 0.75, "wash": "blue" },
+      { "id": "w1", "draw": "brickwall", "h": 240, "gaps": [120], "at": [206, 476] },
+      { "id": "api", "draw": "program", "text": "API", "at": [339, 356], "size": 0.8, "wash": "blue" },
+      {
+        "id": "w2", "draw": "brickwall", "h": 240, "gaps": [120], "at": [470, 476], "label": "Network segmentation", "note": "walls with openings", "side": "above",
+        "wide": 340
+      },
+      { "id": "e1", "draw": "line", "from": "web.right", "to": "api.left", "arrow": true, "wash": "blue" },
+      { "id": "e2", "draw": "line", "from": "api.right", "to": "db.left", "arrow": true, "wash": "blue" },
+      { "id": "db", "draw": "database", "at": [638, 408], "size": 0.8, "wash": "olive", "label": "Micro-segmentation", "note": "a rule at one service", "wide": 300 },
+      { "id": "rule", "draw": "tag", "text": "API only", "wash": "teal", "on": "db", "at": [0, 12], "size": 0.78 },
+      {
+        "id": "planes", "draw": "layers", "rows": ["management", "control", "data"], "at": [456, 78], "size": 0.78, "label": "Network planes",
+        "note": "settings, route, traffic", "side": "right", "wide": 290
+      },
+      {
+        "id": "cam", "draw": "camera", "flip": true, "at": [100, 518], "size": 0.8, "label": "Network observability", "note": "records of the traffic", "side": "right",
+        "wide": 340
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "The door, the rooms and the control",
+        "x": "A customer arrives at the top left. The company’s own services work behind the front door. *Next* goes through it part by part.",
+        "play": [{ "in": ["n1", "n2"] }, { "in": ["e1", "e2"] }]
+      },
+      {
+        "id": "flows", "t": "Two directions of traffic",
+        "x": "*Traffic flows* say who talks to whom, and why. *North-south* traffic crosses the outer edge: a customer orders shoes. *East-west* traffic stays inside: the website asks the *API*, a program that answers other programs. The API asks the database.",
+        "terms": ["traffic-flows"], "focus": ["net", "cust", "gate", "web", "api", "db", "n1", "n2", "e1", "e2", "ew"], "hide": ["w1", "w2", "planes", "cam", "rule"],
+        "change": { "db": { "label": "database", "note": "" }, "gate": { "note": "" } },
+        "add": [
+          { "id": "p1", "draw": "packet", "text": "order", "wash": "gold", "at": [200, 276], "size": 0.95 },
+          { "id": "p2", "draw": "packet", "text": "in stock?", "wash": "olive", "at": [484, 300], "size": 0.95 }
+        ],
+        "play": [{ "go": "p1", "from": "cust", "via": ["gate", "web"] }, { "wait": 200 }, { "go": "p2", "from": "web", "via": ["api"] }]
+      },
+      {
+        "id": "door", "t": "The gateway opens the message",
+        "x": "A customer’s message travels encrypted, so nobody on the way can read it. This protection is called *TLS*. The *gateway* at the edge decrypts the message, checks it and passes it on. So the customer’s TLS ends here.",
+        "focus": ["gate", "cust"], "hide": ["w1", "w2", "planes", "cam", "rule", "db", "api", "e1", "e2", "ew", "n1", "n2", "net"],
+        "change": {
+          "cust": { "at": [90, 280], "size": 1.1 }, "gate": { "at": [400, 390], "size": 1.25, "note": "", "side": "below" }, "web": { "at": [700, 290], "size": 0.9 }
+        },
+        "add": [
+          { "id": "r1", "draw": "line", "from": [146, 290], "to": [318, 290], "arrow": true },
+          { "id": "r2", "draw": "line", "from": [482, 290], "to": "web.left", "arrow": true },
+          { "id": "m1", "draw": "packet", "text": "order", "secret": true, "wash": "gold", "at": [232, 226], "size": 1.1 },
+          { "id": "k1", "draw": "lock", "at": [232, 152], "size": 0.9, "label": "TLS", "side": "left" },
+          { "id": "m2", "draw": "packet", "text": "order", "wash": "gold", "at": [548, 226], "size": 1.1 },
+          { "id": "k2", "draw": "lock", "open": true, "at": [400, 104], "size": 0.95 }
+        ],
+        "play": [
+          { "in": "r1" },
+          { "all": [{ "go": "m1", "from": "cust" }, { "go": "k1", "from": [90, 200] }] },
+          { "in": "k2", "by": "pop" },
+          { "in": "r2" },
+          { "go": "m2", "from": "gate" }
+        ]
+      },
+      {
+        "id": "walls", "t": "Walls limit a break-in",
+        "x": "Say an attacker gets into the website. *Network segmentation* splits the network into sections and controls every crossing between them. The API may still ask the database. The attacker is stopped at the wall. So one break-in no longer reaches everything.",
+        "terms": ["network-segmentation"], "focus": ["web", "w1", "w2", "api", "db", "net"],
+        "hide": ["planes", "cam", "rule", "cust", "gate", "n1", "n2", "e1", "e2", "ew"],
+        "change": {
+          "net": { "at": [400, 330], "h": 330 }, "w1": { "h": 330, "gaps": [250], "at": [290, 495] }, "w2": { "h": 330, "gaps": [250], "at": [550, 495], "note": "" },
+          "web": { "at": [146, 270], "size": 1 }, "api": { "at": [420, 270] }, "db": { "at": [670, 320], "label": "", "note": "", "size": 0.95 }
+        },
+        "add": [
+          { "id": "b1", "draw": "bar", "w": 66, "turn": 90, "at": [290, 415] },
+          { "id": "p2", "draw": "packet", "text": "in stock?", "wash": "olive", "at": [656, 415], "size": 0.95 },
+          { "id": "ok", "draw": "yes", "at": [728, 376], "size": 1 },
+          { "id": "bug", "draw": "bug", "at": [200, 415], "size": 0.95 },
+          { "id": "hit", "draw": "no", "at": [246, 368], "size": 1 }
+        ],
+        "play": [
+          { "in": ["w1", "w2"], "by": "down" },
+          { "in": "b1" },
+          { "go": "bug", "from": "web" },
+          { "shake": "bug" },
+          { "in": "hit" },
+          { "go": "p2", "from": "api", "via": [[420, 415], [550, 415]] },
+          { "in": "ok" }
+        ]
+      },
+      {
+        "id": "micro", "t": "A finer rule, right at the service",
+        "x": "*Micro-segmentation* places much finer rules close to each service. Here, only the API may talk to the database. The *analytics jobs*, programs that count the sales, stand in the same section as the API. They are still refused.",
+        "terms": ["micro-segmentation"], "focus": ["api", "db", "rule"], "hide": ["net", "w1", "w2", "planes", "cam", "cust", "gate", "n1", "n2", "e1", "e2", "ew", "web"],
+        "change": { "api": { "at": [170, 176], "size": 1.15 }, "db": { "at": [640, 380], "size": 1.5, "label": "", "note": "" }, "rule": { "size": 1.3, "at": [0, 20] } },
+        "add": [
+          { "id": "sec", "draw": "zone", "solid": true, "text": "one section", "at": [170, 292], "w": 270, "h": 480 },
+          { "id": "jobs", "draw": "server", "text": "jobs", "at": [170, 500], "size": 1.05, "wash": "blue" },
+          { "id": "g1", "draw": "line", "from": "api.right", "to": "db.left", "arrow": true },
+          { "id": "q1", "draw": "packet", "text": "in stock?", "wash": "olive", "at": [410, 126], "size": 1.05 },
+          { "id": "ok", "draw": "yes", "at": [498, 92], "size": 1.1 },
+          { "id": "g2", "draw": "line", "from": "jobs.right", "to": [424, 420] },
+          { "id": "q2", "draw": "packet", "text": "all orders", "wash": "gold", "at": [436, 420], "size": 1.05 },
+          { "id": "no", "draw": "no", "at": [520, 384], "size": 1.1 }
+        ],
+        "play": [{ "in": "g1" }, { "go": "q1", "from": "api" }, { "in": "ok" }, { "go": "q2", "from": "jobs" }, { "shake": "q2" }, { "in": "no" }]
+      },
+      {
+        "id": "planes", "t": "Three kinds of work in a network",
+        "x": "*Network planes* are three kinds of work. The *data plane* moves the traffic. The *control plane* decides its route. In the *management plane*, administrators change the settings. Whoever gets in there can change everything else, so it needs protection of its own.",
+        "terms": ["network-planes"], "focus": ["planes"], "hide": ["net", "w1", "w2", "cam", "cust", "gate", "n1", "n2", "e1", "e2", "ew", "web", "api", "db", "rule"],
+        "change": { "planes": { "at": [210, 290], "size": 1.75, "label": "", "note": "" } },
+        "add": [
+          { "id": "adm", "draw": "person", "who": "Omar", "hold": "laptop", "at": [600, 180], "size": 0.8 },
+          { "id": "sign", "draw": "signpost", "at": [600, 366], "size": 0.8 },
+          { "id": "tr", "draw": "truck", "text": "order", "at": [600, 516], "size": 1.05 },
+          { "id": "c1", "draw": "line", "from": [400, 210], "to": "adm.left", "look": "dots" },
+          { "id": "c2", "draw": "line", "from": [400, 290], "to": "sign.left", "look": "dots" },
+          { "id": "c3", "draw": "line", "from": [400, 370], "to": "tr.left", "look": "dots" }
+        ],
+        "play": [{ "in": "c3" }, { "go": "tr", "from": [450, 470] }, { "in": "c2" }, { "in": "sign", "by": "down" }, { "in": "c1" }, { "in": "adm", "by": "right" }]
+      },
+      {
+        "id": "seen", "t": "Records show what happened",
+        "x": "*Network observability* means that you can see what the network did. It records which traffic was allowed, blocked or failed. These records are called *telemetry*. Without them, nobody would know that somebody tried. An attacker would like to delete them, so they need protection too.",
+        "terms": ["network-observability"], "focus": ["cam", "db", "rule"],
+        "hide": ["net", "w1", "w2", "planes", "cust", "gate", "n1", "n2", "e1", "e2", "ew", "web", "api"],
+        "change": {
+          "cam": { "at": [130, 130], "size": 1.4, "label": "", "note": "" }, "db": { "at": [440, 460], "size": 1.4, "label": "", "note": "" },
+          "rule": { "size": 1.2, "at": [0, 20] }
+        },
+        "add": [
+          { "id": "jobs", "draw": "server", "text": "jobs", "at": [80, 474], "size": 0.95, "wash": "blue" },
+          { "id": "q2", "draw": "packet", "text": "all orders", "wash": "gold", "at": [240, 384], "size": 1.05 },
+          { "id": "no", "draw": "no", "at": [318, 344], "size": 1.1 },
+          { "id": "log", "draw": "checklist", "title": "telemetry", "rows": ["API", "jobs"], "done": ["yes", "no"], "at": [650, 190], "size": 1.35 },
+          { "id": "safe", "draw": "lock", "on": "log", "at": [106, -104], "size": 0.72 }
+        ],
+        "was": { "log": { "rows": ["API"], "done": ["yes"] } },
+        "play": [{ "go": "q2", "from": "jobs" }, { "shake": "q2" }, { "in": "no" }, { "pulse": "cam" }, { "now": "log" }, { "in": "safe", "by": "pop" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "order", "t": "Jo orders a pair of shoes",
+      "x": "Jo sits in a café and orders shoes in an online shop. The phone uses the public Wi-Fi there. The order travels encrypted, so nobody in the café can read it. It arrives at the gateway, the front door of the shop’s network.",
+      "tag": ["North-south traffic", "It crosses the outer edge, here from Jo to the gateway."],
+      "alt": "Jo stands on the left with a phone under a Wi-Fi sign. An encrypted packet travels to a large door called gateway.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "wifi", "draw": "wifi", "at": [290, 110], "size": 1.2, "label": "public Wi-Fi", "wide": 250 },
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "phone", "mood": "happy", "at": [130, 468], "size": 1.45, "label": "Jo" },
+        { "id": "gate", "draw": "door", "wash": "plum", "at": [650, 468], "size": 1.6, "label": "gateway" },
+        { "id": "ord", "draw": "packet", "text": "size 39", "secret": true, "wash": "gold", "at": [462, 300], "size": 1.4 }
+      ],
+      "play": [{ "in": "jo", "by": "left" }, { "in": "wifi" }, { "go": "ord", "from": "jo", "via": [[290, 230]] }]
+    },
+    {
+      "id": "open", "t": "The gateway opens the message",
+      "x": "The gateway decrypts Jo’s order and reads it. If this were an attack, the gateway could stop it here. But it is one pair of shoes, size 39. So the gateway passes it on to the website of the shop.",
+      "tag": ["TLS", "The customer’s encryption. It covers the stretch from Jo to the gateway and ends here."],
+      "alt": "The door called gateway stands open. The order can now be read: shoes, size 39. It is on its way to the website of the shop.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "gate", "draw": "door", "open": true, "wash": "plum", "at": [180, 468], "size": 1.6, "label": "gateway" },
+        { "id": "lock", "draw": "lock", "open": true, "at": [390, 130], "size": 1.2 },
+        { "id": "ord", "draw": "packet", "text": "size 39", "wash": "gold", "at": [390, 270], "size": 1.4 },
+        { "id": "web", "draw": "website", "address": "shop", "shows": "lines", "wash": "blue", "at": [634, 280], "size": 1.4 }
+      ],
+      "was": { "ord": { "secret": true }, "gate": { "open": false } }, "play": [{ "in": "lock" }, { "now": "ord" }, { "now": "gate" }]
+    },
+    {
+      "id": "inside", "t": "Inside, the services talk",
+      "x": "The website asks the API for the price. The API asks the database whether size 39 is left. Beside them, the *analytics jobs*, programs that count the sales, do their work. All of them share one private network.",
+      "tag": ["East-west traffic", "It moves between internal systems."],
+      "alt": "Three services in a row: website, API and database. A question travels from the website to the API and another from the API to the database. A server called jobs stands below.",
+      "items": [
+        { "id": "r1", "draw": "line", "from": "web.right", "to": "api.left", "wash": "blue" },
+        { "id": "r2", "draw": "line", "from": "api.right", "to": "db.left", "wash": "blue" },
+        { "id": "web", "draw": "website", "address": "shop", "shows": "lines", "wash": "blue", "at": [124, 230], "size": 1.05 },
+        { "id": "api", "draw": "program", "text": "API", "wash": "blue", "at": [400, 230], "size": 1.1 },
+        { "id": "db", "draw": "database", "wash": "olive", "at": [690, 306], "size": 1.15, "label": "database" },
+        { "id": "jobs", "draw": "server", "text": "jobs", "wash": "blue", "at": [400, 530], "size": 1.05 },
+        { "id": "p1", "draw": "packet", "text": "price?", "wash": "gold", "at": [270, 150], "size": 1.1 },
+        { "id": "p2", "draw": "packet", "text": "size 39?", "wash": "gold", "at": [550, 150], "size": 1.1 }
+      ],
+      "play": [{ "go": "p1", "from": "web" }, { "pulse": "api" }, { "go": "p2", "from": "api" }, { "pulse": "db" }]
+    },
+    {
+      "id": "claim", "t": "Alex trusts the front door",
+      "x": "Alex leads the project and is proud of the gateway. It checks every order that a customer sends. “The front door is well protected,” says Alex. “So the inside is covered too.”",
+      "tag": ["A claim to check", "Alex thinks that one protection at the edge is enough for everything."],
+      "alt": "Alex stands proudly beside the closed door called gateway. A shield hangs on it. Alex says: all covered.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "gate", "draw": "door", "wash": "plum", "at": [560, 468], "size": 1.75, "label": "gateway" },
+        { "id": "sh", "draw": "shield", "on": "gate", "at": [0, -30], "size": 1.2 },
+        { "id": "alex", "draw": "person", "who": "Alex", "mood": "proud", "pose": "hips", "at": [220, 468], "size": 1.45, "label": "Alex" },
+        { "id": "say", "draw": "bubble", "text": "All covered!", "tail": "left", "at": [370, 100], "size": 1.15 }
+      ],
+      "play": [{ "in": "alex", "by": "left" }, { "in": "sh" }, { "in": "say" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The project lead is Alex.",
+      "alt": "The door called gateway stands on the left. On the right are three things: a phone on public Wi-Fi, an encrypted packet with a lock, and the API beside the database.",
+      "items": [
+        { "id": "gate", "draw": "door", "wash": "plum", "at": [150, 450], "size": 1.55, "label": "gateway" },
+        { "id": "a", "draw": "ask", "at": [272, 150], "size": 1.4 },
+        { "id": "ph", "draw": "phone", "shows": "lines", "at": [470, 96], "size": 0.95 },
+        { "id": "wifi", "draw": "wifi", "on": "ph", "at": [130, 0], "size": 1 },
+        { "id": "tls", "draw": "packet", "text": "size 39", "secret": true, "wash": "gold", "at": [470, 280], "size": 1.3 },
+        { "id": "lk", "draw": "lock", "on": "tls", "at": [130, -6], "size": 0.95 },
+        { "id": "api", "draw": "program", "text": "API", "wash": "blue", "at": [470, 460], "size": 0.95 },
+        { "id": "db", "draw": "database", "wash": "olive", "at": [640, 516], "size": 0.88 }
+      ],
+      "play": [{ "in": ["ph", "wifi"] }, { "in": ["tls", "lk"] }, { "in": ["api", "db"] }, { "in": "a" }],
+      "answered": {
+        "alt": "The phone and the encrypted packet arrive at the gateway from the left and are seen there. The API and the database talk far behind the door, and this traffic is not seen.",
+        "items": [
+          { "id": "gate", "draw": "door", "wash": "plum", "at": [370, 430], "size": 1.5, "label": "gateway" },
+          { "id": "l1", "draw": "line", "from": "ph.right", "to": [260, 180], "arrow": true },
+          { "id": "l2", "draw": "line", "from": "tls.right", "to": [260, 380], "arrow": true },
+          { "id": "ph", "draw": "phone", "shows": "lines", "at": [100, 180], "size": 1.05, "label": "seen" },
+          { "id": "tls", "draw": "packet", "text": "size 39", "secret": true, "wash": "gold", "at": [110, 380], "size": 1.3, "label": "seen" },
+          { "id": "api", "draw": "program", "text": "API", "wash": "blue", "at": [610, 130], "size": 1.1 },
+          { "id": "db", "draw": "database", "wash": "olive", "at": [610, 440], "size": 1.15 },
+          { "id": "l3", "draw": "line", "from": "api.bottom", "to": "db.top", "arrow": true, "wash": "clay", "label": "not seen", "side": "right" }
+        ],
+        "play": [{ "in": "l1" }, { "in": "l2" }, { "wait": 300 }, { "in": "l3" }, { "pulse": "db" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "“Then we make the door stronger,” says Alex. Suppose the gateway gets three heavy bars. An attacker still finds a mistake in the website, and is inside. No wall stands between the website and the database.",
+      "tag": ["A flat network", "No walls inside. One break-in can reach everything."],
+      "alt": "The gateway on the left has three bars across it. A stranger is already behind it and walks freely toward the database.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "gate", "draw": "door", "wash": "plum", "at": [140, 468], "size": 1.55 },
+        { "id": "k1", "draw": "bar", "w": 190, "on": "gate", "at": [0, -90] },
+        { "id": "k2", "draw": "bar", "w": 190, "on": "gate", "at": [0, 0] },
+        { "id": "k3", "draw": "bar", "w": 190, "on": "gate", "at": [0, 90] },
+        { "id": "thief", "draw": "person", "unknown": true, "pose": "walk", "at": [420, 468], "size": 1.4, "label": "attacker" },
+        { "id": "db", "draw": "database", "wash": "olive", "at": [660, 468], "size": 1.45 }
+      ],
+      "play": [{ "in": ["k1", "k2", "k3"], "by": "pop" }, { "go": "thief", "from": [270, 330] }]
+    },
+    {
+      "id": "walls", "t": "Max builds walls inside",
+      "x": "Max looks after the network and splits it into sections, with a check at every crossing. The website may still ask the API. And right at the database, a finer rule says: only the API may ask. An attacker in the website is stopped.",
+      "tag": ["Segmentation, coarse and fine", "Walls between sections, and *micro-segmentation*: a rule at one service."],
+      "alt": "A tall brick wall with one opening. An arrow from the API goes through it to the database and has a tick. The website has a section of its own, with an arrow up to the API. An attacker there asks for all orders and is stopped at the wall.",
+      "items": [
+        { "id": "z1", "draw": "zone", "solid": true, "at": [206, 146], "w": 380, "h": 236 },
+        { "id": "z2", "draw": "zone", "solid": true, "at": [206, 410], "w": 380, "h": 262 },
+        { "id": "wall", "draw": "brickwall", "h": 460, "gaps": [130], "at": [440, 520], "size": 1.1 },
+        { "id": "up", "draw": "line", "from": "web.top", "to": "api.bottom", "arrow": true, "wash": "blue" },
+        { "id": "api", "draw": "program", "text": "API", "wash": "blue", "at": [236, 156], "size": 1.1 },
+        { "id": "web", "draw": "website", "address": "shop", "shows": "lines", "wash": "blue", "at": [236, 346], "size": 0.62 },
+        { "id": "db", "draw": "database", "wash": "olive", "at": [660, 440], "size": 1.55 },
+        { "id": "rule", "draw": "tag", "text": "API only", "wash": "teal", "on": "db", "at": [0, 22], "size": 1.25 },
+        { "id": "thief", "draw": "person", "unknown": true, "at": [100, 526], "size": 1 },
+        { "id": "across", "draw": "line", "from": "api.right", "to": "db.top", "arrow": true, "wash": "blue" },
+        { "id": "ok", "draw": "yes", "at": [560, 112], "size": 1.1 },
+        { "id": "p3", "draw": "packet", "text": "all orders", "wash": "gold", "at": [284, 456], "size": 1 },
+        { "id": "no", "draw": "no", "at": [360, 414], "size": 1.1 }
+      ],
+      "play": [
+        { "in": "wall", "by": "down" },
+        { "in": "up" },
+        { "in": "across", "ms": 700 },
+        { "in": "ok" },
+        { "go": "p3", "from": "thief" },
+        { "shake": "p3" },
+        { "in": "no" }
+      ]
+    },
+    {
+      "id": "admin", "t": "Omar gets a separate way in",
+      "x": "Omar is an *administrator* and can change every route and every rule. A stranger with Omar’s password could open all the walls. So administrators now work in a section of their own, with a separate sign-in. Each change is recorded.",
+      "tag": ["Management plane", "Where administrators change settings. It needs protection of its own."],
+      "alt": "Omar works with a laptop in a separate room with a gear for the rules and a signpost for the routes. A stranger outside is refused.",
+      "items": [
+        { "id": "rm", "draw": "zone", "solid": true, "text": "Administration", "at": [270, 290], "w": 480, "h": 470 },
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "laptop", "at": [150, 490], "size": 1.4, "label": "" },
+        { "id": "gear", "draw": "gearwheel", "at": [400, 160], "size": 1.1, "label": "rules" },
+        { "id": "sign", "draw": "signpost", "at": [390, 470], "size": 0.95, "label": "routes" },
+        { "id": "thief", "draw": "person", "unknown": true, "flip": true, "at": [680, 490], "size": 1.3 },
+        { "id": "no", "draw": "no", "at": [560, 300], "size": 1.4 }
+      ],
+      "play": [{ "in": "omar", "by": "left" }, { "in": ["gear", "sign"] }, { "in": "thief", "by": "right" }, { "shake": "thief" }, { "in": "no" }]
+    },
+    {
+      "id": "night", "t": "At night, something knocks",
+      "x": "At 2:00, somebody has slipped into the website and asks the database for all orders, again and again. The rule blocks it, and the records show it. In the morning, Max reads them and repairs the website.",
+      "tag": ["Network observability", "The records, called *telemetry*, show what was allowed, blocked or failed."],
+      "alt": "A clock shows 2:00. A list of records shows three refused requests from the website. Max reads them on a laptop.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "clock", "draw": "clock", "time": "2:00", "wash": "gold", "at": [110, 110], "size": 1.35 },
+        {
+          "id": "log", "draw": "checklist", "title": "telemetry", "rows": ["2:00 website", "2:01 website", "2:02 website"], "done": ["no", "no", "no"], "at": [340, 320],
+          "size": 1.4
+        },
+        { "id": "max", "draw": "person", "who": "Max", "hold": "laptop", "mood": "shock", "at": [640, 478], "size": 1.45, "label": "Max" }
+      ],
+      "was": { "log": { "rows": ["2:00 website"], "done": ["no"] } }, "play": [{ "in": "log" }, { "now": "log" }, { "in": "max", "by": "right" }]
+    },
+    {
+      "id": "later", "t": "A new case: one more stretch",
+      "x": "The shop grows and gets a new order service. The gateway decrypts Jo’s order, as always. Then it sends the order on in *plain text*, which anybody can read. This internal network is shared with other systems.",
+      "tag": ["Backend hop", "The stretch behind the gateway, on to the next service."],
+      "alt": "The gateway on the left sends the order in readable text along a line to a server called orders. A mail server and a printer are connected to the same line.",
+      "items": [
+        { "id": "road", "draw": "line", "from": "gate.right", "to": "srv.left" },
+        { "id": "s1", "draw": "line", "from": [310, 234], "to": "mail.top" },
+        { "id": "s2", "draw": "line", "from": [490, 234], "to": "pr.top" },
+        { "id": "gate", "draw": "door", "wash": "plum", "at": [110, 350], "size": 1.18, "label": "gateway" },
+        { "id": "srv", "draw": "server", "text": "orders", "wash": "blue", "at": [690, 332], "size": 1.25 },
+        { "id": "mail", "draw": "server", "text": "mail", "at": [310, 520], "size": 1 },
+        { "id": "pr", "draw": "printer", "at": [490, 520], "size": 1 },
+        { "id": "ord", "draw": "packet", "text": "Jo, size 39", "wash": "gold", "at": [400, 180], "size": 1.3 }
+      ],
+      "play": [{ "in": "road" }, { "in": ["s1", "s2"] }, { "go": "ord", "from": "gate" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The customer is Jo.",
+      "alt": "The same line from the gateway to the order service, with the readable order and a question mark.", "keep": true,
+      "items": [{ "id": "a", "draw": "ask", "at": [540, 120], "size": 1.4 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "The order is encrypted on the line, with a closed lock above it. The gateway and the order service each show a certificate, and each has a tick.",
+        "keep": ["road", "s1", "s2", "gate", "srv", "mail", "pr", "ord"],
+        "change": { "ord": { "secret": true }, "mail": { "faint": true }, "pr": { "faint": true }, "s1": { "faint": true }, "s2": { "faint": true } },
+        "items": [
+          { "id": "lk", "draw": "lock", "at": [400, 90], "size": 1.1 },
+          { "id": "c1", "draw": "certificate", "text": "orders", "at": [110, 60], "size": 0.85 },
+          { "id": "c2", "draw": "certificate", "text": "gateway", "at": [676, 66], "size": 0.85 },
+          { "id": "y1", "draw": "yes", "at": [196, 40] },
+          { "id": "y2", "draw": "yes", "at": [762, 44] }
+        ],
+        "play": [
+          { "all": [{ "go": "c1", "from": "srv", "via": [[400, 60]] }, { "go": "c2", "from": "gate", "via": [[400, 300]] }] },
+          { "in": ["y1", "y2"] },
+          { "in": "lk" },
+          { "now": "ord" }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "x": "Ask where each protection starts and where it stops. Traffic inside, administrators and network records need protection of their own.",
+    "ask": [
+      "Where is this message encrypted, and where is it opened again?", "Who inside talks to whom, and what checks that crossing?",
+      "Who can change the routes and the rules, and what records it?"
+    ]
+  }
+}

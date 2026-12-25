@@ -1,0 +1,448 @@
+{
+  "id": "d4-o01-network-protocol-routing-design", "name": "Protocols, routes and network control",
+  "idea": "Your message crosses a network that you cannot see. A protocol can lock it on the way, but every lock is opened somewhere. And somebody decides which way the traffic goes. To judge a network, find out where the lock ends and who sets the routes.",
+  "why": "One wrong route goes out, and every phone on a campus falls silent. There were spare switches. They had received the same wrong route.",
+  "map": {
+    "alt": "Below, a road from Jo past a closed lock to a small site with an open lock, and on to the main server. Above, a screen with a gear, a clipboard for changes and a controller. An arrow runs from the controller down to the switch on the road.",
+    "items": [
+      { "id": "r1", "draw": "line", "from": [112, 376], "to": [172, 376] },
+      { "id": "r2", "draw": "line", "from": [272, 376], "to": [466, 376] },
+      { "id": "r3", "draw": "line", "from": [592, 376], "to": [690, 376] },
+      { "id": "l1", "draw": "line", "from": "mgmt.right", "to": "chg.left" },
+      { "id": "l2", "draw": "line", "from": "chg.right", "to": "ctl.left", "arrow": true },
+      { "id": "c1", "draw": "line", "from": "ctl.bottom", "to": "sw1.top", "look": "dash", "arrow": true },
+      { "id": "s1", "draw": "line", "from": "sensor.top", "to": "sw1.bottom", "look": "dots" },
+      {
+        "id": "mgmt", "draw": "monitor", "shows": "gear", "wash": "plum", "at": [115, 136], "size": 0.8, "label": "Management plane", "note": "tools and logins",
+        "wide": 180
+      },
+      {
+        "id": "chg", "draw": "records", "title": "changes", "wash": "olive", "at": [345, 80], "size": 0.7, "label": "Change management", "note": "approve, test, record",
+        "wide": 250
+      },
+      {
+        "id": "ctl", "draw": "netcontrol", "wash": "blue", "at": [575, 142], "size": 0.85, "label": "Controller", "note": "sets the routes", "side": "right", "wide": 140
+      },
+      { "id": "jo", "draw": "person", "who": "Jo", "hold": "phone", "at": [56, 440], "size": 0.92 },
+      { "id": "sw1", "draw": "switchbox", "at": [222, 392], "size": 0.66 },
+      { "id": "lock", "draw": "lock", "at": [362, 372], "size": 0.85, "label": "Secure protocol", "note": "TLS, SSH, IPsec", "side": "above", "wide": 240 },
+      {
+        "id": "site", "draw": "site", "wash": "teal", "at": [528, 440], "size": 1.1, "label": "Channel termination boundary", "note": "the lock is opened here",
+        "wide": 290
+      },
+      { "id": "open", "draw": "lock", "open": true, "on": "site", "at": [0, 26], "size": 0.6 },
+      { "id": "main", "draw": "server", "text": "main", "at": [742, 440], "size": 1 },
+      {
+        "id": "sensor", "draw": "magnifier", "wash": "gold", "at": [222, 494], "size": 0.8, "label": "Traffic monitoring", "note": "watches what passes", "side": "left",
+        "wide": 140
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "The road below, the decisions above",
+        "x": "Below, a message from Jo travels to the main server. Above, somebody decides which way it goes. *Next* goes through both, part by part.",
+        "play": [{ "in": ["r1", "r2", "r3"] }, { "in": ["l1", "l2"] }, { "in": "c1" }]
+      },
+      {
+        "id": "lock", "t": "A lock for the road",
+        "x": "Jo is ill and sends a sick note. A *secure protocol* is an agreed way to protect traffic between two ends, here Jo’s phone and a small site nearby. A stranger on the way sees only stars.",
+        "terms": ["secure-protocols"], "focus": ["jo", "lock", "site"],
+        "hide": ["mgmt", "chg", "ctl", "l1", "l2", "c1", "sensor", "s1", "sw1", "r1", "r2", "r3", "main", "open"],
+        "change": {
+          "jo": { "at": [110, 400], "size": 1.35 }, "site": { "at": [688, 400], "size": 1.6, "label": "", "note": "" },
+          "lock": { "at": [470, 296], "size": 1.3, "note": "", "wide": 190 }
+        },
+        "add": [
+          { "id": "road", "draw": "line", "from": [186, 300], "to": [426, 300] },
+          { "id": "road2", "draw": "line", "from": [514, 300], "to": [596, 300] },
+          { "id": "note", "draw": "packet", "text": "sick note", "secret": true, "wash": "gold", "at": [318, 300], "size": 1.35 },
+          { "id": "peek", "draw": "line", "from": "spy.top", "to": "note.bottom", "look": "dots" },
+          { "id": "spy", "draw": "person", "unknown": true, "at": [318, 540], "size": 0.75 },
+          { "id": "sees", "draw": "bubble", "text": "* * *", "tail": "left", "at": [446, 430], "size": 1.1 }
+        ],
+        "was": { "note": { "secret": false }, "lock": { "open": true } },
+        "play": [
+          { "go": "note", "from": "jo", "to": [250, 300] },
+          { "all": [{ "now": "note" }, { "now": "lock" }] },
+          { "go": "note" },
+          { "in": ["spy", "peek"] },
+          { "in": "sees", "by": "pop" }
+        ]
+      },
+      {
+        "id": "three", "t": "Three protocols, three jobs",
+        "x": "*TLS* protects one visit to an application, like Jo’s. *SSH* protects an administrator who works on a distant machine. *IPsec* protects network traffic between two points, such as two offices.",
+        "terms": ["secure-protocols"], "focus": ["lock"],
+        "hide": ["r1", "r2", "r3", "l1", "l2", "c1", "s1", "mgmt", "chg", "ctl", "jo", "sw1", "site", "open", "main", "sensor"],
+        "change": { "lock": { "at": [400, 70], "label": "TLS", "note": "one visit to an application", "side": "below", "wide": 280 } },
+        "add": [
+          { "id": "a1", "draw": "face", "who": "Jo", "at": [120, 78], "size": 1.1 },
+          { "id": "b1", "draw": "website", "shows": "form", "address": "service", "at": [670, 78], "size": 0.85 },
+          { "id": "w1", "draw": "line", "from": [180, 78], "to": [364, 78] },
+          { "id": "w2", "draw": "line", "from": [436, 78], "to": [584, 78] },
+          { "id": "a2", "draw": "face", "who": "Kai", "at": [120, 268], "size": 1.1 },
+          { "id": "k2", "draw": "lock", "at": [400, 258], "size": 0.8, "label": "SSH", "note": "administration" },
+          { "id": "b2", "draw": "server", "at": [670, 332], "size": 0.82 },
+          { "id": "w3", "draw": "line", "from": [180, 268], "to": [364, 268] },
+          { "id": "w4", "draw": "line", "from": [436, 268], "to": [620, 268] },
+          { "id": "a3", "draw": "office", "at": [120, 532], "size": 0.78 },
+          { "id": "k3", "draw": "lock", "at": [400, 446], "size": 0.8, "label": "IPsec", "note": "network traffic" },
+          { "id": "b3", "draw": "office", "at": [670, 532], "size": 0.78 },
+          { "id": "w5", "draw": "line", "from": [180, 458], "to": [364, 458] },
+          { "id": "w6", "draw": "line", "from": [436, 458], "to": [610, 458] }
+        ],
+        "play": [{ "in": ["a1", "b1", "w1", "w2"] }, { "in": ["a2", "b2", "w3", "w4", "k2"] }, { "in": ["a3", "b3", "w5", "w6", "k3"] }]
+      },
+      {
+        "id": "end", "t": "Every lock is opened somewhere",
+        "x": "The site has to read the note to work with it, so it opens the lock. That place is the *channel termination boundary*. Behind it, the next stretch begins, with its own protection or with none.",
+        "terms": ["channel-termination-boundary"], "focus": ["jo", "site", "open", "main"],
+        "hide": ["mgmt", "chg", "ctl", "l1", "l2", "c1", "sensor", "s1", "sw1", "r1", "r2", "r3", "lock"],
+        "change": {
+          "jo": { "at": [90, 430], "size": 1.25 }, "site": { "at": [410, 430], "size": 1.6 }, "open": { "size": 0.9 }, "main": { "at": [720, 430], "size": 1.25 }
+        },
+        "add": [
+          { "id": "road", "draw": "line", "from": [160, 338], "to": [318, 338] },
+          { "id": "road2", "draw": "line", "from": [504, 338], "to": [652, 338] },
+          { "id": "note", "draw": "packet", "text": "sick note", "wash": "gold", "at": [410, 190], "size": 1.35 },
+          { "id": "q", "draw": "ask", "at": [578, 280], "size": 1.3 }
+        ],
+        "was": { "note": { "secret": true }, "open": { "open": false } },
+        "play": [{ "go": "note", "from": "jo", "to": [240, 338] }, { "go": "note" }, { "now": "open" }, { "now": "note" }, { "in": "q" }]
+      },
+      {
+        "id": "watch", "t": "It sees the parcel, not the words",
+        "x": "*Traffic monitoring* watches what passes, to notice faults, overload and odd behavior. This sensor stands before the place where the lock is opened. So it can count and measure, but it cannot read the note.",
+        "terms": ["traffic-monitoring"], "focus": ["sensor", "sw1", "s1", "jo", "lock", "site"],
+        "hide": ["mgmt", "chg", "ctl", "l1", "l2", "c1", "r1", "r2", "r3", "main", "open"],
+        "change": {
+          "jo": { "at": [90, 330], "size": 1.25 }, "sw1": { "at": [290, 254], "size": 0.95 }, "lock": { "at": [470, 228], "size": 1.2, "label": "", "note": "" },
+          "site": { "at": [676, 330], "size": 1.6, "label": "", "note": "" }, "sensor": { "at": [290, 400], "size": 1.15 }
+        },
+        "add": [
+          { "id": "road", "draw": "line", "from": [160, 236], "to": [208, 236] },
+          { "id": "road2", "draw": "line", "from": [372, 236], "to": [430, 236] },
+          { "id": "road3", "draw": "line", "from": [510, 236], "to": [584, 236] },
+          { "id": "parcel", "draw": "packet", "text": "sick note", "secret": true, "wash": "gold", "at": [290, 160], "size": 1.3 },
+          { "id": "sees", "draw": "checklist", "rows": ["how much", "how fast", "what it says"], "done": ["yes", "yes", "no"], "at": [540, 430] }
+        ],
+        "was": { "sees": { "done": [] } }, "play": [{ "go": "parcel", "from": "jo" }, { "pulse": "sensor" }, { "in": "sees" }, { "now": "sees" }]
+      },
+      {
+        "id": "route", "t": "Somebody else picks the way",
+        "x": "The boxes on the road are *switches*. In this network, a switch passes traffic on, but it does not choose the way. The way is called a *route*. One *controller* sends the routes to all switches.",
+        "focus": ["ctl", "c1", "sw1"], "hide": ["mgmt", "chg", "l1", "l2", "lock", "sensor", "s1", "open", "jo", "site", "main"],
+        "change": {
+          "ctl": { "at": [400, 200], "size": 1.25 }, "sw1": { "at": [226, 414], "size": 1, "label": "switch" }, "r1": { "from": [50, 396], "to": [142, 396] },
+          "r2": { "from": [312, 396], "to": [488, 396] }, "r3": { "from": [658, 396], "to": [750, 396] }
+        },
+        "add": [
+          { "id": "sw2", "draw": "switchbox", "at": [574, 414], "size": 1, "label": "switch" },
+          { "id": "c2", "draw": "line", "from": "ctl.bottom", "to": "sw2.top", "look": "dash", "arrow": true },
+          { "id": "p1", "draw": "packet", "text": "route", "wash": "blue", "at": [226, 302], "size": 1.15 },
+          { "id": "p2", "draw": "packet", "text": "route", "wash": "blue", "at": [574, 302], "size": 1.15 }
+        ],
+        "play": [
+          { "pulse": "ctl" },
+          { "all": [{ "go": "p1", "from": "ctl", "via": [[400, 250], [226, 250]] }, { "go": "p2", "from": "ctl", "via": [[400, 250], [582, 250]] }] },
+          { "pulse": ["sw1", "sw2"] }
+        ]
+      },
+      {
+        "id": "tools", "t": "Where the rules are made",
+        "x": "The *management plane* is all the tools and logins used to configure the network, that is, to set it up and change it. Kai works here. Whoever controls it can change the rules that all traffic follows.",
+        "terms": ["management-plane"], "focus": ["mgmt", "ctl", "c1", "sw1"],
+        "hide": ["chg", "l1", "l2", "lock", "sensor", "s1", "open", "jo", "site", "main", "r1", "r2", "r3"],
+        "change": {
+          "mgmt": { "at": [250, 230], "size": 1.05, "note": "" }, "ctl": { "at": [640, 230], "size": 1.15, "note": "", "side": "above" },
+          "sw1": { "at": [535, 470], "size": 0.95 }, "c1": { "to": "sw1.top" }
+        },
+        "add": [
+          { "id": "kai", "draw": "person", "who": "Kai", "at": [80, 330], "size": 1.3, "wash": "plum" },
+          { "id": "l3", "draw": "line", "from": "mgmt.right", "to": "ctl.left", "arrow": true },
+          { "id": "sw2", "draw": "switchbox", "at": [718, 470], "size": 0.95 },
+          { "id": "c2", "draw": "line", "from": "ctl.bottom", "to": "sw2.top", "look": "dash", "arrow": true },
+          { "id": "new", "draw": "packet", "text": "new route", "wash": "blue", "at": [448, 146], "size": 1 }
+        ],
+        "play": [{ "in": "kai", "by": "left" }, { "in": "l3" }, { "go": "new", "from": "mgmt" }, { "pulse": "ctl" }, { "in": ["c1", "c2"] }, { "pulse": ["sw1", "sw2"] }]
+      },
+      {
+        "id": "change", "t": "No change without a way back",
+        "x": "*Change management* slows this down on purpose. Somebody approves the change, the team tests it, and a record says what was changed and why. If something breaks, the team can undo it.",
+        "terms": ["change-management"], "focus": ["mgmt", "chg", "ctl", "l1", "l2"],
+        "hide": ["lock", "sensor", "s1", "open", "jo", "site", "main", "r1", "r2", "r3", "sw1", "c1"],
+        "change": {
+          "mgmt": { "at": [105, 220], "note": "" }, "chg": { "at": [385, 160], "size": 1, "note": "", "wide": 260 },
+          "ctl": { "at": [724, 224], "note": "", "side": "below" }
+        },
+        "add": [
+          { "id": "new", "draw": "packet", "text": "new route", "wash": "blue", "at": [546, 160], "size": 1 },
+          { "id": "four", "draw": "checklist", "rows": ["approved", "tested", "recorded", "can be undone"], "done": ["yes", "yes", "yes", "yes"], "at": [385, 400] }
+        ],
+        "was": { "four": { "done": [] } },
+        "play": [{ "go": "new", "from": "mgmt", "to": [252, 160] }, { "in": "four" }, { "now": "four" }, { "go": "new", "from": [252, 160] }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "campus", "t": "One network for everything",
+      "x": "The phones, computers and doors of a campus now share one network. Mina is responsible for it. Mina wants to call it secure, and also *resilient*: it keeps working when something breaks.",
+      "tag": ["Shared network", "Phones, data and building systems use the same boxes and cables, so trouble can reach all of them."],
+      "alt": "Mina stands on the left. A phone, a laptop and a door are all connected to the same network box.",
+      "items": [
+        { "id": "mina", "draw": "person", "who": "Mina", "pose": "hips", "mood": "proud", "at": [110, 480], "size": 1.35, "label": "Mina" },
+        { "id": "box", "draw": "switchbox", "at": [500, 400], "size": 1.9 },
+        { "id": "ph", "draw": "phone", "at": [300, 130], "size": 1.1 },
+        { "id": "pc", "draw": "laptop", "at": [500, 196], "size": 1 },
+        { "id": "dr", "draw": "door", "at": [705, 204], "size": 0.9 },
+        { "id": "a", "draw": "line", "from": "ph.bottom", "to": "box.left" },
+        { "id": "b", "draw": "line", "from": "pc.bottom", "to": "box.top" },
+        { "id": "c", "draw": "line", "from": "dr.bottom", "to": "box.right" }
+      ],
+      "play": [{ "in": "mina", "by": "left" }, { "in": "a" }, { "in": "b" }, { "in": "c" }, { "pulse": "box" }]
+    },
+    {
+      "id": "anycast", "t": "One address, three sites",
+      "x": "Jo is ill and sends a sick note to the student service. Three sites offer it, all under the same address. *Routing* picks one of them for Jo. The sites fetch their content from one main server.",
+      "tag": ["Anycast", "Several sites share one address, and routing picks one of them."],
+      "alt": "Jo holds a phone. Three small buildings carry the same address. An encrypted message goes to one of them. Behind them stands one main server.",
+      "items": [
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "phone", "mood": "flat", "at": [90, 480], "size": 1.35, "label": "Jo" },
+        { "id": "s1", "draw": "site", "wash": "teal", "at": [470, 170], "size": 1.05 },
+        { "id": "t1", "draw": "text", "text": "service.example", "on": "s1", "at": [0, -80], "size": 0.8 },
+        { "id": "f1", "draw": "line", "from": "s1.right", "to": "main.left", "look": "dots" },
+        { "id": "s2", "draw": "site", "wash": "teal", "at": [470, 346], "size": 1.05 },
+        { "id": "t2", "draw": "text", "text": "service.example", "on": "s2", "at": [0, -80], "size": 0.8 },
+        { "id": "f2", "draw": "line", "from": "s2.right", "to": "main.left", "look": "dots" },
+        { "id": "s3", "draw": "site", "wash": "teal", "at": [470, 522], "size": 1.05 },
+        { "id": "t3", "draw": "text", "text": "service.example", "on": "s3", "at": [0, -80], "size": 0.8 },
+        { "id": "f3", "draw": "line", "from": "s3.right", "to": "main.left", "look": "dots" },
+        { "id": "main", "draw": "server", "at": [700, 380], "size": 1.25, "label": "main server" },
+        { "id": "way", "draw": "line", "from": [164, 306], "to": [400, 306] },
+        { "id": "note", "draw": "packet", "text": "sick note", "secret": true, "wash": "gold", "at": [282, 306], "size": 1.3 }
+      ],
+      "play": [{ "in": ["t1", "t2", "t3"], "by": "pop" }, { "in": "way" }, { "go": "note", "from": "jo" }, { "in": ["f1", "f2", "f3"] }]
+    },
+    {
+      "id": "multicast", "t": "One message for a whole group",
+      "x": "At noon, Mina announces a fire drill. The message goes out once, and every phone that joined the group shows it. That is *multicast*. A phone that did not join shows nothing.",
+      "tag": ["Multicast", "One message reaches everybody who joined a group. Anycast reaches one of several sites."],
+      "alt": "Mina sends one message. Its way splits and leads to three phones, and all three show the warning. A fourth phone has no line and stays empty: it did not join.",
+      "items": [
+        { "id": "mina", "draw": "person", "who": "Mina", "hold": "phone", "at": [100, 480], "size": 1.35, "label": "Mina" },
+        { "id": "m0", "draw": "line", "from": [184, 336], "to": [420, 336] },
+        { "id": "m1", "draw": "line", "from": [420, 336], "to": "g1.left" },
+        { "id": "m2", "draw": "line", "from": [420, 336], "to": "g2.left" },
+        { "id": "m3", "draw": "line", "from": [420, 336], "to": "g3.left" },
+        { "id": "g1", "draw": "phone", "shows": "warn", "at": [660, 76], "size": 0.95 },
+        { "id": "g2", "draw": "phone", "shows": "warn", "at": [660, 210], "size": 0.95 },
+        { "id": "g3", "draw": "phone", "shows": "warn", "at": [660, 344], "size": 0.95 },
+        { "id": "g4", "draw": "phone", "shows": "empty", "at": [660, 484], "size": 0.95, "label": "did not join", "side": "left" },
+        { "id": "p", "draw": "packet", "text": "fire drill", "wash": "gold", "at": [304, 336], "size": 1.25 },
+        { "id": "p1", "draw": "packet", "text": "drill", "wash": "gold", "at": [560, 76], "temp": true },
+        { "id": "p2", "draw": "packet", "text": "drill", "wash": "gold", "at": [560, 210], "temp": true },
+        { "id": "p3", "draw": "packet", "text": "drill", "wash": "gold", "at": [560, 344], "temp": true }
+      ],
+      "was": { "g1": { "shows": "empty" }, "g2": { "shows": "empty" }, "g3": { "shows": "empty" } },
+      "play": [
+        { "go": "p", "from": "mina" },
+        { "in": ["m0", "m1", "m2", "m3"] },
+        { "all": [{ "go": "p1", "from": [420, 336] }, { "go": "p2", "from": [420, 336] }, { "go": "p3", "from": [420, 336] }] },
+        { "all": [{ "out": "p1" }, { "now": "g1" }, { "out": "p2" }, { "now": "g2" }, { "out": "p3" }, { "now": "g3" }] }
+      ]
+    },
+    {
+      "id": "who", "t": "Who tells the switches the way?",
+      "x": "Many switches pass the traffic on, with spares in case one breaks. None of them chooses the way. One controller sends the routes to all of them. Kai, an administrator, makes route changes in the management tools.",
+      "tag": ["Three planes", "Switches forward traffic (data plane), the controller sets the routes (control plane), and the tools configure it all (management plane)."],
+      "alt": "A controller in the middle is connected to three switches. One of them is a spare. Kai stands on the left with a laptop.",
+      "items": [
+        { "id": "kai", "draw": "person", "who": "Kai", "hold": "laptop", "at": [110, 480], "size": 1.35, "label": "Kai" },
+        { "id": "ctl", "draw": "netcontrol", "wash": "blue", "at": [370, 370], "size": 1.3, "label": "controller" },
+        { "id": "w1", "draw": "switchbox", "at": [660, 130], "size": 1.15 },
+        { "id": "w2", "draw": "switchbox", "at": [660, 300], "size": 1.15, "label": "spare" },
+        { "id": "w3", "draw": "switchbox", "at": [660, 470], "size": 1.15, "label": "spare" },
+        { "id": "k", "draw": "line", "from": "kai.right", "to": "ctl.left" },
+        { "id": "d1", "draw": "line", "from": "ctl.right", "to": "w1.left", "look": "dash" },
+        { "id": "d2", "draw": "line", "from": "ctl.right", "to": "w2.left", "look": "dash" },
+        { "id": "d3", "draw": "line", "from": "ctl.right", "to": "w3.left", "look": "dash" },
+        { "id": "p1", "draw": "packet", "text": "route", "wash": "blue", "on": "w1", "at": [0, -62] },
+        { "id": "p2", "draw": "packet", "text": "route", "wash": "blue", "on": "w2", "at": [0, -62] },
+        { "id": "p3", "draw": "packet", "text": "route", "wash": "blue", "on": "w3", "at": [0, -62] }
+      ],
+      "play": [{ "in": ["d1", "d2", "d3"] }, { "all": [{ "go": "p1", "from": "ctl" }, { "go": "p2", "from": "ctl" }, { "go": "p3", "from": "ctl" }] }]
+    },
+    {
+      "id": "q1", "ask": "prediction",
+      "alt": "A stranger on the left. Three things on the right: the management tools, one switch and the main server. A question mark stands between them.",
+      "items": [
+        { "id": "spy", "draw": "person", "unknown": true, "at": [110, 480], "size": 1.35, "label": "attacker" },
+        { "id": "mon", "draw": "monitor", "shows": "gear", "at": [530, 180], "size": 1, "label": "login to the tools", "side": "right", "wide": 130 },
+        { "id": "w1", "draw": "switchbox", "at": [530, 316], "size": 1.15, "label": "one switch", "side": "right" },
+        { "id": "main", "draw": "server", "at": [530, 540], "size": 1.1, "label": "main server", "side": "right", "wide": 100 },
+        { "id": "a", "draw": "ask", "at": [300, 288], "size": 1.6 },
+        { "id": "o1", "draw": "line", "from": [356, 258], "to": "mon.left", "look": "dots" },
+        { "id": "o2", "draw": "line", "from": [360, 288], "to": "w1.left", "look": "dots" },
+        { "id": "o3", "draw": "line", "from": [356, 318], "to": "main.left", "look": "dots" }
+      ],
+      "play": [{ "in": "spy", "by": "left" }, { "in": "a" }, { "in": ["o1", "o2", "o3"] }],
+      "answered": {
+        "alt": "The attacker has Kai’s login and uses it at the management tools. The controller passes a wrong route on to all three switches.", "keep": ["spy"],
+        "items": [
+          { "id": "bad", "draw": "badge", "who": "Kai", "wash": "plum", "on": "spy", "at": [0, -196], "size": 1.15, "label": "Kai’s login", "side": "above" },
+          { "id": "mon", "draw": "monitor", "shows": "gear", "wash": "plum", "at": [310, 220], "size": 1.1, "label": "tools", "side": "above" },
+          { "id": "use", "draw": "line", "from": "bad.right", "to": "mon.left", "arrow": true },
+          { "id": "ctl", "draw": "netcontrol", "wash": "blue", "at": [480, 384], "size": 1.15, "label": "controller" },
+          { "id": "w1", "draw": "switchbox", "at": [690, 130], "size": 1.05 },
+          { "id": "w2", "draw": "switchbox", "at": [690, 300], "size": 1.05 },
+          { "id": "w3", "draw": "switchbox", "at": [690, 470], "size": 1.05 },
+          { "id": "k", "draw": "line", "from": "mon.right", "to": "ctl.top", "arrow": true },
+          { "id": "d1", "draw": "line", "from": "ctl.right", "to": "w1.left", "look": "dash" },
+          { "id": "d2", "draw": "line", "from": "ctl.right", "to": "w2.left", "look": "dash" },
+          { "id": "d3", "draw": "line", "from": "ctl.right", "to": "w3.left", "look": "dash" },
+          { "id": "p1", "draw": "packet", "text": "wrong route", "wash": "clay", "on": "w1", "at": [0, -56], "size": 0.9 },
+          { "id": "p2", "draw": "packet", "text": "wrong route", "wash": "clay", "on": "w2", "at": [0, -56], "size": 0.9 },
+          { "id": "p3", "draw": "packet", "text": "wrong route", "wash": "clay", "on": "w3", "at": [0, -56], "size": 0.9 }
+        ],
+        "play": [
+          { "in": "bad", "by": "pop" },
+          { "in": "use" },
+          { "in": "k" },
+          { "in": ["d1", "d2", "d3"] },
+          { "all": [{ "go": "p1", "from": "ctl" }, { "go": "p2", "from": "ctl" }, { "go": "p3", "from": "ctl" }] }
+        ]
+      }
+    },
+    {
+      "id": "mistake", "t": "A lock on every switch",
+      "x": "“Then I will lock the switches away,” says Mina. That helps against somebody who wants to touch one. But a wrong route does not come through the cabinet door. It comes down the cable, and the locked switch follows it.",
+      "tag": ["The wrong plane", "Guarding the boxes that forward traffic does not guard the tools that tell them the way."],
+      "alt": "Mina stands beside a large switch with a big lock on it. A wrong route comes down the cable from the controller into the switch.",
+      "items": [
+        { "id": "mina", "draw": "person", "who": "Mina", "mood": "worry", "at": [110, 480], "size": 1.35 },
+        { "id": "ctl", "draw": "netcontrol", "wash": "blue", "at": [640, 190], "size": 1.1, "label": "controller", "side": "left" },
+        { "id": "w1", "draw": "switchbox", "at": [500, 480], "size": 2.3 },
+        { "id": "lk", "draw": "lock", "on": "w1", "at": [-100, -20], "size": 1.2 },
+        { "id": "d1", "draw": "line", "from": "ctl.bottom", "to": [640, 366], "look": "dash", "arrow": true },
+        { "id": "p1", "draw": "packet", "text": "wrong route", "wash": "clay", "at": [600, 290], "size": 1.2 }
+      ],
+      "play": [{ "in": "lk", "by": "down" }, { "in": "d1" }, { "go": "p1", "from": "ctl" }, { "shake": "w1" }]
+    },
+    {
+      "id": "guard", "t": "The tools get their own entrance",
+      "x": "Now the tools get the best protection. Kai reaches them through a separate entrance, over SSH, with a password and a one-time code. Kai gets only the rights for this job, and every visit is recorded.",
+      "tag": ["Management plane", "Its tools and logins need the strictest checks, because everything else follows them."],
+      "alt": "Kai stands in front of an open door. Behind it is the screen with the tools. A list above shows three checks with ticks.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "kai", "draw": "person", "who": "Kai", "hold": "phone", "at": [120, 478], "size": 1.35, "label": "Kai" },
+        { "id": "door", "draw": "door", "at": [370, 478], "open": true, "size": 1.35, "wash": "plum" },
+        { "id": "mon", "draw": "monitor", "shows": "gear", "wash": "plum", "at": [640, 478], "size": 1.2, "label": "tools" },
+        {
+          "id": "chk", "draw": "checklist", "rows": ["password", "one-time code", "only this job", "written down"], "done": ["yes", "yes", "yes", "yes"], "at": [610, 130]
+        }
+      ],
+      "was": { "door": { "open": false }, "chk": { "done": [] } }, "play": [{ "in": "chk" }, { "now": "chk" }, { "now": "door" }]
+    },
+    {
+      "id": "plan", "t": "Kai wants a faster route",
+      "x": "The phone calls should take a shorter way. Mina approves the change, and a test goes well. Kai writes down the old route, just in case. At 9:00 the new one goes live.",
+      "tag": ["Change management", "Approve, test and record each change, and be able to undo it."],
+      "alt": "Kai and Mina stand on both sides of a large sheet called change. A stamp lies on it, and the old route is kept beside it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "kai", "draw": "person", "who": "Kai", "pose": "point", "at": [110, 478], "size": 1.3, "label": "Kai" },
+        { "id": "mina", "draw": "person", "who": "Mina", "flip": true, "at": [690, 478], "size": 1.3, "label": "Mina" },
+        { "id": "pap", "draw": "paper", "title": "new route", "shows": "steps", "at": [400, 180], "size": 1.8 },
+        { "id": "st", "draw": "seal", "on": "pap", "at": [70, 80], "size": 0.9 },
+        { "id": "old", "draw": "packet", "text": "old route", "wash": "olive", "at": [400, 400], "size": 1.2, "label": "kept" }
+      ],
+      "play": [{ "in": "pap", "by": "left" }, { "go": "st", "from": "mina" }, { "in": "old", "by": "up" }]
+    },
+    {
+      "id": "undo", "t": "At 9:10 the old route is back",
+      "x": "Soon the calls break up. The voices arrive too late. *Traffic monitoring* has noticed the delay and sounds the alarm. Kai does not have to think long: the old route is written down, so it goes back.",
+      "tag": ["Traffic monitoring", "Watching traffic for faults, overload and odd behavior, so that somebody can act in time."],
+      "alt": "A curve jumps up under a magnifying glass, and a bell rings. Kai sends the old route to the controller.",
+      "items": [
+        { "id": "cv", "draw": "curve", "goes": "jump", "at": [130, 130], "size": 1.4, "label": "delay" },
+        { "id": "mag", "draw": "magnifier", "wash": "gold", "on": "cv", "at": [56, -28], "size": 1 },
+        { "id": "bl", "draw": "bell", "at": [400, 110], "size": 1 },
+        { "id": "kai", "draw": "person", "who": "Kai", "hold": "laptop", "at": [330, 500], "size": 1.35 },
+        { "id": "k", "draw": "line", "from": "kai.right", "to": "ctl.left", "arrow": true },
+        { "id": "ctl", "draw": "netcontrol", "wash": "blue", "at": [700, 500], "size": 1.4, "label": "controller", "side": "above" },
+        { "id": "old", "draw": "packet", "text": "old route", "wash": "olive", "at": [520, 350], "size": 1.2 }
+      ],
+      "play": [{ "go": "mag", "from": "kai" }, { "in": "bl" }, { "shake": "bl" }, { "go": "old", "from": "kai" }]
+    },
+    {
+      "id": "spare", "t": "Healthy switches, and nothing moves",
+      "x": "One evening the controller fails. All switches are fine, and the spares are ready. But in this network, no switch forwards anything without the controller. So every spare waits for the same broken box.",
+      "tag": ["Shared dependency", "A spare helps only if it does not need the same controller, login or power as the rest."],
+      "alt": "The controller is struck by lightning and has a red cross. Three healthy switches are connected to it, two of them spares, and calls wait in line at the first one.",
+      "items": [
+        { "id": "ctl", "draw": "netcontrol", "wash": "blue", "at": [400, 220], "size": 1.25, "label": "controller", "side": "right" },
+        { "id": "z", "draw": "zap", "at": [310, 110], "size": 1.4 },
+        { "id": "w1", "draw": "switchbox", "at": [140, 400], "size": 1.15 },
+        { "id": "dq", "draw": "line", "from": "qq.top", "to": "w1.bottom" },
+        { "id": "w2", "draw": "switchbox", "at": [400, 400], "size": 1.15, "label": "spare" },
+        { "id": "w3", "draw": "switchbox", "at": [660, 400], "size": 1.15, "label": "spare" },
+        { "id": "d1", "draw": "line", "from": "ctl.bottom", "to": "w1.top", "look": "dash" },
+        { "id": "d2", "draw": "line", "from": "ctl.bottom", "to": "w2.top", "look": "dash" },
+        { "id": "d3", "draw": "line", "from": "ctl.bottom", "to": "w3.top", "look": "dash" },
+        { "id": "qq", "draw": "queue", "n": 4, "wash": "gold", "at": [140, 490], "size": 1.1, "label": "calls wait", "side": "right" },
+        { "id": "bad", "draw": "no", "on": "ctl", "at": [54, 40], "size": 1.1 }
+      ],
+      "play": [{ "in": "z" }, { "shake": "ctl" }, { "in": "bad", "by": "pop" }, { "in": ["qq", "dq"] }]
+    },
+    {
+      "id": "again", "t": "Back to Jo’s sick note",
+      "x": "The controller works again. Now Mina looks at the student service. The controller also sets the routes to its three sites. TLS runs from Jo’s phone to the site. From there, a separate connection without encryption goes on to the main server.",
+      "tag": ["Two connections", "One ends at the site. Another one begins there and leads to the main server."],
+      "alt": "Jo on the left, a small site in the middle, the main server on the right. A lock lies on the first connection. The controller stands above.",
+      "items": [
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "phone", "at": [84, 480], "size": 1.25, "label": "Jo" },
+        { "id": "site", "draw": "site", "wash": "teal", "at": [356, 480], "size": 1.45, "label": "site" },
+        { "id": "main", "draw": "server", "at": [710, 480], "size": 1.3, "label": "main server" },
+        { "id": "ctl", "draw": "netcontrol", "wash": "blue", "at": [356, 160], "size": 0.9, "label": "controller", "side": "right" },
+        { "id": "r1", "draw": "line", "from": "jo.right", "to": "site.left" },
+        { "id": "r2", "draw": "line", "from": [446, 397], "to": [639, 397] },
+        { "id": "c1", "draw": "line", "from": "ctl.bottom", "to": "site.top", "look": "dash" },
+        { "id": "lk", "draw": "lock", "at": [218, 385], "size": 0.95, "label": "TLS", "side": "above" }
+      ],
+      "play": [{ "in": "c1" }, { "in": "r1" }, { "in": "lk", "by": "pop" }, { "in": "r2" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "The same connections, with a question mark at the top left.", "keep": true,
+      "items": [{ "id": "a", "draw": "ask", "at": [110, 130], "size": 1.5 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "The lock is open at the site. The sick note travels on to the main server and can be read. A stranger beside the road reads it.",
+        "keep": ["jo", "site", "main", "r1", "r2", "lk"],
+        "items": [
+          { "id": "open", "draw": "lock", "open": true, "on": "site", "at": [0, 32], "size": 0.8 },
+          { "id": "note", "draw": "packet", "text": "sick note", "wash": "gold", "at": [542, 396], "size": 1.15 },
+          { "id": "spy", "draw": "person", "unknown": true, "at": [542, 300], "size": 1.1 },
+          { "id": "peek", "draw": "line", "from": "spy.bottom", "to": "note.top", "look": "dots" }
+        ],
+        "was": { "note": { "secret": true }, "open": { "open": false } },
+        "play": [
+          { "go": "note", "from": "jo", "to": [218, 440] },
+          { "go": "note", "to": [356, 290] },
+          { "now": "open" },
+          { "now": "note" },
+          { "go": "note" },
+          { "in": "spy" },
+          { "in": "peek" }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "x": "An encrypted connection protects a message only up to the place where the lock is opened. And whoever sets the routes decides the way of all traffic, spares included.",
+    "ask": [
+      "Who receives this traffic: one of several sites, or a whole group?", "Where is the lock opened, and what protects the next stretch?",
+      "Who can change the routes, and what does every path depend on?"
+    ]
+  }
+}

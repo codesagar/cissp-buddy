@@ -1,0 +1,371 @@
+{
+  "id": "d3-o02-security-models", "name": "Security models",
+  "idea": "“Secure” can mean that no secret leaks, or that no record is wrong. A security model is a strict set of rules against one such harm. So first ask what must not happen, then choose the model.",
+  "why": "A payment system can keep every secret and still send $700 to a supplier who does not exist. Rules against leaks do not stop that. With the wrong model you protect the wrong thing.",
+  "map": {
+    "alt": "A book of rules on top. Below it three houses in a street. In the first, a secret lies upstairs over a barrier, and a green arrow points up. In the second, a book of facts lies upstairs and a rumor downstairs, and the arrow points down. The third has no floors, only two counters. The second and third stand in an area called integrity.",
+    "items": [
+      { "id": "z1", "draw": "zone", "w": 230, "h": 420, "at": [123, 328], "text": "Confidentiality" },
+      { "id": "z2", "draw": "zone", "w": 546, "h": 420, "at": [519, 328], "text": "Integrity" },
+      { "id": "l1", "draw": "line", "from": "model.left", "to": [123, 112], "via": [[123, 58]], "look": "dots" },
+      { "id": "l2", "draw": "line", "from": [530, 58], "to": [700, 112], "via": [[700, 58]], "look": "dots" },
+      {
+        "id": "model", "draw": "book", "text": "rules", "at": [266, 58], "size": 0.95, "label": "Security model", "note": "against one harm", "side": "right", "wide": 320,
+        "wash": "teal"
+      },
+      { "id": "roof1", "draw": "line", "from": [13, 205], "to": [233, 205], "via": [[123, 156]] },
+      { "id": "up1", "draw": "room", "gap": "none", "w": 204, "h": 125, "at": [123, 267.5] },
+      { "id": "blp", "draw": "room", "gap": "none", "w": 204, "h": 125, "at": [123, 392.5], "label": "Bell-LaPadula", "note": "secrets stay up" },
+      { "id": "roof2", "draw": "line", "from": [254, 205], "to": [474, 205], "via": [[364, 156]] },
+      { "id": "up2", "draw": "room", "gap": "none", "w": 204, "h": 125, "at": [364, 267.5] },
+      { "id": "biba", "draw": "room", "gap": "none", "w": 204, "h": 125, "at": [364, 392.5], "label": "Biba", "note": "rumors stay down" },
+      { "id": "roof3", "draw": "line", "from": [474, 205], "to": [786, 205], "via": [[630, 156]] },
+      { "id": "cw", "draw": "room", "gap": "none", "w": 296, "h": 250, "at": [630, 330], "label": "Clark-Wilson", "note": "fixed steps, two people", "wide": 290 },
+      { "id": "secret", "draw": "folder", "text": "secret", "at": [88, 268], "size": 0.95, "wash": "violet" },
+      { "id": "rise", "draw": "line", "from": [206, 436], "to": [206, 232], "arrow": true, "wash": "green" },
+      { "id": "bar1", "draw": "bar", "w": 160, "at": [104, 330] },
+      { "id": "facts", "draw": "book", "text": "facts", "at": [330, 268], "size": 0.95, "wash": "olive" },
+      { "id": "rumor", "draw": "packet", "text": "rumor", "at": [330, 398], "wash": "clay" },
+      { "id": "sink", "draw": "line", "from": [447, 232], "to": [447, 436], "arrow": true, "wash": "green" },
+      { "id": "bar2", "draw": "bar", "w": 160, "at": [345, 330] },
+      { "id": "dana", "draw": "face", "who": "Dana", "at": [558, 366], "size": 0.95 },
+      { "id": "omar", "draw": "face", "who": "Omar", "at": [702, 366], "size": 0.95 },
+      { "id": "step1", "draw": "desk", "text": "step 1", "at": [558, 452], "size": 0.74, "wash": "teal" },
+      { "id": "step2", "draw": "desk", "text": "step 2", "at": [702, 452], "size": 0.74, "wash": "teal" },
+      { "id": "rec", "draw": "packet", "text": "record", "at": [630, 262], "wash": "olive" }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Three houses, three kinds of rules",
+        "x": "Two houses have floors, and information may cross in one direction only. The third has counters instead. *Next* goes from house to house.",
+        "play": [
+          { "in": ["l1", "l2"] },
+          { "all": [{ "in": "z1" }, { "in": "roof1" }, { "in": "up1" }, { "in": "blp" }, { "in": "secret" }, { "in": "bar1" }, { "in": "rise" }] },
+          { "all": [{ "in": "z2" }, { "in": "roof2" }, { "in": "up2" }, { "in": "biba" }, { "in": "facts" }, { "in": "rumor" }, { "in": "bar2" }, { "in": "sink" }] },
+          { "all": [{ "in": "roof3" }, { "in": "cw" }, { "in": "step1" }, { "in": "step2" }, { "in": "rec" }] }
+        ],
+        "hide": ["dana", "omar"]
+      },
+      {
+        "id": "model", "t": "Strict rules against one harm",
+        "x": "A *security model* is a set of strict rules: who may read or change what, to protect one goal. On paper, rules stop nobody. A real system has to check every request, like the barriers and counters in these houses.",
+        "terms": ["security-model"], "focus": ["model", "bar1", "bar2", "step1", "step2"], "hide": ["dana", "omar"],
+        "play": [
+          { "pulse": "model" },
+          {
+            "all": [
+              { "all": [{ "in": "bar1", "by": "fade", "ms": 200 }, { "go": "bar1", "from": "model" }] },
+              { "all": [{ "in": "bar2", "by": "fade", "ms": 200 }, { "go": "bar2", "from": "model" }] }
+            ]
+          },
+          { "pulse": ["step1", "step2"] }
+        ]
+      },
+      {
+        "id": "readup", "t": "Nobody opens what lies above",
+        "x": "*Bell-LaPadula* protects *confidentiality*: secrets must not reach the wrong people. Everybody has a *clearance*, the highest level they may see. Kai’s clearance is for the lower floor, so the secret upstairs stays closed. The rule is *no read up*.",
+        "terms": ["bell-lapadula"], "focus": ["z1", "roof1", "up1", "blp", "secret", "bar1"], "hide": ["rise", "dana", "omar"],
+        "change": { "secret": { "at": [123, 268] } },
+        "add": [
+          { "id": "kai", "draw": "face", "who": "Kai", "at": [66, 402] },
+          { "id": "read", "draw": "packet", "text": "read?", "at": [160, 366], "size": 0.9 },
+          { "id": "no1", "draw": "no", "at": [160, 330] }
+        ],
+        "play": [{ "all": [{ "in": "read", "by": "fade", "ms": 200 }, { "go": "read", "from": "kai" }] }, { "shake": "read" }, { "in": "no1" }]
+      },
+      {
+        "id": "writedown", "t": "Nobody writes a secret down below",
+        "x": "Ruth works upstairs and knows the secret. Ruth may not write it into a note for the lower floor: *no write down*. The other way is fine: Kai may send a report up. Information may rise, but never sink.",
+        "focus": ["roof1", "up1", "blp", "bar1", "rise"], "hide": ["secret", "dana", "omar"],
+        "add": [
+          { "id": "kai", "draw": "face", "who": "Kai", "at": [66, 402] },
+          { "id": "ruth", "draw": "face", "who": "Ruth", "at": [62, 254], "size": 0.9 },
+          { "id": "plan", "draw": "packet", "text": "secret", "at": [146, 286], "size": 0.85, "wash": "violet" },
+          { "id": "note", "draw": "paper", "title": "note", "shows": "empty", "at": [152, 402], "size": 0.68 },
+          { "id": "no2", "draw": "no", "at": [146, 330] },
+          { "id": "rep", "draw": "packet", "text": "report", "at": [180, 232], "size": 0.8, "temp": true }
+        ],
+        "play": [
+          { "all": [{ "in": "plan", "by": "fade", "ms": 200 }, { "go": "plan", "from": "ruth" }] },
+          { "shake": "plan" },
+          { "in": "no2" },
+          { "go": "rep", "along": "rise" }
+        ]
+      },
+      {
+        "id": "integrity", "t": "Another harm: a wrong record",
+        "x": "Harm can happen without any leak. Here $100 quietly turns into $700, and people rely on it. *Integrity* means that information stays accurate and complete, and changes only in ways that were authorized.",
+        "terms": ["integrity"], "focus": ["z2"],
+        "hide": ["roof2", "up2", "biba", "facts", "rumor", "sink", "bar2", "roof3", "cw", "dana", "omar", "step1", "step2", "rec"],
+        "add": [
+          { "id": "sum", "draw": "records", "title": "paid", "at": [400, 336], "size": 1.9, "wash": "olive" },
+          { "id": "amount", "draw": "packet", "text": "$700", "on": "sum", "at": [22, 34], "size": 1.4, "wash": "clay" },
+          { "id": "list", "draw": "checklist", "rows": ["accurate", "complete", "authorized"], "done": ["no", "yes", "no"], "at": [660, 336], "size": 1.1 }
+        ],
+        "was": { "amount": { "text": "$100", "wash": "" }, "list": { "done": ["yes", "yes", "yes"] } },
+        "play": [{ "wait": 700 }, { "now": "amount" }, { "wait": 200 }, { "now": "list" }]
+      },
+      {
+        "id": "biba", "t": "Nobody reads what lies below", "terms": ["biba"],
+        "x": "*Biba* protects integrity by levels of trust: checked facts upstairs, unchecked rumors downstairs. Mina keeps the book of facts. Whatever Mina reads downstairs could climb up into it. So Mina may not read it at all: *no read down*.",
+        "focus": ["roof2", "up2", "biba", "facts", "rumor", "bar2"], "hide": ["sink", "dana", "omar"],
+        "change": { "facts": { "at": [298, 262], "size": 0.8 }, "rumor": { "at": [404, 398] }, "bar2": { "w": 190, "at": [364, 330] } },
+        "add": [
+          { "id": "mina", "draw": "face", "who": "Mina", "at": [368, 244], "size": 0.8 },
+          { "id": "read2", "draw": "packet", "text": "read?", "at": [416, 297], "size": 0.85 },
+          { "id": "no3", "draw": "no", "at": [416, 332] }
+        ],
+        "play": [{ "all": [{ "in": "read2", "by": "fade", "ms": 200 }, { "go": "read2", "from": "mina" }] }, { "shake": "read2" }, { "in": "no3" }]
+      },
+      {
+        "id": "writeup", "t": "Nothing unchecked may climb up",
+        "x": "Max works downstairs and has heard a rumor. Max may not write it into the book of facts: *no write up*. The other way is fine: checked facts may come down. Here information may sink, but never rise.",
+        "focus": ["roof2", "up2", "biba", "facts", "rumor", "bar2", "sink"], "change": { "facts": { "at": [345, 268] }, "rumor": { "at": [392, 368], "size": 0.85 } },
+        "add": [
+          { "id": "max", "draw": "face", "who": "Max", "at": [304, 408], "size": 0.85 },
+          { "id": "no5", "draw": "no", "at": [392, 330] },
+          { "id": "copy", "draw": "packet", "text": "facts", "at": [420, 400], "size": 0.8, "wash": "olive", "temp": true }
+        ],
+        "play": [
+          { "all": [{ "in": "rumor", "by": "fade", "ms": 200 }, { "go": "rumor", "from": "max" }] },
+          { "shake": "rumor" },
+          { "in": "no5" },
+          { "go": "copy", "along": "sink" }
+        ],
+        "hide": ["dana", "omar"]
+      },
+      {
+        "id": "steps", "t": "Fixed steps, two people",
+        "x": "*Clark-Wilson* protects integrity too, but without levels. A record changes only through approved procedures, called *well-formed transactions*, like counters in an office. Duties that conflict go to different people, so nobody can cheat alone. This is *separation of duties*.",
+        "terms": ["clark-wilson"], "focus": ["roof3", "cw", "step1", "step2", "rec", "dana", "omar"], "add": [{ "id": "ok5", "draw": "yes", "at": [706, 236] }],
+        "play": [
+          { "in": "dana", "by": "up" },
+          { "go": "rec", "to": "step1" },
+          { "in": "omar", "by": "up" },
+          { "go": "rec", "to": "step2" },
+          { "go": "rec" },
+          { "in": "ok5" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "bill", "t": "A bill has to be paid",
+      "x": "Jo is a clerk in the finance team. A supplier wants $900, today if possible. Once the money is gone, it is hard to get back.",
+      "tag": ["The harm to prevent", "Money goes out for a payment that is wrong or invented."],
+      "alt": "Jo stands beside a large bill with a dollar sign. A clock shows half past four.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "jo", "draw": "person", "who": "Jo", "pose": "think", "at": [200, 478], "size": 1.45, "label": "Jo" },
+        { "id": "bill", "draw": "paper", "title": "bill", "shows": "money", "at": [450, 312], "size": 2.1, "wash": "olive" },
+        { "id": "clock", "draw": "clock", "time": "4:30", "at": [670, 150], "size": 1.2 }
+      ],
+      "play": [{ "in": "jo", "by": "left" }, { "in": "bill", "by": "down" }, { "in": "clock", "by": "pop" }]
+    },
+    {
+      "id": "enter", "t": "First counter: enter",
+      "x": "Payments here go through two tested and approved programs, like two counters. At the first one Jo enters the bill. The program checks that no field is missing. Now the payment is *pending*: it waits.",
+      "tag": ["Well-formed transaction", "An approved procedure makes the change. Nobody writes into the record by hand."],
+      "alt": "Jo behind a counter called enter. Three fields are ticked: name, amount, account. A payment with the tag pending lies beside it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "jo", "draw": "person", "who": "Jo", "at": [190, 436], "size": 1.45 },
+        { "id": "enter", "draw": "desk", "text": "enter", "at": [190, 478], "size": 1.45, "wash": "teal" },
+        { "id": "fields", "draw": "checklist", "rows": ["name", "amount", "account"], "done": ["yes", "yes", "yes"], "at": [420, 120] },
+        { "id": "pay", "draw": "paper", "title": "payment", "shows": "money", "at": [610, 296], "size": 1.6, "wash": "olive" },
+        { "id": "pend", "draw": "tag", "text": "pending", "wash": "gold", "on": "pay", "at": [10, 124] }
+      ],
+      "was": { "fields": { "done": [] } },
+      "play": [{ "now": "fields" }, { "all": [{ "in": "pay", "by": "fade", "ms": 200 }, { "go": "pay", "from": "enter" }] }, { "in": "pend", "by": "pop" }]
+    },
+    {
+      "id": "release", "t": "Second counter: release",
+      "x": "At the second counter, the pending payment is approved. Then the program releases it, and the money leaves the company.",
+      "tag": ["Well-formed transaction", "Again an approved procedure. There is no other way out for the money."],
+      "alt": "A counter called release with nobody behind it. The pending payment waits on the left. An arrow leads from the counter to a stack of money on the right.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "release", "draw": "desk", "text": "release", "at": [400, 478], "size": 1.6, "wash": "teal" },
+        { "id": "pay", "draw": "paper", "title": "payment", "shows": "money", "at": [116, 250], "size": 1.45, "wash": "olive" },
+        { "id": "pend", "draw": "tag", "text": "pending", "wash": "gold", "on": "pay", "at": [8, 116] },
+        { "id": "cash", "draw": "money", "text": "$900", "at": [700, 415], "size": 1.15 },
+        { "id": "inn", "draw": "line", "from": "pay.right", "to": "release.top", "arrow": true },
+        { "id": "out", "draw": "line", "from": "release.right", "to": "cash.left", "arrow": true }
+      ],
+      "play": [
+        { "in": "release", "by": "up" },
+        { "in": "inn" },
+        { "in": "out" },
+        { "all": [{ "in": "cash", "by": "fade", "ms": 200 }, { "go": "cash", "from": "release" }] }
+      ]
+    },
+    {
+      "id": "both", "t": "Jo walks to the second counter",
+      "x": "Nobody else is around, and it is late. Jo opens the release program and finds the pending payment. Jo may see it, because a payment is not a secret here. Now Jo wants to approve it.",
+      "tag": ["Not about secrecy", "Jo may read the payment. The danger here is a wrong payment, not a leak."],
+      "alt": "Two counters. The first, enter, is empty now. Jo stands behind the second, release. The pending payment hangs between them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "jo", "draw": "person", "who": "Jo", "at": [600, 436], "size": 1.35 },
+        { "id": "enter", "draw": "desk", "text": "enter", "at": [180, 478], "size": 1.3, "wash": "teal" },
+        { "id": "release", "draw": "desk", "text": "release", "at": [600, 478], "size": 1.3, "wash": "teal" },
+        { "id": "pay", "draw": "paper", "title": "payment", "shows": "money", "at": [390, 170], "size": 1.2, "wash": "olive" },
+        { "id": "pend", "draw": "tag", "text": "pending", "wash": "gold", "on": "pay", "at": [8, 98] }
+      ],
+      "play": [{ "all": [{ "in": "jo", "by": "fade", "ms": 200 }, { "go": "jo", "from": [180, 300] }] }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The clerk is Jo.",
+      "alt": "Jo stands behind the release counter. The payment is still pending and carries a question mark.", "keep": true,
+      "items": [{ "id": "a1", "draw": "ask", "at": [478, 100], "size": 1.3 }], "play": [{ "in": "a1" }],
+      "answered": {
+        "alt": "Jo is back at the counter called enter. Priya now stands behind release and checks the payment with a magnifying glass. It is still pending.",
+        "keep": ["floor", "enter", "pay", "pend", "jo"], "change": { "jo": { "at": [180, 436] } },
+        "items": [
+          { "id": "priya", "draw": "person", "who": "Priya", "at": [600, 436], "size": 1.35, "wash": "plum" },
+          { "id": "release", "draw": "desk", "text": "release", "at": [600, 478], "size": 1.3, "wash": "teal" },
+          { "id": "look", "draw": "magnifier", "at": [512, 112] }
+        ],
+        "play": [{ "in": "priya", "by": "right" }, { "in": "look", "by": "right" }]
+      }
+    },
+    {
+      "id": "fake", "t": "Complete, and still invented",
+      "x": "Why not let the first program check once more? Look at this bill: name, amount, account, nothing is missing. But the supplier does not exist. No check of the fields can see that.",
+      "tag": ["Integrity", "A record must be true and authorized, not only complete."], "alt": "A bill wears a mask. Name, amount and account are ticked beside it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "bill", "draw": "paper", "title": "bill", "shows": "empty", "at": [260, 312], "size": 2.3, "wash": "clay" },
+        { "id": "mask", "draw": "mask", "on": "bill", "at": [-8, 26], "size": 1.9 },
+        { "id": "fields", "draw": "checklist", "rows": ["name", "amount", "account"], "done": ["yes", "yes", "yes"], "at": [580, 260], "size": 1.4 }
+      ],
+      "was": { "fields": { "done": [] } }, "play": [{ "now": "fields" }, { "wait": 300 }, { "in": "mask", "by": "down" }]
+    },
+    {
+      "id": "fresh", "t": "Priya looks at it first",
+      "x": "Priya did not enter the payment. So Priya compares the bill with the order: same supplier, same amount. It is real, and Priya releases it. An invented one would stop here, before the money is gone.",
+      "tag": ["Separation of duties", "Duties that conflict are split between different people."],
+      "alt": "Priya points at a bill and an order that match. A check mark lies between them, and the money leaves.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "reach", "mood": "happy", "at": [150, 478], "size": 1.45, "label": "Priya", "wash": "plum" },
+        { "id": "bill", "draw": "paper", "title": "bill", "shows": "money", "at": [380, 230], "size": 1.45, "wash": "olive" },
+        { "id": "order", "draw": "paper", "title": "order", "shows": "money", "at": [570, 230], "size": 1.45 },
+        { "id": "ok", "draw": "yes", "at": [475, 230], "size": 1.5 },
+        { "id": "cash", "draw": "money", "text": "$900", "at": [660, 424], "size": 1.2 },
+        { "id": "out", "draw": "line", "from": [500, 424], "to": "cash.left", "arrow": true }
+      ],
+      "play": [
+        { "pulse": ["bill", "order"] },
+        { "in": "ok" },
+        { "in": "out" },
+        { "all": [{ "in": "cash", "by": "fade", "ms": 200 }, { "go": "cash", "from": [440, 424] }] }
+      ]
+    },
+    {
+      "id": "boss", "t": "The boss wants a shortcut",
+      "x": "Next day Alex, who leads the team, is in a hurry. Alex tells Jo to change an amount directly in the record. Jo tries, but the system refuses and writes the attempt down.",
+      "tag": ["Well-formed transaction", "No change past the approved procedure, not even for the boss."],
+      "alt": "Alex points and says: just change it there. Jo’s edit bounces off a store of payments.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "alex", "draw": "person", "who": "Alex", "pose": "point", "mood": "worry", "at": [130, 478], "size": 1.35, "label": "Alex" },
+        { "id": "say", "draw": "bubble", "text": "Just change it there!", "tail": "left", "at": [330, 130], "width": 170 },
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "laptop", "screen": "no", "at": [350, 478], "size": 1.35, "label": "Jo", "mood": "worry" },
+        { "id": "db", "draw": "database", "text": "payments", "shows": "lock", "at": [664, 478], "size": 1.7, "wash": "olive" },
+        { "id": "edit", "draw": "packet", "text": "edit", "at": [514, 300], "size": 1.1, "wash": "clay" },
+        { "id": "no", "draw": "no", "at": [562, 262], "size": 1.2 }
+      ],
+      "was": { "jo": { "screen": "" } },
+      "play": [
+        { "in": "say", "by": "pop" },
+        { "all": [{ "in": "edit", "by": "fade", "ms": 200 }, { "go": "edit", "from": "jo" }] },
+        { "shake": "edit" },
+        { "all": [{ "in": "no" }, { "now": "jo" }] }
+      ]
+    },
+    {
+      "id": "form", "t": "A new case: the finance system gets floors",
+      "x": "Now the finance system sorts everything into levels, like floors. The payment program is trusted, so it runs upstairs. It wants to read a web form. Nobody has checked that form, so it lies downstairs.",
+      "tag": ["Levels of trust", "How far you can rely on something: checked things above, unchecked things below."],
+      "alt": "A house with two floors. Upstairs a program called payments, on the floor for trusted things. Downstairs a web form, on the floor for unchecked things.",
+      "items": [
+        { "id": "r1", "draw": "line", "from": [120, 100], "to": [680, 100], "via": [[400, 38]] },
+        { "id": "t1", "draw": "room", "gap": "none", "w": 540, "h": 200, "at": [400, 200] },
+        { "id": "b1", "draw": "room", "gap": "none", "w": 540, "h": 200, "at": [400, 400] },
+        { "id": "f1", "draw": "text", "text": "trusted", "at": [214, 134], "wash": "olive" },
+        { "id": "f2", "draw": "text", "text": "unchecked", "at": [234, 336], "wash": "clay" },
+        { "id": "prog", "draw": "window", "text": "payments", "at": [520, 190], "size": 1.3, "wash": "gold" },
+        { "id": "form", "draw": "website", "address": "web form", "shows": "form", "at": [520, 402], "size": 1.25 },
+        { "id": "read", "draw": "packet", "text": "read?", "at": [336, 262], "size": 1.2 }
+      ],
+      "play": [{ "in": "prog", "by": "pop" }, { "in": "form", "by": "left" }, { "all": [{ "in": "read", "by": "fade", "ms": 200 }, { "go": "read", "from": "prog" }] }]
+    },
+    {
+      "id": "salary", "t": "And a clerk wants to look upstairs",
+      "x": "Lee is a new clerk with low *clearance*: Lee may see everyday papers, but no secrets. Lee wants to open the file with all salaries. It is labeled secret, so it lies upstairs.",
+      "tag": ["Levels of clearance", "How secret the things are that somebody may see: secret things above, everyday things below."],
+      "alt": "A house with two floors. Upstairs a folder called salaries, on the floor for secrets. Downstairs Lee, on the floor for everyday papers, looks up.",
+      "items": [
+        { "id": "r1", "draw": "line", "from": [120, 100], "to": [680, 100], "via": [[400, 38]] },
+        { "id": "t1", "draw": "room", "gap": "none", "w": 540, "h": 200, "at": [400, 200] },
+        { "id": "b1", "draw": "room", "gap": "none", "w": 540, "h": 200, "at": [400, 400] },
+        { "id": "f1", "draw": "text", "text": "secret", "at": [210, 134], "wash": "violet" },
+        { "id": "f2", "draw": "text", "text": "everyday", "at": [220, 336] },
+        { "id": "file", "draw": "folder", "text": "salaries", "at": [520, 200], "size": 1.6, "wash": "violet" },
+        { "id": "lee", "draw": "person", "who": "Lee", "pose": "up", "flip": true, "at": [520, 494], "size": 0.9 },
+        { "id": "read", "draw": "packet", "text": "read?", "at": [384, 338], "size": 1.2 }
+      ],
+      "play": [{ "in": "file", "by": "pop" }, { "in": "lee", "by": "left" }, { "all": [{ "in": "read", "by": "fade", "ms": 200 }, { "go": "read", "from": "lee" }] }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The clerk is Lee.",
+      "alt": "Two houses. In the left one the program upstairs asks to read the web form downstairs. In the right one Lee downstairs asks to read the salary file upstairs. Each ceiling carries a question mark.",
+      "items": [
+        { "id": "r3", "draw": "line", "from": [25, 100], "to": [385, 100], "via": [[205, 38]] },
+        { "id": "t3", "draw": "room", "gap": "none", "w": 340, "h": 180, "at": [205, 190] },
+        { "id": "b3", "draw": "room", "gap": "none", "w": 340, "h": 180, "at": [205, 370] },
+        { "id": "r4", "draw": "line", "from": [415, 100], "to": [775, 100], "via": [[595, 38]] },
+        { "id": "t4", "draw": "room", "gap": "none", "w": 340, "h": 180, "at": [595, 190] },
+        { "id": "b4", "draw": "room", "gap": "none", "w": 340, "h": 180, "at": [595, 370] },
+        { "id": "prog", "draw": "window", "text": "payments", "at": [280, 184], "size": 1.1, "wash": "gold" },
+        { "id": "form", "draw": "website", "address": "web form", "shows": "form", "at": [280, 376], "size": 0.95 },
+        { "id": "ask1", "draw": "packet", "text": "read?", "at": [112, 240] },
+        { "id": "file", "draw": "folder", "text": "salaries", "at": [668, 190], "size": 1.2, "wash": "violet" },
+        { "id": "lee", "draw": "person", "who": "Lee", "pose": "up", "flip": true, "at": [668, 454], "size": 0.74 },
+        { "id": "ask2", "draw": "packet", "text": "read?", "at": [502, 322] },
+        { "id": "a1", "draw": "ask", "at": [196, 280], "size": 1.1 },
+        { "id": "a2", "draw": "ask", "at": [586, 280], "size": 1.1 }
+      ],
+      "play": [
+        { "all": [{ "in": "ask1", "by": "fade", "ms": 200 }, { "go": "ask1", "from": "prog" }] },
+        { "in": "a1" },
+        { "all": [{ "in": "ask2", "by": "fade", "ms": 200 }, { "go": "ask2", "from": "lee" }] },
+        { "in": "a2" }
+      ],
+      "answered": {
+        "alt": "Both ceilings are barred and both requests are refused. The left house is called Biba, the right house Bell-LaPadula.",
+        "keep": ["r3", "t3", "b3", "r4", "t4", "b4", "prog", "form", "ask1", "file", "lee", "ask2"],
+        "change": {
+          "b3": { "label": "Biba", "note": "nothing unchecked climbs up", "wide": 330 }, "b4": { "label": "Bell-LaPadula", "note": "no secret comes down", "wide": 330 },
+          "form": { "wash": "clay" }
+        },
+        "items": [
+          { "id": "c1", "draw": "bar", "w": 316, "at": [205, 280] },
+          { "id": "c2", "draw": "bar", "w": 316, "at": [595, 280] },
+          { "id": "n1", "draw": "no", "at": [112, 280], "size": 1.1 },
+          { "id": "n2", "draw": "no", "at": [502, 280], "size": 1.1 }
+        ],
+        "play": [{ "in": ["c1", "c2"], "by": "left" }, { "all": [{ "shake": "ask1" }, { "shake": "ask2" }] }, { "in": ["n1", "n2"] }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Choose the model by the harm. Bell-LaPadula keeps secrets from coming down. Biba keeps unchecked information from climbing up. Clark-Wilson lets records change only through approved procedures and separate people.",
+    "ask": [
+      "What would hurt more here: a leak or a wrong record?", "Are there levels? Which way may information move?",
+      "What checks each request, so that the rules do not stay on paper?"
+    ]
+  }
+}

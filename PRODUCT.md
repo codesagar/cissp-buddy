@@ -35,14 +35,14 @@ The product combines visual explanations, a connected curriculum map, scenario p
 
 - The main course connects Today, Curriculum, Practice & review, Connections, and Saved progress & preferences through hash navigation. The original ten-lesson experience remains a separate static `/pilot/` entry.
 - React, TypeScript, and plain Vite produce static files for GitHub Pages. There is no custom application server or server API. Firebase Authentication and Firestore provide required managed identity and private learning persistence; curriculum stays static. The build needs sibling `knowledge/` authoring inputs; reference PDFs in `resources/` are excluded.
-- Keep the visual teaching system described in `web/docs/visual-system.md`: the diagram is the lesson, domains are coloured lines, units are stations, and connection cases link them. Desktop and mobile use the same learning model. Short resumable sessions are a product intention, not a measured learning outcome.
+- Keep the visual teaching system described in `web/docs/visual-system.md` and `web/docs/whiteboard.md`: a unit is taught on a hand-drawn whiteboard, domains are coloured lines, units are stations, and connection cases link them. Desktop and mobile use the same learning model. Short resumable sessions are a product intention, not a measured learning outcome.
 - A loaded lesson can remain usable during a brief connection loss. Full offline reload support is not promised. Content failures must leave learner data untouched and offer retry/recovery.
 
 ## Capabilities and Constraints
 
 ### Main course and preserved pilot
 
-- The canonical course contains eight domains and 90 units, 11 cross-domain connection cases, and five native input-driven labs. Every unit provides Understand → Predict → Transfer → Review, and explains the idea, its key terms and the case before the first question.
+- The canonical course contains eight domains and 90 units, 11 cross-domain connection cases, and five native input-driven labs. Every unit provides Understand → Predict → Transfer → Review, and explains the idea, its key terms and the case before the first question. On the page these are three views: a memory map of the concept (Understand), a story that asks both questions (Predict and Transfer), and Review. The learner goes on with Next until a question comes, answers with one press, and sees the reason and the right answer at once. The detailed diagram, the concepts and the lab stay one press away.
 - Explanation coverage includes 698 distinct concepts across 892 unit/concept occurrences. Direct assessment is narrower: 303 checks assess 430 distinct concepts. A unit result does not establish evidence for every concept in that unit.
 - Today offers saved-position resume, due reviews, and a curriculum-order recommendation with a stated reason. Prerequisite exposure means a prior visit, not proof of understanding.
 - Today and Practice derive a latest-response summary for current named unit checks, preserving compatible older-release IDs and earlier attempts. Incorrect, assisted, uncertain, and unanswered responses remain distinct. Unit review scheduling governs repair actions, so a completed changed retry is respected even while an earlier response remains in history. Connection evidence stays separate from unit-check denominators.

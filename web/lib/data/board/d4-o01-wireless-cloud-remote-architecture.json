@@ -1,0 +1,375 @@
+{
+  "id": "d4-o01-wireless-cloud-remote-architecture", "name": "Wireless, cloud and remote access",
+  "idea": "A company used to sit behind one outside wall. Now people join over Wi-Fi and mobile links from anywhere, and the systems run on a cloud provider’s machines. So each way in needs its own check: who comes, what they may open, and what may leave again.",
+  "why": "A shop guards its front gate day and night. A forgotten link from another cloud network leads right to the customer data. Nobody climbed over the gate. Nobody had to.",
+  "map": {
+    "alt": "Two roads lead from the left into an area called Your VPC. One runs from the public past a small building, the other from a laptop through a tunnel and past a clerk behind a counter. A small gate stands at the end of each road. Below, a fence separates the VPC from another customer.",
+    "items": [
+      { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [684, 204], "w": 212, "h": 392, "text": "Your VPC" },
+      { "id": "neigh", "draw": "zone", "solid": true, "at": [684, 525], "w": 212, "h": 62, "text": "Other customer" },
+      { "id": "e1", "draw": "line", "from": [116, 66], "to": [174, 66] },
+      { "id": "e2", "draw": "line", "from": [290, 66], "to": [634, 66], "arrow": true },
+      { "id": "b1", "draw": "line", "from": [438, 292], "to": [634, 292], "arrow": true },
+      { "id": "crowd", "draw": "crowd", "at": [62, 122], "size": 0.58 },
+      { "id": "edge", "draw": "site", "wash": "teal", "at": [232, 122], "size": 0.95, "label": "Edge network", "note": "copies near the users", "wide": 260 },
+      { "id": "lap", "draw": "laptop", "shows": "face", "at": [52, 326], "size": 0.52 },
+      {
+        "id": "tun", "draw": "tunnel", "wash": "violet", "at": [178, 292], "w": 134, "h": 60, "label": "Remote connectivity", "note": "VPN, an encrypted tunnel",
+        "side": "above", "wide": 290
+      },
+      {
+        "id": "broker", "draw": "counter", "who": "Lee", "wash": "gold", "at": [373, 354], "size": 0.62, "label": "Brokered access path",
+        "note": "checks, opens one system", "wide": 300
+      },
+      { "id": "gate", "draw": "gate", "at": [490, 108], "size": 0.58, "label": "Ingress and egress control", "note": "rules both ways", "side": "below", "wide": 190 },
+      { "id": "gate2", "draw": "gate", "at": [490, 334], "size": 0.58 },
+      { "id": "web", "draw": "server", "at": [704, 158], "size": 0.75 },
+      { "id": "db", "draw": "database", "at": [704, 354], "size": 0.75 },
+      {
+        "id": "fence", "draw": "fence", "wash": "clay", "at": [684, 490], "size": 0.94, "label": "Tenant boundary", "note": "between customers", "side": "left",
+        "wide": 230
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Two roads, each with a gate, and a fence",
+        "x": "Two planned roads lead into a *VPC*, your own closed-off part of the cloud: one for the public, one for people who work outside. A fence keeps the neighbors out. *Next* goes through it part by part.",
+        "play": [{ "in": ["e1", "e2"] }, { "in": "b1" }, { "pulse": ["gate", "gate2"] }]
+      },
+      {
+        "id": "remote", "t": "A tunnel from anywhere",
+        "x": "*Remote connectivity* is how people and devices outside the office reach company systems. The first stretch is often radio, and radio goes through walls. A *VPN* is an encrypted tunnel. Strangers may catch the signal, but they cannot read it.",
+        "terms": ["remote-connectivity"], "focus": ["lap", "tun", "vpc", "web"],
+        "hide": ["neigh", "e1", "e2", "b1", "crowd", "edge", "broker", "gate", "gate2", "db", "fence"],
+        "change": {
+          "lap": { "at": [100, 452], "size": 0.85 }, "tun": { "at": [404, 396], "w": 384, "h": 96, "note": "", "side": "below", "text": "VPN" },
+          "vpc": { "at": [704, 340], "w": 172, "h": 320 }, "web": { "at": [704, 460], "size": 0.95 }
+        },
+        "add": [
+          { "id": "air", "draw": "wifi", "at": [100, 276], "size": 1 },
+          { "id": "spy", "draw": "person", "unknown": true, "at": [514, 338], "size": 1 },
+          { "id": "sees", "draw": "bubble", "text": "* * *", "tail": "right", "at": [384, 120], "size": 1.2 },
+          { "id": "note", "draw": "packet", "text": "my work", "secret": true, "wash": "olive", "at": [514, 396], "size": 1.2 }
+        ],
+        "was": { "note": { "secret": false } },
+        "play": [{ "in": "air" }, { "go": "note", "from": "lap", "to": [196, 396] }, { "now": "note" }, { "go": "note" }, { "in": "spy" }, { "in": "sees", "by": "pop" }]
+      },
+      {
+        "id": "broker", "t": "The clerk opens one system only",
+        "x": "A *brokered access path* leads through a go-between, a program called *access broker*. It checks the person and the device, opens only the approved system and records the visit. Everything else stays shut.",
+        "terms": ["brokered-access-path"], "focus": ["lap", "broker", "db", "vpc"], "hide": ["neigh", "e1", "e2", "b1", "crowd", "edge", "tun", "gate", "gate2", "fence"],
+        "change": {
+          "lap": { "at": [80, 420], "size": 0.75 }, "broker": { "at": [320, 460], "size": 1.05, "note": "" }, "vpc": { "at": [672, 206], "w": 232, "h": 382 },
+          "web": { "at": [610, 170], "size": 0.75 }, "db": { "at": [736, 174], "size": 0.75 }
+        },
+        "add": [
+          { "id": "road", "draw": "line", "from": [160, 372], "to": [226, 372] },
+          { "id": "one", "draw": "line", "from": [416, 372], "to": [736, 184], "via": [[736, 372]], "arrow": true },
+          { "id": "chk", "draw": "checklist", "rows": ["known person", "known laptop", "approved system"], "done": ["yes", "yes", "yes"], "at": [300, 140] },
+          { "id": "log", "draw": "records", "title": "visits", "at": [478, 270], "size": 0.72 },
+          { "id": "db2", "draw": "database", "at": [630, 340], "size": 0.7, "faint": true }
+        ],
+        "was": { "chk": { "done": [] } }, "play": [{ "in": "road" }, { "in": "chk" }, { "now": "chk" }, { "in": "one" }, { "pulse": "db" }, { "in": "log" }]
+      },
+      {
+        "id": "edge", "t": "Copies close to the users",
+        "x": "An *edge network* is a set of servers placed close to users, for speed. A *CDN* (content delivery network) is one. It gives out copies of your pages and passes other requests on to your own server, the *origin*.",
+        "terms": ["edge-network"], "focus": ["crowd", "edge", "web", "vpc"], "hide": ["neigh", "e1", "e2", "b1", "lap", "tun", "broker", "gate", "gate2", "db", "fence"],
+        "change": {
+          "crowd": { "at": [110, 310], "size": 0.95 }, "edge": { "at": [380, 310], "size": 1.35 }, "vpc": { "at": [688, 230], "w": 200, "h": 330 },
+          "web": { "text": "origin", "size": 1.15, "at": [700, 328] }
+        },
+        "add": [
+          { "id": "near", "draw": "line", "from": [204, 232], "to": [294, 232] },
+          { "id": "on", "draw": "line", "from": [464, 232], "to": [640, 232], "arrow": true },
+          { "id": "copy", "draw": "website", "shows": "lines", "address": "shop", "at": [110, 396], "size": 0.8, "label": "copy" },
+          { "id": "ord", "draw": "packet", "text": "order", "wash": "gold", "at": [520, 186], "size": 1.05 }
+        ],
+        "play": [{ "go": "copy", "from": "edge" }, { "in": "on" }, { "go": "ord", "from": "crowd" }, { "pulse": "web" }]
+      },
+      {
+        "id": "gate", "t": "Rules for in and rules for out",
+        "x": "*Ingress* is what comes into a network, *egress* is what leaves it. *Ingress and egress control* means rules for both, and the points where they are applied. A gate can judge only what comes to it.",
+        "terms": ["ingress-egress-control"], "focus": ["gate", "vpc", "web", "db"],
+        "hide": ["neigh", "e1", "e2", "b1", "crowd", "edge", "lap", "tun", "broker", "gate2", "fence"],
+        "change": {
+          "vpc": { "at": [688, 290], "w": 208, "h": 440 }, "gate": { "at": [322, 410], "size": 1.2, "note": "", "wide": 340 }, "web": { "at": [742, 250], "size": 0.8 },
+          "db": { "at": [720, 480], "size": 0.8 }
+        },
+        "add": [
+          { "id": "ok1", "draw": "packet", "text": "order", "wash": "gold", "at": [642, 150], "size": 0.92 },
+          { "id": "y1", "draw": "yes", "at": [642, 200], "size": 0.95 },
+          { "id": "bad", "draw": "packet", "text": "unknown", "at": [136, 326], "size": 1.1 },
+          { "id": "n1", "draw": "no", "at": [136, 268], "size": 1.05 },
+          { "id": "out", "draw": "packet", "text": "all names", "wash": "olive", "at": [498, 326], "size": 0.92 },
+          { "id": "n2", "draw": "no", "at": [498, 268], "size": 1.05 }
+        ],
+        "was": { "gate": { "open": true } },
+        "play": [
+          { "go": "ok1", "from": [70, 326], "via": [[340, 326], [560, 326]], "ms": 900 },
+          { "in": "y1" },
+          { "now": "gate" },
+          { "go": "bad", "from": [60, 326], "ms": 450 },
+          { "in": "n1" },
+          { "go": "out", "from": "db", "via": [[720, 326]], "to": [486, 326], "ms": 800 },
+          { "shake": "out" },
+          { "go": "out", "ms": 250 },
+          { "in": "n2" }
+        ]
+      },
+      {
+        "id": "tenant", "t": "The neighbors stay outside",
+        "x": "Other customers of the same cloud, called *tenants*, have their own closed-off parts next door. The *tenant boundary* keeps each one away from the data, routes and settings of the others.",
+        "terms": ["tenant-boundary"], "focus": ["vpc", "fence", "neigh", "web", "db"],
+        "hide": ["e1", "e2", "b1", "crowd", "edge", "lap", "tun", "broker", "gate", "gate2"],
+        "change": {
+          "vpc": { "at": [490, 122], "w": 500, "h": 220 }, "fence": { "at": [490, 366], "size": 1.45, "note": "", "wide": 130, "label": "" },
+          "neigh": { "at": [490, 460], "w": 500, "h": 172 }, "web": { "at": [360, 214], "size": 0.9 }, "db": { "at": [610, 214], "size": 0.95 }
+        },
+        "add": [
+          { "id": "peek", "draw": "packet", "text": "show me", "at": [520, 456], "size": 1.05 },
+          { "id": "n1", "draw": "no", "at": [608, 456], "size": 1 },
+          { "id": "ndb", "draw": "database", "at": [692, 534], "size": 0.85 },
+          { "id": "tb", "draw": "text", "text": "Tenant boundary", "width": 130, "at": [212, 318] }
+        ],
+        "play": [{ "go": "peek", "from": "ndb", "to": [545, 404] }, { "shake": "peek" }, { "go": "peek", "ms": 300 }, { "in": "n1" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "walls", "t": "The shop moves out",
+      "x": "A ticket shop used to run in its own building, behind one wall. Now its systems run in a provider’s *cloud*, on rented machines, and its people work from anywhere. Omar is responsible for its security.",
+      "tag": ["No outside wall", "People and systems are in many places. One wall around a building no longer protects them."],
+      "alt": "Omar stands on the left beside an empty office building. A server and a database have moved from it into a large cloud.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "at": [90, 480], "size": 1.3, "label": "Omar" },
+        { "id": "off", "draw": "office", "at": [270, 480], "size": 1.1, "faint": true },
+        { "id": "cl", "draw": "cloud", "at": [560, 200], "size": 2.3 },
+        { "id": "s", "draw": "server", "on": "cl", "at": [-62, 24], "size": 1 },
+        { "id": "d", "draw": "database", "on": "cl", "at": [62, 34], "size": 1.05 }
+      ],
+      "play": [{ "in": "cl" }, { "go": "s", "from": "off" }, { "go": "d", "from": "off" }]
+    },
+    {
+      "id": "cdn", "t": "Priya is far away",
+      "x": "Priya buys tickets from far away. The shop uses a *CDN*, so a server near Priya answers with a copy of the page. Only the order travels the long way, to the shop’s own server, the *origin*.",
+      "tag": ["Edge network", "Servers near the users. They give out copies and pass other requests on."],
+      "alt": "Priya stands next to a small building of the CDN and gets a copy of the page. The order travels a long road to the origin server.",
+      "items": [
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "phone", "at": [90, 480], "size": 1.25, "label": "Priya" },
+        { "id": "edge", "draw": "site", "wash": "teal", "at": [290, 480], "size": 1.35, "label": "CDN" },
+        { "id": "web", "draw": "server", "at": [710, 480], "size": 1.25, "label": "origin" },
+        { "id": "far", "draw": "line", "from": [374, 404], "to": [634, 404], "look": "dash" },
+        { "id": "copy", "draw": "website", "shows": "lines", "address": "shop", "at": [200, 140], "size": 1.15, "label": "copy", "side": "right" },
+        { "id": "ord", "draw": "packet", "text": "order", "wash": "gold", "at": [514, 404], "size": 1.2 }
+      ],
+      "play": [{ "go": "copy", "from": "edge" }, { "in": "far" }, { "go": "ord", "from": "priya", "via": ["edge"] }]
+    },
+    {
+      "id": "cafe", "t": "The Wi-Fi has the right name",
+      "x": "Alex manages the shop’s cloud, today from a café. A stranger has set up a *rogue access point*, a Wi-Fi box with the café’s name, and Alex’s laptop joins it. But Alex’s work runs through the VPN, so the stranger sees only stars.",
+      "tag": ["Remote connectivity", "A VPN is an encrypted tunnel. It protects the road, even through a Wi-Fi box that only pretends."],
+      "alt": "Alex works on a laptop. A tunnel called VPN leads away from it, past a Wi-Fi box called Café and the stranger who owns it. The work in the tunnel is encrypted. The real box stands behind.",
+      "items": [
+        { "id": "real", "draw": "router", "at": [300, 150], "size": 0.9, "faint": true, "label": "Café" },
+        { "id": "alex", "draw": "person", "who": "Alex", "hold": "laptop", "at": [110, 480], "size": 1.35, "label": "Alex" },
+        { "id": "spy", "draw": "person", "unknown": true, "at": [694, 404], "size": 1.25 },
+        { "id": "tun", "draw": "tunnel", "wash": "violet", "at": [492, 404], "w": 540, "h": 96 },
+        { "id": "rogue", "draw": "router", "wash": "clay", "at": [420, 350], "size": 1.15, "label": "Café", "side": "above" },
+        { "id": "nm", "draw": "text", "text": "VPN", "at": [300, 404], "size": 1.15 },
+        { "id": "note", "draw": "packet", "text": "my work", "secret": true, "wash": "olive", "at": [596, 404], "size": 1.25 },
+        { "id": "sees", "draw": "bubble", "text": "* * *", "tail": "right", "at": [560, 90], "size": 1.15 }
+      ],
+      "play": [{ "in": "rogue", "by": "down" }, { "in": ["tun", "nm"] }, { "go": "note", "from": "alex" }, { "in": "sees", "by": "pop" }]
+    },
+    {
+      "id": "plan", "t": "Omar’s plan of the roads",
+      "x": "On the plan, the public comes in through the CDN. Remote workers come through the *access broker*, which checks each visit and opens only the approved system. “Two roads, two checks,” says Omar.",
+      "tag": ["A plan", "It shows the roads that somebody had in mind while drawing it."],
+      "alt": "Omar points at a plan. On it, one road leads through the CDN and one through a counter called broker, and both end in the VPC.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "point", "mood": "proud", "at": [90, 480], "size": 1.25, "label": "Omar" },
+        { "id": "plan", "draw": "zone", "at": [500, 270], "w": 570, "h": 480, "solid": true, "text": "Plan" },
+        { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [682, 280], "w": 170, "h": 400, "text": "VPC" },
+        { "id": "edge", "draw": "site", "wash": "teal", "at": [400, 210], "size": 1.05, "label": "CDN" },
+        { "id": "broker", "draw": "counter", "who": "Lee", "wash": "gold", "at": [400, 440], "size": 0.8, "label": "access broker", "wide": 220 },
+        { "id": "web", "draw": "server", "on": "vpc", "at": [0, -84], "size": 0.9 },
+        { "id": "db", "draw": "database", "on": "vpc", "at": [0, 92], "size": 0.95 },
+        { "id": "p1", "draw": "line", "from": [236, 151], "to": "edge.left", "label": "public", "side": "above" },
+        { "id": "p2", "draw": "line", "from": "edge.right", "to": "web.left", "arrow": true },
+        { "id": "p3", "draw": "line", "from": [236, 363], "to": "broker.left", "label": "remote", "side": "above" },
+        { "id": "p4", "draw": "line", "from": "broker.right", "to": "db.left", "arrow": true }
+      ],
+      "play": [{ "in": ["p1", "p2"] }, { "in": ["p3", "p4"] }]
+    },
+    {
+      "id": "peer", "t": "Two cloud networks are joined",
+      "x": "With a few clicks, administrators like Alex can change the routes and rules of the whole *VPC*, the shop’s own part of the cloud. Last spring, Alex joined it directly to another cloud network for one project. That is called *peering*.",
+      "tag": ["Routes in the cloud", "Settings, not cables, decide which networks can reach each other."],
+      "alt": "Alex sits with a laptop below. Above, the VPC and another cloud network are joined by a direct link.",
+      "items": [
+        { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [610, 150], "w": 280, "h": 230, "text": "VPC" },
+        { "id": "oth", "draw": "zone", "solid": true, "at": [190, 150], "w": 280, "h": 230, "text": "Other network" },
+        { "id": "web", "draw": "server", "on": "vpc", "at": [-54, 22], "size": 0.95 },
+        { "id": "db", "draw": "database", "on": "vpc", "at": [64, 32], "size": 1 },
+        { "id": "os", "draw": "server", "on": "oth", "at": [0, 22], "size": 0.95 },
+        { "id": "link", "draw": "line", "from": [338, 150], "to": [462, 150], "w": 9, "wash": "clay" },
+        { "id": "pl", "draw": "text", "text": "peering", "at": [400, 104], "size": 1 },
+        { "id": "alex", "draw": "person", "who": "Alex", "hold": "laptop", "at": [400, 530], "size": 1.2, "label": "Alex", "side": "left" }
+      ],
+      "play": [{ "pulse": "alex" }, { "in": "link" }, { "in": "pl" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "alt": "Omar looks at the two planned roads through the CDN and the access broker into the VPC, with a question mark.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "think", "at": [90, 480], "size": 1.25, "label": "Omar" },
+        { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [682, 240], "w": 200, "h": 380, "text": "VPC" },
+        { "id": "edge", "draw": "site", "wash": "teal", "at": [380, 210], "size": 1.05, "label": "CDN" },
+        { "id": "broker", "draw": "counter", "who": "Lee", "wash": "gold", "at": [380, 440], "size": 0.8, "label": "access broker", "wide": 220 },
+        { "id": "web", "draw": "server", "on": "vpc", "at": [14, -62], "size": 0.7 },
+        { "id": "db", "draw": "database", "on": "vpc", "at": [14, 60], "size": 0.85 },
+        { "id": "p1", "draw": "line", "from": [230, 151], "to": "edge.left" },
+        { "id": "p2", "draw": "line", "from": "edge.right", "to": "web.left", "arrow": true },
+        { "id": "p3", "draw": "line", "from": [230, 363], "to": "broker.left" },
+        { "id": "p4", "draw": "line", "from": "broker.right", "to": "db.left", "arrow": true },
+        { "id": "a", "draw": "ask", "at": [90, 160], "size": 1.5 }
+      ],
+      "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "One test has gone around the CDN and rests at the server, inside the VPC. Another has come over the peering link from the other network and rests at the database, inside the VPC too.",
+        "keep": ["omar", "vpc", "edge", "broker", "web", "db", "p1", "p2", "p3", "p4"],
+        "change": {
+          "edge": { "faint": true }, "broker": { "faint": true }, "p1": { "faint": true }, "p2": { "faint": true }, "p3": { "faint": true }, "p4": { "faint": true },
+          "omar": { "mood": "shock", "pose": "still" }
+        },
+        "items": [
+          { "id": "oth", "draw": "zone", "solid": true, "at": [682, 516], "w": 200, "h": 68, "text": "Other network" },
+          { "id": "t1", "draw": "line", "from": [90, 210], "to": "web.top", "via": [[90, 30], [696, 30]], "wash": "clay", "arrow": true },
+          { "id": "t2", "draw": "line", "from": [696, 480], "to": "db.bottom", "wash": "clay", "arrow": true },
+          { "id": "pl", "draw": "text", "text": "peering", "at": [747, 456], "size": 0.8 },
+          { "id": "k1", "draw": "packet", "text": "test", "wash": "gold", "at": [698, 88], "size": 1 },
+          { "id": "k2", "draw": "packet", "text": "test", "wash": "gold", "at": [696, 392], "size": 0.95 }
+        ],
+        "play": [
+          { "in": "t1" },
+          { "go": "k1", "from": "omar", "via": [[90, 30], [696, 30]], "ms": 1100 },
+          { "shake": "web" },
+          { "in": ["t2", "pl"] },
+          { "go": "k2", "from": "oth" },
+          { "shake": "db" }
+        ]
+      }
+    },
+    {
+      "id": "mistake", "t": "A better tunnel, the same open road",
+      "x": "“Then make the VPN stronger,” says Omar. That protects the planned road even better. But trouble from the other network never comes through the tunnel. The peering link leads past the VPN and past the access broker.",
+      "tag": ["Ingress control", "A rule works only at the point where it is applied."],
+      "alt": "A tunnel called VPN leads to the access broker and on to the database in the VPC. Below, a bug from the other network takes the peering link straight to the same database.",
+      "items": [
+        { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [670, 280], "w": 220, "h": 500, "text": "VPC" },
+        { "id": "oth", "draw": "zone", "solid": true, "at": [150, 420], "w": 240, "h": 150, "text": "Other network" },
+        { "id": "os", "draw": "server", "on": "oth", "at": [0, 12], "size": 0.6 },
+        { "id": "tun", "draw": "tunnel", "wash": "violet", "at": [180, 150], "w": 240, "h": 84, "text": "VPN" },
+        { "id": "broker", "draw": "counter", "who": "Lee", "wash": "gold", "at": [430, 220], "size": 0.85, "label": "access broker", "wide": 220 },
+        { "id": "p4", "draw": "line", "from": [514, 150], "to": [670, 300], "via": [[670, 150]], "arrow": true },
+        { "id": "db", "draw": "database", "at": [670, 480], "size": 1.3, "wash": "olive" },
+        { "id": "t2", "draw": "line", "from": [276, 400], "to": [584, 400], "wash": "clay", "arrow": true },
+        { "id": "pl", "draw": "text", "text": "peering", "at": [346, 370], "size": 0.95 },
+        { "id": "b2", "draw": "bug", "at": [480, 400], "size": 1.1 }
+      ],
+      "play": [{ "pulse": "tun" }, { "in": "p4" }, { "in": ["t2", "pl"] }, { "go": "b2", "from": "os" }, { "shake": "db" }]
+    },
+    {
+      "id": "fix", "t": "A gate on every road",
+      "x": "Now the origin has a gate of its own, so a call that avoids the CDN is checked too. Nobody needs the old peering link any more, so Alex removes it. And new rules say what may leave the VPC.",
+      "tag": ["Ingress and egress control", "Rules for what may come in and what may go out, on each road, not only on the main one."],
+      "alt": "A closed gate stands on the road into the VPC. A call waits in front of it. All names from the database have turned round at the gate and carry a cross. Below, the link to the other network is cut.",
+      "items": [
+        { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [626, 280], "w": 320, "h": 520, "text": "VPC" },
+        { "id": "p2", "draw": "line", "from": [40, 176], "to": [468, 176] },
+        { "id": "gate", "draw": "gate", "at": [376, 262], "size": 1.2 },
+        { "id": "web", "draw": "server", "at": [704, 262], "size": 1.1, "label": "origin" },
+        { "id": "db", "draw": "database", "at": [704, 480], "size": 1.05, "wash": "olive" },
+        { "id": "call", "draw": "packet", "text": "a call", "wash": "gold", "at": [200, 176], "size": 1.15 },
+        { "id": "out", "draw": "packet", "text": "all names", "wash": "olive", "at": [556, 176], "size": 0.95 },
+        { "id": "n1", "draw": "no", "at": [556, 116], "size": 1.1 },
+        { "id": "oth", "draw": "zone", "solid": true, "at": [150, 455], "w": 230, "h": 140, "text": "Other network" },
+        { "id": "os", "draw": "server", "on": "oth", "at": [0, 12], "size": 0.55 },
+        { "id": "t2", "draw": "line", "from": [272, 440], "to": [460, 440], "wash": "clay" },
+        { "id": "cut", "draw": "strike", "at": [366, 440], "size": 0.9 }
+      ],
+      "play": [
+        { "in": "gate", "by": "down" },
+        { "go": "call", "from": [60, 176] },
+        { "go": "out", "from": "db", "via": [[560, 410], [560, 176]], "to": [520, 176], "ms": 900 },
+        { "shake": "out" },
+        { "go": "out", "ms": 250 },
+        { "in": "n1" },
+        { "in": "cut" }
+      ]
+    },
+    {
+      "id": "neighbor", "t": "The neighbor has a bad day",
+      "x": "Another customer of the same provider catches *malware*, a harmful program. The *tenant boundary* keeps it away from the shop’s data and settings. The provider runs that fence. The rules inside the VPC are Omar’s own job.",
+      "tag": ["Tenant boundary", "It separates the customers of one cloud. What happens inside your own part stays up to you."],
+      "alt": "On the left, a server of another customer has a bug. A fence stands in the middle. On the right stands Omar beside the shop’s database.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "ns", "draw": "server", "at": [118, 478], "size": 1.3, "label": "other customer", "wide": 220 },
+        { "id": "fence", "draw": "fence", "wash": "clay", "at": [396, 478], "size": 0.95 },
+        { "id": "bug", "draw": "bug", "at": [232, 400], "size": 1 },
+        { "id": "n1", "draw": "no", "at": [262, 324], "size": 1.1 },
+        { "id": "omar", "draw": "person", "who": "Omar", "at": [590, 478], "size": 1.25, "label": "Omar" },
+        { "id": "db", "draw": "database", "at": [722, 478], "size": 1, "label": "shop" }
+      ],
+      "play": [{ "go": "bug", "from": "ns", "to": [250, 400] }, { "shake": "bug" }, { "go": "bug" }, { "in": "n1" }]
+    },
+    {
+      "id": "dev", "t": "Dev has come for two systems",
+      "x": "Dev is a *contractor*, hired for one job: repair the billing system and the archive. The company manages Dev’s laptop, and the VPN is approved. But this tunnel does not lead to the access broker. It ends inside the VPC, and there everything is within reach.",
+      "tag": ["Reach", "All systems that a device can connect to, whether the job needs them or not."],
+      "alt": "Dev works on a laptop. A tunnel called VPN leads into the VPC and ends there. From its end, a road leads on to all six systems. Two are called billing and archive.",
+      "items": [
+        { "id": "dev", "draw": "person", "who": "Dev", "hold": "laptop", "at": [100, 480], "size": 1.3, "label": "Dev" },
+        { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [606, 270], "w": 360, "h": 500, "text": "VPC" },
+        { "id": "tun", "draw": "tunnel", "wash": "violet", "at": [322, 384], "w": 236, "h": 84, "text": "VPN" },
+        { "id": "road", "draw": "line", "from": [462, 384], "to": [606, 384] },
+        { "id": "reach", "draw": "line", "from": [606, 80], "to": [606, 480], "look": "dash", "arrow": "both" },
+        { "id": "a", "draw": "database", "on": "vpc", "at": [-84, -140], "size": 0.85, "label": "billing" },
+        { "id": "b", "draw": "server", "on": "vpc", "at": [92, -140], "size": 0.75 },
+        { "id": "c", "draw": "server", "on": "vpc", "at": [-84, 24], "size": 0.75 },
+        { "id": "d", "draw": "cabinet", "on": "vpc", "at": [92, 14], "size": 0.8, "label": "archive" },
+        { "id": "e", "draw": "database", "on": "vpc", "at": [-84, 188], "size": 0.85 },
+        { "id": "f", "draw": "server", "on": "vpc", "at": [92, 188], "size": 0.75 }
+      ],
+      "play": [{ "in": "tun", "by": "left" }, { "in": "road" }, { "in": "reach" }, { "pulse": ["a", "b", "c", "d", "e", "f"] }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The contractor is Dev.", "alt": "Dev’s tunnel leads into the VPC with its six systems. A question mark stands above it.",
+      "keep": true, "items": [{ "id": "q", "draw": "ask", "at": [306, 180], "size": 1.6 }], "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "Dev’s tunnel now ends at the counter of the access broker. From there, one line leads to billing and one to the archive. The other systems are out of reach.",
+        "keep": ["dev", "vpc", "a", "b", "c", "d", "e", "f", "tun"],
+        "change": {
+          "dev": { "size": 1, "at": [70, 480] }, "b": { "faint": true }, "c": { "faint": true }, "e": { "faint": true }, "f": { "faint": true },
+          "tun": { "at": [186, 396], "w": 66, "h": 62, "text": "", "label": "VPN", "side": "above" }
+        },
+        "items": [
+          { "id": "o1", "draw": "line", "from": [402, 384], "to": "a.left", "via": [[450, 384], [450, 130]], "arrow": true },
+          { "id": "o2", "draw": "line", "from": [402, 384], "to": "d.left", "via": [[606, 384], [606, 284]], "arrow": true },
+          { "id": "broker", "draw": "counter", "who": "Lee", "wash": "gold", "at": [322, 480], "size": 0.88, "label": "access broker", "wide": 220 },
+          { "id": "log", "draw": "records", "title": "visits", "at": [322, 190], "size": 0.8 }
+        ],
+        "play": [{ "in": "broker", "by": "pop" }, { "in": ["o1", "o2"] }, { "all": [{ "pulse": "a" }, { "pulse": "d" }] }, { "in": "log" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "A VPN protects the road. It does not decide what a visitor may open at the end, and it does not close the other roads.",
+    "ask": [
+      "Which roads lead in, including those that are not on the plan?", "What may this person or device open at the end of the road?",
+      "Where are the rules for coming in and going out applied?"
+    ]
+  }
+}

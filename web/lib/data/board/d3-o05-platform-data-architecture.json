@@ -1,0 +1,319 @@
+{
+  "id": "d3-o05-platform-data-architecture", "name": "Trust boundaries around data",
+  "idea": "The same data can be reached in several ways: by a person at a web page, by other programs, by administrators, through a copy. A check on one way protects only that way. So find every way, and every point where somebody else takes over.",
+  "why": "A shop checks every customer at its web page. Then a thief takes over an old report program that signs in to the database directly. Every order is copied, and the web page never notices.",
+  "map": {
+    "alt": "Omar with a laptop sends a request along a road. A barrier stands on it, then comes the API and a database called Orders. A dashed line runs around both. A second road comes down from a program called Reports. It has a small square key and no barrier. A third road leads out to a copy of the orders, which has a dashed line of its own. A long arrow below says that all these machines are one distributed system.",
+    "items": [
+      { "id": "ring", "draw": "zone", "at": [423, 304], "wash": "clay", "w": 408, "h": 220, "label": "Trust boundary", "note": "somebody else takes over", "wide": 300 },
+      { "id": "ring2", "draw": "zone", "at": [728, 320], "wash": "clay", "w": 120, "h": 188, "label": "Copy", "note": "needs its own rules", "wide": 130 },
+      { "id": "r1", "draw": "line", "from": "omar.right", "to": [500, 310] },
+      { "id": "r2", "draw": "line", "from": "rep.bottom", "to": "db.top" },
+      { "id": "r3", "draw": "line", "from": "db.right", "to": "copy.left", "arrow": true },
+      { "id": "sys", "draw": "line", "from": [258, 534], "to": [784, 534], "arrow": "both", "label": "Distributed system", "wide": 260 },
+      { "id": "omar", "draw": "person", "who": "Omar", "at": [62, 406], "hold": "laptop" },
+      { "id": "gate", "draw": "gate", "at": [214, 370], "wash": "teal", "size": 0.62 },
+      { "id": "api", "draw": "program", "at": [300, 300], "wash": "blue", "size": 0.68, "label": "API", "note": "checks requests", "side": "above", "wide": 230 },
+      {
+        "id": "k1", "draw": "pass", "at": [409, 306], "wash": "plum", "rows": ["API", "read, save"], "size": 0.66, "label": "Service account", "note": "a program’s login",
+        "wide": 230
+      },
+      { "id": "db", "draw": "database", "at": [564, 374], "text": "Orders", "wash": "olive" },
+      { "id": "rep", "draw": "program", "at": [564, 54], "wash": "blue", "text": "Reports", "size": 0.76 },
+      {
+        "id": "k2", "draw": "pass", "at": [564, 146], "wash": "plum", "rows": ["Reports", "read only"], "size": 0.66, "label": "Least privilege",
+        "note": "only what it needs", "side": "left", "wide": 230
+      },
+      { "id": "copy", "draw": "database", "at": [728, 384], "wash": "olive", "size": 0.8 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "One place for data, several ways in",
+        "x": "A shop keeps its orders in the middle. Omar buys something, and the request has to pass a check first. Now look at the other ways to the orders. *Next* goes through them part by part.",
+        "play": [{ "in": "r1" }, { "in": "r2" }, { "in": "r3" }]
+      },
+      {
+        "id": "system",
+        "alt": "Order 8 has passed the open barrier and the API and lies at the database. The line to the copy is broken by lightning, and the copy is still at order 7.",
+        "t": "Several machines share the work",
+        "x": "The first machine runs the API, a program that takes requests. The second saves Omar’s order, the third keeps a copy. Together they are a *distributed system*. One can fail while the others carry on. Here a line breaks: the shop still sells, but the copy falls behind.",
+        "terms": ["distributed-system"], "focus": ["sys", "omar", "gate", "api", "db", "copy", "r1", "r3"], "hide": ["ring", "ring2", "k1", "k2", "rep", "r2"],
+        "change": { "copy": { "label": "still at order 7", "wide": 130 }, "api": { "note": "" }, "gate": { "open": true } }, "was": { "gate": { "open": false } },
+        "add": [{ "id": "o8", "draw": "packet", "text": "order 8", "at": [564, 412], "wash": "gold" }, { "id": "cut", "draw": "zap", "at": [650, 300], "size": 1.1 }],
+        "play": [{ "go": "o8", "from": "omar", "to": [104, 318] }, { "now": "gate" }, { "go": "o8", "to": "api" }, { "go": "o8" }, { "in": "cut" }, { "shake": "copy" }]
+      },
+      {
+        "id": "boundary", "alt": "A dashed area begins behind the barrier. The request order 9 has come back to Omar with a cross.",
+        "t": "At this line, somebody else takes over",
+        "x": "Omar’s laptop can send any request. Behind the dashed line, the shop is in charge. A point where another person, system or level of power takes over is a *trust boundary*. So the API checks here: who asks, and for whose order? Order 9 is Mina’s, so Omar gets a no.",
+        "terms": ["trust-boundary"], "focus": ["ring", "omar", "gate", "api", "r1"], "hide": ["sys", "k1", "k2", "rep", "r2"],
+        "add": [{ "id": "o9", "draw": "packet", "text": "order 9?", "at": [96, 150], "wash": "gold" }, { "id": "n9", "draw": "no", "at": [200, 150] }],
+        "play": [{ "go": "o9", "from": "omar", "to": [98, 318] }, { "shake": "gate" }, { "go": "o9" }, { "in": "n9" }]
+      },
+      {
+        "id": "around", "alt": "The program Reports has a line of its own to the database, past the barrier and the API. It has received all orders.",
+        "t": "This way has no gate",
+        "x": "The shop has another program, Reports, which counts the orders. It goes straight to the database. The API cannot check what it never sees. So look for every way to the data, not only for the front one.",
+        "focus": ["rep", "r2", "db", "gate", "api"], "hide": ["sys", "k1", "k2", "ring2", "copy", "r3"],
+        "add": [
+          { "id": "ask", "draw": "packet", "text": "all orders?", "at": [564, 180], "temp": true },
+          { "id": "got", "draw": "packet", "text": "all orders", "at": [706, 56], "wash": "olive" }
+        ],
+        "play": [{ "go": "ask", "from": "rep", "to": "db.top" }, { "out": "ask" }, { "go": "got", "from": "db", "via": ["rep.bottom"] }, { "pulse": "gate" }]
+      },
+      {
+        "id": "account",
+        "alt": "Between the API and the database lies a pass: API, read, save. Below it, three ticked lines: read and save orders, owner Priya, new password on 1 March.",
+        "t": "A program signs in, too",
+        "x": "A database asks for a login, even from a program. A login that a program uses is a *service account*. *Service account management* means deciding three things: what it may do, who owns it and when its password changes.",
+        "terms": ["service-account-management"], "focus": ["api", "k1", "db"], "hide": ["sys", "ring", "ring2", "copy", "r3", "rep", "r2", "k2"],
+        "add": [
+          { "id": "card", "draw": "checklist", "at": [409, 474], "rows": ["read and save orders", "owner: Priya", "new password: 1 Mar"], "done": ["yes", "yes", "yes"] }
+        ],
+        "was": { "card": { "done": ["", "", ""] } }, "play": [{ "go": "k1", "from": "api" }, { "pulse": "db" }, { "in": "card" }, { "now": "card" }]
+      },
+      {
+        "id": "least",
+        "alt": "The pass of Reports says read only. A request to read has a tick at the database. A request to delete was stopped at the pass and has a cross.",
+        "t": "Only what the task needs",
+        "x": "Reports only counts orders. So its login lets it read them, but not change or delete them. That is *least privilege*. If a thief takes over Reports, the thief can still read. But no order can be changed or deleted this way.",
+        "terms": ["least-privilege"], "focus": ["rep", "k2", "db", "r2"], "hide": ["sys", "copy", "ring2", "r3"],
+        "add": [
+          { "id": "del", "draw": "packet", "text": "delete", "at": [702, 146], "wash": "clay" },
+          { "id": "nd", "draw": "no", "at": [702, 94] },
+          { "id": "rd", "draw": "packet", "text": "read", "at": [692, 262], "wash": "olive" },
+          { "id": "yd", "draw": "yes", "at": [762, 262] }
+        ],
+        "play": [{ "go": "rd", "from": "rep", "via": ["db"] }, { "in": "yd" }, { "go": "del", "from": "rep", "to": "k2" }, { "go": "del" }, { "in": "nd" }]
+      },
+      {
+        "id": "copy", "alt": "An arrow leads from the database to a copy in a dashed area of its own. An administrator stands there.",
+        "t": "At the copy, everything starts again",
+        "x": "In case the database breaks, the shop keeps a copy in another place. Other people run that place. The orders travel there, but the gate, the logins and their limits stay behind. So this is a new trust boundary, and everything has to be decided again.",
+        "focus": ["copy", "ring2", "r3", "db"], "hide": ["sys", "rep", "k2", "r2"],
+        "add": [
+          { "id": "data", "draw": "packet", "text": "orders", "at": [640, 250], "temp": true, "wash": "olive" },
+          { "id": "adm", "draw": "person", "who": "Kai", "at": [728, 216], "size": 0.85, "label": "administrator", "side": "left" }
+        ],
+        "play": [{ "go": "data", "from": "db", "to": "copy" }, { "out": "data" }, { "in": "adm", "by": "down" }, { "pulse": "ring2" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "claim", "t": "Lee sends a claim",
+      "x": "Lee repairs cars after accidents. For each repair, Lee sends the insurance company a claim: a request to be paid. A claim holds a driver’s name, address and photos. No stranger should read or change it.",
+      "tag": ["What is protected", "The claims. They must stay private and correct."],
+      "alt": "Lee stands on the left. A paper called claim is on its way to an office building with the sign Insurer.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "lee", "draw": "person", "who": "Lee", "at": [150, 478], "size": 1.45, "pose": "point" },
+        { "id": "office", "draw": "office", "at": [630, 478], "text": "Insurer", "size": 1.6 },
+        { "id": "claim", "draw": "paper", "at": [400, 260], "title": "Claim", "shows": "photo", "wash": "olive", "size": 1.4 }
+      ],
+      "play": [{ "go": "claim", "from": "lee" }]
+    },
+    {
+      "id": "api", "t": "The API checks the request",
+      "x": "The web page on Lee’s laptop sends the claim to the API, a program of the insurance company that takes requests. The API checks who is asking and which claim they may open. Only then does the request get through.",
+      "tag": ["Trust boundary", "Here Lee’s web page ends, and the company’s systems take over."],
+      "alt": "Lee with a laptop. A dashed line crosses the way. Behind it stand an open barrier and the API. The request claim 52 has passed with a tick.",
+      "items": [
+        { "id": "edge", "draw": "line", "from": [330, 60], "to": [330, 520], "look": "dash", "wash": "clay" },
+        { "id": "lee", "draw": "person", "who": "Lee", "at": [100, 480], "size": 1.35, "hold": "laptop" },
+        { "id": "gate", "draw": "gate", "at": [440, 480], "wash": "teal", "size": 1.1, "open": true },
+        { "id": "api", "draw": "program", "at": [630, 210], "wash": "blue", "text": "API", "size": 1.6 },
+        { "id": "req", "draw": "packet", "text": "claim 52", "at": [610, 380], "wash": "olive", "size": 1.2 },
+        { "id": "ok", "draw": "yes", "at": [730, 380], "size": 1.2 }
+      ],
+      "was": { "gate": { "open": false } },
+      "play": [{ "go": "req", "from": "lee", "to": [240, 380] }, { "pulse": "api" }, { "now": "gate" }, { "go": "req" }, { "in": "ok" }]
+    },
+    {
+      "id": "login", "t": "One login for several programs",
+      "x": "The API saves the claim in a database. For that it signs in with a service account. Several other programs use the same login, for example Letters and Reports. That was quick to set up.",
+      "tag": ["Service account", "A login that a program uses, not a person."],
+      "alt": "Three programs, API, Letters and Reports, all lead to one pass with the words one login, may do all. The pass leads to the database Claims.",
+      "items": [
+        { "id": "l1", "draw": "line", "from": "api.right", "to": "pass.left" },
+        { "id": "l2", "draw": "line", "from": "letters.right", "to": "pass.left" },
+        { "id": "l3", "draw": "line", "from": "rep.right", "to": "pass.left" },
+        { "id": "l4", "draw": "line", "from": "pass.right", "to": "db.left" },
+        { "id": "api", "draw": "program", "at": [110, 110], "wash": "blue", "text": "API", "size": 1.05 },
+        { "id": "letters", "draw": "program", "at": [110, 280], "wash": "blue", "text": "Letters", "size": 1.05 },
+        { "id": "rep", "draw": "program", "at": [110, 450], "wash": "blue", "text": "Reports", "size": 1.05 },
+        { "id": "pass", "draw": "pass", "at": [382, 280], "wash": "plum", "rows": ["one login", "may do all"], "size": 1.25 },
+        { "id": "db", "draw": "database", "at": [672, 384], "wash": "olive", "text": "Claims", "size": 1.6 }
+      ],
+      "play": [{ "in": "pass", "by": "pop" }, { "all": [{ "in": "l1" }, { "in": "l2" }, { "in": "l3" }] }, { "in": "l4" }, { "pulse": "db" }]
+    },
+    {
+      "id": "ask", "t": "Dana asks one question more",
+      "x": "Dana leads the company and asks whether the claims are safe. Priya, who runs the system, points to the API: it checks everybody. Dana thinks about it. “Is that the only way to a claim?”",
+      "tag": ["Follow the data", "Ask who or what can reach it, not only who uses the web page."],
+      "alt": "Priya says: The API checks everybody. Dana asks: Is that the only way?",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [220, 478], "size": 1.45, "hold": "laptop" },
+        { "id": "dana", "draw": "person", "who": "Dana", "at": [590, 478], "size": 1.45, "flip": true, "pose": "think" },
+        { "id": "b1", "draw": "bubble", "at": [220, 90], "text": "The API checks everybody.", "width": 200, "tail": "down" },
+        { "id": "b2", "draw": "bubble", "at": [580, 90], "text": "Is that the only way?", "width": 200, "tail": "down" }
+      ],
+      "play": [{ "in": "b1", "by": "pop" }, { "wait": 500 }, { "in": "b2", "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Lee is one of the partners who send claims.",
+      "alt": "The database Claims with a question mark. Around it: Lee with a laptop, an employee with a laptop, the API with its barrier, and the program Reports. The API and Reports have the same pass.",
+      "items": [
+        { "id": "lee", "draw": "person", "who": "Lee", "at": [84, 226], "hold": "laptop", "label": "partner" },
+        { "id": "alex", "draw": "person", "who": "Alex", "at": [84, 508], "hold": "laptop", "label": "employee" },
+        { "id": "api", "draw": "program", "at": [392, 300], "wash": "blue", "text": "API" },
+        { "id": "gate", "draw": "gate", "at": [-128, 28], "on": "api", "wash": "teal", "size": 0.8 },
+        { "id": "ka", "draw": "pass", "at": [0, 100], "on": "api", "wash": "plum", "rows": ["one login", "may do all"], "size": 0.76 },
+        { "id": "rep", "draw": "program", "at": [640, 76], "wash": "blue", "text": "Reports" },
+        { "id": "kr", "draw": "pass", "at": [-140, 0], "on": "rep", "wash": "plum", "rows": ["one login", "may do all"], "size": 0.76 },
+        { "id": "db", "draw": "database", "at": [640, 470], "wash": "olive", "text": "Claims", "size": 1.4 },
+        { "id": "q", "draw": "ask", "at": [752, 270], "size": 1.3 }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "The requests of Lee and the employee end at the barrier of the API. Reports goes straight to the database with the shared login and gets every claim.",
+        "keep": ["lee", "alex", "gate", "api", "ka", "rep", "db"],
+        "items": [
+          { "id": "a1", "draw": "line", "from": "lee.right", "to": [214, 322] },
+          { "id": "a2", "draw": "line", "from": "alex.right", "to": [214, 352] },
+          { "id": "a3", "draw": "line", "from": "rep.bottom", "to": "db.top" },
+          { "id": "kr", "draw": "pass", "at": [0, 110], "on": "rep", "wash": "plum", "rows": ["one login", "may do all"], "size": 0.76 },
+          { "id": "all", "draw": "packet", "text": "every claim", "at": [474, 76], "wash": "olive" }
+        ],
+        "play": [{ "all": [{ "in": "a1" }, { "in": "a2" }] }, { "shake": "gate" }, { "go": "kr" }, { "in": "a3" }, { "go": "all", "from": "db", "via": ["kr"] }]
+      }
+    },
+    {
+      "id": "mistake", "t": "“But our network is private”",
+      "x": "Alex looks after the network. “A firewall keeps strangers away from the database,” Alex says. That is true. But the programs must get in, and each one brings the login that may do everything. Whoever takes over one of them has it all.",
+      "tag": ["The tempting mistake", "A place inside the network says nothing about what a program may do."],
+      "alt": "A brick wall. A stranger is stopped in front of it. The program Letters, with a bug on it, gets through an opening with the shared login and reaches the database Claims.",
+      "items": [
+        { "id": "wall", "draw": "brickwall", "at": [400, 520], "wash": "clay", "h": 440, "gaps": [105], "size": 1.1 },
+        { "id": "way", "draw": "line", "from": "letters.right", "to": "db.top", "arrow": true },
+        { "id": "letters", "draw": "program", "at": [120, 150], "wash": "blue", "text": "Letters", "size": 1.2 },
+        { "id": "bug", "draw": "bug", "at": [-70, -62], "on": "letters", "size": 0.8, "wash": "clay" },
+        { "id": "pass", "draw": "pass", "at": [540, 150], "wash": "plum", "rows": ["one login", "may do all"], "size": 0.76 },
+        { "id": "thief", "draw": "person", "who": "", "at": [190, 516], "unknown": true, "size": 1.1 },
+        { "id": "no", "draw": "no", "at": [316, 400], "size": 1.3 },
+        { "id": "db", "draw": "database", "at": [672, 500], "wash": "olive", "text": "Claims", "size": 1.6 }
+      ],
+      "play": [{ "go": "thief", "from": [90, 400] }, { "in": "no" }, { "in": "bug", "by": "pop" }, { "go": "pass", "from": "letters" }, { "in": "way" }]
+    },
+    {
+      "id": "own", "t": "Each program gets its own login",
+      "x": "Priya takes the shared login away and makes a new one for each program. For each login, Priya writes down who owns it, what it may do and when its password changes. Now the log also shows which program did what.",
+      "tag": ["Service account management", "Deciding what a program’s login may do, who owns it and when its password changes."],
+      "alt": "Priya with a pen hands out three passes: API read and save, Letters names only, Reports read only. Each pass has its own line to the database Claims.",
+      "items": [
+        { "id": "l1", "draw": "line", "from": "p1.right", "to": [574, 240] },
+        { "id": "l2", "draw": "line", "from": "p2.right", "to": "db.left" },
+        { "id": "l3", "draw": "line", "from": "p3.right", "to": [574, 340] },
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [110, 490], "size": 1.4, "hold": "pen" },
+        { "id": "old", "draw": "pass", "at": [370, 280], "temp": true, "wash": "plum", "rows": ["one login", "may do all"], "size": 1.25 },
+        { "id": "p1", "draw": "pass", "at": [370, 130], "wash": "plum", "rows": ["API", "read, save"], "size": 1.05 },
+        { "id": "p2", "draw": "pass", "at": [370, 290], "wash": "plum", "rows": ["Letters", "names only"], "size": 1.05 },
+        { "id": "p3", "draw": "pass", "at": [370, 450], "wash": "plum", "rows": ["Reports", "read only"], "size": 1.05 },
+        { "id": "db", "draw": "database", "at": [672, 394], "wash": "olive", "text": "Claims", "size": 1.6 }
+      ],
+      "play": [
+        { "in": "old" },
+        { "shake": "old" },
+        { "out": "old" },
+        { "all": [{ "go": "p1", "from": "priya" }, { "go": "p2", "from": "priya" }, { "go": "p3", "from": "priya" }] },
+        { "all": [{ "in": "l1" }, { "in": "l2" }, { "in": "l3" }] }
+      ]
+    },
+    {
+      "id": "least", "t": "Reports may only read",
+      "x": "Weeks later, malware, a harmful program, takes over Reports. It tries to delete claims. The database says no: this login may only read. Priya turns the login off, and the other programs carry on. But what malware has read, it has read.",
+      "tag": ["Least privilege", "Only the access that the task needs. It limits the damage. It does not undo it."],
+      "alt": "A bug sits on the program Reports. Its pass says read only. A request with the word delete is stopped before the database and gets a cross.",
+      "items": [
+        { "id": "rep", "draw": "program", "at": [150, 230], "wash": "blue", "text": "Reports", "size": 1.6 },
+        { "id": "bug", "draw": "bug", "at": [-90, -84], "on": "rep", "size": 1.1, "wash": "clay" },
+        { "id": "p3", "draw": "pass", "at": [150, 400], "wash": "plum", "rows": ["Reports", "read only"], "size": 1.05 },
+        { "id": "del", "draw": "packet", "text": "delete", "at": [390, 230], "wash": "clay", "size": 1.4 },
+        { "id": "no", "draw": "no", "at": [390, 140], "size": 1.4 },
+        { "id": "db", "draw": "database", "at": [660, 400], "wash": "olive", "text": "Claims", "size": 1.7 }
+      ],
+      "play": [{ "in": "bug", "by": "down" }, { "go": "del", "from": "rep", "to": [480, 230] }, { "shake": "del" }, { "go": "del" }, { "in": "no" }]
+    },
+    {
+      "id": "copy", "t": "The claims now lie in two places",
+      "x": "What if the database breaks? Priya has the claims copied every night to a backup account: storage in another place that another team looks after. If the first place fails, the claims are still in the second.",
+      "tag": ["Distributed system", "Several machines hold the same data. One can fail while the other carries on."],
+      "alt": "A database called Claims on the left. At two o’clock at night a parcel called claims travels to a second database inside a dashed area with the name Backup account.",
+      "items": [
+        { "id": "zone", "draw": "zone", "at": [600, 320], "wash": "clay", "w": 320, "h": 360, "text": "Backup account" },
+        { "id": "r", "draw": "line", "from": "db.right", "to": "copy.left", "arrow": true },
+        { "id": "db", "draw": "database", "at": [160, 440], "wash": "olive", "text": "Claims", "size": 1.6 },
+        { "id": "copy", "draw": "database", "at": [610, 440], "wash": "olive", "text": "Claims", "size": 1.5 },
+        { "id": "clock", "draw": "clock", "at": [350, 120], "time": "2:00", "label": "every night", "wash": "gold", "size": 1.2 },
+        { "id": "p", "draw": "packet", "text": "claims", "at": [350, 330], "temp": true, "wash": "olive", "size": 1.2 }
+      ],
+      "play": [{ "in": "clock" }, { "in": "r" }, { "go": "p", "from": "db", "to": "copy" }, { "out": "p" }, { "in": "copy" }]
+    },
+    {
+      "id": "admins", "t": "Ten people can open the copy",
+      "x": "Kai and nine colleagues are the administrators of the backup account: they keep it running. The copy is encrypted, so nobody can read it without a key. All ten of them have that key.",
+      "tag": ["Trust boundary", "Here another team is in charge, with rules of its own."],
+      "alt": "Kai and a group of colleagues stand in the backup account, next to the copy of the claims. The copy has a lock, and Kai has the key.",
+      "items": [
+        { "id": "zone", "draw": "zone", "at": [400, 290], "wash": "clay", "w": 740, "h": 500, "text": "Backup account" },
+        { "id": "copy", "draw": "database", "at": [170, 490], "wash": "olive", "text": "Claims", "size": 1.8 },
+        { "id": "lock", "draw": "lock", "at": "top-right", "on": "copy", "wash": "violet", "size": 0.9 },
+        { "id": "kai", "draw": "person", "who": "Kai", "at": [430, 490], "size": 1.4 },
+        { "id": "key", "draw": "key", "at": [420, 150], "wash": "violet", "size": 1.3 },
+        { "id": "team", "draw": "crowd", "at": [646, 460], "who": ["Sam", "Max", "Jo"], "size": 1.05, "label": "9 colleagues" }
+      ],
+      "play": [{ "in": "kai", "by": "right" }, { "in": "team", "by": "right" }, { "in": "key", "by": "pop" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Kai is one of the administrators of the backup account.",
+      "alt": "On the left the database Claims with a pass for each of three programs. On the right the backup account with the locked copy, Kai and the key. A question mark stands between them.",
+      "items": [
+        { "id": "zone", "draw": "zone", "at": [610, 300], "wash": "clay", "w": 340, "h": 440, "text": "Backup account" },
+        { "id": "r", "draw": "line", "from": "db.right", "to": "copy.left", "arrow": true },
+        { "id": "db", "draw": "database", "at": [140, 490], "wash": "olive", "text": "Claims", "size": 1.4 },
+        { "id": "copy", "draw": "database", "at": [540, 490], "wash": "olive", "text": "Claims", "size": 1.2 },
+        { "id": "lock", "draw": "lock", "at": "top-right", "on": "copy", "wash": "violet", "size": 0.6 },
+        { "id": "kai", "draw": "person", "who": "Kai", "at": [704, 490], "size": 1.2 },
+        { "id": "key", "draw": "key", "at": [650, 180], "wash": "violet" },
+        { "id": "p1", "draw": "pass", "at": [0, -280], "on": "db", "wash": "plum", "rows": ["API", "read, save"], "size": 0.76 },
+        { "id": "p2", "draw": "pass", "at": [0, -208], "on": "db", "wash": "plum", "rows": ["Letters", "names only"], "size": 0.76 },
+        { "id": "p3", "draw": "pass", "at": [0, -136], "on": "db", "wash": "plum", "rows": ["Reports", "read only"], "size": 0.76 },
+        { "id": "q", "draw": "ask", "at": [350, 140], "size": 1.5 }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "A tag in the backup account says 2 people, not 10. Kai and Sam stand next to the locked copy without a key. The key now lies in a safe outside the backup account, and Ruth looks after it.",
+        "items": [
+          { "id": "zone", "draw": "zone", "at": [578, 300], "wash": "clay", "w": 412, "h": 440, "text": "Backup account" },
+          { "id": "copy", "draw": "database", "at": [456, 490], "wash": "olive", "text": "Claims", "size": 1.2 },
+          { "id": "lock", "draw": "lock", "at": "top-right", "on": "copy", "wash": "violet", "size": 0.6 },
+          { "id": "kai", "draw": "person", "who": "Kai", "at": [718, 490], "size": 1.02 },
+          { "id": "sam", "draw": "person", "who": "Sam", "at": [606, 490], "size": 1.02 },
+          { "id": "few", "draw": "text", "at": [584, 238], "text": "2 people, not 10" },
+          { "id": "ruth", "draw": "person", "who": "Ruth", "at": [284, 490], "size": 1.2 },
+          { "id": "safe", "draw": "safe", "at": [124, 490], "wash": "violet", "open": true, "size": 1.25 },
+          { "id": "key", "draw": "key", "at": [30, 0], "on": "safe", "wash": "violet", "size": 0.8 }
+        ],
+        "play": [{ "in": "few" }, { "in": ["ruth", "safe"] }, { "go": "key", "ms": 1500 }]
+      }
+    }
+  ],
+  "end": {
+    "x": "A check protects only what passes through it. So follow the data itself: everyone and everything that can read, change, copy or restore it needs its own limits.",
+    "ask": [
+      "Which ways lead to this data, and which of them pass the check?", "Does each program have its own login, with only what its task needs?",
+      "Where do copies lie, and who is in charge there?"
+    ]
+  }
+}

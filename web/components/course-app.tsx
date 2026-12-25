@@ -2,7 +2,7 @@
 import { conceptName } from '../lib/course/concept-name';
 import { splitPrompt } from '../lib/course/questions';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, RefObject, SetStateAction } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -71,6 +71,12 @@ import type { Opening } from './lesson-opening';
 import { conceptMeaning, fallbackOpening, plainLimits, tellsChangedCase, withGuide } from '@/lib/course/guide';
 import type { LessonGuide } from '@/lib/course/guide';
 import { loadGuide } from '@/lib/course/guide-loader';
+import { loadBoard } from '@/lib/board/load';
+import type { BoardLesson as Board } from '@/lib/board/types';
+import { BoardLesson, LessonTabs, MapLink } from './board/board-lesson';
+import type { BoardView } from './board/board-lesson';
+import { settledQuestions, storyPages, storyPart } from './board/pages';
+import { answerQuestion, draftAnswer, rememberPlace, showAnswer } from './board/progress';
 import { docked, handheld, phone, useMedia } from './use-media';
 import { revealPart, revealStep } from '../lib/course/reveal';
 import { deviceTheme, ThemeToggle, useTheme } from './theme-toggle';
@@ -81,6 +87,7 @@ import { CourseToday } from './course-today';
 import { CourseLearningEvidence } from './course-learning-evidence';
 import './course-learning-evidence.css';
 import './visual.css';
+import './board/board.css';
 import { StepGlyph, UnitGlyph } from './diagram-glyph';
 import { CourseMap, StationLegend, StatusIcon } from './course-map';
 import { ConceptLens } from './concept-lens';
@@ -91,7 +98,7 @@ import { statusLabels, unitStatuses } from '@/lib/course/unit-status';
 import type { UnitStatus } from '@/lib/course/unit-status';
 
 type Setter = Dispatch<SetStateAction<LearnerState>>;
-type Lesson = { unit: CourseUnit; guide: LessonGuide | null };
+type Lesson = { unit: CourseUnit; guide: LessonGuide | null; board: Board | null };
 const lessonCache = new Map<string, Lesson>();
 const stageNames = {
   understand: 'Understand',
@@ -107,6 +114,18 @@ function navigate(path: string) {
 }
 function readRoute() {
   return window.location.hash.replace(/^#\/?/, '') || 'today';
+}
+/** The story of a lesson crosses from one stage into the next: a new address, but the same page. */
+let renamed = '';
+function rename(link: string) {
+  window.history.replaceState(window.history.state, '', link);
+  renamed = readRoute();
+  window.dispatchEvent(new Event('hashchange'));
+}
+function wasRenamed(route: string) {
+  const quiet = route === renamed;
+  renamed = '';
+  return quiet;
 }
 /** A first visit starts in the colours this device already uses. */
 function newLearner(): LearnerState {
@@ -176,7 +195,7 @@ export default function CourseApp() {
     return () => controller.abort();
   }, [reload]);
   useEffect(() => {
-    if (ready) {
+    if (ready && !wasRenamed(route)) {
       main.current?.focus({ preventScroll: true });
       if (route.split('/').length <= 3)
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -644,8 +663,10 @@ function UnitView({
     [error, setError] = useState(''),
     [reload, setReload] = useState(0),
     [reading, setReading] = useState(false);
+  const [detailed, setDetailed] = useState(false);
   const unit = lesson?.unit || null,
-    guide = lesson?.guide || null;
+    guide = lesson?.guide || null,
+    board = (unit?.teaching && lesson?.board) || null;
   const position = state.units[id] || newPosition(now);
   const stage = stages.includes(requestedStage as Stage)
     ? (requestedStage as Stage)
@@ -688,8 +709,9 @@ function UnitView({
         ? loadConnection(manifest, id, controller.signal)
         : loadUnit(manifest, id, controller.signal),
       loadGuide(id),
+      isConnection ? null : loadBoard(id),
     ])
-      .then(([payload, guide]: [CourseUnit | ConnectionDetail, LessonGuide | null]) => {
+      .then(([payload, guide, board]: [CourseUnit | ConnectionDetail, LessonGuide | null, Board | null]) => {
         if (controller.signal.aborted) return;
         let u: CourseUnit;
         if ('model' in payload) {
@@ -718,8 +740,9 @@ function UnitView({
             sourcePath: `web/lib/data/connections/${payload.id}.json`,
           };
         } else u = payload;
-        const opened = { unit: withGuide(u, guide), guide };
-        lessonCache.set(key, opened);
+        const opened = { unit: withGuide(u, guide), guide, board };
+        // What could not be fetched is asked for again on the next visit.
+        if (guide && board) lessonCache.set(key, opened);
         setLesson(opened);
       })
       .catch((e) => {
@@ -738,6 +761,12 @@ function UnitView({
   useEffect(() => {
     if (unit?.id === id && !addressed) window.location.replace(unitLink(id, stage));
   }, [addressed, stage, id, unit]);
+  // The story opens at its first question before anything that comes after it.
+  const early =
+    !!board && requestedStage === 'transfer' && !settledQuestions(position, unit!.teaching!).prediction;
+  useEffect(() => {
+    if (early) rename(unitLink(id, 'predict'));
+  }, [early, id]);
   const repairing = useRef(false);
   useEffect(() => {
     if (
@@ -798,13 +827,40 @@ function UnitView({
     );
   }) as TeachingCheck[];
   const asked = unit.concepts.find((c) => c.id === requestedConcept);
-  const goStage = (next: Stage) => {
+  const goStage = (next: Stage, detail = false) => {
+    setDetailed(detail);
     update({ stage: next });
     navigate(unitLink(id, next).slice(1));
   };
+  // A link to a concept or to one step of the explanation opens the detailed view.
+  const inDetail = !board || detailed || !!requestedConcept;
+  const view: BoardView = stage === 'understand' ? 'map' : stage === 'review' ? 'review' : 'story';
+  const openView = (next: BoardView) => {
+    const story = () =>
+      storyPart(storyPages(board!.story), position.exploration?.boardStep, settledQuestions(position, model!));
+    goStage(next === 'map' ? 'understand' : next === 'review' ? 'review' : story());
+  };
+  const switchDetail = (
+    <button
+      type="button"
+      className="board-switch text-button"
+      onClick={() => {
+        setDetailed(!inDetail);
+        if (requestedConcept) navigate(unitLink(id, 'understand').slice(1));
+        // The button changes places, so the keyboard goes along.
+        requestAnimationFrame(() => {
+          const button = document.querySelector<HTMLElement>('.board-switch');
+          button?.focus({ preventScroll: true });
+          button?.scrollIntoView({ block: 'nearest' });
+        });
+      }}
+    >
+      {inDetail ? 'Back to the whiteboard' : 'Detailed diagram and practice'}
+    </button>
+  );
   const domain = manifest.domains.find((d) => d.id === unit.domainId);
   return (
-    <div className={`unit-page line-${unit.domainId}`}>
+    <div className={`unit-page line-${unit.domainId} ${board ? 'has-board' : ''}`}>
       <div className="course-breadcrumb">
         <a href="#/curriculum">Curriculum</a>
         <ChevronRight size={16} />
@@ -837,6 +893,17 @@ function UnitView({
           {model && <p>{model.question}</p>}
         </details>
       </div>
+      {board ? (
+        <LessonTabs
+          view={view}
+          passed={{
+            map: done.understand || !!position.exploration?.boardStep,
+            story: done.transfer,
+            review: done.review,
+          }}
+          onOpen={openView}
+        />
+      ) : (
       <nav className="learning-stages" aria-label="Learning stages">
         {stages.map((s) => (
           <button
@@ -850,7 +917,9 @@ function UnitView({
           </button>
         ))}
       </nav>
+      )}
       </div>
+      {board && inDetail && stage === 'understand' && switchDetail}
       {!model ? (
         <div className="course-notice">
           <h2>The source lesson is available.</h2>
@@ -859,6 +928,31 @@ function UnitView({
             and concept reference below.
           </p>
         </div>
+      ) : board && (view === 'story' || (view === 'map' && !inDetail)) ? (
+        <>
+          <BoardLesson
+            lesson={board}
+            guide={guide}
+            teaching={model}
+            view={view}
+            part={stage === 'transfer' ? 'transfer' : 'predict'}
+            position={position}
+            preferences={state.preferences}
+            onOpen={openView}
+            onMap={(step) => setState((s) => rememberPlace(s, id, { boardMap: step }, Date.now()))}
+            onStory={(step, part) => {
+              setState((s) => rememberPlace(s, id, { boardStep: step }, Date.now(), part));
+              if (part !== stage) rename(unitLink(id, part));
+            }}
+            onAnswer={(kind, option) => {
+              const attemptId = crypto.randomUUID();
+              setState((s) => answerQuestion(s, unit, model[kind], kind, option, Date.now(), attemptId));
+            }}
+            onDraft={(kind, patch) => setState((s) => draftAnswer(s, id, model[kind].id, patch, Date.now()))}
+            onShow={(kind, shown) => setState((s) => showAnswer(s, id, model[kind], shown, Date.now()))}
+          />
+          {view === 'map' && switchDetail}
+        </>
       ) : stage === 'understand' ? (
         <Understanding
           model={model}
@@ -909,6 +1003,7 @@ function UnitView({
           state={state}
           setState={setState}
           now={now}
+          mapLink={board && <MapLink lesson={board} onOpen={() => openView('map')} />}
           onRepair={(repair) => {
             repairing.current = true;
             update({
@@ -919,7 +1014,7 @@ function UnitView({
                 ...(hasLab(model.unitId) ? { teachingView: 'worked' } : {}),
               },
             });
-            goStage('understand');
+            goStage('understand', true);
           }}
         />
       )}
@@ -969,7 +1064,7 @@ function UnitView({
           <p>
             The full text, {unit.concepts.length} concepts and the sources
             {unit.teaching?.matrix ? ' (and a comparison table)' : ''} open here
-            once you have answered the changed case, because they contain
+            once you have answered {board ? 'both questions of the story' : 'the changed case'}, because they contain
             the answers. If you read them now, your answers are saved as
             assisted.
           </p>
@@ -1969,6 +2064,7 @@ function UnitReview({
   state,
   setState,
   now,
+  mapLink,
   onRepair,
 }: {
   unit: CourseUnit;
@@ -1977,6 +2073,8 @@ function UnitReview({
   state: LearnerState;
   setState: Setter;
   now: number;
+  /** The way back to the memory map, for lessons that have one. */
+  mapLink?: ReactNode;
   onRepair: (id: string) => void;
 }) {
   const [noteOpen, setNoteOpen] = useState(!!state.units[unit.id]?.note);
@@ -2016,6 +2114,7 @@ function UnitReview({
   return (
     <div className="unit-review" ref={page}>
       <h2>Check what stayed with you</h2>
+      {mapLink}
       <div className="review-evidence">
         <h3>Your evidence for this unit</h3>
         <p>

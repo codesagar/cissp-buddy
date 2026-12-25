@@ -1,0 +1,264 @@
+{
+  "id": "d5-o01-physical-logical-access", "name": "Physical and logical access",
+  "idea": "Most things that a company protects can be reached in two ways: you walk up to them, or you connect to them. Each way needs its own permission. A yes for one is never a yes for the other.",
+  "why": "A locked door does not stop somebody who connects from home. A strong password does not stop somebody who walks in and carries the computer away.",
+  "map": {
+    "alt": "A person on the left and a protected machine on the right. One way leads through a door above, the other through a guarded computer below. Both are barred.",
+    "items": [
+      { "id": "up1", "draw": "line", "from": "sam.right", "to": "door.left", "look": "solid" },
+      { "id": "up2", "draw": "line", "from": "door.right", "to": "machine.left", "look": "solid" },
+      { "id": "low1", "draw": "line", "from": "sam.right", "to": "jump.left", "look": "solid" },
+      { "id": "low2", "draw": "line", "from": "jump.right", "to": "machine.left", "look": "solid" },
+      { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "at": [104, 356], "label": "Subject", "note": "whoever asks", "wash": "plum" },
+      { "id": "machine", "draw": "controller", "at": [694, 356], "label": "Object", "note": "what is protected", "wash": "gold" },
+      {
+        "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [400, 256], "size": 0.92, "label": "Physical access", "note": "into a place", "side": "above",
+        "wash": "clay"
+      },
+      { "id": "jump", "draw": "monitor", "shows": "shield", "at": [400, 488], "size": 0.9, "label": "Logical access", "note": "into a system", "wash": "blue" },
+      { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 170 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Two ways in, two permissions",
+        "x": "Here, one person wants to reach one machine. A door stands on the first way, a guarded computer on the second. *Next* goes through it part by part.",
+        "play": [{ "in": ["up1", "up2"] }, { "in": ["low1", "low2"] }]
+      },
+      {
+        "id": "ends", "t": "Who asks, and for what", "x": "The *subject* is whoever asks: a person, a device or a program. The *object* is what is protected.",
+        "terms": ["subject", "object"], "focus": ["sam", "machine"], "play": [{ "pulse": "sam" }, { "pulse": "machine" }]
+      },
+      {
+        "id": "doorno", "t": "Stopped at the door",
+        "x": "The first way leads through a place. Visitors need a yes from somebody inside, and this one has none. The point where a request is checked is called an *access boundary*.",
+        "terms": ["access-control-boundary"], "focus": ["sam", "door"],
+        "add": [{ "id": "ask1", "draw": "packet", "text": "let me in", "at": [258, 262] }, { "id": "no1", "draw": "no", "at": [318, 218] }],
+        "play": [{ "go": "ask1", "from": "sam" }, { "shake": "ask1" }, { "in": "no1" }], "change": { "sam": { "mood": "flat" } }
+      },
+      {
+        "id": "dooryes", "t": "Let in at the door",
+        "x": "Now somebody inside, the *sponsor*, has agreed to the visit, and an *escort* walks along. The door opens. This is *physical access*: permission to enter a place or touch a device.",
+        "terms": ["physical-access"], "focus": ["sam", "door", "machine", "up1", "up2"], "change": { "door": { "open": true, "barred": false } },
+        "add": [
+          { "id": "yes1", "draw": "checklist", "rows": ["sponsor", "escort"], "done": ["yes", "yes"], "at": [150, 84] },
+          { "id": "ok1", "draw": "yes", "at": [482, 92] },
+          { "id": "visit", "draw": "packet", "text": "1 visit", "wash": "plum", "at": [560, 222], "size": 0.9 }
+        ],
+        "play": [{ "in": "yes1" }, { "now": "door" }, { "go": "visit", "from": "sam", "to": "door" }, { "in": "ok1" }, { "go": "visit", "via": [[571, 172]] }]
+      },
+      {
+        "id": "wireyes", "t": "Through the network",
+        "x": "The second way leads through a system. A guarded computer, the *jump host*, is the access boundary here. It checks each connection, and the agreed update passes. This is *logical access*: permission to do something inside a computer system.",
+        "terms": ["logical-access"], "focus": ["sam", "jump", "machine", "low1", "low2"], "hide": ["bar"],
+        "add": [{ "id": "up", "draw": "packet", "text": "1 update", "wash": "olive", "at": [566, 324], "size": 0.8 }, { "id": "ok2", "draw": "yes", "at": [486, 366] }],
+        "play": [{ "go": "up", "from": "sam.right", "via": [[269, 310], [269, 428]], "to": "jump", "ms": 900 }, { "in": "ok2" }, { "go": "up", "via": [[571, 428]] }]
+      },
+      {
+        "id": "wireno", "t": "Stopped on the network",
+        "x": "Now the same person wants to change something else. Nobody agreed to that, so the jump host stops it. The yes was for this person and this one job, nothing more.",
+        "focus": ["sam", "jump", "bar", "low1"],
+        "add": [{ "id": "more", "draw": "packet", "text": "other change", "at": [226, 446], "size": 0.8 }, { "id": "no2", "draw": "no", "at": [302, 354] }],
+        "play": [{ "go": "more", "from": "sam.right", "via": [[269, 310], [269, 446]], "ms": 800 }, { "shake": "more" }, { "in": "no2" }],
+        "change": { "sam": { "mood": "flat" } }
+      },
+      {
+        "id": "record", "t": "Two records", "x": "Each way writes its own *record*. If something breaks next week, you can see who was in the room and what was changed.",
+        "focus": ["door", "jump", "bar"],
+        "add": [
+          { "id": "r1", "draw": "records", "title": "visits", "at": [540, 170], "size": 0.8 },
+          { "id": "r2", "draw": "records", "title": "changes", "at": [540, 428], "size": 0.8 }
+        ],
+        "play": [{ "in": ["r1", "r2"], "by": "left" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "job", "t": "Sam has one job",
+      "x": "Sam works for another company. A machine in the lab needs one update. The computer that runs it, the *controller*, stands in this cabinet.",
+      "tag": ["Subject and object", "Sam asks, so Sam is the subject. The controller is protected, so it is the object."],
+      "alt": "Sam holds one small update. The machine controller stands on the right.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "toolbox", "at": [150, 468], "size": 1.45, "label": "Sam" },
+        { "id": "ctl", "draw": "controller", "at": [640, 468], "size": 1.45, "label": "controller" },
+        { "id": "up", "draw": "packet", "text": "1 update", "wash": "olive", "at": [345, 320], "size": 1.3 }
+      ],
+      "play": [{ "in": "sam", "by": "left" }, { "in": "up", "by": "pop" }]
+    },
+    {
+      "id": "door", "t": "The first way: walk in",
+      "x": "The lab is closed to visitors. Somebody inside, the *sponsor*, has to agree to the visit, and an *escort* has to walk along with Sam.",
+      "tag": ["Physical access", "Permission to enter a place or touch a device."],
+      "alt": "A closed lab door stands between Sam and the controller. A list asks for a sponsor and an escort.", "keep": ["floor", "sam", "ctl"],
+      "change": { "ctl": { "faint": true, "label": "" }, "sam": { "label": "" } },
+      "items": [
+        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "wash": "clay", "at": [410, 468], "size": 1.4, "label": "lab door" },
+        { "id": "list", "draw": "checklist", "rows": ["sponsor", "escort"], "at": [410, 116] }
+      ],
+      "play": [{ "in": "door", "by": "down" }, { "in": "list" }]
+    },
+    {
+      "id": "wire", "t": "The second way: connect",
+      "x": "Sam could also send the update over the network, through the *jump host*. The *owner*, who is responsible for the machine, has to agree to it first.",
+      "tag": ["Logical access", "Permission to do something inside a computer system."],
+      "alt": "A second way runs below the door, through a guarded computer called the jump host. The update stops there.",
+      "items": [
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "at": [110, 340], "size": 1.1 },
+        { "id": "ctl", "draw": "controller", "at": [690, 340], "size": 1.1 },
+        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [400, 250], "size": 0.95, "faint": true },
+        { "id": "jump", "draw": "monitor", "shows": "shield", "at": [400, 500], "size": 0.95, "wash": "blue", "label": "jump host" },
+        { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 180 },
+        { "id": "l1", "draw": "line", "from": "sam.right", "to": "jump.left" },
+        { "id": "l2", "draw": "line", "from": "jump.right", "to": "ctl.left" },
+        { "id": "up", "draw": "packet", "text": "1 update", "wash": "olive", "at": [246, 424] }
+      ],
+      "play": [{ "in": ["l1", "jump", "bar", "l2"] }, { "go": "up", "from": "sam" }, { "shake": "up" }]
+    },
+    {
+      "id": "login", "t": "Sam signs in", "x": "The company has given Sam an account with a name and a password. Sam types them in, and the sign-in works.",
+      "tag": ["Valid account", "An account that the system recognizes."],
+      "alt": "Sam at a large laptop. The sign-in page shows a name and a password as dots, and a check mark stands beside it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "sam", "draw": "person", "who": "Sam", "pose": "reach", "mood": "happy", "at": [170, 468], "size": 1.45 },
+        { "id": "screen", "draw": "laptop", "shows": "empty", "wash": "plum", "at": [520, 468], "size": 2.3 },
+        { "id": "page", "draw": "login", "filled": true, "on": "screen", "at": [-36, -28], "size": 1.05 },
+        { "id": "ok", "draw": "yes", "on": "screen", "at": [96, -28], "size": 1.5 }
+      ],
+      "play": [{ "in": "screen" }, { "in": "page", "by": "pop" }, { "in": "ok" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The technician is Sam.",
+      "alt": "Sam is signed in on the left. The door and the jump host are both closed, and each carries a question mark.",
+      "items": [
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "screen": "ok", "at": [110, 340], "size": 1.1 },
+        { "id": "ctl", "draw": "controller", "at": [690, 340], "size": 1.1 },
+        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [400, 250], "size": 0.95 },
+        { "id": "jump", "draw": "monitor", "shows": "shield", "at": [400, 500], "size": 0.95 },
+        { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 180 },
+        { "id": "u1", "draw": "line", "from": "sam.right", "to": "door.left" },
+        { "id": "u2", "draw": "line", "from": "door.right", "to": "ctl.left" },
+        { "id": "l1", "draw": "line", "from": "sam.right", "to": "jump.left" },
+        { "id": "l2", "draw": "line", "from": "jump.right", "to": "ctl.left" },
+        { "id": "a1", "draw": "ask", "at": [466, 84] },
+        { "id": "a2", "draw": "ask", "at": [486, 372] }
+      ],
+      "play": [{ "in": ["a1", "a2"] }],
+      "answered": {
+        "alt": "Sam’s name is confirmed with a check mark. The door and the jump host stay closed.", "keep": true,
+        "change": { "sam": { "wash": "plum", "mood": "happy" } },
+        "items": [
+          { "id": "okme", "draw": "yes", "at": [166, 152], "size": 1.2 },
+          { "id": "a1", "draw": "no", "at": [466, 84] },
+          { "id": "a2", "draw": "no", "at": [486, 372] }
+        ],
+        "play": [{ "in": "okme" }, { "in": ["a1", "a2"] }]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "Sam is signed in, so Sam walks straight to the lab. But the door knows nothing about the sign-in. It has its own check.",
+      "tag": ["Authentication and authorization", "First: who are you? Second: what may you do? A sign-in only answers the first."],
+      "alt": "Sam shows the signed-in laptop to the lab door. The door stays shut.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "wash": "clay", "at": [520, 468], "size": 1.45 },
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "screen": "ok", "mood": "worry", "at": [300, 468], "size": 1.45 },
+        { "id": "hit", "draw": "bump", "at": [404, 214], "size": 1.3 }
+      ],
+      "play": [{ "go": "sam", "from": [110, 335] }, { "shake": "door" }, { "in": "hit" }]
+    },
+    {
+      "id": "yesdoor", "t": "A yes for the door", "x": "If Sam has to touch the machine, the sponsor agrees to the visit, and an escort walks along the whole time.",
+      "tag": ["Physical access, approved", "Agreed by the sponsor, checked at the door."],
+      "alt": "Sponsor and escort are both ticked. The lab door is open, and an escort walks with Sam.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "door", "draw": "door", "open": true, "wash": "clay", "at": [560, 468], "size": 1.45 },
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "toolbox", "pose": "walk", "mood": "happy", "at": [330, 468], "size": 1.45 },
+        { "id": "esc", "draw": "person", "who": "Mina", "wear": "badge", "pose": "walk", "mood": "happy", "at": [156, 468], "size": 1.45, "label": "escort" },
+        { "id": "list", "draw": "checklist", "rows": ["sponsor", "escort"], "done": ["yes", "yes"], "at": [560, 110] }
+      ],
+      "was": { "door": { "open": false, "barred": true, "icon": "lab" } },
+      "play": [{ "in": "list" }, { "now": "door" }, { "all": [{ "in": "sam", "by": "left" }, { "in": "esc", "by": "left" }] }]
+    },
+    {
+      "id": "yeswire", "t": "A yes for the network",
+      "x": "The owner agrees to one update, this afternoon. The jump host lets that through and keeps a record. It lets nothing else through.",
+      "tag": ["Logical access, approved", "Agreed by the owner of the machine, checked at the jump host."],
+      "alt": "One update, one machine and one time are ticked. The update passes the jump host and reaches the controller.",
+      "items": [
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "screen": "ok", "mood": "happy", "at": [110, 440], "size": 1.2 },
+        { "id": "ctl", "draw": "controller", "ok": true, "at": [700, 440], "size": 1.2 },
+        { "id": "jump", "draw": "monitor", "shows": "shield", "wash": "blue", "at": [372, 440], "size": 1.1, "label": "jump host" },
+        { "id": "l1", "draw": "line", "from": "sam.right", "to": "jump.left" },
+        { "id": "l2", "draw": "line", "from": [472, 352], "to": [622, 352] },
+        { "id": "list", "draw": "checklist", "rows": ["1 update", "1 machine", "1 time"], "done": ["yes", "yes", "yes"], "wash": "green", "at": [372, 140] },
+        { "id": "up", "draw": "packet", "text": "1 update", "wash": "olive", "at": [546, 352], "size": 0.85 }
+      ],
+      "play": [{ "in": "list" }, { "go": "up", "from": "sam", "to": "jump" }, { "go": "up" }, { "now": "ctl" }], "was": { "ctl": { "ok": false } }
+    },
+    {
+      "id": "done", "t": "The job is done",
+      "x": "Now each yes is canceled, one at the door and one on the network. Somebody tries both ways to make sure that they really are closed.",
+      "tag": ["Access ends, twice", "Closing one way does not close the other."],
+      "alt": "The door and the jump host are both barred again. Somebody tries each way, and both refuse.",
+      "items": [
+        { "id": "ctl", "draw": "controller", "at": [690, 340], "size": 1.1 },
+        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [400, 250], "size": 0.95, "wash": "clay" },
+        { "id": "jump", "draw": "monitor", "shows": "shield", "at": [400, 500], "size": 0.95, "wash": "blue" },
+        { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 180 },
+        { "id": "u2", "draw": "line", "from": "door.right", "to": "ctl.left" },
+        { "id": "l2", "draw": "line", "from": "jump.right", "to": "ctl.left" },
+        { "id": "t1", "draw": "packet", "text": "try it", "at": [190, 182] },
+        { "id": "t2", "draw": "packet", "text": "try it", "at": [180, 440] },
+        { "id": "k1", "draw": "no", "at": [466, 84] },
+        { "id": "k2", "draw": "no", "at": [486, 372] }
+      ],
+      "was": { "door": { "open": true, "barred": false } },
+      "play": [
+        { "all": [{ "now": "door" }, { "in": "bar" }] },
+        { "go": "t1", "from": [70, 182], "to": [268, 182], "ms": 700 },
+        { "shake": "t1" },
+        { "in": "k1" },
+        { "all": [{ "go": "t1", "ms": 350 }, { "go": "t2", "from": [70, 440], "to": [248, 440], "ms": 700 }] },
+        { "shake": "t2" },
+        { "in": "k2" },
+        { "go": "t2", "ms": 350 }
+      ]
+    },
+    {
+      "id": "later", "t": "A new case: Alex",
+      "x": "Alex worked here for a year. A badge opened the door. At home, the laptop connected to the network with a *certificate*, a digital ID card for the laptop.",
+      "tag": ["The same two ways", "The badge is for physical access. The certificate is for logical access. The company once agreed to both."],
+      "alt": "Alex at home with a laptop. A badge belongs to the door, and a certificate belongs to the way through the jump host.",
+      "items": [
+        { "id": "home", "draw": "house", "open": true, "at": [116, 342], "size": 1.05 },
+        { "id": "alex", "draw": "person", "who": "Alex", "hold": "laptop", "screen": "ok", "at": [108, 340], "size": 0.95, "label": "Alex" },
+        { "id": "ctl", "draw": "controller", "at": [690, 340], "size": 1.1, "faint": true },
+        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [400, 250], "size": 0.95 },
+        { "id": "jump", "draw": "monitor", "shows": "shield", "at": [400, 500], "size": 0.95 },
+        { "id": "l1", "draw": "line", "from": [200, 344], "to": "jump.left" },
+        { "id": "l2", "draw": "line", "from": "jump.right", "to": "ctl.left" },
+        { "id": "badge", "draw": "badge", "who": "Alex", "at": [540, 120], "size": 1.2, "label": "badge" },
+        { "id": "cert", "draw": "certificate", "at": [254, 440], "size": 0.85, "label": "certificate" }
+      ],
+      "play": [{ "in": "badge", "by": "pop" }, { "in": "cert", "by": "pop" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The contractor is Alex.",
+      "alt": "Alex at home. The badge is crossed out and the door stays shut. The certificate is still there, and the jump host is open.", "keep": true,
+      "items": [{ "id": "x1", "draw": "strike", "on": "badge", "w": 110, "h": 70 }], "play": [{ "in": "x1" }],
+      "answered": {
+        "alt": "The certificate is crossed out too. The bar at the jump host is down.", "keep": true, "change": { "jump": { "wash": "blue" } },
+        "items": [{ "id": "x2", "draw": "strike", "on": "cert", "w": 126, "h": 90 }, { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 180 }],
+        "play": [{ "in": "x2" }, { "in": "bar" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Physical access and logical access are two separate permissions. A sign-in only proves who is asking. When the job ends, close both ways.",
+    "ask": ["Is this a way into a place, or into a system?", "Who agreed to it, for what, and until when?", "What record shows what really happened?"]
+  }
+}

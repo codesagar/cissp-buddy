@@ -1,0 +1,355 @@
+{
+  "id": "d7-o01-investigations", "name": "Investigations and evidence",
+  "idea": "When something looks wrong, people want to jump in and search. That can wipe out proof or break somebody’s rights, and then nobody can trust what was found. So an investigation needs permission, care with what can be lost, and a record of every step.",
+  "why": "A manager searches a laptop alone at night and finds something. In court, the other side asks: who allowed that, and who else had the laptop? Nobody can answer.",
+  "map": {
+    "alt": "A path in the shape of a horseshoe. At the top left lies a sealed pass that says: this laptop, this week. An arrow leads to a dashed area with a laptop and with footprints under a rain cloud. From there an arrow goes down to Sam and Mina with an evidence bag between them. The last arrow leads to a report.",
+    "items": [
+      { "id": "a1", "draw": "line", "from": "authority.right", "to": [331, 140], "arrow": true },
+      { "id": "a2", "draw": "line", "from": [560, 326], "to": "bag.top", "arrow": true },
+      { "id": "a3", "draw": "line", "from": [404, 424], "to": "report.right", "arrow": true },
+      {
+        "id": "scene", "draw": "zone", "at": [560, 193], "w": 440, "h": 250, "label": "Evidence preservation", "note": "keep it as it was found", "side": "above",
+        "wide": 300
+      },
+      {
+        "id": "authority", "draw": "pass", "at": [150, 140], "size": 1.3, "rows": ["this laptop", "this week"], "who": "Dana", "seal": true, "wash": "teal",
+        "label": "Investigation authority", "note": "who allows it, how far", "wide": 290
+      },
+      { "id": "laptop", "draw": "laptop", "at": [450, 270], "size": 0.95, "shows": "lines", "wash": "blue" },
+      { "id": "cloud", "draw": "rain", "at": [670, 128], "size": 0.82 },
+      { "id": "memory", "draw": "footprints", "at": [665, 236], "size": 1 },
+      { "id": "sam", "draw": "person", "at": [456, 480], "who": "Sam", "size": 0.68 },
+      { "id": "mina", "draw": "person", "at": [664, 480], "who": "Mina", "size": 0.68 },
+      { "id": "bag", "draw": "evidencebag", "at": [560, 434], "text": "memory", "size": 0.8, "label": "Chain of custody", "note": "who had it, and when", "wide": 270 },
+      {
+        "id": "report", "draw": "paper", "at": [150, 424], "title": "report", "shows": "lines", "size": 0.98, "wash": "olive", "label": "Report",
+        "note": "facts and open questions", "wide": 280
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "From a strange laptop to a report",
+        "x": "A laptop at the front desk of a hotel sends files away at night. Follow the arrows: permission, traces, bag, report. *Next* goes through it part by part.",
+        "play": [{ "in": ["a1", "a2", "a3"] }]
+      },
+      {
+        "id": "authority", "t": "First, somebody must allow it", "terms": ["investigation-authority"], "focus": ["authority", "laptop", "sam"],
+        "hide": ["a1", "a2", "a3", "scene", "cloud", "memory", "mina", "bag", "report"],
+        "x": "*Investigation authority* means who may approve an investigation and how far it may go. Law, contracts, privacy and employment rules shape it, so owning the laptop may not be enough. Here Dana, a lawyer, allows Sam to examine this laptop, for this week.",
+        "alt": "Dana holds a pen. A sealed pass says: this laptop, this week. Sam stands before a barrier that is open. The laptop lies behind it.",
+        "change": {
+          "authority": { "at": [330, 112], "size": 1.35, "note": "" }, "laptop": { "at": [680, 500], "size": 1 },
+          "sam": { "at": [310, 500], "size": 1.15, "pose": "reach", "label": "Sam" }
+        },
+        "add": [
+          { "id": "dana", "draw": "person", "at": [100, 500], "who": "Dana", "size": 1.15, "hold": "pen", "label": "Dana" },
+          { "id": "gate", "draw": "gate", "at": [480, 500], "size": 1.15, "open": true }
+        ],
+        "was": { "gate": { "open": false } },
+        "play": [
+          { "go": "sam", "from": [180, 390] },
+          { "shake": "gate" },
+          { "all": [{ "in": "authority", "ms": 200 }, { "go": "authority", "from": "dana", "ms": 900 }] },
+          { "now": "gate" }
+        ]
+      },
+      {
+        "id": "rain", "t": "Some traces wash away", "focus": ["cloud"],
+        "hide": ["a1", "a2", "a3", "scene", "authority", "laptop", "memory", "sam", "mina", "bag", "report"],
+        "x": "A laptop’s *memory* holds open programs and live connections. They are like footprints in mud, and a restart is the rain. Afterwards they are gone. Such evidence is called *volatile*. What was saved on the disk stays.",
+        "alt": "A rain cloud called restart hangs over pale, washed out footprints called memory. On the right a disk stands dry, with a check mark.",
+        "change": { "cloud": { "at": [230, 130], "size": 1.6, "label": "restart", "side": "right" } },
+        "add": [
+          { "id": "ghost", "draw": "footprints", "at": [230, 330], "size": 1.5, "faint": true },
+          { "id": "memory2", "draw": "footprints", "at": [230, 330], "size": 1.5, "temp": true },
+          { "id": "word", "draw": "text", "at": [230, 425], "text": "memory" },
+          { "id": "disk", "draw": "drive", "at": [610, 270], "size": 1.7, "wash": "olive", "label": "disk" },
+          { "id": "ok", "draw": "yes", "at": [715, 150], "size": 1.3 }
+        ],
+        "play": [{ "all": [{ "in": "memory2" }, { "in": "cloud", "by": "left" }] }, { "wait": 400 }, { "out": "memory2", "ms": 1100 }, { "in": "ok" }]
+      },
+      {
+        "id": "keep", "t": "Save first what disappears first", "terms": ["evidence-preservation"], "focus": ["scene", "memory"],
+        "hide": ["a1", "a2", "a3", "authority", "laptop", "cloud", "sam", "mina", "bag", "report"],
+        "x": "*Evidence preservation* means to keep proof as it was found. Sam saves the memory first. Then Sam copies the disk and compares the *hash*, a number made from the whole content. The same number shows that nothing changed. Sam searches only the copy.",
+        "alt": "Two rows. Number one: an arrow from the footprints called memory to an evidence bag. Number two: an arrow from the disk to a copy, with a magnifying glass beside the copy.",
+        "change": { "scene": { "at": [400, 300], "w": 720, "h": 470, "note": "", "side": "above" }, "memory": { "at": [240, 170], "size": 1.1, "label": "memory" } },
+        "add": [
+          { "id": "disk", "draw": "drive", "at": [240, 390], "size": 1.3, "wash": "olive", "label": "disk" },
+          { "id": "l1", "draw": "line", "from": "memory.right", "to": "saved.left", "arrow": true },
+          { "id": "l2", "draw": "line", "from": "disk.right", "to": "copy.left", "arrow": true },
+          { "id": "n1", "draw": "number", "at": [95, 170], "text": "1", "size": 1.2 },
+          { "id": "n2", "draw": "number", "at": [95, 390], "text": "2", "size": 1.2 },
+          { "id": "saved", "draw": "evidencebag", "at": [520, 170], "text": "memory", "size": 1.1, "label": "saved", "side": "right" },
+          { "id": "copy", "draw": "drive", "at": [520, 390], "size": 1.3, "wash": "olive", "label": "copy, same hash", "wide": 260 },
+          { "id": "look", "draw": "magnifier", "at": [662, 390], "size": 1.3 }
+        ],
+        "play": [{ "in": ["n1", "l1"] }, { "go": "saved", "from": "memory" }, { "in": ["n2", "l2"] }, { "go": "copy", "from": "disk" }, { "in": "look" }]
+      },
+      {
+        "id": "custody", "t": "The bag goes from hand to hand", "terms": ["chain-of-custody"], "focus": ["sam", "mina"],
+        "hide": ["a1", "a2", "a3", "scene", "authority", "laptop", "cloud", "memory", "report", "bag"],
+        "x": "*Chain of custody* is a written trail for each item: who collected it, when, where it was kept and everybody who handled it. If one line is missing, nobody can say what happened to the bag in between.",
+        "alt": "Sam and Mina stand next to an open safe with an evidence bag in it. A list says: 9:10 Sam collects it, 9:40 Mina takes it, 9:50 in the safe.",
+        "change": { "sam": { "at": [110, 500], "size": 1.2, "label": "Sam" }, "mina": { "at": [370, 500], "size": 1.2, "label": "Mina" } },
+        "add": [
+          { "id": "safe", "draw": "safe", "at": [660, 500], "size": 1.8, "open": true, "label": "safe" },
+          {
+            "id": "list", "draw": "recipe", "at": [270, 120], "title": "chain of custody", "rows": ["9:10 Sam collects it", "9:40 Mina takes it", "9:50 in the safe"],
+            "size": 1.05
+          },
+          { "id": "item", "draw": "evidencebag", "on": "safe", "at": [40, -2], "text": "memory", "size": 0.88 }
+        ],
+        "was": { "list": { "rows": ["9:10 Sam collects it"] } },
+        "play": [
+          { "go": "item", "from": [210, 390], "to": [225, 390], "ms": 500 },
+          { "go": "item", "to": [470, 390], "ms": 700 },
+          { "now": "list", "props": { "rows": ["9:10 Sam collects it", "9:40 Mina takes it"] } },
+          { "wait": 300 },
+          { "go": "item", "ms": 900 },
+          { "now": "list" }
+        ]
+      },
+      {
+        "id": "report", "t": "Facts stay apart from guesses", "terms": ["reporting-documentation"], "focus": ["report"],
+        "hide": ["a1", "a2", "a3", "scene", "authority", "laptop", "cloud", "memory", "sam", "mina", "bag"],
+        "x": "The *report* says what was found, how it was found and what is still unknown. Found: files went out at 2:14. Unknown: who sat at the laptop. “It must have been the night guard” is only an opinion.",
+        "alt": "A large report. Beside it, under known, a clock shows 2:14. Under not known stands a person whose face is a question mark.",
+        "change": { "report": { "at": [150, 280], "size": 1.7, "note": "" } },
+        "add": [
+          { "id": "known", "draw": "text", "at": [390, 90], "text": "known", "size": 1.1 },
+          { "id": "time", "draw": "clock", "at": [390, 240], "time": "2:14", "size": 1.7, "label": "files went out" },
+          { "id": "un", "draw": "text", "at": [650, 90], "text": "not known", "size": 1.1 },
+          { "id": "who", "draw": "person", "at": [650, 420], "unknown": true, "size": 1.35, "label": "at the laptop" }
+        ],
+        "play": [{ "in": ["known", "time"] }, { "in": ["un", "who"] }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "night", "t": "Something left during the night",
+      "x": "It looks as if thousands of customer records left the company at 3:00 at night. They were copied with a *privileged account*, one that may do almost everything. Ruth, who leads the work on incidents, sees it in the morning. Nobody knows who used the account, or why.",
+      "tag": ["A signal", "It starts the questions. It does not say who or why."],
+      "alt": "A server stands on the left. A folder called customers flies from it to a globe. A clock shows three o’clock.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "server", "draw": "server", "at": [160, 480], "size": 1.7, "wash": "blue" },
+        { "id": "way", "draw": "line", "from": [256, 350], "to": [552, 350], "arrow": true, "look": "dash" },
+        { "id": "world", "draw": "globe", "at": [665, 330], "size": 1.95 },
+        { "id": "clock", "draw": "clock", "at": [400, 100], "time": "3:00", "size": 1.35 },
+        { "id": "files", "draw": "folder", "at": [400, 270], "text": "customers", "size": 1.25, "wash": "olive" }
+      ],
+      "play": [{ "in": ["clock", "way"] }, { "go": "files", "from": "server", "to": [500, 270], "ms": 1100 }, { "go": "files", "ms": 400 }]
+    },
+    {
+      "id": "running", "t": "The server is still running",
+      "x": "The account is being blocked, so nobody can use it any longer. This is called *containment*: it stops further harm. The server itself still runs. Its memory holds open *sessions*, the connections of everybody who is signed in.",
+      "tag": ["Volatile evidence", "It is only in the memory: open sessions, live connections."],
+      "alt": "A server stands in the middle with footprints in front of it, called memory. On the left is a card with a gear, crossed out. On the right a switch is on.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "server", "draw": "server", "at": [400, 480], "size": 1.7, "wash": "blue" },
+        { "id": "card", "draw": "badge", "at": [140, 250], "gear": true, "size": 1.9, "label": "the account" },
+        { "id": "shut", "draw": "strike", "at": [140, 250], "w": 160, "h": 100 },
+        { "id": "memory", "draw": "footprints", "at": [610, 432], "size": 1.15 },
+        { "id": "mlab", "draw": "text", "at": [610, 516], "text": "memory", "size": 0.9 },
+        { "id": "power", "draw": "powerswitch", "at": [610, 190], "is": "on", "size": 1.4, "label": "running", "side": "right" }
+      ],
+      "play": [{ "in": "shut" }, { "in": "memory", "by": "left" }]
+    },
+    {
+      "id": "offer", "t": "Max wants to help",
+      "x": "Max looks after the servers. “I can restart it now, search the disk, and write down later what I did.” That sounds quick. But this is no longer everyday work. It is an investigation, and nobody has approved one yet.",
+      "tag": ["No authority yet", "Nobody has allowed the work or set its limits."],
+      "alt": "Max stands next to the server with a hand near the power switch and says: Restart it now?",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "server", "draw": "server", "at": [610, 480], "size": 1.7, "wash": "blue" },
+        { "id": "power", "draw": "powerswitch", "at": [420, 300], "is": "on", "size": 1.4 },
+        { "id": "max", "draw": "person", "at": [200, 480], "who": "Max", "size": 1.45, "pose": "reach", "label": "Max" },
+        { "id": "say", "draw": "bubble", "at": [310, 110], "text": "Restart it now?", "tail": "left" }
+      ],
+      "play": [{ "in": "max", "by": "left" }, { "in": "say" }, { "pulse": "power" }]
+    },
+    {
+      "id": "who", "t": "Three people, not asked yet",
+      "x": "Omar’s department owns the server, and Omar would say yes at once. Ruth leads the work on this incident. Alex is the company’s lawyer. The records are about customers, and an employee may be involved. So far, Max has asked none of the three.",
+      "tag": ["Investigation authority", "Who may approve the work, and how far it may go."],
+      "alt": "Omar, Ruth and Alex stand next to each other. Their labels say owner, incident lead and lawyer.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "omar", "draw": "person", "at": [150, 480], "who": "Omar", "size": 1.4, "pose": "hips", "label": "Omar, owner" },
+        { "id": "ruth", "draw": "person", "at": [400, 480], "who": "Ruth", "size": 1.4, "hold": "phone", "label": "Ruth, incident lead", "wide": 260 },
+        { "id": "alex", "draw": "person", "at": [650, 480], "who": "Alex", "size": 1.4, "hold": "paper", "label": "Alex, lawyer" }
+      ],
+      "play": [{ "in": ["omar", "ruth", "alex"], "by": "up" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Omar is the owner of the system, Ruth the incident lead, Alex works in legal.",
+      "alt": "A running server with a switch beside it and footprints called memory. Above are the faces of Omar, Ruth and Alex.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "omar", "draw": "face", "at": [150, 90], "who": "Omar", "size": 1.15, "label": "Omar", "wide": 150 },
+        { "id": "ruth", "draw": "face", "at": [400, 90], "who": "Ruth", "size": 1.15, "label": "Ruth", "wide": 150 },
+        { "id": "alex", "draw": "face", "at": [650, 90], "who": "Alex", "size": 1.15, "label": "Alex", "wide": 150 },
+        { "id": "server", "draw": "server", "at": [400, 480], "size": 1.6, "wash": "blue" },
+        { "id": "power", "draw": "powerswitch", "at": [180, 340], "is": "on", "size": 1.2, "label": "running" },
+        { "id": "memory", "draw": "footprints", "at": [610, 432], "size": 1.1 },
+        { "id": "mlab", "draw": "text", "on": "memory", "at": [0, 84], "text": "memory", "size": 0.9 }
+      ],
+      "play": [{ "in": ["omar", "ruth", "alex"] }],
+      "answered": {
+        "keep": ["floor", "ruth", "alex", "server"],
+        "alt": "Ruth and Alex have given a sealed pass that says: this server, this account, last night. Beside the server, number one is an evidence bag called memory, and number two is a copy of the disk.",
+        "change": { "ruth": { "at": [80, 100] }, "alex": { "at": [210, 100] }, "server": { "at": [370, 480] } },
+        "items": [
+          {
+            "id": "pass", "draw": "pass", "at": [150, 310], "size": 1.35, "rows": ["this server", "this account", "last night"], "who": "Alex", "seal": true,
+            "wash": "teal"
+          },
+          { "id": "b1", "draw": "evidencebag", "at": [560, 340], "text": "memory", "size": 1.2 },
+          { "id": "b2", "draw": "drive", "at": [705, 346], "size": 1.3, "wash": "olive", "label": "disk copy" },
+          { "id": "n1", "draw": "number", "at": [560, 220], "text": "1", "size": 1.1 },
+          { "id": "n2", "draw": "number", "at": [705, 220], "text": "2", "size": 1.1 }
+        ],
+        "play": [{ "in": "pass", "by": "pop" }, { "go": "b1", "from": "server" }, { "in": "n1" }, { "go": "b2", "from": "server" }, { "in": "n2" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "“Restart first, notes later”",
+      "x": "Suppose Max had restarted the server. That would have thrown out whoever was signed in. But the open sessions and live connections would be gone too, and with them perhaps the answer to who that was. Careful notes cannot bring them back.",
+      "tag": ["What a restart erases", "Everything that was only in the memory."],
+      "alt": "A rain cloud called restart hangs over pale footprints next to the server. Max looks worried.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "server", "draw": "server", "at": [150, 480], "size": 1.6, "wash": "blue" },
+        { "id": "cloud", "draw": "rain", "at": [420, 150], "size": 1.7, "label": "restart", "side": "right" },
+        { "id": "ghost", "draw": "footprints", "at": [420, 432], "size": 1.3, "faint": true },
+        { "id": "memory", "draw": "footprints", "at": [420, 432], "size": 1.3, "temp": true },
+        { "id": "max", "draw": "person", "at": [660, 480], "who": "Max", "size": 1.35, "mood": "shock", "flip": true, "label": "Max" }
+      ],
+      "play": [{ "in": "memory" }, { "in": "cloud", "by": "down" }, { "wait": 300 }, { "out": "memory", "ms": 1000 }]
+    },
+    {
+      "id": "limits", "t": "A yes with a border",
+      "x": "Ruth and Alex approve the work in writing: this server, this account, last night. A yes from Omar alone would not have been enough. The records are about customers, and privacy and employment rules apply. All other servers stay closed.",
+      "tag": ["Scope", "What you may examine. Everything else is off limits."],
+      "alt": "A dashed line runs around one server and a sealed pass that says: this server, this account, last night. Two more servers, called other servers, stand outside and carry a lock.",
+      "items": [
+        { "id": "zone", "draw": "zone", "at": [250, 283], "w": 430, "h": 500 },
+        {
+          "id": "pass", "draw": "pass", "at": [250, 150], "size": 1.65, "rows": ["this server", "this account", "last night"], "who": "Alex", "seal": true, "wash": "teal"
+        },
+        { "id": "server", "draw": "server", "at": [250, 510], "size": 1.4, "wash": "blue" },
+        { "id": "s2", "draw": "server", "at": [570, 440], "size": 1.3, "shows": "lock" },
+        { "id": "s3", "draw": "server", "at": [710, 440], "size": 1.3, "shows": "lock" },
+        { "id": "others", "draw": "text", "at": [640, 476], "text": "other servers", "size": 0.95 }
+      ],
+      "play": [{ "in": "pass", "by": "pop" }, { "in": "zone", "by": "fade" }, { "in": ["s2", "s3", "others"] }]
+    },
+    {
+      "id": "order", "t": "Memory first, then the disk",
+      "x": "Priya, who examines computers, saves the memory while the server is still running. Only then does Priya copy the disk, with a tool that was tested before. The *hash*, a number made from the content, is the same for both. So Priya can search the copy.",
+      "tag": ["Evidence preservation", "First what disappears, then what stays. The original is not touched."],
+      "alt": "Priya holds a laptop that is connected to the server. An evidence bag with number one and a disk copy with number two lie between them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "server", "draw": "server", "at": [130, 480], "size": 1.7, "wash": "blue" },
+        { "id": "priya", "draw": "person", "at": [670, 480], "who": "Priya", "size": 1.4, "hold": "laptop", "flip": true, "label": "Priya" },
+        { "id": "wire", "draw": "line", "from": [218, 412], "to": [566, 412], "look": "dash" },
+        { "id": "n1", "draw": "number", "at": [310, 90], "text": "1", "size": 1.2 },
+        { "id": "n2", "draw": "number", "at": [470, 90], "text": "2", "size": 1.2 },
+        { "id": "b1", "draw": "evidencebag", "at": [310, 220], "text": "memory", "size": 1.3 },
+        { "id": "b2", "draw": "drive", "at": [470, 227], "size": 1.4, "wash": "olive", "label": "disk copy" }
+      ],
+      "play": [
+        { "in": "wire" },
+        { "go": "b1", "from": [218, 412], "via": [[310, 400]], "ms": 1000 },
+        { "in": "n1" },
+        { "go": "b2", "from": [218, 412], "via": [[470, 400]], "ms": 1200 },
+        { "in": "n2" }
+      ]
+    },
+    {
+      "id": "trail", "t": "“Did anybody change this copy?”",
+      "x": "Weeks later, somebody asks exactly that. The record has the answer. Priya collected the copy at 9:10. Dev locked it into the safe at 10:00. On Tuesday, Priya took it out for two hours and brought it back. No hour is missing.",
+      "tag": ["Chain of custody", "For each item: who had it, when, and where it was kept."],
+      "alt": "A line in time with the marks 9:10, 10:00 and Tuesday. Above it are the faces of Priya, Dev and Priya. The disk copy lies in an open safe above Dev.",
+      "items": [
+        { "id": "time", "draw": "timeline", "at": [400, 440], "marks": ["9:10", "10:00", "Tuesday"], "spots": [6, 44, 90], "w": 620 },
+        { "id": "h1", "draw": "face", "at": [130, 310], "who": "Priya", "size": 1.15, "label": "collects", "wide": 150 },
+        { "id": "h2", "draw": "face", "at": [364, 310], "who": "Dev", "size": 1.15, "label": "locks away", "wide": 150 },
+        { "id": "h3", "draw": "face", "at": [645, 310], "who": "Priya", "size": 1.15, "label": "examines", "wide": 150 },
+        { "id": "safe", "draw": "safe", "at": [364, 220], "size": 1.5, "open": true },
+        { "id": "b2", "draw": "drive", "on": "safe", "at": [30, -4], "size": 0.92, "wash": "olive" }
+      ],
+      "play": [
+        { "in": "h1" },
+        { "go": "b2", "to": [130, 160], "ms": 600 },
+        { "in": "h2" },
+        { "go": "b2" },
+        { "in": "h3" },
+        { "go": "b2", "to": [645, 160], "ms": 750 },
+        { "wait": 150 },
+        { "go": "b2", "ms": 750 }
+      ]
+    },
+    {
+      "id": "say", "t": "What Priya can write",
+      "x": "The records went to an address in another country. The account was used from a laptop in office 4. That was found, and the report says how. Nobody knows who sat there. So the report says that too, and it names nobody.",
+      "tag": ["Report", "What was found, how it was found, and what is still unknown."],
+      "alt": "A large report. Beside it stand a laptop called office 4 with a check mark, and a person with a question mark as a face.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "report", "draw": "paper", "at": [150, 290], "title": "report", "shows": "lines", "size": 2, "wash": "olive" },
+        { "id": "lap", "draw": "laptop", "at": [430, 480], "size": 1.35, "shows": "lines", "label": "office 4" },
+        { "id": "ok", "draw": "yes", "at": [430, 260], "size": 1.4 },
+        { "id": "who", "draw": "person", "at": [660, 480], "unknown": true, "size": 1.35, "label": "who?" }
+      ],
+      "play": [{ "in": "lap" }, { "in": "ok" }, { "in": "who", "by": "right" }]
+    },
+    {
+      "id": "later", "t": "A new case: “Read Dev’s mail”",
+      "x": "In another company, Jo is a manager and suspects that Dev, who works there, breaks the rules. Lee is an analyst and can open every mailbox. Jo says to Lee: “Read Dev’s mail and look for proof. Quietly.” Nobody else knows about it.",
+      "tag": ["A suspicion", "Somebody believes it. Nobody has checked it yet."], "alt": "Jo talks to Lee and says: Read Dev’s mail. Quietly. Lee holds a laptop.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "jo", "draw": "person", "at": [170, 480], "who": "Jo", "size": 1.45, "pose": "reach", "label": "Jo, manager" },
+        { "id": "lee", "draw": "person", "at": [620, 480], "who": "Lee", "size": 1.45, "hold": "laptop", "flip": true, "label": "Lee, analyst" },
+        { "id": "say", "draw": "bubble", "at": [330, 110], "text": "Read Dev’s mail. Quietly.", "tail": "left" }
+      ],
+      "play": [{ "in": "jo", "by": "left" }, { "in": "say" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Jo is the manager, Lee the analyst, Dev the employee. HR is the department for all questions about employees.",
+      "alt": "Lee stands in the middle with a laptop. Jo stands on the left. On the right are the face of Dev and a closed envelope called Dev’s mail.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "jo", "draw": "person", "at": [130, 480], "who": "Jo", "size": 1.35, "label": "Jo" },
+        { "id": "lee", "draw": "person", "at": [380, 480], "who": "Lee", "size": 1.35, "pose": "think", "label": "Lee" },
+        { "id": "dev", "draw": "face", "at": [640, 120], "who": "Dev", "size": 1.35, "label": "Dev" },
+        { "id": "mail", "draw": "envelope", "at": [640, 340], "size": 1.7, "label": "Dev’s mail" }
+      ],
+      "answered": {
+        "keep": ["floor", "lee", "mail"], "alt": "Lee asks three faces, called legal, HR and privacy: May we search? Dev’s mail has a lock on it.",
+        "change": { "lee": { "at": [130, 480], "pose": "reach" }, "mail": { "at": [600, 340], "size": 1.7 } },
+        "items": [
+          { "id": "say", "draw": "bubble", "at": [170, 120], "text": "May we search?", "tail": "left" },
+          { "id": "f1", "draw": "face", "at": [390, 110], "who": "Alex", "size": 1.15, "label": "legal", "wide": 150 },
+          { "id": "f2", "draw": "face", "at": [530, 110], "who": "Mina", "size": 1.15, "label": "HR", "wide": 150 },
+          { "id": "f3", "draw": "face", "at": [670, 110], "who": "Kai", "size": 1.15, "label": "privacy", "wide": 150 },
+          { "id": "shut", "draw": "lock", "on": "mail", "at": [0, 14], "size": 1 }
+        ],
+        "play": [{ "go": "lee" }, { "in": "shut" }, { "in": "say" }, { "in": ["f1", "f2", "f3"] }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Get approval that sets limits. Save first what a restart would erase. Record who handled what. Proof that was collected carelessly may be worth nothing.",
+    "ask": [
+      "Who may allow this, and how far does the yes go?", "What would be gone if somebody restarts, wipes or waits?", "Can we name everybody who had each item, and when?"
+    ]
+  }
+}

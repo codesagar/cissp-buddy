@@ -1,0 +1,414 @@
+{
+  "id": "d6-o02-control-testing", "name": "Control testing: does the safeguard really work?",
+  "idea": "A safeguard that is installed may still not work. Control testing looks for proof: somebody tries it out or looks inside. Often you can test only a part of a group. Then how you picked that part, and what each test showed, decides how much you may say.",
+  "why": "A shop has a strong lock on its back door, so nobody worries. Nobody pulls the handle to check. One night a stranger does, and the door opens. The lock was there all the time.",
+  "map": {
+    "alt": "A road leads from a group of forty people through a barrier to a server. Eight of the people are picked out by a die. Priya stands by the barrier with a paper. An unknown person looks for a way around it. A page of code lies above it, and a report waits at the end.",
+    "items": [
+      { "id": "road1", "draw": "line", "from": "crowd.right", "to": "gate.left", "arrow": true },
+      { "id": "road2", "draw": "line", "from": "gate.right", "to": "server.left", "arrow": true },
+      { "id": "chance", "draw": "line", "from": "dice.top", "to": "crowd.bottom", "look": "dots" },
+      { "id": "detour", "draw": "line", "from": "rogue.top", "to": [560, 208], "look": "dash", "arrow": true },
+      { "id": "plan", "draw": "line", "from": "code.bottom", "to": [342, 178], "look": "dots" },
+      { "id": "crowd", "draw": "headcount", "n": 40, "per": 8, "marked": 0, "at": [112, 196], "size": 0.8, "label": "Group", "note": "everybody it is for" },
+      { "id": "s1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [-10.4, -51.2], "size": 0.8 },
+      { "id": "s2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [-52, -25.6], "size": 0.8 },
+      { "id": "s3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [52, -25.6], "size": 0.8 },
+      { "id": "s4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [10.4, 0], "size": 0.8 },
+      { "id": "s5", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [52, 0], "size": 0.8 },
+      { "id": "s6", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [31.2, 25.6], "size": 0.8 },
+      { "id": "s7", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [72.8, 25.6], "size": 0.8 },
+      { "id": "s8", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "crowd", "at": [10.4, 51.2], "size": 0.8 },
+      { "id": "dice", "draw": "dice", "at": [112, 428], "size": 0.95, "label": "Sample", "note": "some, picked by chance", "wash": "plum" },
+      { "id": "gate", "draw": "gate", "at": [400, 272], "size": 1.1, "wash": "teal", "label": "Safeguard", "note": "asks for a second proof", "wide": 300 },
+      {
+        "id": "code", "draw": "paper", "shows": "code", "at": [342, 60], "size": 0.74, "wash": "blue", "label": "Code review", "note": "how was it built?",
+        "side": "right"
+      },
+      { "id": "server", "draw": "server", "at": [706, 259], "size": 0.85 },
+      { "id": "tester", "draw": "person", "who": "Priya", "hold": "paper", "at": [320, 484], "size": 0.68, "label": "Control testing", "note": "does it work?" },
+      { "id": "rogue", "draw": "person", "unknown": true, "at": [530, 484], "size": 0.68, "label": "Misuse case", "note": "looks for a gap" },
+      {
+        "id": "report", "draw": "paper", "title": "report", "shows": "lines", "at": [706, 424], "size": 0.82, "wash": "olive", "label": "Report",
+        "note": "what you tested"
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "One safeguard, several ways to test it",
+        "x": "The barrier stands for a sign-in that asks for a second proof, such as a number on your phone. *Next* goes through it part by part.",
+        "play": [{ "in": ["road1", "road2"] }, { "in": "detour" }]
+      },
+      {
+        "id": "test", "t": "Installed is not the same as working", "terms": ["control-testing"],
+        "x": "The barrier is there. Does it also stop people? *Control testing* checks that a safeguard really does its job. Priya watches a real sign-in. Without the second proof, Sam must wait. With it, Sam gets through.",
+        "focus": ["tester", "gate", "road1", "road2", "server"], "hide": ["rogue", "detour", "code", "plan"], "change": { "gate": { "open": true } },
+        "was": { "gate": { "open": false } },
+        "add": [
+          { "id": "sam", "draw": "person", "who": "Sam", "mood": "happy", "at": [566, 276], "size": 0.8 },
+          { "id": "phone", "draw": "code", "at": [322, 76], "size": 1, "label": "second proof", "side": "left", "wide": 120 }
+        ],
+        "play": [{ "go": "sam", "from": "crowd", "to": [262, 196] }, { "shake": "gate" }, { "in": "phone" }, { "now": "gate" }, { "go": "sam", "via": [[400, 200]] }]
+      },
+      {
+        "id": "misuse", "t": "Act like somebody who breaks the rules", "terms": ["misuse-case"],
+        "x": "A *misuse case* is a test that behaves like a rule breaker. This one has no second proof. The barrier stays down, so it tries a side road. That is closed too. If it got in, you would have found a hole.",
+        "focus": ["rogue", "gate", "road1", "detour", "road2", "server"],
+        "hide": ["report", "crowd", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "dice", "chance", "tester", "code", "plan"],
+        "add": [
+          { "id": "gate2", "draw": "gate", "at": [470, 492], "size": 0.9, "wash": "teal", "label": "side road" },
+          { "id": "try", "draw": "packet", "text": "no proof", "at": [326, 440], "size": 1 },
+          { "id": "stop", "draw": "no", "at": [326, 382], "size": 1.1 }
+        ],
+        "play": [
+          { "go": "try", "from": "rogue", "to": [250, 199] },
+          { "shake": "gate" },
+          { "go": "try", "via": [[234, 199], [234, 440]] },
+          { "shake": "gate2" },
+          { "in": "stop" }
+        ],
+        "change": {
+          "rogue": { "at": [92, 254], "size": 0.95 }, "road1": { "from": "rogue.right" },
+          "detour": { "from": [234, 199], "via": [[234, 440], [706, 440]], "to": "server.bottom" }
+        }
+      },
+      {
+        "id": "code", "t": "Read how it was built", "terms": ["code-review"],
+        "x": "*Code review* means reading a program’s source code, by eye or with a tool, to find mistakes. It shows what was written. It does not show how the live system is set up.",
+        "focus": ["code", "server"],
+        "hide": ["rogue", "detour", "tester", "report", "dice", "chance", "crowd", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "road1", "road2", "gate", "plan"],
+        "change": {
+          "code": { "at": [230, 232], "size": 2.1, "side": "below", "note": "what was written" },
+          "server": { "at": [590, 372], "size": 1.65, "label": "Live system", "note": "how it is set up" }
+        },
+        "add": [
+          { "id": "gear", "draw": "gearwheel", "on": "server", "at": [0, 42], "size": 0.9 },
+          { "id": "look", "draw": "magnifier", "on": "code", "at": [62, 66], "size": 1.35 },
+          { "id": "q", "draw": "ask", "on": "server", "at": "top-right", "size": 1.4 }
+        ],
+        "play": [{ "go": "look", "from": [150, 170] }, { "in": "q" }]
+      },
+      {
+        "id": "group", "t": "First, list everybody it is for",
+        "x": "This sign-in has to work for 40 people. They are the *group*, also called the population. Make the list before you pick anybody. If a name is missing from it, chance can never pick that person.",
+        "focus": ["crowd"],
+        "hide": [
+          "rogue", "detour", "tester", "report", "dice", "chance", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "road1", "road2", "server", "code", "gate", "plan"
+        ],
+        "change": { "crowd": { "at": [270, 254], "size": 1.75, "note": "40 people" } },
+        "add": [{ "id": "list", "draw": "records", "title": "list", "at": [640, 264], "size": 1.5 }], "play": [{ "pulse": "crowd" }, { "in": "list", "by": "right" }]
+      },
+      {
+        "id": "sample", "t": "Chance picks a part of them", "terms": ["sampling"],
+        "x": "*Sampling* means testing a chosen part of the group instead of everyone. Here chance picks 8 of 40, so nobody can take only the easy ones. Write down who was in the group, how you picked and who was left out.",
+        "focus": ["crowd", "dice", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"],
+        "hide": ["rogue", "detour", "tester", "report", "chance", "road1", "road2", "server", "code", "gate", "plan"],
+        "change": {
+          "crowd": { "at": [270, 254], "size": 1.75, "note": "40 people" }, "dice": { "at": [640, 240], "size": 1.9, "note": "8 of 40, picked by chance" },
+          "s1": { "at": [-22.8, -112], "size": 1.75 }, "s2": { "at": [-113.8, -56], "size": 1.75 }, "s3": { "at": [113.8, -56], "size": 1.75 },
+          "s4": { "at": [22.8, 0], "size": 1.75 }, "s5": { "at": [113.8, 0], "size": 1.75 }, "s6": { "at": [68.2, 56], "size": 1.75 },
+          "s7": { "at": [159.2, 56], "size": 1.75 }, "s8": { "at": [22.8, 112], "size": 1.75 }
+        },
+        "play": [{ "shake": "dice" }, { "in": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], "by": "pop", "ms": 240 }]
+      },
+      {
+        "id": "report", "t": "Say how far the result reaches",
+        "x": "The *report* names what you tested, how you picked it and what is left out. After a fair pick you may estimate the whole group, with some doubt. You cannot promise anything about a person whom nobody tested.",
+        "focus": ["report", "crowd", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"],
+        "hide": ["rogue", "detour", "dice", "tester", "chance", "road1", "road2", "server", "code", "gate", "plan"],
+        "change": {
+          "crowd": { "at": [190, 240], "size": 1.4, "note": "8 of 40 tested" }, "report": { "at": [590, 264], "size": 2.7, "shows": "empty", "label": "", "note": "" },
+          "s1": { "at": [-18.2, -89.6], "size": 1.4 }, "s2": { "at": [-91, -44.8], "size": 1.4 }, "s3": { "at": [91, -44.8], "size": 1.4 },
+          "s4": { "at": [18.2, 0], "size": 1.4 }, "s5": { "at": [91, 0], "size": 1.4 }, "s6": { "at": [54.6, 44.8], "size": 1.4 },
+          "s7": { "at": [127.4, 44.8], "size": 1.4 }, "s8": { "at": [18.2, 89.6], "size": 1.4 }
+        },
+        "add": [
+          { "id": "r1", "draw": "text", "text": "what we tested", "on": "report", "at": [-6, -40] },
+          { "id": "r2", "draw": "text", "text": "how we picked", "on": "report", "at": [-6, 30] },
+          { "id": "r3", "draw": "text", "text": "what is left out", "on": "report", "at": [-6, 100] }
+        ],
+        "play": [{ "pulse": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"] }, { "in": ["r1", "r2", "r3"], "by": "left" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "claim", "t": "A big claim",
+      "x": "Omar looks after *privileged accounts*, the powerful ones that can change systems for everybody. Omar says that all of them used multi-factor authentication (*MFA*), a second proof at sign-in, from April to June. The screen is green. Priya has to check it.",
+      "tag": ["Control testing", "A green screen shows that something is switched on. A test shows whether it works."],
+      "alt": "Omar points at a green tick on a big screen and says that all of them used MFA. Priya thinks about it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "screen", "draw": "monitor", "shows": "ok", "at": [400, 478], "size": 1.25 },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "proud", "pose": "point", "at": [170, 478], "size": 1.4, "label": "Omar" },
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "think", "flip": true, "at": [640, 478], "size": 1.4, "label": "Priya" },
+        { "id": "say", "draw": "bubble", "text": "All of them used MFA", "tail": "left", "at": [290, 112] }
+      ],
+      "play": [{ "in": "say" }, { "in": "priya", "by": "right" }]
+    },
+    {
+      "id": "list", "t": "First, the whole list",
+      "x": "240 people have such an account. 80 of them look after the cloud, 80 look after servers and 80 look after databases. Priya checks that nobody is missing from the list.",
+      "tag": ["The group, or population", "Everybody the claim is about. You can only pick from a list that is complete."],
+      "alt": "Three blocks of eighty small heads each, under a cloud, a server and a database. Together they are 240 people.",
+      "items": [
+        { "id": "c1", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [146, 330], "size": 0.84, "label": "80 cloud" },
+        { "id": "c2", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [400, 330], "size": 0.84, "label": "80 servers" },
+        { "id": "c3", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [654, 330], "size": 0.84, "label": "80 databases" },
+        { "id": "i1", "draw": "cloud", "on": "c1", "at": [0, -170], "size": 0.75 },
+        { "id": "i2", "draw": "server", "on": "c2", "at": [0, -170], "size": 0.62 },
+        { "id": "i3", "draw": "database", "on": "c3", "at": [0, -170], "size": 0.75 },
+        { "id": "sum", "draw": "text", "text": "240 people", "at": [400, 516], "size": 1.1 }
+      ],
+      "play": [{ "in": ["c1", "c2", "c3"], "by": "up" }]
+    },
+    {
+      "id": "others", "t": "Some accounts belong to no person",
+      "x": "Programs sign in too, with 18 *service accounts*. And 7 *break-glass accounts* are kept for emergencies. These 25 work differently. Priya keeps them off the list of people and tests every single one of them.",
+      "tag": ["Other kinds, other tests", "A program has no phone to answer with. You have to check how it signs in instead."],
+      "alt": "A robot arm with eighteen keys beside it, and a siren with seven keys beside it.",
+      "items": [
+        { "id": "robot", "draw": "robot", "at": [150, 250], "size": 1.3, "label": "18 service accounts", "side": "below" },
+        { "id": "siren", "draw": "siren", "at": [150, 430], "size": 1.4, "label": "7 break-glass accounts" },
+        { "id": "k1", "draw": "key", "on": "robot", "at": [166, -30], "size": 0.66 },
+        { "id": "k2", "draw": "key", "on": "robot", "at": [248, -30], "size": 0.66 },
+        { "id": "k3", "draw": "key", "on": "robot", "at": [330, -30], "size": 0.66 },
+        { "id": "k4", "draw": "key", "on": "robot", "at": [412, -30], "size": 0.66 },
+        { "id": "k5", "draw": "key", "on": "robot", "at": [494, -30], "size": 0.66 },
+        { "id": "k6", "draw": "key", "on": "robot", "at": [576, -30], "size": 0.66 },
+        { "id": "k7", "draw": "key", "on": "robot", "at": [166, 20], "size": 0.66 },
+        { "id": "k8", "draw": "key", "on": "robot", "at": [248, 20], "size": 0.66 },
+        { "id": "k9", "draw": "key", "on": "robot", "at": [330, 20], "size": 0.66 },
+        { "id": "k10", "draw": "key", "on": "robot", "at": [412, 20], "size": 0.66 },
+        { "id": "k11", "draw": "key", "on": "robot", "at": [494, 20], "size": 0.66 },
+        { "id": "k12", "draw": "key", "on": "robot", "at": [576, 20], "size": 0.66 },
+        { "id": "k13", "draw": "key", "on": "robot", "at": [166, 70], "size": 0.66 },
+        { "id": "k14", "draw": "key", "on": "robot", "at": [248, 70], "size": 0.66 },
+        { "id": "k15", "draw": "key", "on": "robot", "at": [330, 70], "size": 0.66 },
+        { "id": "k16", "draw": "key", "on": "robot", "at": [412, 70], "size": 0.66 },
+        { "id": "k17", "draw": "key", "on": "robot", "at": [494, 70], "size": 0.66 },
+        { "id": "k18", "draw": "key", "on": "robot", "at": [576, 70], "size": 0.66 },
+        { "id": "m1", "draw": "key", "on": "siren", "at": [186, -24], "size": 0.66 },
+        { "id": "m2", "draw": "key", "on": "siren", "at": [268, -24], "size": 0.66 },
+        { "id": "m3", "draw": "key", "on": "siren", "at": [350, -24], "size": 0.66 },
+        { "id": "m4", "draw": "key", "on": "siren", "at": [432, -24], "size": 0.66 },
+        { "id": "m5", "draw": "key", "on": "siren", "at": [186, 26], "size": 0.66 },
+        { "id": "m6", "draw": "key", "on": "siren", "at": [268, 26], "size": 0.66 },
+        { "id": "m7", "draw": "key", "on": "siren", "at": [350, 26], "size": 0.66 }
+      ],
+      "play": [{ "pulse": "robot" }, { "pulse": "siren" }]
+    },
+    {
+      "id": "pick", "t": "Chance picks 24 people",
+      "x": "Testing all 240 people would take too long. So chance picks 8 people from each area, 24 in all. Priya writes down the list and how the picks were made, so that somebody else can repeat them.",
+      "tag": ["Sampling", "You test a chosen part of the group. Chance picks, so nobody can take only the easy ones."],
+      "alt": "In each of the three blocks of eighty heads, eight scattered heads are now colored. A die lies above them.",
+      "items": [
+        { "id": "c1", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [146, 330], "size": 0.84, "label": "8 of 80 cloud" },
+        { "id": "c2", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [400, 330], "size": 0.84, "label": "8 of 80 servers" },
+        { "id": "c3", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [654, 330], "size": 0.84, "label": "8 of 80 databases" },
+        { "id": "pa1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-10.9, -94.1], "size": 0.84 },
+        { "id": "pa2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [54.6, -67.2], "size": 0.84 },
+        { "id": "pa3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-32.8, -40.3], "size": 0.84 },
+        { "id": "pa4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-76.4, -13.4], "size": 0.84 },
+        { "id": "pa5", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [32.8, 13.4], "size": 0.84 },
+        { "id": "pa6", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-54.6, 40.3], "size": 0.84 },
+        { "id": "pa7", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [76.4, 67.2], "size": 0.84 },
+        { "id": "pa8", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [10.9, 94.1], "size": 0.84 },
+        { "id": "pb1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-54.6, -94.1], "size": 0.84 },
+        { "id": "pb2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [10.9, -67.2], "size": 0.84 },
+        { "id": "pb3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [98.3, -40.3], "size": 0.84 },
+        { "id": "pb4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-10.9, -13.4], "size": 0.84 },
+        { "id": "pb5", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-76.4, 13.4], "size": 0.84 },
+        { "id": "pb6", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [54.6, 40.3], "size": 0.84 },
+        { "id": "pb7", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-98.3, 67.2], "size": 0.84 },
+        { "id": "pb8", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [76.4, 94.1], "size": 0.84 },
+        { "id": "pc1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [76.4, -94.1], "size": 0.84 },
+        { "id": "pc2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-76.4, -67.2], "size": 0.84 },
+        { "id": "pc3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [32.8, -40.3], "size": 0.84 },
+        { "id": "pc4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-32.8, -13.4], "size": 0.84 },
+        { "id": "pc5", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [98.3, 13.4], "size": 0.84 },
+        { "id": "pc6", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-10.9, 40.3], "size": 0.84 },
+        { "id": "pc7", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [10.9, 67.2], "size": 0.84 },
+        { "id": "pc8", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-54.6, 94.1], "size": 0.84 },
+        { "id": "dice", "draw": "dice", "at": [400, 110], "size": 1.8, "wash": "plum" }
+      ],
+      "play": [
+        { "shake": "dice" },
+        {
+          "all": [
+            { "in": ["pa1", "pa2", "pa3", "pa4", "pa5", "pa6", "pa7", "pa8"], "by": "pop", "ms": 240 },
+            { "in": ["pb1", "pb2", "pb3", "pb4", "pb5", "pb6", "pb7", "pb8"], "by": "pop", "ms": 240 },
+            { "in": ["pc1", "pc2", "pc3", "pc4", "pc5", "pc6", "pc7", "pc8"], "by": "pop", "ms": 240 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look", "t": "The same checks for each of them",
+      "x": "Priya reads the records of all 24, from April to June. Was MFA set up? Did it ask for the second proof? Did anybody get around it? Did a reset, say after a lost phone, leave it off? The result: each of the 24 used MFA.",
+      "tag": ["Control testing", "The records show whether the safeguard really worked, not only that it was switched on."],
+      "alt": "Twenty-four colored heads and a checklist with four ticks. Priya points at the list.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "picked", "draw": "headcount", "n": 24, "per": 4, "marked": 24, "at": [106, 322], "size": 1.5, "label": "24 people", "side": "above" },
+        {
+          "id": "checks", "draw": "checklist", "title": "in the records", "rows": ["MFA set up", "asked for proof", "nobody got around", "on after resets"],
+          "done": ["yes", "yes", "yes", "yes"], "at": [386, 262], "size": 1.15
+        },
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "point", "flip": true, "at": [688, 478], "size": 1.35, "label": "Priya" }
+      ],
+      "was": { "checks": { "done": [] } }, "play": [{ "pulse": "picked" }, { "now": "checks" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The reviewer is Priya.",
+      "alt": "The three blocks of eighty heads with eight colored heads each. Beside them Priya stands with a pen before an empty report that carries a question mark.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [250, 480], "to": [750, 480] },
+        { "id": "c1", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [118, 106], "size": 0.6 },
+        { "id": "c2", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [118, 278], "size": 0.6 },
+        { "id": "c3", "draw": "headcount", "n": 80, "per": 10, "marked": 0, "at": [118, 450], "size": 0.6 },
+        { "id": "pa1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-7.8, -67.2], "size": 0.6 },
+        { "id": "pa2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [39, -48], "size": 0.6 },
+        { "id": "pa3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-23.4, -28.8], "size": 0.6 },
+        { "id": "pa4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-54.6, -9.6], "size": 0.6 },
+        { "id": "pa5", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [23.4, 9.6], "size": 0.6 },
+        { "id": "pa6", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [-39, 28.8], "size": 0.6 },
+        { "id": "pa7", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [54.6, 48], "size": 0.6 },
+        { "id": "pa8", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c1", "at": [7.8, 67.2], "size": 0.6 },
+        { "id": "pb1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-39, -67.2], "size": 0.6 },
+        { "id": "pb2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [7.8, -48], "size": 0.6 },
+        { "id": "pb3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [70.2, -28.8], "size": 0.6 },
+        { "id": "pb4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-7.8, -9.6], "size": 0.6 },
+        { "id": "pb5", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-54.6, 9.6], "size": 0.6 },
+        { "id": "pb6", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [39, 28.8], "size": 0.6 },
+        { "id": "pb7", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [-70.2, 48], "size": 0.6 },
+        { "id": "pb8", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c2", "at": [54.6, 67.2], "size": 0.6 },
+        { "id": "pc1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [54.6, -67.2], "size": 0.6 },
+        { "id": "pc2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-54.6, -48], "size": 0.6 },
+        { "id": "pc3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [23.4, -28.8], "size": 0.6 },
+        { "id": "pc4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-23.4, -9.6], "size": 0.6 },
+        { "id": "pc5", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [70.2, 9.6], "size": 0.6 },
+        { "id": "pc6", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-7.8, 28.8], "size": 0.6 },
+        { "id": "pc7", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [7.8, 48], "size": 0.6 },
+        { "id": "pc8", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "plum", "on": "c3", "at": [-39, 67.2], "size": 0.6 },
+        { "id": "report", "draw": "paper", "title": "report", "shows": "empty", "wash": "olive", "at": [400, 300], "size": 2.3 },
+        { "id": "q", "draw": "ask", "on": "report", "at": [-6, 30], "size": 1.8 },
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "pen", "flip": true, "at": [660, 478], "size": 1.4 }
+      ],
+      "play": [{ "in": "report", "by": "up" }, { "in": "q" }],
+      "answered": {
+        "alt": "The 24 colored heads stand on their own with a tick. The other 216 heads stand in a large gray block with a question mark.",
+        "items": [
+          { "id": "picked", "draw": "headcount", "n": 24, "per": 4, "marked": 24, "at": [120, 260], "size": 0.95, "label": "24 tested" },
+          { "id": "rest", "draw": "headcount", "n": 216, "per": 18, "marked": 0, "at": [520, 260], "size": 0.95, "wide": 420, "label": "216 not examined" },
+          { "id": "ok", "draw": "yes", "at": [120, 130], "size": 1.3 },
+          { "id": "q", "draw": "ask", "at": [520, 46], "size": 1.3 }
+        ],
+        "play": [{ "in": "ok" }, { "in": "q" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "24 out of 24 used MFA, so all 240 did? Suppose four of the others signed in without MFA. Chance did not pick them. The 24 would look exactly the same.",
+      "tag": ["What a sample cannot show", "How it was for a person whom nobody looked at."],
+      "alt": "The 24 colored heads with a tick. In the large gray block four heads stand out in another color, and nobody has noticed them.",
+      "keep": ["picked", "rest", "ok"], "change": { "rest": { "label": "four of them without MFA?" } },
+      "items": [
+        { "id": "x1", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "clay", "on": "rest", "at": [-111.1, -106.4], "size": 1.35 },
+        { "id": "x2", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "clay", "on": "rest", "at": [-86.5, -45.6], "size": 1.35 },
+        { "id": "x3", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "clay", "on": "rest", "at": [-86.5, 45.6], "size": 1.35 },
+        { "id": "x4", "draw": "headcount", "n": 1, "per": 1, "marked": 1, "wash": "clay", "on": "rest", "at": [37, 136.8], "size": 1.35 }
+      ],
+      "play": [{ "in": ["x1", "x2", "x3", "x4"] }]
+    },
+    {
+      "id": "estimate", "t": "An estimate, not a promise",
+      "x": "Chance picked fairly. So Priya may give an estimate for all 240, together with the doubt that remains. If Omar needs to know it for every person, every person has to be tested.",
+      "tag": ["Estimate", "A careful guess about the whole group, together with its doubt."],
+      "alt": "Omar asks whether it was every single one. Priya can estimate that, but not promise it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "shrug", "at": [190, 478], "size": 1.45, "label": "Omar" },
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "paper", "flip": true, "at": [610, 478], "size": 1.45, "label": "Priya" },
+        { "id": "b1", "draw": "bubble", "text": "So every single one?", "tail": "left", "at": [270, 108] },
+        { "id": "b2", "draw": "bubble", "text": "I can estimate, not promise", "tail": "right", "at": [560, 110] }
+      ],
+      "play": [{ "in": "b1" }, { "wait": 300 }, { "in": "b2" }]
+    },
+    {
+      "id": "lines", "t": "Every kind gets its own line",
+      "x": "The report keeps the three kinds apart: 24 of 240 people, 18 of 18 service accounts and 7 of 7 break-glass accounts. It also says how the 24 were picked and who was left out.",
+      "tag": ["The report", "What was tested, how it was picked, and what was left out."],
+      "alt": "A big report with three lines: 24 of 240 people, 18 of 18 service accounts, 7 of 7 break-glass accounts.",
+      "items": [
+        { "id": "report", "draw": "paper", "title": "report", "shows": "empty", "wash": "olive", "at": [400, 282], "size": 3.7 },
+        { "id": "p1", "draw": "face", "who": "Jo", "on": "report", "at": [-126, -50], "size": 0.95 },
+        { "id": "p2", "draw": "robot", "on": "report", "at": [-126, 58], "size": 0.62 },
+        { "id": "p3", "draw": "siren", "on": "report", "at": [-126, 160], "size": 0.85 },
+        { "id": "t1", "draw": "text", "text": "24 of 240 people", "on": "report", "at": [43, -50], "size": 0.95 },
+        { "id": "t2", "draw": "text", "text": "18 of 18 service", "on": "report", "at": [33, 58], "size": 0.95 },
+        { "id": "t3", "draw": "text", "text": "7 of 7 break-glass", "on": "report", "at": [47, 160], "size": 0.95 }
+      ],
+      "play": [{ "in": ["p1", "t1"], "by": "left" }, { "in": ["p2", "t2"], "by": "left" }, { "in": ["p3", "t3"], "by": "left" }]
+    },
+    {
+      "id": "scan", "t": "A new case: Kai’s program",
+      "x": "Attackers may slip commands into a program through its input. This is called *injection*. To find such holes, Kai’s team lets a scanner read the source code, line by line. The scanner reports nothing.",
+      "tag": ["Code review", "Reading the source code, by eye or with a tool. It shows the code, not the live system."],
+      "alt": "A big page of source code with a magnifying glass over it. Kai says that nothing was found.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "code", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [240, 300], "size": 2.5 },
+        { "id": "look", "draw": "magnifier", "on": "code", "at": [70, 84], "size": 1.6 },
+        { "id": "kai", "draw": "person", "who": "Kai", "mood": "happy", "flip": true, "at": [610, 478], "size": 1.45, "label": "Kai" },
+        { "id": "say", "draw": "bubble", "text": "Nothing found", "tail": "right", "at": [500, 110] }
+      ],
+      "play": [{ "go": "look", "from": [170, 240] }, { "in": "say" }]
+    },
+    {
+      "id": "dark", "t": "Two parts that it did not read",
+      "x": "While the program runs, it builds *queries*, the questions that it sends to its database. And the live system has settings of its own. The scanner read neither of them.",
+      "tag": ["What a test leaves out", "“Nothing found” speaks only for the part that the scanner read."],
+      "alt": "On the left the scanned page of code under the magnifying glass. On the right the running system: a server sends a query to a database and has a gear for its settings.",
+      "items": [
+        { "id": "zone", "draw": "zone", "text": "while it runs", "w": 480, "h": 420, "at": [526, 280] },
+        { "id": "code", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [136, 270], "size": 1.75, "label": "scanned" },
+        { "id": "look", "draw": "magnifier", "on": "code", "at": [50, 60], "size": 1.15 },
+        { "id": "wire", "draw": "line", "from": "server", "to": "db", "arrow": true },
+        { "id": "server", "draw": "server", "at": [380, 372], "size": 1.3 },
+        { "id": "db", "draw": "database", "at": [672, 350], "size": 1.25 },
+        { "id": "query", "draw": "packet", "text": "query", "wash": "gold", "at": [522, 218], "size": 1.15 },
+        { "id": "gear", "draw": "gearwheel", "on": "server", "at": [0, 120], "size": 1, "label": "live settings", "side": "right" }
+      ],
+      "play": [{ "go": "query", "from": "server", "to": "db" }, { "go": "query" }, { "in": "gear" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The team is Kai’s.",
+      "alt": "The scanned code on the left. On the right the query and the live settings each carry a question mark.", "keep": true,
+      "items": [{ "id": "a1", "draw": "ask", "on": "query", "at": "top-right", "size": 1.1 }, { "id": "a2", "draw": "ask", "on": "gear", "at": [-56, 20], "size": 1.1 }],
+      "play": [{ "in": ["a1", "a2"] }],
+      "answered": {
+        "alt": "A running copy with the same settings. Kai sends a test query into it. A report says that both parts are still open.",
+        "items": [
+          { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+          { "id": "kai", "draw": "person", "who": "Kai", "hold": "laptop", "at": [130, 478], "size": 1.4 },
+          { "id": "wire2", "draw": "line", "from": "kai.right", "to": [334, 389], "arrow": true },
+          { "id": "copy", "draw": "server", "text": "copy", "at": [410, 478], "size": 1.45 },
+          { "id": "gear2", "draw": "gearwheel", "on": "copy", "at": [0, -168], "size": 1, "label": "same settings", "side": "above" },
+          { "id": "probe", "draw": "packet", "text": "test", "wash": "gold", "at": [276, 340], "size": 1.1 },
+          { "id": "report", "draw": "paper", "title": "report", "shows": "empty", "wash": "olive", "at": [654, 262], "size": 2.2 },
+          { "id": "o1", "draw": "text", "text": "queries: open", "on": "report", "at": [-6, -10], "size": 0.95 },
+          { "id": "o2", "draw": "text", "text": "settings: open", "on": "report", "at": [-6, 58], "size": 0.95 }
+        ],
+        "play": [{ "in": ["report", "o1", "o2"], "by": "right" }, { "go": "probe", "from": "kai" }, { "pulse": "copy" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Say what you tested, how you picked it and what you left out. A fairly picked sample supports an estimate for the whole group, but not a promise about each one.",
+    "ask": [
+      "Who or what is the claim about? Is that list complete?", "Which part was really looked at, and how was it picked?", "What was left out, and which test can see it?"
+    ]
+  }
+}

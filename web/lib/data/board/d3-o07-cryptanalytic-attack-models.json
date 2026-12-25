@@ -1,0 +1,311 @@
+{
+  "id": "d3-o07-cryptanalytic-attack-models", "name": "Attack models: what the attacker has",
+  "idea": "Encryption turns readable data into scrambled data. Attacks on it differ in what the attacker has to work with. Some see only the scrambled data. Some also know parts of the original. Others can send in data of their own and study the replies. Such a starting point is called an attack model.",
+  "why": "A company says: “Everything is encrypted, so we are safe.” But its server tells every stranger exactly what is wrong with a forged message. One stranger sends thousands of them and listens.",
+  "map": {
+    "alt": "Three broad steps lead up to a server. A hooded person stands at the bottom next to a scrambled message. On the second step, the word Hello lies on top of its scrambled version. On the top step, a scrambled message lies in front of the server, and the server says: error 2.",
+    "items": [
+      { "id": "stairs", "draw": "line", "from": [20, 430], "via": [[236, 430], [236, 320], [476, 320], [476, 210]], "to": [784, 210] },
+      { "id": "server", "draw": "server", "at": [728, 210], "size": 0.95, "wash": "blue" },
+      { "id": "spy", "draw": "person", "unknown": true, "at": [66, 430], "size": 0.8 },
+      {
+        "id": "seen", "draw": "packet", "secret": true, "wash": "violet", "at": [170, 404], "label": "Ciphertext-only attack", "note": "only scrambled data", "wide": 222
+      },
+      { "id": "pair", "draw": "packet", "secret": true, "wash": "violet", "at": [384, 294], "label": "Known-plaintext attack", "note": "an original too", "wide": 215 },
+      { "id": "plain", "draw": "packet", "text": "Hello", "wash": "olive", "at": [384, 242] },
+      {
+        "id": "sent", "draw": "packet", "secret": true, "wash": "violet", "at": [622, 184], "label": "Chosen-ciphertext attack", "note": "sends, reads replies",
+        "wide": 220
+      },
+      { "id": "reply", "draw": "bubble", "text": "error 2", "tail": "right", "at": [616, 100], "size": 0.95 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "The higher they stand, the more they can learn",
+        "x": "It is the same attacker on every step. Only what they have to work with changes. *Next* goes up step by step.", "play": [{ "in": "stairs" }]
+      },
+      {
+        "id": "scramble", "t": "Readable goes in, scrambled comes out",
+        "x": "Omar writes “Hello”. Readable data is called *plaintext*. Encryption scrambles it, and now it is *ciphertext*. The server has the key and turns it back. Attackers do not have the key, so they look for clues.",
+        "focus": ["server"], "hide": ["sent", "reply", "spy"],
+        "add": [
+          { "id": "omar", "draw": "person", "who": "Omar", "at": [70, 206], "size": 0.88 },
+          { "id": "way", "draw": "line", "from": [130, 100], "to": [664, 100], "look": "dash", "arrow": true },
+          { "id": "p1", "draw": "packet", "text": "Hello", "wash": "olive", "at": [218, 100], "size": 1.15, "label": "plaintext" },
+          { "id": "c1", "draw": "packet", "secret": true, "wash": "violet", "at": [440, 100], "size": 1.15, "label": "ciphertext" },
+          { "id": "key", "draw": "key", "wash": "violet", "at": [728, 30], "size": 0.8 }
+        ],
+        "play": [{ "in": "way" }, { "go": "p1", "from": "omar" }, { "go": "c1", "from": "p1" }, { "pulse": "key" }]
+      },
+      {
+        "id": "seen", "t": "Only the scrambled data", "terms": ["ciphertext-only-attack"],
+        "x": "*Ciphertext-only attack*: the attacker has captured scrambled data and nothing else. There is no original to compare it with. So they count signs and look for patterns, which old, weak methods leave behind. That is called *frequency analysis*.",
+        "focus": ["spy", "seen"], "hide": ["sent", "reply"],
+        "add": [
+          { "id": "c2", "draw": "packet", "secret": true, "wash": "violet", "at": [440, 100], "size": 1.15, "temp": true },
+          { "id": "cap", "draw": "packet", "secret": true, "wash": "violet", "at": [170, 404], "temp": true },
+          { "id": "think", "draw": "bubble", "thought": true, "text": "That sign again?", "at": [150, 196], "width": 260, "tail": "left" }
+        ],
+        "play": [
+          { "go": "c2", "from": [180, 100], "to": [440, 100] },
+          { "all": [{ "go": "c2", "to": "server" }, { "go": "cap", "from": [440, 100] }] },
+          { "all": [{ "in": "seen", "ms": 160 }, { "out": ["c2", "cap"] }] },
+          { "in": "think" }
+        ]
+      },
+      {
+        "id": "known", "t": "An original to compare with", "terms": ["known-plaintext-attack"],
+        "x": "*Known-plaintext attack*: the attacker also has some originals and their scrambled versions. That is easier than it sounds, because many files begin with the same words. With a weak method, comparing the two shows how the scrambling works.",
+        "focus": ["spy", "pair", "plain"], "hide": ["sent", "reply"], "change": { "spy": { "at": [286, 320] } },
+        "add": [{ "id": "think", "draw": "bubble", "thought": true, "text": "This became that.", "at": [330, 100], "width": 260, "tail": "left" }],
+        "play": [{ "go": "spy", "via": [[150, 300], [230, 230]] }, { "pulse": "plain" }, { "pulse": "pair" }, { "in": "think" }]
+      },
+      {
+        "id": "chosen", "t": "Send something in and listen", "terms": ["chosen-ciphertext-attack"],
+        "x": "*Chosen-ciphertext attack*: the attacker makes up scrambled data and sends it to a system that tries to unlock it. Then they study the answer, change something and send it again. Now they do not just look, they ask.",
+        "focus": ["spy", "sent", "reply", "server"], "change": { "spy": { "at": [502, 210] } },
+        "add": [
+          { "id": "try1", "draw": "packet", "secret": true, "wash": "violet", "at": [622, 184], "temp": true },
+          { "id": "say1", "draw": "bubble", "text": "error 1", "tail": "right", "at": [616, 100], "size": 0.95, "temp": true }
+        ],
+        "play": [
+          { "go": "spy", "via": [[400, 180], [470, 110]], "ms": 800 },
+          { "go": "try1", "from": "spy", "to": [660, 184], "ms": 450 },
+          { "in": "say1" },
+          { "wait": 300 },
+          { "out": ["say1", "try1"], "ms": 160 },
+          { "go": "sent", "from": "spy", "ms": 450 },
+          { "in": "reply" }
+        ]
+      },
+      {
+        "id": "name", "t": "What teaches them something new?",
+        "x": "One attacker may have all three at once: captured data, an original and a server that answers. Ask which of them teaches the attacker something new right now. That gives the attack its name.",
+        "focus": ["spy", "seen", "pair", "plain", "sent", "reply", "server", "stairs"], "add": [{ "id": "a", "draw": "ask", "at": [66, 218], "size": 1.35 }],
+        "play": [{ "pulse": "seen" }, { "pulse": ["pair", "plain"] }, { "pulse": ["sent", "reply"] }, { "in": "a" }]
+      },
+      {
+        "id": "fix", "t": "Take away what they learn from",
+        "x": "On the two lower steps, a modern, approved method with a long secret key helps. It leaves no usable pattern, even when some originals are known. At the top the server must help: it gives every failed message the same reply.",
+        "focus": ["server", "reply", "sent"], "hide": ["spy"], "change": { "reply": { "text": "error" } }, "was": { "reply": { "text": "error 2" } },
+        "add": [
+          { "id": "sh", "draw": "shield", "mark": "lock", "wash": "teal", "at": [64, 378], "label": "modern method", "side": "above", "wide": 120 },
+          { "id": "sh2", "draw": "shield", "mark": "lock", "wash": "teal", "at": [284, 268], "label": "modern method", "side": "above", "wide": 120 }
+        ],
+        "play": [{ "in": ["sh", "sh2"], "by": "pop" }, { "wait": 300 }, { "shake": "sent" }, { "now": "reply" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "pass", "t": "A sealed pass for every customer",
+      "x": "Priya’s company runs an *API*: a service that other software calls. Sam is a customer. Each time Sam’s program calls, it shows an encrypted *token*, a sealed digital pass.",
+      "tag": ["Ciphertext", "Scrambled data. Without the key, nobody can read the token."],
+      "alt": "Sam sits at a laptop on the left. A scrambled token travels to a server called API on the right.",
+      "items": [
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "at": [130, 470], "size": 1.4 },
+        { "id": "api", "draw": "server", "text": "API", "wash": "blue", "at": [672, 470], "size": 1.7 },
+        { "id": "way", "draw": "line", "from": [236, 330], "to": [580, 330], "look": "dash", "arrow": true },
+        { "id": "token", "draw": "packet", "secret": true, "wash": "violet", "at": [410, 330], "size": 1.4, "label": "token" }
+      ],
+      "play": [{ "in": "way" }, { "go": "token", "from": "sam.right" }]
+    },
+    {
+      "id": "check", "t": "The API opens it and checks",
+      "x": "The API has the key. It unlocks the token and checks two things: does it have the right form, and did nobody alter it? Only then does Sam’s program get in.",
+      "tag": ["Validation", "Check a message fully before you act on it."],
+      "alt": "The server called API has unlocked the token with its key. The token can be read: Sam, customer 12. Two checks have a tick: right form, not altered.",
+      "items": [
+        { "id": "api", "draw": "server", "text": "API", "wash": "blue", "at": [672, 470], "size": 1.7 },
+        { "id": "key", "draw": "key", "wash": "violet", "at": [522, 130], "size": 1.4, "turn": 180 },
+        { "id": "token", "draw": "packet", "text": "Sam, customer 12", "wash": "olive", "at": [250, 130], "size": 1.4 },
+        { "id": "two", "draw": "checklist", "rows": ["right form", "not altered"], "done": ["yes", "yes"], "at": [250, 330], "size": 1.4 }
+      ],
+      "was": { "token": { "text": "", "secret": true, "wash": "violet" }, "two": { "done": [] } },
+      "play": [{ "go": "key", "from": "api" }, { "now": "token" }, { "wait": 200 }, { "now": "two" }]
+    },
+    {
+      "id": "errors", "t": "Two ways to fail, two answers",
+      "x": "A badly formed token gets the answer “wrong form”. A token that somebody altered gets “altered”. The team meant well: customers should find their mistakes faster.",
+      "tag": ["The reply", "Whatever a system tells a stranger is information. Errors are too."],
+      "alt": "Two scrambled tokens reach the API. The badly formed one gets the reply wrong form. The altered one gets the reply altered.",
+      "items": [
+        { "id": "api", "draw": "server", "text": "API", "wash": "blue", "at": [690, 430], "size": 1.7 },
+        { "id": "t1", "draw": "packet", "secret": true, "wash": "violet", "turn": -7, "at": [120, 150], "size": 1.2, "label": "badly formed" },
+        { "id": "r1", "draw": "bubble", "text": "wrong form", "tail": "right", "at": [430, 150], "size": 1.25 },
+        { "id": "t2", "draw": "packet", "secret": true, "wash": "violet", "at": [120, 360], "size": 1.2, "label": "altered" },
+        { "id": "r2", "draw": "bubble", "text": "altered", "tail": "right", "at": [430, 360], "size": 1.25 }
+      ],
+      "play": [
+        { "go": "t1", "from": [120, 150], "to": [560, 200], "ms": 700 },
+        { "go": "t1", "ms": 500 },
+        { "in": "r1" },
+        { "wait": 200 },
+        { "go": "t2", "from": [120, 360], "to": [560, 360], "ms": 700 },
+        { "go": "t2", "ms": 500 },
+        { "in": "r2" }
+      ]
+    },
+    {
+      "id": "own", "t": "A customer with other plans",
+      "x": "Somebody signs up like any other customer. Now they have a token of their own, and they know what is in it. They have also got hold of a few tokens of other customers. And anybody can send things to the API.",
+      "tag": ["The starting point", "What can the attacker see, what do they know, and what can they send in?"],
+      "alt": "A hooded person holds a laptop. Next to them lie their own token, once readable and once scrambled, and two scrambled tokens of others.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 474], "to": [760, 474] },
+        { "id": "spy", "draw": "person", "unknown": true, "hold": "laptop", "at": [180, 470], "size": 1.5 },
+        { "id": "mine1", "draw": "packet", "text": "my name, my number", "wash": "olive", "at": [540, 96], "size": 1.2 },
+        { "id": "mine2", "draw": "packet", "secret": true, "wash": "violet", "at": [540, 160], "size": 1.2, "label": "own token" },
+        { "id": "o1", "draw": "packet", "secret": true, "wash": "violet", "at": [470, 350], "size": 1.2 },
+        { "id": "o2", "draw": "packet", "secret": true, "wash": "violet", "at": [610, 350], "size": 1.2 },
+        { "id": "ol", "draw": "text", "text": "tokens of others", "at": [540, 410], "size": 0.9 }
+      ],
+      "play": [{ "in": "mine2", "by": "right" }, { "in": "mine1" }, { "in": ["o1", "o2", "ol"], "by": "right" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The API belongs to Priya’s company. The two errors are “wrong form” and “altered”.",
+      "alt": "The hooded person stands on the left and the API on the right. Three versions of a scrambled token lie between them, with a question mark above.",
+      "items": [
+        { "id": "spy", "draw": "person", "unknown": true, "hold": "laptop", "at": [120, 470], "size": 1.35 },
+        { "id": "api", "draw": "server", "text": "API", "wash": "blue", "at": [680, 470], "size": 1.7 },
+        { "id": "v1", "draw": "packet", "secret": true, "wash": "violet", "at": [390, 250], "size": 1.2 },
+        { "id": "v2", "draw": "packet", "secret": true, "wash": "violet", "at": [390, 325], "size": 1.2 },
+        { "id": "v3", "draw": "packet", "secret": true, "wash": "violet", "at": [390, 400], "size": 1.2 },
+        { "id": "a", "draw": "ask", "at": [390, 120], "size": 1.7 }
+      ],
+      "play": [{ "go": "v1", "from": "spy.right" }, { "go": "v2", "from": "spy.right" }, { "go": "v3", "from": "spy.right" }, { "in": "a" }],
+      "answered": {
+        "alt": "The attacker sends a token that they picked themselves. The API replies: altered. A note goes into the attacker’s list of clues.", "keep": ["spy", "api"],
+        "items": [
+          { "id": "n1", "draw": "packet", "secret": true, "wash": "violet", "at": [400, 400], "size": 1.3, "label": "picked by the attacker", "wide": 280 },
+          { "id": "e1", "draw": "bubble", "text": "wrong form", "tail": "right", "at": [440, 210], "size": 1.25, "temp": true },
+          { "id": "e2", "draw": "bubble", "text": "altered", "tail": "right", "at": [460, 210], "size": 1.25 },
+          { "id": "n2", "draw": "packet", "secret": true, "wash": "violet", "at": [400, 400], "size": 1.3, "temp": true },
+          { "id": "clues", "draw": "records", "title": "clues", "wash": "gold", "at": [120, 110], "size": 1.05 }
+        ],
+        "play": [
+          { "go": "n2", "from": "spy.right", "to": [560, 400] },
+          { "in": "e1" },
+          { "pulse": "clues" },
+          { "out": ["e1", "n2"], "ms": 160 },
+          { "go": "n1", "from": "spy.right" },
+          { "in": "e2" },
+          { "pulse": "clues" }
+        ]
+      }
+    },
+    {
+      "id": "longer", "t": "A longer key changes nothing",
+      "x": "Priya’s first idea is a longer key. But this attacker is not guessing the key. They read the replies, and there are still two different ones.",
+      "tag": ["The wrong defense", "A stronger key does not help when the replies give things away."],
+      "alt": "Priya stands under a very large key. The hooded person takes no notice and looks through a magnifier at two different replies: wrong form and altered.",
+      "items": [
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "hips", "at": [130, 470], "size": 1.35, "mood": "proud" },
+        { "id": "key", "draw": "key", "wash": "violet", "at": [220, 90], "size": 2.6 },
+        { "id": "e1", "draw": "bubble", "text": "wrong form", "tail": "none", "at": [390, 270], "size": 1.2 },
+        { "id": "e2", "draw": "bubble", "text": "altered", "tail": "none", "at": [390, 390], "size": 1.2 },
+        { "id": "glass", "draw": "magnifier", "wash": "gold", "at": [560, 330], "size": 1 },
+        { "id": "spy", "draw": "person", "unknown": true, "flip": true, "at": [690, 470], "size": 1.35 }
+      ],
+      "play": [{ "go": "key", "from": "priya" }, { "go": "glass", "from": "spy" }, { "pulse": "e1" }, { "pulse": "e2" }]
+    },
+    {
+      "id": "same", "t": "One answer for everything that fails",
+      "x": "Now the API says “not accepted” to every bad token. The real reason goes only into the company’s own log, together with a count of how often each caller failed.",
+      "tag": ["Take the clue away", "When all failures look the same, comparing them teaches nothing."],
+      "alt": "The badly formed token and the altered token both get the same reply: not accepted. Behind the API is a log.",
+      "items": [
+        { "id": "api", "draw": "server", "text": "API", "wash": "blue", "at": [660, 360], "size": 1.5 },
+        { "id": "t1", "draw": "packet", "secret": true, "wash": "violet", "turn": -7, "at": [120, 130], "size": 1.2, "label": "badly formed" },
+        { "id": "r1", "draw": "bubble", "text": "not accepted", "tail": "right", "at": [410, 130], "size": 1.25 },
+        { "id": "t2", "draw": "packet", "secret": true, "wash": "violet", "at": [120, 330], "size": 1.2, "label": "altered" },
+        { "id": "r2", "draw": "bubble", "text": "not accepted", "tail": "right", "at": [410, 330], "size": 1.25 },
+        { "id": "log", "draw": "records", "title": "log", "wash": "olive", "at": [660, 466], "size": 0.95, "label": "only for the company", "side": "left" }
+      ],
+      "play": [{ "in": "r1" }, { "in": "r2" }, { "go": "log", "from": "api" }]
+    },
+    {
+      "id": "test", "t": "Priya attacks it first",
+      "x": "With permission, and on a copy of the service, Priya sends badly formed, altered and very old tokens. Every reply is the same. On the live service, such a test could itself cause harm.",
+      "tag": ["Authorized test", "Do what an attacker would do, with permission and away from real customers."],
+      "alt": "Priya holds a laptop. The API stands in a dashed area called copy for tests. A list asks: same reply? Badly formed, altered and too old each have a tick.",
+      "items": [
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "laptop", "at": [130, 470], "size": 1.4 },
+        { "id": "zone", "draw": "zone", "w": 250, "h": 330, "at": [650, 320], "text": "copy for tests" },
+        { "id": "api", "draw": "server", "text": "API", "wash": "blue", "at": [650, 460], "size": 1.55 },
+        { "id": "v1", "draw": "packet", "secret": true, "wash": "violet", "at": [390, 330], "size": 1.2, "temp": true },
+        { "id": "v2", "draw": "packet", "secret": true, "wash": "violet", "at": [390, 330], "size": 1.2, "temp": true },
+        {
+          "id": "three", "draw": "checklist", "title": "same reply?", "rows": ["badly formed", "altered", "too old"], "done": ["yes", "yes", "yes"], "at": [378, 330],
+          "size": 1.02
+        }
+      ],
+      "was": { "three": { "done": [] } },
+      "play": [
+        { "go": "v1", "from": "priya.right", "to": "api" },
+        { "out": "v1" },
+        { "go": "v2", "from": "priya.right", "to": "api" },
+        { "out": "v2" },
+        { "in": "three" },
+        { "now": "three" }
+      ]
+    },
+    {
+      "id": "door", "t": "A new case: the password page",
+      "x": "Sam can also sign in on a web page with a password. The page uses *TLS*, which encrypts the connection. Nobody on the way can read what Sam types.",
+      "tag": ["TLS", "Encrypts the connection, so others cannot read the traffic on its way."],
+      "alt": "Sam’s password travels scrambled through a tunnel called TLS to a sign-in page.",
+      "items": [
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "at": [100, 470], "size": 1.3 },
+        { "id": "tls", "draw": "tunnel", "w": 260, "h": 96, "at": [330, 330], "label": "TLS" },
+        { "id": "pw", "draw": "packet", "secret": true, "wash": "violet", "at": [330, 330], "size": 1.2 },
+        { "id": "way", "draw": "line", "from": [478, 330], "to": [596, 330], "arrow": true },
+        { "id": "page", "draw": "login", "text": "Sign in", "wash": "blue", "at": [696, 330], "size": 1.15 }
+      ],
+      "play": [{ "in": "tls" }, { "go": "pw", "from": "sam.right", "to": [540, 330], "ms": 1200 }, { "go": "pw", "ms": 500 }, { "in": "way" }]
+    },
+    {
+      "id": "guess", "t": "Two places to guess",
+      "x": "Trying one password after another is a *brute-force attack*. Online, each guess goes to the live page. Offline, somebody has stolen a copy of the stored passwords and tries guesses on their own computer.",
+      "tag": ["Online or offline", "Who checks the guesses: your live service, or the attacker’s own machine?"],
+      "alt": "On the left, a hooded person sends a guess to the live sign-in page. On the right, another sits at home with a stolen copy and a laptop.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [20, 454], "to": [780, 454] },
+        { "id": "spy", "draw": "person", "unknown": true, "at": [84, 450], "size": 1.2 },
+        { "id": "page", "draw": "login", "text": "Sign in", "wash": "blue", "at": [328, 330], "size": 1.05, "label": "online", "side": "above" },
+        { "id": "home", "draw": "house", "open": true, "at": [626, 452], "size": 1.6 },
+        { "id": "spy2", "draw": "person", "unknown": true, "hold": "laptop", "at": [586, 450], "size": 1.05 },
+        { "id": "copy", "draw": "database", "wash": "clay", "at": [704, 450], "size": 0.72, "text": "copy" },
+        { "id": "off", "draw": "text", "text": "offline", "at": [626, 488], "size": 0.9 },
+        { "id": "g", "draw": "packet", "text": "1234?", "at": [192, 262], "size": 0.9 }
+      ],
+      "play": [{ "go": "g", "from": "spy" }, { "in": ["home", "spy2"] }, { "in": ["copy", "off"], "by": "right" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "A hooded person sends password guesses through the TLS tunnel to the sign-in page. A question mark hangs above.",
+      "items": [
+        { "id": "spy", "draw": "person", "unknown": true, "hold": "laptop", "at": [100, 470], "size": 1.3 },
+        { "id": "tls", "draw": "tunnel", "w": 260, "h": 96, "at": [330, 330], "label": "TLS" },
+        { "id": "n", "draw": "queue", "n": 5, "wash": "violet", "at": [326, 330], "size": 1.1 },
+        { "id": "way", "draw": "line", "from": [478, 330], "to": [596, 330], "arrow": true },
+        { "id": "page", "draw": "login", "text": "Sign in", "wash": "blue", "at": [696, 330], "size": 1.15 },
+        { "id": "a", "draw": "ask", "at": [400, 140], "size": 1.7 }
+      ],
+      "play": [{ "go": "n", "from": "spy.right" }, { "in": "a" }],
+      "answered": {
+        "alt": "A closed barrier with an hourglass stands between the tunnel and the sign-in page, and the guesses wait. A bell rings above the page.",
+        "keep": ["spy", "tls", "n", "page"],
+        "items": [
+          { "id": "gate", "draw": "gate", "wash": "clay", "at": [537, 396], "size": 0.78 },
+          { "id": "glass", "draw": "hourglass", "wash": "gold", "at": [500, 190], "size": 1.1, "label": "wait", "side": "left" },
+          { "id": "bell", "draw": "bell", "wash": "gold", "at": [696, 120], "size": 1.1, "label": "alert", "side": "left" }
+        ],
+        "play": [{ "in": "gate", "by": "down" }, { "shake": "n" }, { "in": "glass" }, { "in": "bell", "by": "pop" }, { "shake": "bell" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Before you choose a defense, ask what the attacker can see, what they can send in, and what your system tells them in reply.",
+    "ask": ["What does the attacker have: scrambled data only, or originals too?", "What can they send in, and how often?", "What does each reply tell them?"]
+  }
+}

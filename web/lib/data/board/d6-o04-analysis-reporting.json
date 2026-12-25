@@ -1,0 +1,364 @@
+{
+  "id": "d6-o04-analysis-reporting", "name": "From an alert to a closed finding",
+  "idea": "A scanner can say that something looks wrong. It cannot say how much that matters to your company or who should deal with it. People have to confirm the problem, judge how urgent it is and see it through. A useful report helps the reader decide something.",
+  "why": "A scanner sends page after page of red alerts. Nobody sorts them. The one that matters stands on page 40, and an attacker finds the weakness first.",
+  "map": {
+    "alt": "A way in the shape of a horseshoe. Above, it leads from a screen with a warning to a paper called finding and to a dial. It goes down to a wrench and back to the left, past a magnifying glass with a check mark, to a locked filing cabinet called closed. In the middle hangs a tag that says until 1 Mar.",
+    "items": [
+      { "id": "l1", "draw": "line", "from": "alert", "to": "finding", "arrow": true },
+      { "id": "l2", "draw": "line", "from": "finding", "to": "rating", "arrow": true },
+      { "id": "l3", "draw": "line", "from": "rating.bottom", "to": "repair.top", "arrow": true },
+      { "id": "l4", "draw": "line", "from": [668, 308], "to": "exception.right", "arrow": true, "look": "dash" },
+      { "id": "l5", "draw": "line", "from": "repair", "to": "closed", "arrow": true },
+      { "id": "alert", "draw": "monitor", "shows": "warn", "at": [104, 172], "size": 0.86, "label": "Scanner alert", "note": "a tool’s score", "wash": "blue" },
+      {
+        "id": "finding", "draw": "paper", "title": "finding", "shows": "bug", "at": [376, 108], "size": 1.1, "label": "Finding", "note": "real, with proof",
+        "wash": "olive"
+      },
+      { "id": "rating", "draw": "gauge", "level": 80, "at": [676, 112], "size": 1.2, "label": "Risk rating", "note": "how urgent is it?", "wash": "gold" },
+      {
+        "id": "exception", "draw": "tag", "text": "until 1 Mar", "at": [500, 308], "size": 1.05, "label": "Exception", "note": "approved, dated", "side": "left",
+        "wash": "clay"
+      },
+      { "id": "repair", "draw": "wrench", "at": [676, 432], "size": 0.95, "label": "Remediation", "note": "problem and cause", "wash": "blue" },
+      { "id": "test", "draw": "magnifier", "mark": "yes", "at": [410, 430], "size": 1, "wash": "teal" },
+      { "id": "closed", "draw": "cabinet", "locked": true, "at": [120, 492], "size": 0.95, "label": "Closed", "note": "after a new test" }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "The drawer opens only after a new test",
+        "x": "Start at the screen and follow the arrows. The way ends at a locked drawer, and only a new test opens it. What cannot be repaired yet waits in the middle. *Next* goes through it part by part.",
+        "play": [{ "in": ["l1", "l2", "l3", "l5"] }]
+      },
+      {
+        "id": "finding", "t": "First, is it real?",
+        "x": "The scanner says that two cameras still use the maker’s password, “admin.” Kai tries it on both. One refuses: a false alarm. The other lets Kai in. That is a *finding*, a confirmed problem with proof. It says what is wrong, where, and how far it reaches: here, one camera.",
+        "alt": "A screen with a warning points to two cameras. Kai has tried both. The upper one has a cross, false alarm. The lower one has a check mark, confirmed, and from it comes the paper called finding.",
+        "terms": ["finding"], "focus": ["alert", "finding"], "hide": ["l1", "l2", "l3", "l4", "l5", "rating", "exception", "repair", "test", "closed"],
+        "change": { "alert": { "at": [110, 200], "size": 0.9, "note": "" }, "finding": { "at": [694, 392], "size": 1.1, "note": "" } },
+        "add": [
+          { "id": "w1", "draw": "line", "from": [200, 122], "to": [300, 128], "arrow": true },
+          { "id": "w2", "draw": "line", "from": [200, 160], "to": [310, 330], "arrow": true },
+          { "id": "c1", "draw": "camera", "at": [376, 130], "size": 1.15, "wash": "blue" },
+          { "id": "c2", "draw": "camera", "at": [376, 390], "size": 1.15, "wash": "blue" },
+          { "id": "no", "draw": "no", "at": [516, 130], "size": 1.2, "label": "false alarm", "side": "right" },
+          { "id": "yes", "draw": "yes", "at": [516, 380], "size": 1.2, "label": "confirmed" },
+          { "id": "kai", "draw": "face", "who": "Kai", "at": [110, 420], "size": 1.2, "label": "Kai" },
+          { "id": "p", "draw": "packet", "text": "admin", "wash": "violet", "at": [376, 60], "temp": true }
+        ],
+        "play": [
+          { "in": ["w1", "w2"] },
+          { "go": "p", "from": "kai.right", "to": [262, 160], "ms": 700 },
+          { "shake": "p" },
+          { "in": "no" },
+          { "go": "p", "to": [262, 390], "ms": 600 },
+          { "go": "p", "to": "c2" },
+          { "in": "yes" },
+          { "in": "finding", "by": "left" }
+        ]
+      },
+      {
+        "id": "rating", "t": "Then, how bad would it be here?",
+        "x": "A *risk rating* says how urgent the problem is for this company. How likely is harm? Anybody on the internet can reach this camera. How bad would it be? The camera shows the safe, and the scanner does not know that. So people have to judge.",
+        "alt": "A globe is connected to a camera: how likely? The camera looks at a safe: how bad? Below, a dial points to high.", "terms": ["risk-rating"],
+        "focus": ["rating"], "hide": ["l1", "l2", "l3", "l4", "l5", "alert", "finding", "exception", "repair", "test", "closed"],
+        "change": { "rating": { "at": [400, 420], "size": 1.7, "level": 88, "note": "" } },
+        "add": [
+          { "id": "net", "draw": "globe", "at": [120, 170], "size": 1.2, "label": "how likely?" },
+          { "id": "c2", "draw": "camera", "flip": true, "at": [400, 170], "size": 1.3, "wash": "blue" },
+          { "id": "safe", "draw": "safe", "at": [680, 234], "size": 1.1, "label": "how bad?" },
+          { "id": "r1", "draw": "line", "from": "net", "to": "c2", "arrow": true },
+          { "id": "r2", "draw": "line", "from": "c2", "to": "safe", "look": "dots" }
+        ],
+        "was": { "rating": { "level": 10 } }, "play": [{ "in": "r1" }, { "now": "rating", "props": { "level": 50 } }, { "in": "r2" }, { "now": "rating" }]
+      },
+      {
+        "id": "repair", "t": "Repair the problem and its cause",
+        "x": "*Remediation* is the work that corrects both. Kai gives the camera a new password. But why was the old one still there? The list for new cameras never mentioned it. Kai adds the step, so the problem does not come back.",
+        "alt": "On the left, a wrench and a new password at the camera: the problem. On the right, a list for new cameras with a new second step: the cause.",
+        "terms": ["remediation"], "focus": ["repair"], "hide": ["l1", "l2", "l3", "l4", "l5", "alert", "finding", "rating", "exception", "test", "closed"],
+        "change": { "repair": { "at": [280, 130], "size": 1.1, "label": "", "note": "" } },
+        "add": [
+          { "id": "c2", "draw": "camera", "at": [150, 190], "size": 1.35, "wash": "blue" },
+          { "id": "pw", "draw": "password", "n": 9, "at": [180, 320], "size": 1.2, "label": "new password" },
+          { "id": "t1", "draw": "text", "text": "the problem", "at": [180, 440], "size": 1.2 },
+          { "id": "list", "draw": "recipe", "title": "new camera", "rows": ["put it up", "new password", "write it down"], "at": [590, 240], "size": 1.25 },
+          { "id": "t2", "draw": "text", "text": "the cause", "at": [590, 440], "size": 1.2 }
+        ],
+        "was": { "list": { "rows": ["put it up", "write it down"] } },
+        "play": [{ "go": "repair", "from": [400, 40] }, { "in": "pw", "by": "pop" }, { "in": "t1" }, { "now": "list" }, { "in": "t2" }]
+      },
+      {
+        "id": "closed", "t": "A new test opens the drawer",
+        "x": "Is the problem gone? Kai tries “admin” once more. This time the camera refuses it. Only this new test lets you *close* the finding and file it. A note that says “done” is not proof.",
+        "alt": "Above, Kai sends the old password to the camera, which refuses it. Below, the finding has passed a magnifying glass with a check mark and reaches the filing cabinet called closed.",
+        "terms": ["remediation"], "focus": ["closed", "finding", "test"], "hide": ["l1", "l2", "l3", "l4", "l5", "alert", "rating", "exception", "repair"],
+        "change": {
+          "closed": { "at": [670, 500], "size": 1.1, "note": "", "locked": false }, "finding": { "at": [500, 420], "size": 0.95, "label": "", "note": "" },
+          "test": { "at": [320, 420], "size": 1.1, "label": "new test" }
+        },
+        "add": [
+          { "id": "kai", "draw": "person", "who": "Kai", "pose": "reach", "at": [110, 280], "size": 1.05, "label": "Kai" },
+          { "id": "c2", "draw": "camera", "at": [660, 130], "size": 1.35, "wash": "blue" },
+          { "id": "p", "draw": "packet", "text": "admin", "wash": "violet", "at": [340, 160], "size": 1.15 },
+          { "id": "no", "draw": "no", "at": [500, 160], "size": 1.3 }
+        ],
+        "play": [
+          { "go": "p", "from": "kai", "to": [530, 160] },
+          { "shake": "p" },
+          { "go": "p" },
+          { "in": "no" },
+          { "now": "test" },
+          { "now": "closed" },
+          { "go": "finding", "from": [140, 420] }
+        ],
+        "was": { "test": { "mark": "empty" }, "closed": { "locked": true } }
+      },
+      {
+        "id": "exception", "t": "What if it cannot be repaired yet?",
+        "x": "An old camera cannot change its password. The new one comes in March. So Dana, who answers for the risk, approves an *exception* until 1 March. Until then, the camera is cut off from the internet. The finding stays open.",
+        "alt": "An old camera with a tag that says until 1 Mar. The line from the globe to the camera is cut. Dana stands beside it with a pen. The finding is still open.",
+        "terms": ["exception-handling"], "focus": ["exception", "finding"], "hide": ["l1", "l2", "l3", "l4", "l5", "alert", "rating", "repair", "test", "closed"],
+        "change": {
+          "exception": { "at": [420, 360], "size": 1.4, "side": "below", "note": "" }, "finding": { "at": [130, 420], "size": 0.95, "label": "still open", "note": "" }
+        },
+        "add": [
+          { "id": "net", "draw": "globe", "at": [100, 170], "size": 1.1, "label": "internet" },
+          { "id": "old", "draw": "camera", "at": [420, 170], "size": 1.4, "wash": "blue", "label": "old camera", "side": "above" },
+          { "id": "cut", "draw": "line", "from": "net", "to": "old", "look": "dots" },
+          { "id": "x", "draw": "no", "at": [252, 170], "size": 1.2 },
+          { "id": "str", "draw": "line", "from": "old", "to": "exception", "look": "dots" },
+          { "id": "dana", "draw": "person", "who": "Dana", "hold": "pen", "flip": true, "at": [664, 480], "size": 1.3, "label": "Dana" }
+        ],
+        "play": [{ "in": "dana", "by": "right" }, { "go": "exception", "from": "dana.left" }, { "in": "str" }, { "in": "cut" }, { "in": "x" }]
+      },
+      {
+        "id": "report", "t": "One finding, two readers",
+        "x": "A *report* has to fit its reader. Leaders need to know what could happen, what to decide, and who acts by when. Kai’s team needs the proof and the exact steps. Both get the same truth, limits included.",
+        "alt": "The finding in the middle. One arrow leads to Ruth, a leader, with the words risk, decision, owner. The other leads to Kai with the words proof and steps.",
+        "focus": ["finding"], "hide": ["l1", "l2", "l3", "l4", "l5", "alert", "rating", "exception", "repair", "test", "closed"],
+        "change": { "finding": { "at": [400, 120], "size": 1.25, "label": "", "note": "" } },
+        "add": [
+          { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "paper", "at": [150, 500], "size": 1.15, "label": "Ruth, leader" },
+          { "id": "kai", "draw": "person", "who": "Kai", "hold": "laptop", "at": [650, 500], "size": 1.15, "label": "Kai, team" },
+          { "id": "b1", "draw": "text", "text": "risk, decision, owner", "at": [174, 220] },
+          { "id": "b2", "draw": "text", "text": "proof, steps", "at": [640, 220] },
+          { "id": "r1", "draw": "line", "from": [326, 130], "to": [180, 196], "arrow": true },
+          { "id": "r2", "draw": "line", "from": [474, 130], "to": [620, 196], "arrow": true }
+        ],
+        "play": [{ "in": "r1" }, { "in": "b1" }, { "in": "r2" }, { "in": "b2" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "alert", "t": "The scanner raises an alarm",
+      "x": "Sam looks after the scanner, a tool that searches the company’s systems for weaknesses. This morning it calls a weakness in the order service critical. Every order of every customer goes through this service.",
+      "tag": ["Scanner alert", "The tool’s own score. It knows the weakness, but not the company."],
+      "alt": "Sam stands before a big screen with a warning sign. Below it stands: order service, critical.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "scan", "draw": "monitor", "shows": "warn", "at": [270, 478], "size": 1.8, "label": "order service: critical", "wide": 300 },
+        { "id": "sam", "draw": "person", "who": "Sam", "mood": "worry", "flip": true, "pose": "think", "at": [600, 478], "size": 1.4, "label": "Sam" }
+      ],
+      "play": [{ "in": "scan" }, { "shake": "scan" }]
+    },
+    {
+      "id": "confirm", "t": "Is it really there?",
+      "x": "Sam asks the service a harmless question and saves the answer. It shows an old version of the program, the one with the weakness. Only this server has it. Now there is proof.",
+      "tag": ["Finding", "A confirmed problem with proof: what is wrong, where it is and how far it reaches."],
+      "alt": "Sam with a laptop. A paper called finding has come from the server of the order service. The server carries a bug.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "at": [140, 478], "size": 1.4, "label": "Sam" },
+        { "id": "svc", "draw": "server", "at": [650, 478], "size": 1.7, "wash": "blue", "label": "order service" },
+        { "id": "bug", "draw": "bug", "on": "svc", "at": [0, 40], "size": 0.95 },
+        { "id": "find", "draw": "paper", "title": "finding", "shows": "bug", "at": [390, 250], "size": 1.5, "wash": "olive" },
+        { "id": "q", "draw": "packet", "text": "version?", "at": [390, 400], "temp": true }
+      ],
+      "play": [{ "go": "q", "from": "sam", "to": [530, 400] }, { "out": "q" }, { "in": "bug", "by": "pop" }, { "go": "find", "from": "svc" }]
+    },
+    {
+      "id": "ways", "t": "Three ways to the weakness",
+      "x": "How could an attacker reach it? There are three ways. The notes say that a firewall blocks the first and a sign-in check blocks the second. The third is open. Safeguards like these two are called *compensating controls*.",
+      "tag": ["Compensating control", "Another safeguard that makes up for a repair that has not happened yet."],
+      "alt": "Three ways lead from an unknown person to the server with the bug. A brick wall stands on the upper way, a barrier on the middle one. The lower way is open.",
+      "items": [
+        { "id": "top", "draw": "line", "from": [120, 170], "to": [314, 126], "via": [[190, 126]], "arrow": true },
+        { "id": "top2", "draw": "line", "from": [406, 126], "to": [590, 230], "via": [[520, 126]], "look": "dots" },
+        { "id": "mid", "draw": "line", "from": [180, 300], "to": [280, 300], "arrow": true },
+        { "id": "mid2", "draw": "line", "from": [420, 300], "to": [576, 300], "look": "dots" },
+        { "id": "low", "draw": "line", "from": [120, 440], "to": [590, 390], "via": [[200, 490], [520, 490]], "arrow": true },
+        { "id": "him", "draw": "person", "unknown": true, "at": [106, 408], "size": 1.1 },
+        { "id": "svc", "draw": "server", "at": [670, 440], "size": 1.6, "wash": "blue", "label": "order service" },
+        { "id": "bug", "draw": "bug", "on": "svc", "at": [0, 40], "size": 0.9 },
+        { "id": "fw", "draw": "firewall", "at": [360, 188], "size": 0.8, "label": "firewall", "side": "above" },
+        { "id": "chk", "draw": "gate", "at": [350, 356], "size": 0.8, "label": "sign-in check" }
+      ],
+      "play": [{ "in": ["top", "top2", "mid", "mid2", "low"] }, { "in": "fw", "by": "down" }, { "in": "chk", "by": "down" }]
+    },
+    {
+      "id": "notes", "t": "What the notes leave out",
+      "x": "The notes only name the two safeguards. They do not say how well these work. The weakness is still in the service, because nobody has repaired it. Omar answers for the service and wants a decision today.",
+      "tag": ["Risk rating", "It needs two answers: how likely is harm, and how bad would it be?"],
+      "alt": "A sheet of notes lists firewall and sign-in check, both with an empty box. Omar stands beside it and asks: What do we do?",
+      "items": [
+        { "id": "notes", "draw": "checklist", "title": "notes", "rows": ["firewall", "sign-in check"], "done": ["", ""], "at": [250, 270], "size": 1.6 },
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "shrug", "at": [610, 478], "size": 1.4, "label": "Omar" },
+        { "id": "say", "draw": "bubble", "text": "What do we do?", "tail": "down", "at": [610, 120] }
+      ],
+      "play": [{ "in": "notes" }, { "in": "omar", "by": "right" }, { "in": "say", "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The team is Sam’s. Omar is the one who answers for the service.",
+      "alt": "Sam and Omar stand on both sides of a large paper called finding.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "find", "draw": "paper", "title": "finding", "shows": "bug", "at": [400, 270], "size": 1.9, "wash": "olive" },
+        { "id": "sam", "draw": "person", "who": "Sam", "pose": "think", "at": [150, 478], "size": 1.4, "label": "Sam" },
+        { "id": "omar", "draw": "person", "who": "Omar", "flip": true, "pose": "hips", "at": [650, 478], "size": 1.4, "label": "Omar" }
+      ],
+      "play": [{ "in": ["sam", "omar"] }, { "pulse": "find" }],
+      "answered": {
+        "alt": "Three things in a row: a magnifying glass at the barrier, a dial for the danger that is left, and Lee with a calendar page that says Friday.",
+        "items": [
+          { "id": "chk", "draw": "gate", "at": [130, 330], "size": 1.05, "label": "test it" },
+          { "id": "glass", "draw": "magnifier", "at": [214, 116], "size": 1.1, "wash": "teal" },
+          { "id": "dial", "draw": "gauge", "level": 80, "at": [400, 276], "size": 1.4, "wash": "gold", "label": "rate it" },
+          { "id": "lee", "draw": "face", "who": "Lee", "at": [606, 270], "size": 1.2, "label": "Lee, by Friday" },
+          { "id": "cal", "draw": "calendar", "text": "Fri", "at": [718, 270], "size": 0.95 },
+          { "id": "n1", "draw": "line", "from": [236, 276], "to": [304, 276], "arrow": true },
+          { "id": "n2", "draw": "line", "from": [496, 276], "to": [542, 276], "arrow": true }
+        ],
+        "was": { "dial": { "level": 10 } },
+        "play": [{ "in": "chk" }, { "go": "glass", "from": [60, 90] }, { "in": "n1" }, { "now": "dial" }, { "in": "n2" }, { "in": ["lee", "cal"] }]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "Suppose Omar had signed, and the paper had gone into the drawer. On the list, the problem would be gone. In the service it would still be there, and nobody would look for it anymore.",
+      "tag": ["Closed", "Only when a new test shows that the problem is gone. A signature repairs nothing."],
+      "alt": "Omar puts the signed finding into a filing cabinet called closed and looks proud. Next to it stands the server, and the bug is still in it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "proud", "hold": "pen", "at": [140, 478], "size": 1.4, "label": "Omar" },
+        { "id": "cab", "draw": "cabinet", "at": [370, 478], "size": 1.5, "label": "closed" },
+        { "id": "find", "draw": "paper", "title": "finding", "shows": "bug", "stamp": "signed", "at": [370, 176], "size": 1, "wash": "olive" },
+        { "id": "svc", "draw": "server", "at": [640, 478], "size": 1.7, "wash": "blue", "label": "order service" },
+        { "id": "bug", "draw": "bug", "on": "svc", "at": [0, 40], "size": 0.95 }
+      ],
+      "play": [{ "go": "find", "from": "omar", "via": [[250, 120]] }, { "pulse": "bug" }]
+    },
+    {
+      "id": "tryout", "t": "One safeguard holds, one does not",
+      "x": "So Sam tests them. The firewall stops the test. The sign-in check lets it through. Two of the three ways are open, and an attack would stop every order. Sam and Omar give it the highest rating.",
+      "tag": ["Risk rating", "How likely: two open ways. How bad: no more orders. Now it rests on facts."],
+      "alt": "Sam sends a test along the ways to the server. The brick wall has a check mark. The barrier is open and has a cross.",
+      "items": [
+        { "id": "top", "draw": "line", "from": [120, 170], "to": [314, 126], "via": [[190, 126]], "arrow": true },
+        { "id": "top2", "draw": "line", "from": [406, 126], "to": [590, 230], "via": [[520, 126]], "look": "dots" },
+        { "id": "mid", "draw": "line", "from": [180, 300], "to": [576, 300], "arrow": true },
+        { "id": "low", "draw": "line", "from": [120, 440], "to": [590, 390], "via": [[200, 490], [520, 490]], "arrow": true },
+        { "id": "sam", "draw": "person", "who": "Sam", "at": [106, 408], "size": 1.1 },
+        { "id": "svc", "draw": "server", "at": [670, 440], "size": 1.6, "wash": "blue", "label": "order service" },
+        { "id": "bug", "draw": "bug", "on": "svc", "at": [0, 40], "size": 0.9 },
+        { "id": "fw", "draw": "firewall", "at": [360, 188], "size": 0.8, "label": "firewall", "side": "above" },
+        { "id": "chk", "draw": "gate", "open": true, "at": [350, 356], "size": 0.8, "label": "sign-in check" },
+        { "id": "ok", "draw": "yes", "at": [440, 60], "size": 1.1 },
+        { "id": "bad", "draw": "no", "at": [450, 246], "size": 1.1 },
+        { "id": "t", "draw": "packet", "text": "test", "wash": "gold", "at": [240, 300], "temp": true }
+      ],
+      "was": { "chk": { "open": false } },
+      "play": [
+        { "go": "t", "from": [150, 126], "to": [270, 126] },
+        { "shake": "t" },
+        { "in": "ok" },
+        { "go": "t", "to": [230, 300] },
+        { "now": "chk" },
+        { "go": "t", "to": [530, 300], "ms": 700 },
+        { "in": "bad" },
+        { "out": "t" }
+      ]
+    },
+    {
+      "id": "wait", "t": "The repair needs six weeks",
+      "x": "On Friday, Lee brings bad news. The maker of the program needs six weeks for a repair. So Omar approves an *exception* until 1 June. Until then, all three ways are blocked, and Sam tests the blocks every week. The finding stays open.",
+      "tag": ["Exception", "A known problem, kept until an agreed date. Somebody who answers for the risk approves it."],
+      "alt": "The server still has the bug. A tag hangs on it: exception, owner Omar, ways blocked, until 1 June. Omar stands beside it with a pen.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "svc", "draw": "server", "at": [140, 478], "size": 1.7, "wash": "blue", "label": "order service" },
+        { "id": "bug", "draw": "bug", "on": "svc", "at": [0, 40], "size": 0.95 },
+        { "id": "tag", "draw": "tag", "text": "exception", "lines": ["owner: Omar", "ways blocked", "until 1 June"], "at": [420, 180], "size": 1.3, "wash": "clay" },
+        { "id": "str", "draw": "line", "from": "svc.right", "to": "tag.bottom", "look": "dots" },
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "pen", "flip": true, "at": [650, 478], "size": 1.4, "label": "Omar" }
+      ],
+      "play": [{ "go": "tag", "from": "omar" }, { "in": "str" }]
+    },
+    {
+      "id": "retest", "t": "The same question again",
+      "x": "The new version arrives, and Lee installs it. The cause was that nobody watched for old versions. Now somebody does, every month. Then Sam asks the harmless question again. The weakness is gone, and the finding may be closed.",
+      "tag": ["Remediation", "Correct the problem and its cause, then prove that it worked."],
+      "alt": "Sam has sent a question to the server, which now has a check mark and no bug. The finding goes into the filing cabinet called closed.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "svc", "draw": "server", "shows": "ok", "at": [140, 478], "size": 1.7, "wash": "blue", "label": "order service" },
+        { "id": "bug", "draw": "bug", "on": "svc", "at": [0, 40], "size": 0.95, "temp": true },
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "mood": "happy", "flip": true, "at": [420, 478], "size": 1.4, "label": "Sam" },
+        { "id": "cab", "draw": "cabinet", "locked": false, "at": [670, 478], "size": 1.4, "label": "closed" },
+        { "id": "find", "draw": "paper", "title": "finding", "shows": "bug", "at": [670, 180], "size": 0.95, "wash": "olive" },
+        { "id": "q", "draw": "packet", "text": "version?", "at": [280, 400], "temp": true }
+      ],
+      "was": { "svc": { "shows": null }, "cab": { "locked": true } },
+      "play": [{ "out": "bug" }, { "go": "q", "from": "sam", "to": [282, 330] }, { "now": "svc" }, { "out": "q" }, { "now": "cab" }, { "go": "find", "from": [420, 150] }]
+    },
+    {
+      "id": "some", "t": "A new case: two systems pass",
+      "x": "Jo’s team tests the systems of another company. The web shop passes, and so does the e-mail. For two more systems, salaries and the archive, there was no time.",
+      "tag": ["Scope", "Which systems the test covered."],
+      "alt": "Four servers. The web shop and the e-mail server have a check mark. The servers for salaries and the archive have no sign.",
+      "items": [
+        { "id": "s1", "draw": "server", "shows": "ok", "at": [120, 330], "size": 1.3, "label": "web shop", "wash": "blue" },
+        { "id": "s2", "draw": "server", "shows": "ok", "at": [300, 330], "size": 1.3, "label": "e-mail", "wash": "blue" },
+        { "id": "s3", "draw": "server", "at": [500, 330], "size": 1.3, "label": "salaries" },
+        { "id": "s4", "draw": "server", "at": [680, 330], "size": 1.3, "label": "archive" }
+      ],
+      "was": { "s1": { "shows": null }, "s2": { "shows": null } }, "play": [{ "now": "s1" }, { "now": "s2" }]
+    },
+    {
+      "id": "words", "t": "Three words for the leaders",
+      "x": "Max writes the *executive summary*, a short report for leaders who have to decide. It says “no issues found.” It does not mention that only some of the systems were tested. It goes out in an hour.",
+      "tag": ["Report", "It has to fit its reader and help that person to decide."],
+      "alt": "Max holds a pen next to a big paper called summary. On it stands: no issues found.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [60, 480], "to": [740, 480] },
+        { "id": "sum", "draw": "paper", "title": "summary", "shows": "empty", "at": [330, 290], "size": 2.5 },
+        { "id": "w", "draw": "text", "text": "no issues found", "width": 150, "on": "sum", "at": [-10, 30], "size": 1.3 },
+        { "id": "max", "draw": "person", "who": "Max", "hold": "pen", "mood": "happy", "flip": true, "at": [630, 478], "size": 1.4, "label": "Max" }
+      ],
+      "play": [{ "in": "max", "by": "right" }, { "in": "w", "by": "pop" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The team is Jo’s. Max wrote the summary.",
+      "alt": "The summary with the words no issues found lies in front of three leaders.",
+      "items": [
+        { "id": "sum", "draw": "paper", "title": "summary", "shows": "empty", "at": [220, 270], "size": 2.8 },
+        { "id": "w", "draw": "text", "text": "no issues found", "width": 150, "on": "sum", "at": [-10, 30], "size": 1.3 },
+        { "id": "boss", "draw": "crowd", "who": ["Ruth", "Dev", "Mina"], "at": [600, 440], "size": 1.4, "label": "leaders" }
+      ],
+      "play": [{ "in": "boss", "by": "right" }],
+      "answered": {
+        "alt": "The summary now says: passed: web shop, e-mail. Not tested: salaries, archive. The three leaders read it.", "keep": ["sum", "boss"],
+        "items": [
+          { "id": "a1", "draw": "text", "text": "passed: web shop, e-mail", "width": 200, "on": "sum", "at": [-14, -20], "size": 1.1 },
+          { "id": "a2", "draw": "text", "text": "not tested: salaries, archive", "width": 200, "on": "sum", "at": [-14, 90], "size": 1.1, "wash": "gold" }
+        ],
+        "play": [{ "in": "a1" }, { "in": "a2", "by": "pop" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "A finding is closed when a new test proves that the problem is gone. Until then it needs an owner, a date and an honest note on its limits.",
+    "ask": ["Is it confirmed, and what is the proof?", "How likely is harm here, and how bad would it be?", "Who acts by when, and which test will prove it?"]
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "id": "d7-o07-detection-tuning-response-automation", "name": "Detection tuning and response automation",
+  "idea": "Some security tools act by themselves, for example by locking an account within seconds. That helps when they are right. When they are wrong, it is a new problem. The skill is deciding what a tool may do alone, and correcting it without making it blind.",
+  "why": "A doctor signs in from a trip abroad. A tool takes the doctor for a thief and locks the account. A patient is waiting, nobody was told, and nobody knows how to undo it.",
+  "map": {
+    "alt": "A guard dog stands on the left. Next to it an arrow called score points up. A level line crosses the board. Above the line stand Kai with a suitcase and an account with a lock on it. Below the line stand a stranger with a key and a wrench.",
+    "items": [
+      { "id": "axis", "draw": "line", "from": [262, 536], "to": [262, 62], "arrow": true },
+      { "id": "axisname", "draw": "text", "text": "score", "at": [262, 36] },
+      { "id": "level", "draw": "line", "from": [240, 300], "to": [780, 300], "wash": "clay", "w": 6, "label": "alert level" },
+      { "id": "dog", "draw": "dog", "at": [118, 312], "size": 1.12, "label": "Machine-learning detection", "note": "knows the smell of normal days", "wide": 200 },
+      { "id": "case", "draw": "suitcase", "at": [308, 276], "size": 0.62 },
+      {
+        "id": "kai", "draw": "person", "who": "Kai", "at": [392, 278], "size": 0.95, "wash": "plum", "label": "False positive", "note": "harmless, but it barks",
+        "side": "right", "wide": 130
+      },
+      {
+        "id": "thief", "draw": "person", "unknown": true, "hold": "key", "at": [345, 538], "size": 0.95, "label": "False negative", "note": "an attack, but no bark",
+        "side": "right", "wide": 130
+      },
+      {
+        "id": "account", "draw": "pass", "who": "Kai", "rows": ["account"], "at": [696, 84], "size": 0.86, "wash": "plum", "label": "Response automation",
+        "note": "acts without a person", "wide": 160
+      },
+      { "id": "lock", "draw": "lock", "on": "account", "at": "top-right", "size": 0.62 },
+      { "id": "tune", "draw": "wrench", "at": [696, 372], "size": 1, "wash": "teal", "label": "Detection tuning", "note": "changes what makes it bark", "wide": 160 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "A guard dog with a line",
+        "x": "Such a tool is like a guard dog. What smells strange gets a high score. Above the line, the dog barks. Below it, the dog stays quiet. *Next* goes through it part by part.",
+        "play": [{ "in": "axis" }, { "in": "level" }]
+      },
+      {
+        "id": "learn", "t": "It learns what is normal",
+        "x": "*Machine-learning detection* is a tool that learns patterns from past activity. This one has seen months of sign-ins. Now it gives each new one a score. What looks unusual scores high. The score is a guess, not a proof.",
+        "alt": "The dog barks. Two sign-ins from the office at eight and nine lie below the line. One from abroad at three at night lies above it.",
+        "terms": ["ml-detection"], "focus": ["dog", "level", "axis", "axisname"], "hide": ["case", "kai", "thief", "account", "lock", "tune"],
+        "change": { "dog": { "barks": true, "note": "" } },
+        "add": [
+          { "id": "s1", "draw": "packet", "text": "office, 8:00", "wash": "olive", "at": [410, 470], "size": 1.15 },
+          { "id": "s2", "draw": "packet", "text": "office, 9:00", "wash": "olive", "at": [650, 400], "size": 1.15 },
+          { "id": "s3", "draw": "packet", "text": "abroad, 3:00", "wash": "olive", "at": [530, 130], "size": 1.15 }
+        ],
+        "was": { "dog": { "barks": false } },
+        "play": [{ "go": "s1", "from": "dog.right" }, { "go": "s2", "from": "dog.right" }, { "go": "s3", "from": "dog.right" }, { "now": "dog" }]
+      },
+      {
+        "id": "wrong", "t": "It barks at Kai",
+        "x": "Kai is on a business trip and signs in from abroad at 3:00. That is strange, so the tool reports an attack. But it is only Kai. This is a *false positive*: a harmless event, reported as an attack.",
+        "alt": "Kai with a suitcase stands above the line. The dog barks at Kai, and a bell rings.", "terms": ["false-positive"],
+        "focus": ["dog", "level", "axis", "axisname", "kai", "case"], "hide": ["account", "lock", "thief", "tune"],
+        "change": { "dog": { "barks": true, "label": "", "note": "" }, "kai": { "mood": "shock" } },
+        "add": [{ "id": "bell", "draw": "bell", "at": [690, 150], "size": 1.1 }], "was": { "dog": { "barks": false }, "kai": { "mood": "happy" } },
+        "play": [
+          { "all": [{ "go": "kai", "from": [392, 440], "ms": 900 }, { "go": "case", "from": [308, 505], "ms": 900 }] },
+          { "now": "dog" },
+          { "in": "bell" },
+          { "now": "kai" }
+        ]
+      },
+      {
+        "id": "missed", "t": "It stays quiet for a thief",
+        "x": "A thief has Jo’s password and signs in at 8:00, like Jo on any morning. The score is low, and no alert comes. This is a *false negative*: a real attack that the tool misses. Nobody notices, because everything is quiet.",
+        "alt": "A stranger with a key stands below the line. The dog is quiet, and the bell is crossed out.", "terms": ["false-negative"],
+        "focus": ["dog", "level", "axis", "axisname", "thief"], "hide": ["account", "lock", "kai", "case", "tune"], "change": { "dog": { "label": "", "note": "" } },
+        "add": [{ "id": "bell", "draw": "bell", "off": true, "at": [690, 440], "size": 1.1 }],
+        "play": [{ "go": "thief", "from": [740, 440], "ms": 1500 }, { "in": "bell" }]
+      },
+      {
+        "id": "raise", "t": "Raise the line, and it misses more",
+        "x": "*Detection tuning* changes what sets off an alert: the rule, the model, its data or the level. Raise the level, and Kai has peace. But an attack that was reported before now stays below. So test each change with attacks you know, and keep the old setting.",
+        "alt": "The line has moved up to the top. The old level is dotted. Kai and a second stranger stand between the two, so both are now below the line. The dog is quiet.",
+        "terms": ["detection-tuning"], "focus": ["dog", "level", "axis", "tune", "kai", "case"], "hide": ["account", "lock", "thief", "axisname"],
+        "change": {
+          "dog": { "label": "", "note": "" }, "kai": { "label": "", "note": "", "mood": "happy" }, "level": { "from": [240, 50], "to": [780, 50], "label": "new level" },
+          "axis": { "to": [262, 14] }
+        },
+        "add": [
+          { "id": "old", "draw": "line", "from": [240, 300], "to": [780, 300], "look": "dots", "label": "old level" },
+          { "id": "second", "draw": "person", "unknown": true, "at": [560, 278], "size": 0.95, "label": "an attack", "side": "right", "wide": 100 }
+        ],
+        "play": [{ "go": "level", "from": [510, 300], "ms": 1600 }, { "pulse": "kai" }, { "pulse": "second" }]
+      },
+      {
+        "id": "act", "t": "It can act, too",
+        "x": "With *response automation*, the tool does not wait for a person. Here it locks an account at once. That can stop a thief within seconds. But this time it is Kai, who is locked out in the middle of work.",
+        "alt": "The dog barks. Kai’s account has a closed lock on it. Kai looks worried.", "terms": ["response-automation"],
+        "focus": ["dog", "account", "lock", "kai", "case"], "hide": ["axis", "axisname", "level", "thief", "tune"],
+        "change": {
+          "dog": { "at": [140, 470], "size": 1.3, "barks": true, "label": "", "note": "" }, "account": { "at": [400, 180], "size": 1.4, "label": "", "note": "" },
+          "lock": { "size": 0.95 }, "kai": { "at": [640, 470], "size": 1.2, "mood": "worry", "pose": "shrug", "label": "", "note": "" },
+          "case": { "at": [520, 470], "size": 0.8 }
+        },
+        "was": { "dog": { "barks": false }, "lock": { "open": true }, "kai": { "mood": "calm", "pose": "still" } },
+        "play": [{ "wait": 300 }, { "now": "dog" }, { "now": "lock" }, { "pulse": "lock" }, { "now": "kai" }]
+      },
+      {
+        "id": "leash", "t": "A leash, and a way back",
+        "x": "So people set limits first: how sure the tool must be, what it may touch, who is told and who can stop it. They also test how to undo the action. That is called *rollback*. Priya opens the account, and Kai works on.",
+        "alt": "Priya holds the dog on a leash. The lock on Kai’s account is open again, with a check mark. Kai is happy.", "terms": ["response-automation"],
+        "focus": ["dog", "account", "lock", "kai", "case"], "hide": ["axis", "axisname", "level", "thief", "tune"],
+        "change": {
+          "dog": { "at": [303, 512], "size": 1.2, "leash": true, "label": "", "note": "" }, "account": { "at": [440, 180], "size": 1.4, "label": "", "note": "" },
+          "lock": { "size": 0.95, "open": true }, "kai": { "at": [650, 470], "size": 1.2, "mood": "happy", "label": "", "note": "" },
+          "case": { "at": [530, 470], "size": 0.8 }
+        },
+        "add": [
+          { "id": "priya", "draw": "person", "who": "Priya", "pose": "reach", "at": [130, 470], "size": 1.2, "label": "Priya" },
+          { "id": "ok", "draw": "yes", "at": [610, 180], "size": 1.3 }
+        ],
+        "was": { "dog": { "leash": false }, "lock": { "open": false }, "kai": { "mood": "worry", "pose": "shrug" } },
+        "play": [{ "in": "priya", "by": "left" }, { "now": "dog" }, { "now": "lock" }, { "in": "ok" }, { "now": "kai" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "laptop", "t": "The laptop is cut off within seconds",
+      "x": "Dana’s company has a tool that watches all computers for ransomware: a program that locks files and demands money. On Alex’s laptop, many files suddenly change. The tool isolates the laptop, which means that it cuts it off the network.",
+      "tag": ["Response automation", "The tool acts at once, without waiting for a person. Here it keeps the trouble away from the other computers."],
+      "alt": "A laptop with a skull on its screen. The cable between it and the network is cut. Below the cut stands a dog and barks at the laptop.",
+      "items": [
+        { "id": "laptop", "draw": "laptop", "shows": "skull", "at": [170, 330], "size": 1.4, "label": "Alex’s laptop" },
+        { "id": "net", "draw": "switchbox", "at": [664, 300], "size": 1.25, "wash": "blue", "label": "network" },
+        { "id": "c1", "draw": "line", "from": [312, 268], "to": [396, 268] },
+        { "id": "c2", "draw": "line", "from": [476, 268], "to": [560, 268] },
+        { "id": "mid", "draw": "line", "from": [396, 268], "to": [476, 268], "temp": true },
+        { "id": "dog", "draw": "dog", "barks": true, "flip": true, "at": [440, 510], "size": 1.45, "label": "the tool", "side": "right" },
+        { "id": "cut", "draw": "strike", "at": [436, 268], "w": 60, "h": 60 }
+      ],
+      "was": { "laptop": { "shows": "lines" }, "dog": { "barks": false } },
+      "play": [{ "in": "mid", "ms": 100 }, { "wait": 300 }, { "now": "laptop" }, { "now": "dog" }, { "out": "mid" }, { "in": "cut" }]
+    },
+    {
+      "id": "server", "t": "The next one is a mistake",
+      "x": "Sam looks after the backups. Today, a maintenance tool of Sam’s changes many files on the recovery server. This server brings other systems back after a disaster. The security tool takes this for ransomware and cuts the server off, too.",
+      "tag": ["False positive", "A harmless event, reported as an attack. Because the tool also acts, honest work stops."],
+      "alt": "Sam stands beside a server called recovery and looks shocked. The cable from the server to the network is cut. The dog barks at the server.",
+      "keep": ["net", "c2", "cut", "dog"], "change": { "dog": { "at": [500, 510], "label": "" } },
+      "items": [
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "toolbox", "mood": "shock", "at": [100, 480], "size": 1.3, "label": "Sam" },
+        { "id": "rec", "draw": "server", "text": "recovery", "wash": "blue", "at": [256, 480], "size": 1.6 },
+        { "id": "c1", "draw": "line", "from": [342, 268], "to": [396, 268] },
+        { "id": "mid", "draw": "line", "from": [396, 268], "to": [476, 268], "temp": true },
+        { "id": "gear", "draw": "gearwheel", "wash": "gold", "at": [256, 150], "size": 1, "label": "maintenance", "side": "above" }
+      ],
+      "was": { "dog": { "barks": false }, "sam": { "mood": "happy" } },
+      "play": [{ "in": "mid", "ms": 100 }, { "go": "gear", "from": "sam" }, { "now": "dog" }, { "out": "mid" }, { "in": "cut" }, { "now": "sam" }]
+    },
+    {
+      "id": "sees", "t": "What the tool did not know",
+      "x": "The tool saw one thing: many files changed fast. It did not know what this server is for. It also did not know that Sam had planned the work for today.",
+      "tag": ["Context", "The facts around an event: which machine it is, who works on it and what is planned."],
+      "alt": "On the left, an open eye above papers that change. On the right, a closed eye above the recovery server and a calendar page that says planned.",
+      "items": [
+        { "id": "open", "draw": "eye", "at": [170, 110], "size": 1.4, "label": "seen", "side": "above" },
+        { "id": "f1", "draw": "paper", "shows": "cipher", "at": [130, 330], "size": 1.2 },
+        { "id": "f2", "draw": "paper", "shows": "cipher", "on": "f1", "at": [46, 34], "size": 1.2, "label": "many changes" },
+        { "id": "wall", "draw": "line", "from": [330, 60], "to": [330, 500], "look": "dash" },
+        { "id": "shut", "draw": "eye", "shut": true, "at": [560, 110], "size": 1.4, "label": "not seen", "side": "above" },
+        { "id": "rec", "draw": "server", "text": "recovery", "wash": "blue", "at": [470, 450], "size": 1.45, "label": "its job" },
+        { "id": "plan", "draw": "calendar", "text": "planned", "at": [670, 340], "size": 1.4, "label": "Sam’s work" }
+      ],
+      "play": [{ "in": "open" }, { "in": ["f1", "f2"], "by": "up" }, { "in": "shut" }, { "in": ["rec", "plan"] }]
+    },
+    {
+      "id": "lee", "t": "“Leave it alone”",
+      "x": "Lee, a colleague, is not worried: “It is machine learning. It corrects itself.” But nobody has told the tool yet that this was harmless. Dana is responsible for it and has to decide what it may do from now on.",
+      "tag": ["Machine-learning detection", "It learns from past activity. People still have to check its data, its level and its mistakes."],
+      "alt": "Lee says: It corrects itself. Dana thinks. The dog stands between them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "lee", "draw": "person", "who": "Lee", "mood": "happy", "pose": "shrug", "at": [150, 478], "size": 1.45, "label": "Lee" },
+        { "id": "say", "draw": "bubble", "text": "It corrects itself!", "tail": "left", "at": [320, 110], "size": 1.1 },
+        { "id": "dog", "draw": "dog", "at": [390, 478], "size": 1.4 },
+        { "id": "dana", "draw": "person", "who": "Dana", "mood": "flat", "pose": "think", "at": [650, 478], "size": 1.45, "label": "Dana" }
+      ],
+      "play": [{ "in": "say" }, { "pulse": "dana" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The backup administrator is Sam. The tool is the dog, and Dana decides.",
+      "alt": "The recovery server is cut off the network. The dog stands beside it with a question mark above.",
+      "items": [
+        { "id": "rec", "draw": "server", "text": "recovery", "wash": "blue", "at": [150, 420], "size": 1.6 },
+        { "id": "c1", "draw": "line", "from": [236, 230], "to": [316, 230] },
+        { "id": "c2", "draw": "line", "from": [396, 230], "to": [560, 230] },
+        { "id": "cut", "draw": "strike", "at": [356, 230], "w": 60, "h": 60 },
+        { "id": "net", "draw": "switchbox", "at": [664, 262], "size": 1.25, "wash": "blue", "label": "network" },
+        { "id": "dog", "draw": "dog", "at": [440, 500], "size": 1.5 },
+        { "id": "what", "draw": "ask", "at": [650, 420], "size": 1.7 }
+      ],
+      "play": [{ "in": "what" }],
+      "answered": {
+        "alt": "A network box at the top with two cables. The left one leads to a laptop and is cut, and the dog barks below it. The right one leads to the recovery server and is whole. Dana looks at the server through a magnifying glass.",
+        "keep": ["dog", "rec", "net"],
+        "change": {
+          "net": { "at": [400, 110], "size": 1.1, "label": "" },
+          "dog": { "at": [160, 528], "size": 1.05, "barks": true, "label": "the tool alone", "side": "above", "wide": 200 }, "rec": { "at": [556, 440], "size": 1.35 }
+        },
+        "items": [
+          { "id": "laptop", "draw": "laptop", "shows": "warn", "at": [180, 340], "size": 1.05 },
+          { "id": "c1", "draw": "line", "from": "net.left", "to": [262, 84] },
+          { "id": "cut", "draw": "strike", "at": [236, 84], "w": 44, "h": 44 },
+          { "id": "c2", "draw": "line", "from": [210, 84], "to": [180, 196], "via": [[180, 84]] },
+          { "id": "c3", "draw": "line", "from": "net.right", "to": "rec.top" },
+          { "id": "dana", "draw": "person", "who": "Dana", "at": [706, 470], "size": 1.3, "flip": true, "label": "a person first", "wide": 170 },
+          { "id": "look", "draw": "magnifier", "on": "rec", "at": [34, -30], "size": 0.9 }
+        ],
+        "was": { "laptop": { "shows": "lines" }, "dog": { "barks": false } },
+        "play": [{ "now": "laptop" }, { "now": "dog" }, { "in": "cut" }, { "in": "dana", "by": "right" }, { "go": "look", "from": "dana" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "Suppose Dana had told the tool to look away whenever Sam’s maintenance runs. Sam could work in peace. But real ransomware could start in the same hour, and the tool would say nothing.",
+      "tag": ["False negative", "A real attack that the tool misses. An exception that is too wide can cause it."],
+      "alt": "A virus sits on the recovery server next to the turning gear. The dog looks the other way. A bell is crossed out.",
+      "items": [
+        { "id": "rec", "draw": "server", "text": "recovery", "wash": "blue", "at": [290, 480], "size": 1.7 },
+        { "id": "gear", "draw": "gearwheel", "wash": "gold", "at": [110, 190], "size": 1.1, "label": "maintenance", "side": "above" },
+        { "id": "bad", "draw": "virus", "at": "top-right", "size": 1.35, "on": "rec" },
+        { "id": "dog", "draw": "dog", "at": [600, 480], "size": 1.5 },
+        { "id": "bell", "draw": "bell", "off": true, "at": [600, 190], "size": 1.3 }
+      ],
+      "play": [{ "in": "gear" }, { "in": "bell" }, { "go": "bad", "from": [430, 60] }, { "shake": "rec" }]
+    },
+    {
+      "id": "call", "t": "Now it calls Dana first",
+      "x": "On critical servers, the tool now only raises an alert. It saves what it saw, tells Sam and calls Dana. The message also says what the server does and which work is planned. So Dana can decide.",
+      "tag": ["Limits", "What the tool may touch alone, who is told, and who decides about the rest."],
+      "alt": "Dana holds the dog on a leash. The dog barks at the recovery server. A message goes to Dana. It says: many changes, recovery server, work is planned.",
+      "items": [
+        { "id": "dana", "draw": "person", "who": "Dana", "pose": "reach", "at": [130, 470], "size": 1.3, "label": "Dana" },
+        { "id": "dog", "draw": "dog", "barks": true, "leash": true, "at": [309, 508], "size": 1.2 },
+        { "id": "rec", "draw": "server", "text": "recovery", "wash": "blue", "at": [650, 480], "size": 1.6 },
+        { "id": "msg", "draw": "tag", "text": "many changes", "lines": ["recovery server", "work is planned"], "wash": "gold", "at": [370, 150], "size": 1.2 }
+      ],
+      "was": { "dog": { "barks": false, "leash": true } }, "play": [{ "now": "dog" }, { "go": "msg", "from": "rec" }, { "pulse": "dana" }]
+    },
+    {
+      "id": "back", "t": "The way back is tried out",
+      "x": "Dana can be wrong as well. So Sam tries it as a test: cut the server off, reach it by a second way, connect it again. Now a mistake would stay short.",
+      "tag": ["Rollback", "Undoing the action. Somebody has to try it before it is needed."],
+      "alt": "Sam works on a laptop that has its own line to the recovery server. The cut cable between the server and the network is whole again.",
+      "items": [
+        { "id": "rec", "draw": "server", "text": "recovery", "wash": "blue", "at": [400, 330], "size": 1.5 },
+        { "id": "net", "draw": "switchbox", "at": [676, 186], "size": 1.1, "wash": "blue", "label": "network" },
+        { "id": "c1", "draw": "line", "from": [482, 160], "to": [526, 160] },
+        { "id": "mid", "draw": "line", "from": [526, 160], "to": [582, 160] },
+        { "id": "gap", "draw": "strike", "at": [554, 160], "w": 44, "h": 44, "temp": true },
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "at": [120, 480], "size": 1.4, "label": "Sam" },
+        { "id": "way", "draw": "line", "from": [250, 400], "to": [400, 344], "via": [[400, 400]], "look": "dash", "label": "second way", "side": "below" },
+        { "id": "ok", "draw": "yes", "at": [554, 92], "size": 1.3 }
+      ],
+      "play": [{ "in": "gap" }, { "wait": 300 }, { "in": "way" }, { "out": "gap" }, { "in": "mid" }, { "in": "ok" }]
+    },
+    {
+      "id": "tune", "t": "The tool learns one thing",
+      "x": "Dana gives the case a label: harmless. Now the tool learns what Sam’s planned work on this server looks like. An unknown program that locks files there must still set off an alert. Dana tests both before the change starts.",
+      "tag": ["Detection tuning", "Changing what sets off an alert. This change is narrow and tested, and the old setting is kept."],
+      "alt": "Two tests. The gear called Sam’s work goes past the dog, and the bell is silent. The virus called unknown program comes, and the bell rings. Both tests have a check mark.",
+      "items": [
+        { "id": "dog", "draw": "dog", "at": [130, 340], "size": 1.3 },
+        { "id": "gear", "draw": "gearwheel", "wash": "gold", "at": [380, 130], "size": 1.25, "label": "Sam’s work" },
+        { "id": "b1", "draw": "bell", "off": true, "at": [560, 130], "size": 1.2 },
+        { "id": "ok1", "draw": "yes", "at": [700, 130], "size": 1.4 },
+        { "id": "bad", "draw": "virus", "at": [380, 390], "size": 1.25, "label": "unknown program" },
+        { "id": "b2", "draw": "bell", "at": [560, 390], "size": 1.2 },
+        { "id": "ok2", "draw": "yes", "at": [700, 390], "size": 1.4 }
+      ],
+      "play": [{ "go": "gear", "from": [770, 130] }, { "in": "b1" }, { "in": "ok1" }, { "go": "bad", "from": [770, 390] }, { "in": "b2" }, { "in": "ok2" }]
+    },
+    {
+      "id": "many", "t": "A new case: too many alerts",
+      "x": "At another company, a tool gives every event a score. From 50 points on, an alert appears. This level is called the threshold. Mina and Omar are analysts, people who judge alerts. They cannot keep up.",
+      "tag": ["Threshold", "The score at which an alert appears."],
+      "alt": "Mina and Omar stand between piles of alerts with the numbers 62, 55, 71, 58, 90 and 53. Both look worried.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "mina", "draw": "person", "who": "Mina", "mood": "worry", "at": [110, 478], "size": 1.4, "label": "Mina" },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "worry", "at": [690, 478], "size": 1.4, "label": "Omar" },
+        { "id": "p1", "draw": "packet", "text": "alert 62", "wash": "gold", "at": [318, 452], "size": 1.05 },
+        { "id": "p2", "draw": "packet", "text": "alert 55", "wash": "gold", "at": [168, 0], "size": 1.05, "on": "p1" },
+        { "id": "p3", "draw": "packet", "text": "alert 71", "wash": "gold", "at": [0, -56], "size": 1.05, "on": "p1" },
+        { "id": "p4", "draw": "packet", "text": "alert 58", "wash": "gold", "at": [168, -56], "size": 1.05, "on": "p1" },
+        { "id": "p5", "draw": "packet", "text": "alert 90", "wash": "gold", "at": [84, -112], "size": 1.05, "on": "p1" }
+      ],
+      "play": [
+        { "go": "p1", "from": [318, 60] },
+        { "go": "p2", "from": [486, 60] },
+        { "all": [{ "go": "p3", "from": [318, 60] }, { "go": "p4", "from": [486, 60] }] },
+        { "go": "p5", "from": [402, 60] }
+      ]
+    },
+    {
+      "id": "level", "t": "Raise it to 80?",
+      "x": "Omar proposes a threshold of 80. Then far fewer alerts would appear. Mina looks up the last real attack on the company. It had 64 points.",
+      "tag": ["Known attacks", "Try a new setting on attacks that really happened."],
+      "alt": "An arrow called score points up. A solid line crosses it at 50, a dashed line at 80. A virus with 64 stands between the lines.",
+      "items": [
+        { "id": "axis", "draw": "line", "from": [110, 500], "to": [110, 74], "arrow": true },
+        { "id": "axisname", "draw": "text", "text": "score", "at": [110, 46] },
+        { "id": "l50", "draw": "line", "from": [90, 380], "to": [600, 380], "wash": "clay", "w": 6, "label": "50 now" },
+        { "id": "l80", "draw": "line", "from": [90, 180], "to": [600, 180], "wash": "clay", "look": "dash", "label": "80 proposed" },
+        { "id": "bad", "draw": "virus", "at": [230, 280], "size": 1.3, "label": "64, the last attack", "side": "right", "wide": 240 },
+        { "id": "omar", "draw": "person", "who": "Omar", "flip": true, "pose": "point", "at": [700, 480], "size": 1.3, "label": "Omar" }
+      ],
+      "play": [{ "in": "l80", "by": "draw" }, { "go": "bad", "from": [230, 520] }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Mina and Omar are the analysts.",
+      "alt": "The solid line at 50, the dashed line at 80 and the last attack between them. A question mark stands at the right.",
+      "keep": ["axis", "axisname", "l50", "l80", "bad"], "items": [{ "id": "what", "draw": "ask", "at": [700, 280], "size": 1.7 }], "play": [{ "in": "what" }],
+      "answered": {
+        "alt": "The line stays at 50. An attack with 64 points is above it. A note with facts hangs on it: wages server, nobody at work. Mina sees it and is content.",
+        "keep": ["axis", "axisname", "l50", "bad"], "change": { "l50": { "label": "50" }, "bad": { "at": [220, 270], "label": "64", "side": "above" } },
+        "items": [
+          { "id": "facts", "draw": "tag", "text": "alert", "lines": ["wages server", "nobody at work"], "wash": "gold", "at": [440, 270], "size": 1.15 },
+          { "id": "mina", "draw": "person", "who": "Mina", "mood": "happy", "at": [690, 480], "size": 1.4, "flip": true, "label": "Mina" },
+          { "id": "ok", "draw": "yes", "at": [570, 180], "size": 1.3 }
+        ],
+        "play": [{ "pulse": "l50" }, { "go": "facts", "from": [440, 40] }, { "in": "mina", "by": "right" }, { "in": "ok" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "A tool that acts alone needs limits, and people who check it. Tune it with small changes, and test each one with attacks you know. A quiet tool may be right, or it may be blind.",
+    "ask": [
+      "What would a wrong action of the tool cost here, and who can undo it?", "Which attacks would nobody see after this change?",
+      "Which facts are missing to judge this event, such as the machine’s job or planned work?"
+    ]
+  }
+}

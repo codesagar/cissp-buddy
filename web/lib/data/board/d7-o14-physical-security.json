@@ -1,0 +1,298 @@
+{
+  "id": "d7-o14-physical-security", "name": "Physical security: hands and eyes",
+  "idea": "No single lock protects a building, so protection comes in layers. Some layers work like hands: they stop somebody, or they put out a fire. Others work like eyes: they only notice. When a layer fails, first ask what it was doing.",
+  "why": "An office has the best locks in town. One night, a cable starts to burn. No lock can smell smoke, so nobody is called. In the morning, the locks are still shut, and the rooms behind them are gone.",
+  "map": {
+    "alt": "A building cut open. A fence and a door stand on the left, servers and a fire extinguisher on the right. A camera and a smoke detector hang from the ceiling. An eye at the top left and a hand below it mark the two kinds.",
+    "items": [
+      { "id": "roof", "draw": "line", "from": [262, 172], "to": [784, 172] },
+      { "id": "wall", "draw": "line", "from": [784, 172], "to": [784, 420] },
+      { "id": "ground", "draw": "line", "from": [16, 420], "to": [784, 420] },
+      { "id": "eye", "draw": "eye", "wash": "blue", "at": [66, 146], "size": 0.95, "label": "Eyes", "note": "only notice", "side": "right", "wide": 130 },
+      { "id": "hand", "draw": "hand", "wash": "clay", "at": [66, 258], "size": 0.85, "label": "Hands", "note": "stop or act", "side": "right", "wide": 130 },
+      {
+        "id": "fence", "draw": "fence", "w": 140, "wash": "clay", "at": [128, 418], "size": 0.95, "label": "Perimeter control", "note": "at the edge of the site",
+        "wide": 170
+      },
+      { "id": "door", "draw": "door", "wash": "clay", "at": [306, 418], "size": 0.86, "label": "Entry control", "note": "who may go in", "wide": 170 },
+      {
+        "id": "cam", "draw": "camera", "flip": true, "turn": 180, "wash": "blue", "at": [420, 212], "size": 0.95, "label": "Physical access monitoring",
+        "note": "sees and records people", "side": "above", "wide": 210
+      },
+      { "id": "rack", "draw": "rack", "wash": "gold", "at": [520, 418], "size": 0.7 },
+      {
+        "id": "ext", "draw": "extinguisher", "wash": "clay", "at": [676, 418], "size": 0.95, "label": "Environmental control", "note": "cools, puts out fire", "wide": 210
+      },
+      {
+        "id": "smoke", "draw": "smoke", "wash": "blue", "at": [676, 206], "size": 0.9, "label": "Environmental monitoring", "note": "smoke, heat, water", "side": "above",
+        "wide": 190
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Hands stop, eyes notice",
+        "x": "Here is a building, cut open. On the floor stand layers that stop somebody or do something. On the ceiling hang layers that only notice. *Next* goes through it part by part.",
+        "play": [{ "in": ["fence", "door", "ext"] }, { "in": ["cam", "smoke"] }]
+      },
+      {
+        "id": "edge", "t": "At the edge of the site",
+        "x": "Fences, gates, lights and guards at the edge of a site are *perimeter control*. They slow people down. Lights and guards also show who is coming.",
+        "terms": ["perimeter-control"], "focus": ["fence", "hand", "ground"],
+        "add": [
+          { "id": "lamp", "draw": "lamp", "at": [230, 418], "size": 0.6 },
+          { "id": "who", "draw": "person", "unknown": true, "mood": "flat", "at": [34, 418], "size": 0.5 }
+        ],
+        "play": [{ "in": "who", "by": "left" }, { "shake": "fence" }, { "in": "lamp" }]
+      },
+      {
+        "id": "door", "t": "At the door",
+        "x": "*Entry control* is the check that decides who may go through. It can be a badge reader, a lock or a visitor desk. Kai’s badge is accepted, so the door opens for Kai.",
+        "terms": ["entry-control"], "focus": ["door", "hand"], "change": { "door": { "open": true } }, "hide": ["cam"],
+        "add": [
+          { "id": "badge", "draw": "badge", "who": "Kai", "wash": "plum", "at": [398, 280], "size": 0.8 },
+          { "id": "ok", "draw": "yes", "at": [434, 256], "size": 0.7 },
+          { "id": "kai", "draw": "person", "who": "Kai", "pose": "walk", "wash": "plum", "at": [410, 418], "size": 0.52 }
+        ],
+        "play": [{ "in": "badge" }, { "in": "ok" }, { "now": "door" }, { "go": "kai", "from": "door" }]
+      },
+      {
+        "id": "watch", "t": "The camera sees, and that is all",
+        "x": "Now a stranger has slipped in. The camera records it, but it holds nobody back. Cameras, door alarms and visitor logs are *physical access monitoring*: they notice movement and record it. They do not block it.",
+        "terms": ["physical-access-monitoring"], "focus": ["cam", "eye", "rack", "door"], "change": { "door": { "open": true } },
+        "hide": ["fence", "hand", "smoke", "ext"],
+        "add": [
+          { "id": "who", "draw": "person", "unknown": true, "pose": "walk", "at": [416, 418], "size": 0.68 },
+          { "id": "log", "draw": "records", "title": "log", "wash": "olive", "at": [604, 250], "size": 0.62 }
+        ],
+        "play": [{ "go": "who", "from": "door", "ms": 1000 }, { "pulse": "cam" }, { "in": "log" }]
+      },
+      {
+        "id": "act", "t": "People are not the only danger",
+        "x": "Cooling works against heat, and backup power against a power cut. *Fire suppression* puts out fires. All this is *environmental control*: equipment that keeps a place safe for people and machines.",
+        "terms": ["environmental-control"], "focus": ["ext", "hand", "rack"], "hide": ["door", "cam"],
+        "add": [
+          { "id": "gen", "draw": "generator", "wash": "clay", "at": [388, 418], "size": 0.88, "label": "backup power" },
+          { "id": "fan", "draw": "fan", "wash": "clay", "at": [388, 246], "size": 0.8, "label": "cooling" },
+          { "id": "fire", "draw": "fire", "on": "rack", "at": [0, 20], "size": 0.8, "temp": true }
+        ],
+        "play": [{ "in": "fan" }, { "in": "gen" }, { "in": "fire" }, { "shake": "fire" }, { "pulse": "ext" }, { "out": "fire" }]
+      },
+      {
+        "id": "sense", "t": "Something has to smell the smoke",
+        "x": "A fire extinguisher does not know that there is a fire. *Environmental monitoring* does: sensors for smoke, heat or water raise an alarm. Then somebody can act before the damage spreads.",
+        "terms": ["environmental-monitoring"], "focus": ["smoke", "eye"], "hide": ["cam"],
+        "add": [
+          { "id": "fire", "draw": "fire", "at": [604, 384], "size": 0.6 },
+          { "id": "bell", "draw": "bell", "wash": "gold", "at": [540, 226], "size": 0.8 },
+          { "id": "kai", "draw": "person", "who": "Kai", "pose": "walk", "wash": "plum", "at": [420, 418], "size": 0.68 }
+        ],
+        "play": [{ "in": "fire" }, { "pulse": "smoke" }, { "in": "bell" }, { "go": "kai", "from": "door" }]
+      },
+      {
+        "id": "out", "t": "The way out stays open",
+        "x": "In a fire, everybody must get out at any time, without a key and without asking. This way out is called *egress*. No layer may block it, not even to keep a thief outside.",
+        "focus": ["roof", "wall", "ground"], "hide": ["ext", "smoke", "cam"],
+        "add": [
+          { "id": "fire", "draw": "fire", "at": [416, 370], "size": 0.95 },
+          { "id": "way", "draw": "door", "open": true, "at": [722, 418], "size": 0.8 },
+          { "id": "exit", "draw": "exit", "at": [722, 216], "size": 0.85 },
+          { "id": "kai", "draw": "person", "who": "Kai", "pose": "walk", "wash": "plum", "at": [620, 418], "size": 0.68 }
+        ],
+        "play": [{ "in": "fire" }, { "go": "kai", "from": [480, 349], "ms": 1000 }]
+      },
+      {
+        "id": "gap", "t": "What did this layer do?",
+        "x": "A storm has broken the fence. A camera there would show who walks in, but it would stop nobody. The fence was a hand, so another hand has to take over. Here, a barrier closes the hole until the fence is mended.",
+        "focus": ["fence", "hand", "ground"], "change": { "fence": { "w": 76, "at": [98, 418] } },
+        "add": [
+          { "id": "bar", "draw": "bar", "w": 84, "at": [178, 376] },
+          { "id": "who", "draw": "person", "unknown": true, "mood": "flat", "at": [34, 418], "size": 0.5 },
+          { "id": "cam2", "draw": "camera", "wash": "blue", "at": [172, 312], "size": 0.5, "temp": true },
+          { "id": "thief", "draw": "person", "unknown": true, "at": [232, 418], "size": 0.42, "temp": true }
+        ],
+        "play": [{ "in": "cam2" }, { "go": "thief", "from": "who", "ms": 900 }, { "out": ["thief", "cam2"] }, { "in": "bar" }, { "shake": "who" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "dock", "t": "Dev may come to the dock",
+      "x": "Every morning, Dev brings spare parts. Dev is a *contractor*: somebody from another company who works here. Dev’s badge opens the *loading dock*, where trucks are unloaded. It opens nothing else.",
+      "tag": ["Entry control", "A check that decides who may go through."], "alt": "A truck stands on the left. Dev carries a box to an open door with the sign dock.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "truck", "draw": "truck", "text": "parts", "at": [160, 468], "size": 1.35 },
+        {
+          "id": "dev", "draw": "person", "who": "Dev", "at": [400, 468], "size": 1.4, "hat": "helmet", "wear": "vest", "hold": "box", "pose": "walk", "mood": "happy",
+          "label": "Dev"
+        },
+        { "id": "dockin", "draw": "door", "sign": "dock", "wash": "clay", "open": true, "at": [650, 468], "size": 1.45, "label": "loading dock" }
+      ],
+      "was": { "dockin": { "open": false } }, "play": [{ "go": "dev", "from": [190, 327], "ms": 900 }, { "now": "dockin" }]
+    },
+    {
+      "id": "hall", "t": "One corridor to the server room",
+      "x": "Dev carries the parts through a corridor. At its other end is the server room, which Dev may not enter. Its door asks for a badge of its own. The corridor is also a fire exit: in a fire, people leave this way.",
+      "tag": ["Security zone", "An area with its own rules for who may enter."],
+      "alt": "A corridor seen from the side. The server room is on the left, the open dock door on the right. An exit sign points to the dock. Dev stands near the dock.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 470], "to": [770, 470] },
+        { "id": "ceil", "draw": "line", "from": [30, 120], "to": [770, 120] },
+        { "id": "srv", "draw": "door", "icon": "server", "wash": "clay", "at": [112, 468], "size": 1.2, "label": "server room" },
+        { "id": "dock", "draw": "door", "open": true, "wash": "clay", "at": [690, 468], "size": 1.2, "label": "dock" },
+        { "id": "exit", "draw": "exit", "at": [570, 164], "size": 0.95 },
+        { "id": "dev", "draw": "person", "who": "Dev", "at": [500, 468], "size": 1.15, "hat": "helmet", "wear": "vest", "label": "Dev" }
+      ],
+      "play": [{ "in": "srv" }, { "in": "dock" }, { "in": "exit" }, { "in": "dev", "by": "right" }]
+    },
+    {
+      "id": "cam", "t": "A camera watches the corridor",
+      "x": "Priya is responsible for security in this building. The camera in the corridor cannot stop anybody. But Priya can see who walks there, and when.",
+      "tag": ["Physical access monitoring", "It notices and records movement. It does not block it."],
+      "alt": "The corridor again. A camera hangs from the ceiling in the middle and looks at Dev, who walks there with a box.",
+      "keep": ["floor", "ceil", "srv", "dock", "exit"],
+      "items": [
+        { "id": "cam", "draw": "camera", "flip": true, "turn": 180, "wash": "blue", "at": [400, 168], "size": 1.15 },
+        { "id": "dev", "draw": "person", "who": "Dev", "at": [380, 468], "size": 1.15, "hat": "helmet", "wear": "vest", "pose": "walk", "flip": true, "hold": "box" }
+      ],
+      "play": [{ "in": "cam" }, { "pulse": "cam" }]
+    },
+    {
+      "id": "dark", "t": "Two weeks without a picture",
+      "x": "One day Priya wants to look at the recordings. There are none. The camera has been offline for two weeks. Nobody can say who was in the corridor in that time.",
+      "tag": ["A gap in the layers", "One layer does not work, and nobody took care of it."],
+      "alt": "Priya looks shocked at a big empty screen. A closed eye lies on it. A calendar page says fourteen days.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [170, 468], "size": 1.4, "mood": "shock", "label": "Priya" },
+        { "id": "scr", "draw": "monitor", "shows": "empty", "at": [500, 468], "size": 1.9 },
+        { "id": "lid", "draw": "eye", "shut": true, "wash": "blue", "on": "scr", "at": [0, -26], "size": 1.5 },
+        { "id": "cal", "draw": "calendar", "text": "14 days", "wash": "gold", "at": [716, 112], "size": 1.3 }
+      ],
+      "play": [{ "in": "scr" }, { "in": "lid" }, { "in": "cal" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The contractor is Dev.",
+      "alt": "The corridor with the server room, the exit sign and the dock. The camera is crossed out, and a question mark hangs below it. Dev stands near the dock.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 470], "to": [770, 470] },
+        { "id": "ceil", "draw": "line", "from": [30, 120], "to": [770, 120] },
+        { "id": "srv", "draw": "door", "icon": "server", "wash": "clay", "at": [112, 468], "size": 1.2, "label": "server room" },
+        { "id": "dock", "draw": "door", "open": true, "wash": "clay", "at": [690, 468], "size": 1.2, "label": "dock" },
+        { "id": "exit", "draw": "exit", "at": [570, 164], "size": 0.95 },
+        { "id": "cam", "draw": "camera", "flip": true, "turn": 180, "wash": "blue", "at": [400, 168], "size": 1.15 },
+        { "id": "off", "draw": "strike", "on": "cam", "w": 110, "h": 80 },
+        { "id": "a1", "draw": "ask", "at": [330, 300], "size": 1.5 },
+        { "id": "dev", "draw": "person", "who": "Dev", "at": [500, 468], "size": 1.15, "hat": "helmet", "wear": "vest" }
+      ],
+      "play": [{ "in": "off" }, { "in": "a1" }],
+      "answered": {
+        "alt": "Sam, a guard, stands in the corridor beside Dev. An open eye is above Sam. The badge door and the fire exit are as before.",
+        "keep": ["floor", "ceil", "srv", "dock", "exit", "cam", "off", "dev"],
+        "items": [
+          { "id": "sam", "draw": "person", "who": "Sam", "at": [320, 468], "size": 1.25, "hat": "cap", "wear": "badge", "wash": "blue", "mood": "happy" },
+          { "id": "see", "draw": "eye", "wash": "blue", "at": [290, 178], "size": 0.8 }
+        ],
+        "change": { "cam": { "faint": true }, "off": { "faint": true } }, "play": [{ "go": "sam", "from": "dock", "ms": 1000 }, { "in": "see" }]
+      }
+    },
+    {
+      "id": "lock", "t": "Suppose Priya had bought a stronger lock",
+      "x": "The new lock holds well. But when Alex opens the door, a stranger slips in right behind. Nobody notices. The badge log has one name for that minute: Alex.",
+      "tag": ["A hand is not an eye", "A lock stops people. It does not notice who gets past it."],
+      "alt": "Alex walks through the open door of the server room. A stranger follows close behind. The badge log shows only one name, Alex.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "srv2", "draw": "door", "icon": "server", "open": true, "wash": "clay", "at": [668, 468], "size": 1.4, "label": "server room" },
+        { "id": "alex", "draw": "person", "who": "Alex", "at": [482, 468], "size": 1.3, "pose": "walk", "wash": "plum", "label": "Alex" },
+        { "id": "who", "draw": "person", "at": [330, 468], "size": 1.3, "unknown": true, "pose": "walk" },
+        { "id": "log", "draw": "records", "title": "badges", "wash": "olive", "at": [120, 170], "size": 1.25, "label": "only one name: Alex", "wide": 170 }
+      ],
+      "play": [{ "in": "srv2" }, { "all": [{ "go": "alex", "from": [220, 337] }, { "go": "who", "from": [80, 337] }] }, { "in": "log" }]
+    },
+    {
+      "id": "shut", "t": "Suppose Priya had locked the corridor",
+      "x": "Two more locked doors would keep Dev away. Then one day a fire starts. Alex runs through the corridor and stands before a locked door. Somebody at the front desk would have to open it first.",
+      "tag": ["Egress", "The way out in an emergency. No layer may block it."],
+      "alt": "Fire burns on the left. Alex stands at a barred door under an exit sign and cannot get out.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "fire", "draw": "fire", "at": [130, 385], "size": 1.8 },
+        { "id": "runner", "draw": "person", "who": "Alex", "at": [400, 468], "size": 1.4, "mood": "shock", "pose": "reach", "wash": "plum" },
+        { "id": "way", "draw": "door", "barred": true, "wash": "clay", "at": [630, 468], "size": 1.45 },
+        { "id": "exit2", "draw": "exit", "at": [630, 120], "size": 1.25 },
+        { "id": "hit", "draw": "bump", "at": [506, 250], "size": 1.2 }
+      ],
+      "play": [{ "in": "fire" }, { "go": "runner", "from": [250, 327] }, { "shake": "way" }, { "in": "hit" }]
+    },
+    {
+      "id": "cover", "t": "The gap gets a name and a date",
+      "x": "Sam, a guard, now watches the corridor and walks with Dev. Priya writes down who answers for the gap, and until when. A known gap, agreed and with an end date, is an *exception*. Priya also checks the badge and visitor logs of those weeks.",
+      "tag": ["Exception", "A gap that somebody owns, covers and closes by a set date."],
+      "alt": "Priya holds a pen beside a large tag called exception. It says: camera out, cover Sam, owner Priya, until Friday.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "at": [170, 468], "size": 1.4, "hold": "pen", "wash": "plum" },
+        {
+          "id": "tag", "draw": "tag", "text": "camera is out", "lines": ["cover: Sam", "owner: Priya", "until: Friday"], "wash": "teal", "at": [520, 250], "size": 1.7,
+          "label": "exception"
+        }
+      ],
+      "play": [{ "in": "tag" }, { "pulse": "tag" }]
+    },
+    {
+      "id": "back", "t": "The camera has to prove it",
+      "x": "On Friday the camera is repaired. Before Sam leaves, they test it. Sam walks through the corridor, and Priya checks the recording. Sam is on it. Only now does Priya close the exception.",
+      "tag": ["Test the repair", "A layer counts again only after a test."],
+      "alt": "Sam walks under the camera on the left. On the right, a big screen shows a face, and a check mark stands beside it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "cam", "draw": "camera", "flip": true, "turn": 180, "wash": "blue", "at": [300, 90], "size": 1.4 },
+        { "id": "sam", "draw": "person", "who": "Sam", "at": [180, 468], "size": 1.35, "hat": "cap", "wear": "badge", "pose": "walk", "mood": "happy" },
+        { "id": "l1", "draw": "line", "from": [380, 90], "to": [560, 210], "via": [[560, 90]] },
+        { "id": "scr", "draw": "monitor", "shows": "face", "wash": "blue", "at": [560, 468], "size": 1.6, "label": "recording" },
+        { "id": "ok", "draw": "yes", "at": [716, 220], "size": 1.4 }
+      ],
+      "play": [{ "go": "sam", "from": [420, 332], "ms": 900 }, { "pulse": "cam" }, { "in": "scr" }, { "in": "ok" }]
+    },
+    {
+      "id": "fire", "t": "A new case: the smoke alarm is off",
+      "x": "In another part of the building, technicians will work on the fire system. For two days, the alarm there is switched off. People still work in these rooms. Omar manages the building. Ruth is responsible for fire safety.",
+      "tag": ["Environmental monitoring", "Sensors for smoke, heat or water that raise an alarm."],
+      "alt": "Two people work at a desk. The smoke detector above them is crossed out, and a calendar says two days.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "top", "draw": "line", "from": [50, 100], "to": [750, 100] },
+        { "id": "det", "draw": "smoke", "at": [400, 150], "size": 1.3 },
+        { "id": "off2", "draw": "strike", "on": "det", "w": 120, "h": 100 },
+        { "id": "jo", "draw": "person", "who": "Jo", "at": [300, 440], "size": 1.15 },
+        { "id": "mina", "draw": "person", "who": "Mina", "on": "jo", "at": [190, 0], "size": 1.15 },
+        { "id": "desk", "draw": "desk", "on": "jo", "at": [95, 100], "size": 1.9 },
+        { "id": "cal", "draw": "calendar", "text": "2 days", "wash": "gold", "at": [680, 190], "size": 1.15 }
+      ],
+      "play": [{ "in": "off2" }, { "in": "cal" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Omar is the facilities manager. Ruth is responsible for fire safety.",
+      "alt": "The same room. The smoke detector is crossed out, and a question mark hangs in the middle.", "keep": true,
+      "items": [{ "id": "a1", "draw": "ask", "at": [160, 190], "size": 1.5 }], "play": [{ "in": "a1" }],
+      "answered": {
+        "alt": "Max walks through the room on a fire patrol. An open eye is above Max. Ruth stands on the right, and above Ruth is the word approved.",
+        "keep": ["floor", "top", "det", "off2"], "change": { "det": { "faint": true, "at": [130, 150] }, "off2": { "faint": true } },
+        "items": [
+          { "id": "max", "draw": "person", "who": "Max", "at": [330, 468], "size": 1.35, "pose": "walk", "wash": "blue", "label": "fire patrol" },
+          { "id": "see", "draw": "eye", "wash": "blue", "at": [330, 160], "size": 0.9 },
+          { "id": "ruth", "draw": "person", "who": "Ruth", "at": [640, 468], "size": 1.35, "wash": "plum", "label": "fire safety" },
+          { "id": "form", "draw": "approval", "text": "approved", "wash": "green", "at": [640, 160], "size": 1.1 }
+        ],
+        "play": [{ "in": "ruth" }, { "in": "form" }, { "go": "max", "from": [120, 332], "ms": 1000 }, { "in": "see" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Know which layers stop and which only notice. When one is out, let something do the same job, name an owner, set an end date and test the repair. The way out always stays open.",
+    "ask": [
+      "What did this layer do: stop, notice, or keep the place safe?", "Who does that job until the repair, and until when?", "Can everybody still get out at any time?"
+    ]
+  }
+}

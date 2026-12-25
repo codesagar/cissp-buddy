@@ -1,0 +1,331 @@
+{
+  "id": "d8-o05-secure-coding-foundations", "name": "Secure coding: five safeguards",
+  "idea": "A passport proves who you are. It does not open every room in the hotel. Software must keep such questions apart, too. Who is calling? What may they do? Is their text safe to use, and safe to show? Secure coding means writing and checking programs so that they always ask.",
+  "why": "Somebody types a sentence into the field for a room number. The program takes it for a command and deletes all bookings.",
+  "map": {
+    "alt": "The lobby of a hotel, with the words the server above it. Lee comes in from the left with a laptop. At the reception lies a passport. Next to it is a door with the number 212 and a key. On the right stand a frame that says three digits and a database. A loudspeaker hangs above.",
+    "items": [
+      { "id": "ground", "draw": "line", "from": [12, 402], "to": [788, 402] },
+      { "id": "wall", "draw": "line", "from": [128, 76], "via": [[128, 22], [786, 22]], "to": [786, 402] },
+      { "id": "sign", "draw": "text", "text": "the server", "at": [226, 60], "size": 1.1 },
+      { "id": "lee", "draw": "person", "who": "Lee", "hold": "laptop", "at": [64, 400], "size": 0.82 },
+      {
+        "id": "desk", "draw": "counter", "who": "Alex", "text": "reception", "wash": "plum", "at": [208, 400], "size": 0.9, "label": "Authentication",
+        "note": "who are you?"
+      },
+      { "id": "passp", "draw": "passport", "on": "desk", "at": [-58, -4], "size": 0.6 },
+      {
+        "id": "door", "draw": "door", "sign": "212", "wash": "teal", "at": [392, 400], "size": 0.86, "label": "Authorization", "note": "may you do this?", "side": "above",
+        "wide": 200
+      },
+      { "id": "key", "draw": "key", "on": "door", "at": [-72, 12], "size": 0.62 },
+      {
+        "id": "frame", "draw": "heightbar", "text": "3 digits", "w": 124, "h": 104, "at": [526, 400], "label": "Input validation", "note": "allowed form only",
+        "wide": 230
+      },
+      { "id": "db", "draw": "database", "wash": "olive", "at": [714, 400], "size": 0.95, "label": "Database security", "note": "text stays text", "wide": 160 },
+      { "id": "horn", "draw": "megaphone", "wash": "gold", "at": [486, 106], "label": "Output encoding", "note": "shown, never run", "side": "right", "wide": 230 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "The server is like a hotel",
+        "x": "The reception and the door are about the guest. The frame, the database and the loudspeaker are about what the guest sends. *Next* goes through them one by one.",
+        "play": [{ "in": "lee", "by": "left" }, { "in": ["desk", "passp"] }, { "in": ["door", "key"] }, { "in": "frame" }, { "in": "db" }, { "in": "horn" }]
+      },
+      {
+        "id": "who", "t": "Who are you?",
+        "x": "Lee shows a passport at the reception. In software, Lee signs in, for example with a password. Then the server gives out a *token*, a pass to show each time Lee asks for something. Proving who is calling is *authentication*.",
+        "terms": ["authentication"], "focus": ["lee", "desk", "passp"],
+        "add": [
+          { "id": "ok", "draw": "yes", "on": "passp", "at": "bottom-right", "size": 0.8 },
+          {
+            "id": "pass", "draw": "pass", "rows": ["Lee", "signed in"], "who": "Lee", "seal": true, "wash": "plum", "at": [102, 172], "size": 0.95, "label": "token",
+            "side": "above"
+          }
+        ],
+        "play": [{ "go": "passp", "from": "lee" }, { "in": "ok" }, { "go": "pass", "from": "desk" }]
+      },
+      {
+        "id": "may", "t": "What may you do here?",
+        "x": "Lee’s key opens room 212 and not the office. *Authorization* decides whether this caller may do this action on this record. In a shop, for example, a clerk may view an order but not cancel it.",
+        "terms": ["authorization"], "focus": ["lee", "door", "key", "ground"], "hide": ["desk", "passp", "frame", "db", "horn"],
+        "change": { "door": { "open": true, "side": "below" } }, "was": { "door": { "open": false } },
+        "add": [
+          { "id": "office", "draw": "door", "sign": "office", "barred": true, "wash": "teal", "at": [640, 400], "size": 0.86 },
+          { "id": "ok", "draw": "yes", "at": [396, 190], "size": 1.1 },
+          { "id": "no", "draw": "no", "at": [640, 190], "size": 1.1 }
+        ],
+        "play": [{ "go": "key", "from": "lee" }, { "now": "door" }, { "in": "ok" }, { "shake": "office" }, { "in": "no" }]
+      },
+      {
+        "id": "form", "t": "Does it have the right form?",
+        "x": "A room number has three digits here. “212” fits through the frame. “212 and all” does not. *Input validation* means that the server checks type, length and format of everything that arrives. A check on the caller’s own device is not enough, because the caller can switch it off.",
+        "terms": ["input-validation"], "focus": ["lee", "frame", "ground"], "hide": ["desk", "passp", "door", "key", "db", "horn"],
+        "change": { "frame": { "at": [530, 400] } },
+        "add": [
+          { "id": "good", "draw": "packet", "text": "212", "wash": "blue", "at": [684, 350], "size": 1.1 },
+          { "id": "yes", "draw": "yes", "at": [684, 280] },
+          { "id": "bad", "draw": "packet", "text": "212 and all", "wash": "blue", "at": [348, 350], "size": 1 },
+          { "id": "no", "draw": "no", "at": [348, 280] }
+        ],
+        "play": [
+          { "go": "good", "from": "lee", "via": [[440, 350]], "ms": 1100 },
+          { "in": "yes" },
+          { "go": "bad", "from": "lee", "ms": 800 },
+          { "shake": "bad" },
+          { "in": "no" }
+        ]
+      },
+      {
+        "id": "store", "t": "Typed words stay words",
+        "x": "A database obeys commands. If typed text slips into a command, a guest could give it orders. A *parameterized query* is like a printed form: the text goes into one blank and stays text. It is one tool of *database security*, the protection of stored data.",
+        "terms": ["database-data-warehouse-security"], "focus": ["lee", "db", "ground"], "hide": ["desk", "passp", "door", "key", "frame", "horn"],
+        "change": { "db": { "size": 1.1, "at": [704, 400] } },
+        "add": [
+          { "id": "sheet", "draw": "paper", "title": "find", "shows": "empty", "wash": "teal", "at": [400, 258], "size": 2 },
+          { "id": "name", "draw": "text", "text": "the guest", "on": "sheet", "at": [0, -10], "size": 1 },
+          { "id": "blank", "draw": "packet", "text": "Lee, delete all", "wash": "blue", "on": "sheet", "at": [0, 48], "size": 0.86 },
+          { "id": "go", "draw": "line", "from": [526, 330], "to": [626, 330], "arrow": true },
+          { "id": "ok", "draw": "yes", "at": [704, 226], "size": 1.1 }
+        ],
+        "play": [{ "in": ["sheet", "name"] }, { "go": "blank", "from": "lee" }, { "in": "go" }, { "in": "ok" }]
+      },
+      {
+        "id": "show", "t": "Shown, not obeyed",
+        "x": "A guest writes: “Everybody out!” Read aloud as an order, it would empty the hotel. A browser also obeys text that looks like code. *Output encoding* converts text for the exact place where it will appear. The browser then shows it and does not run it.",
+        "terms": ["output-encoding"], "focus": ["lee", "horn", "ground"], "hide": ["door", "key", "frame", "db", "desk", "passp", "wall", "sign"],
+        "change": { "horn": { "at": [230, 130], "note": "" } },
+        "add": [
+          { "id": "site", "draw": "website", "address": "guest book", "shows": "empty", "at": [430, 300], "size": 1.5 },
+          { "id": "say", "draw": "text", "text": "Lee wrote: “Everybody out!”", "width": 210, "on": "site", "at": [0, 22], "size": 0.95 },
+          { "id": "raw", "draw": "packet", "text": "Everybody out!", "wash": "blue", "temp": true, "at": [250, 330], "size": 1 },
+          { "id": "mina", "draw": "person", "who": "Mina", "mood": "calm", "flip": true, "at": [690, 400], "size": 0.95 },
+          { "id": "ok", "draw": "yes", "at": [576, 196], "size": 1.1 }
+        ],
+        "play": [{ "in": "site" }, { "go": "raw", "from": "lee", "to": "site", "ms": 900 }, { "out": "raw" }, { "in": "say" }, { "in": "mina" }, { "in": "ok" }]
+      },
+      {
+        "id": "each", "t": "Each safeguard has one job",
+        "x": "This really is Lee, and Lee has the right key. But what Lee sends is not a room number, so it stops at the frame. A yes in one place never counts for the next.",
+        "focus": ["lee", "desk", "passp", "door", "key", "frame", "ground"], "hide": ["db", "horn"], "change": { "frame": { "at": [680, 400] } },
+        "add": [
+          { "id": "y1", "draw": "yes", "on": "passp", "at": "bottom-right", "size": 0.8 },
+          { "id": "y2", "draw": "yes", "on": "door", "at": [0, 30] },
+          { "id": "bad", "draw": "packet", "text": "212 and all", "wash": "blue", "at": [525, 352], "size": 0.82 },
+          { "id": "no", "draw": "no", "at": [525, 286] }
+        ],
+        "play": [{ "in": "y1" }, { "in": "y2" }, { "go": "bad", "from": "lee", "via": [[214, 130], [420, 130]], "ms": 1200 }, { "shake": "bad" }, { "in": "no" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "open", "t": "Jo opens the phone bill",
+      "x": "Jo is a customer of a phone company. Jo signs in on its website with a name and a password. It really is Jo. Then Jo clicks on this month’s invoice, number 2041.",
+      "tag": ["Authentication", "Proving who is calling. Here, a password does it."],
+      "alt": "Jo beside a large web page of a phone company. The sign-in is filled in and has a check mark.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "jo", "draw": "person", "who": "Jo", "mood": "happy", "pose": "reach", "at": [140, 478], "size": 1.45 },
+        { "id": "site", "draw": "website", "address": "phone company", "shows": "empty", "wash": "blue", "at": [510, 260], "size": 2.5 },
+        { "id": "page", "draw": "login", "filled": true, "on": "site", "at": [-60, 32], "size": 1.3 },
+        { "id": "ok", "draw": "yes", "on": "site", "at": [130, 32], "size": 1.7 }
+      ],
+      "play": [{ "in": ["site", "page"] }, { "in": "ok" }]
+    },
+    {
+      "id": "ask", "t": "What the page sends",
+      "x": "Behind the page, a *request* goes to the *API*, the part of the service that hands out data. It carries Jo’s *token*, the pass from the sign-in, and the number of the invoice. The invoice comes back.",
+      "tag": ["Request", "A message from a page or an app that asks the server for something."],
+      "alt": "Jo’s laptop on the left, a program called API on the right. A pass of Jo and the number 2041 go to the API, and an invoice comes back.",
+      "items": [
+        { "id": "lap", "draw": "laptop", "shows": "lines", "at": [130, 380], "size": 1.25, "label": "Jo" },
+        { "id": "api", "draw": "program", "text": "API", "wash": "blue", "at": [670, 300], "size": 1.7 },
+        { "id": "l1", "draw": "line", "from": [270, 180], "to": [548, 180], "arrow": true },
+        { "id": "l2", "draw": "line", "from": [548, 420], "to": [270, 420], "arrow": true },
+        { "id": "pass", "draw": "pass", "rows": ["Jo", "signed in"], "who": "Jo", "seal": true, "wash": "plum", "at": [370, 100], "size": 1.1 },
+        { "id": "num", "draw": "packet", "text": "2041", "wash": "gold", "at": [530, 100], "size": 1.2 },
+        { "id": "inv", "draw": "paper", "title": "invoice", "shows": "money", "wash": "olive", "at": [410, 340], "size": 0.95 }
+      ],
+      "play": [{ "in": "l1" }, { "all": [{ "go": "pass", "from": "lap" }, { "go": "num", "from": "lap" }] }, { "in": "l2" }, { "go": "inv", "from": "api" }]
+    },
+    {
+      "id": "edit", "t": "Jo changes one number",
+      "x": "Jo is curious. A small tool on Jo’s own laptop shows the request before it leaves. The number can be edited there. Jo makes it 2042 and sends it.",
+      "tag": ["Input", "What a page sends along, like this number, can be changed by the caller."],
+      "alt": "A large laptop shows the request. The pass of Jo is the same as before. The number 2041 is crossed out, and 2042 stands beside it.",
+      "items": [
+        { "id": "lap", "draw": "laptop", "shows": "empty", "at": [400, 510], "size": 3.4 },
+        { "id": "pass", "draw": "pass", "rows": ["Jo", "signed in"], "who": "Jo", "seal": true, "wash": "plum", "on": "lap", "at": [0, -110], "size": 1.3 },
+        { "id": "old", "draw": "packet", "text": "2041", "on": "lap", "at": [-90, 30], "size": 1.5 },
+        { "id": "x", "draw": "strike", "on": "old", "w": 110, "h": 30 },
+        { "id": "num", "draw": "packet", "text": "2042", "wash": "gold", "on": "lap", "at": [90, 30], "size": 1.5 }
+      ],
+      "play": [{ "in": "x" }, { "in": "num", "by": "pop" }]
+    },
+    {
+      "id": "got", "t": "The invoice of somebody else",
+      "x": "Invoice 2042 comes back. It belongs to Mina, another customer. Now Jo can read Mina’s name, address and costs. Mina has done nothing wrong, and nobody at the company notices.",
+      "tag": ["A data leak", "Data has reached somebody who had no right to it."],
+      "alt": "Jo looks shocked at a large invoice. It has the number 2042 and the face of Mina on it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "jo", "draw": "person", "who": "Jo", "mood": "shock", "at": [150, 478], "size": 1.45 },
+        { "id": "inv", "draw": "paper", "title": "invoice", "shows": "empty", "wash": "olive", "at": [500, 260], "size": 2.9 },
+        { "id": "mina", "draw": "face", "who": "Mina", "on": "inv", "at": [-70, 0], "size": 1.1 },
+        { "id": "mn", "draw": "text", "text": "Mina", "on": "inv", "at": [50, 0], "size": 1.3 },
+        { "id": "no2", "draw": "text", "text": "No. 2042", "on": "inv", "at": [0, 110], "size": 1.3 }
+      ],
+      "play": [{ "in": ["inv", "mina", "mn", "no2"], "by": "right" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The signed-in customer is Jo. The other customer is Mina.",
+      "alt": "On the left are the pass of Jo and the number 2042. The API is in the middle. On the right is the invoice of Mina. Pass, number and invoice each have a question mark.",
+      "items": [
+        { "id": "pass", "draw": "pass", "rows": ["Jo", "signed in"], "who": "Jo", "seal": true, "wash": "plum", "at": [150, 190], "size": 1.3 },
+        { "id": "num", "draw": "packet", "text": "2042", "wash": "gold", "at": [150, 420], "size": 1.5 },
+        { "id": "api", "draw": "program", "text": "API", "wash": "blue", "at": [410, 300], "size": 1.4 },
+        { "id": "inv", "draw": "paper", "title": "invoice", "shows": "empty", "wash": "olive", "at": [670, 310], "size": 1.7 },
+        { "id": "mina", "draw": "face", "who": "Mina", "on": "inv", "at": [0, 20], "size": 1 },
+        { "id": "a1", "draw": "ask", "at": [150, 90], "size": 1.1 },
+        { "id": "a2", "draw": "ask", "at": [150, 340], "size": 1.1 },
+        { "id": "a3", "draw": "ask", "at": [670, 140], "size": 1.1 }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "Jo’s pass and the number each have a check mark. A closed gate stands before the invoice of Mina, because the caller is Jo and the owner is Mina.",
+        "keep": ["pass", "num", "inv", "mina"], "change": { "pass": { "label": "caller" }, "inv": { "label": "owner: Mina" }, "num": { "at": [150, 440] } },
+        "items": [
+          { "id": "a1", "draw": "yes", "at": [150, 90], "size": 1.1 },
+          { "id": "a2", "draw": "yes", "at": [150, 370], "size": 1.1 },
+          { "id": "gate", "draw": "gate", "at": [420, 440], "size": 1.3 },
+          { "id": "a3", "draw": "no", "at": [440, 190], "size": 1.5 }
+        ],
+        "play": [{ "in": ["a1", "a2"] }, { "pulse": "pass" }, { "pulse": "inv" }, { "in": "gate" }, { "in": "a3" }]
+      }
+    },
+    {
+      "id": "hide", "t": "The tempting mistake: hide the address",
+      "x": "Suppose the company only hides the address of the API, so that no page shows it. That is like a back door behind a bush. Anybody who watches what the page sends will find it, and nobody checks there.",
+      "tag": ["Hidden is not protected", "Every way in has to ask who is calling and what they may do."],
+      "alt": "An open back door called API stands behind a large bush. A stranger walks toward it.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "door", "draw": "door", "open": true, "wash": "teal", "at": [560, 478], "size": 1.55, "label": "API", "side": "above" },
+        { "id": "bush", "draw": "tree", "bush": true, "on": "door", "at": [14, 96], "size": 2.5 },
+        { "id": "who", "draw": "person", "unknown": true, "pose": "walk", "at": [200, 478], "size": 1.4 }
+      ],
+      "play": [{ "in": "bush" }, { "go": "who", "from": [60, 340] }]
+    },
+    {
+      "id": "form2", "t": "Another idea: a safe question",
+      "x": "Dev writes the program and says: “We use *parameterized queries*. Typed text cannot become a command.” That is true. But 2042 is no command. It is a clean question for the wrong invoice, and the database answers it.",
+      "tag": ["Database security", "A parameterized query keeps text out of commands. It does not decide who may see what."],
+      "alt": "Dev beside a form that says find invoice 2042. An arrow leads to a database, and the invoice of Mina comes out.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "dev", "draw": "person", "who": "Dev", "pose": "reach", "at": [100, 478], "size": 1.35 },
+        { "id": "sheet", "draw": "paper", "title": "find", "shows": "empty", "wash": "teal", "at": [300, 220], "size": 1.6 },
+        { "id": "name", "draw": "text", "text": "invoice", "on": "sheet", "at": [0, -8] },
+        { "id": "num", "draw": "packet", "text": "2042", "wash": "gold", "on": "sheet", "at": [0, 44], "size": 1.1 },
+        { "id": "db", "draw": "database", "wash": "olive", "at": [500, 478], "size": 1.3 },
+        { "id": "l1", "draw": "line", "from": [398, 220], "via": [[500, 220]], "to": [500, 296], "arrow": true },
+        { "id": "inv", "draw": "paper", "title": "invoice", "shows": "empty", "wash": "olive", "at": [680, 380], "size": 1.3 },
+        { "id": "mina", "draw": "face", "who": "Mina", "on": "inv", "at": [0, 16], "size": 0.8 }
+      ],
+      "play": [{ "go": "num", "from": [100, 200] }, { "in": "l1" }, { "all": [{ "go": "inv", "from": "db" }, { "go": "mina", "from": "db" }] }]
+    },
+    {
+      "id": "no", "t": "A short no, and a note inside",
+      "x": "So Dev adds the comparison: is the caller the owner? It happens on the server, before anything is fetched. Jo asks for 2042 again and gets only: “Not available.” Inside, a *log* notes who tried what.",
+      "tag": ["Safe error handling", "The caller learns nothing useful. The company learns enough."],
+      "alt": "Jo with a laptop gets the short answer: not available. Behind a closed gate, a log notes what happened.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "laptop", "at": [120, 478], "size": 1.35 },
+        { "id": "say", "draw": "packet", "text": "Not available", "at": [370, 170], "size": 1.3 },
+        { "id": "gate", "draw": "gate", "at": [460, 478], "size": 1.3 },
+        { "id": "log", "draw": "records", "title": "log", "wash": "olive", "at": [670, 330], "size": 1.6 }
+      ],
+      "play": [{ "in": "gate" }, { "go": "say", "from": "gate" }, { "in": "log" }]
+    },
+    {
+      "id": "ways", "t": "Every way to the same invoice",
+      "x": "The invoice can also be reached in the phone app, in a yearly export and in a saved copy. Dev looks for all these ways and puts the same check on each. One way without it, and the gap is back.",
+      "tag": ["Authorization, every time", "May this caller do this with this record? The server asks on every way."],
+      "alt": "Three ways lead to one invoice: a phone, a folder called export and a drive with a copy. A closed gate stands on each way.",
+      "items": [
+        { "id": "w1", "draw": "line", "from": [230, 104], "to": [570, 230] },
+        { "id": "w2", "draw": "line", "from": [270, 292], "to": [570, 292] },
+        { "id": "w3", "draw": "line", "from": [230, 462], "to": [570, 354] },
+        { "id": "phone", "draw": "phone", "shows": "lines", "at": [90, 100], "size": 1, "label": "app", "side": "right" },
+        { "id": "exp", "draw": "folder", "at": [90, 290], "size": 1, "label": "export", "side": "right" },
+        { "id": "copy", "draw": "drive", "at": [90, 460], "size": 1, "label": "copy", "side": "right" },
+        { "id": "g1", "draw": "gate", "on": "phone", "at": [320, 60], "size": 0.8 },
+        { "id": "g2", "draw": "gate", "on": "exp", "at": [320, 0], "size": 0.8 },
+        { "id": "g3", "draw": "gate", "on": "copy", "at": [320, -50], "size": 0.8 },
+        { "id": "inv", "draw": "paper", "title": "invoice", "shows": "money", "wash": "olive", "at": [670, 280], "size": 1.7 }
+      ],
+      "play": [{ "in": "g1", "by": "down" }, { "in": "g2", "by": "down" }, { "in": "g3", "by": "down" }]
+    },
+    {
+      "id": "school", "t": "A new case: a school",
+      "x": "Parents sign in to see the report of their child. Each report has a number. The API of the school makes sure that parents are signed in, but it accepts any number that they send. Now the team adds a check on the server.",
+      "tag": ["Authorization", "Here: may this parent see this report?"],
+      "alt": "Omar with a phone on the left, a school on the right. Between them stands a gate that is new.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "phone", "at": [130, 478], "size": 1.4 },
+        { "id": "gate", "draw": "gate", "at": [390, 478], "size": 1.2, "label": "new check" },
+        { "id": "sch", "draw": "office", "text": "school", "wash": "blue", "at": [660, 478], "size": 1.5 }
+      ],
+      "play": [{ "in": "gate", "by": "down" }]
+    },
+    {
+      "id": "test", "t": "Dana gets it to test",
+      "x": "Dana has test accounts for two parents, Omar and Priya, with one report each. There is also an old token that has expired, and a number that belongs to no report. Dana can take any of them for the first test.",
+      "tag": ["Abuse case", "A test of what should not work, and not only of what should."],
+      "alt": "Dana with a laptop. Beside Dana are two reports, one of Omar and one of Priya, a pass that has expired and the number 9999.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "dana", "draw": "person", "who": "Dana", "hold": "laptop", "at": [120, 478], "size": 1.35 },
+        { "id": "r1", "draw": "paper", "title": "report", "shows": "empty", "wash": "olive", "at": [360, 160], "size": 1.3 },
+        { "id": "f1", "draw": "face", "who": "Omar", "on": "r1", "at": [0, 16], "size": 0.8 },
+        { "id": "r2", "draw": "paper", "title": "report", "shows": "empty", "wash": "olive", "at": [560, 160], "size": 1.3 },
+        { "id": "f2", "draw": "face", "who": "Priya", "on": "r2", "at": [0, 16], "size": 0.8 },
+        { "id": "old", "draw": "pass", "rows": ["Omar", "expired"], "who": "Omar", "wash": "plum", "at": [380, 380], "size": 1.1 },
+        { "id": "num", "draw": "packet", "text": "9999", "wash": "gold", "at": [610, 380], "size": 1.4, "label": "no such report" }
+      ],
+      "play": [{ "in": ["r1", "f1"] }, { "in": ["r2", "f2"] }, { "in": "old" }, { "in": "num" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The customers are the parents here. The records are the reports.",
+      "alt": "The same things as before, each with a question mark: the reports of Omar and Priya, the expired pass and the number 9999.", "keep": true,
+      "items": [
+        { "id": "a1", "draw": "ask", "at": [460, 60], "size": 1 },
+        { "id": "a2", "draw": "ask", "at": [380, 304], "size": 1 },
+        { "id": "a3", "draw": "ask", "at": [610, 304], "size": 1 }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "Dana, signed in as Omar, asks for the report of Priya. The request is turned away before the closed gate.",
+        "items": [
+          { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+          { "id": "dana", "draw": "person", "who": "Dana", "hold": "laptop", "screen": "ok", "mood": "happy", "at": [110, 478], "size": 1.35 },
+          { "id": "pass", "draw": "pass", "rows": ["Omar", "signed in"], "who": "Omar", "seal": true, "wash": "plum", "at": [310, 190], "size": 1.2 },
+          { "id": "gate", "draw": "gate", "at": [470, 478], "size": 1.3 },
+          { "id": "r2", "draw": "paper", "title": "report", "shows": "empty", "wash": "olive", "at": [680, 340], "size": 1.6 },
+          { "id": "f2", "draw": "face", "who": "Priya", "on": "r2", "at": [0, 16], "size": 1 },
+          { "id": "no", "draw": "no", "at": [470, 190], "size": 1.4 }
+        ],
+        "was": { "dana": { "screen": "" } }, "play": [{ "go": "pass", "from": "dana" }, { "shake": "pass" }, { "in": "no" }, { "now": "dana" }]
+      }
+    }
+  ],
+  "end": {
+    "x": "Signing in answers one question: who are you? The server must still ask the next one: may you have this record? It asks for every record, and on every way to it.",
+    "ask": [
+      "Who is calling, and how do you know?", "May this caller do this, with exactly this record?", "Could the text that came in be taken for a command or for code?"
+    ]
+  }
+}

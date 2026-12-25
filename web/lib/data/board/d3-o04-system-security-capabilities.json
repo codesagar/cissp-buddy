@@ -1,0 +1,367 @@
+{
+  "id": "d3-o04-system-security-capabilities", "name": "What each security feature protects",
+  "idea": "Computers come with strong security features: a check at the start, a chip that guards keys, walls between programs, encrypted disks. Each one protects one thing. None of them makes the whole computer safe.",
+  "why": "A company feels calm: its disks are encrypted. Then a stranger sits down at a computer where somebody is still signed in, and reads all the wages.",
+  "map": {
+    "alt": "A computer cut open like a house with three floors. On the top floor a wall stands between two running programs. On the middle floor are a gate for start-up software and a chip called TPM. On the lowest floor lies a locked disk. Outside, round arrows circle a key, and a dotted line runs from it to the disk.",
+    "items": [
+      { "id": "house", "draw": "floors", "at": [304, 534], "rows": ["while it runs", "at the start", "a disk is gone"], "w": 560, "h": 150 },
+      { "id": "pay", "draw": "program", "at": [104, 178], "text": "payment", "wash": "gold", "size": 0.88 },
+      { "id": "wall", "draw": "wall", "at": [292, 231], "h": 82, "wash": "clay", "label": "Process isolation", "note": "a wall in between", "side": "above", "wide": 260 },
+      { "id": "mail", "draw": "program", "at": [500, 178], "text": "mail", "wash": "blue", "size": 0.88 },
+      {
+        "id": "gate", "draw": "gate", "at": [84, 380], "wash": "teal", "size": 0.72, "label": "Secure boot", "note": "only approved software", "side": "right",
+        "wide": 158
+      },
+      {
+        "id": "chip", "draw": "chip", "at": [362, 318], "text": "TPM", "wash": "violet", "size": 0.95, "label": "Hardware root of trust", "note": "records the start",
+        "side": "right", "wide": 176
+      },
+      {
+        "id": "disk", "draw": "drive", "at": [100, 474], "shows": "lock", "wash": "olive", "size": 0.95, "label": "Encryption", "note": "unreadable without the key",
+        "side": "right", "wide": 170
+      },
+      { "id": "opens", "draw": "line", "from": "ring.bottom", "to": [336, 490], "look": "dots", "via": [[698, 490]] },
+      { "id": "ring", "draw": "arrows", "at": [698, 270], "size": 1.5, "label": "Key management", "note": "a key’s whole life", "side": "below", "wide": 190 },
+      { "id": "key", "draw": "key", "at": [0, 0], "on": "ring", "wash": "violet", "size": 0.84 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Each feature guards one thing",
+        "x": "Here is one computer, cut open. Each floor stands for a moment: the computer starts, its programs run, a disk is gone. *Next* goes through it part by part.",
+        "play": [{ "in": "opens" }]
+      },
+      {
+        "id": "boot", "t": "At the start: only approved software",
+        "x": "Start-up software loads before everything else. *Secure boot* checks it first and lets only an approved copy run. An altered copy is refused. When the start is over, this check is over too.",
+        "terms": ["secure-boot"], "focus": ["gate"], "hide": ["chip", "opens"],
+        "change": { "gate": { "at": [300, 380], "open": true, "note": "", "side": "above", "wide": 210 } },
+        "add": [
+          { "id": "bad", "draw": "packet", "at": [104, 338], "text": "altered", "wash": "clay", "size": 1.15 },
+          { "id": "x", "draw": "no", "at": [172, 300], "size": 0.9 },
+          { "id": "good", "draw": "packet", "at": [470, 338], "text": "approved", "wash": "green", "size": 1.15 }
+        ],
+        "was": { "gate": { "open": false } },
+        "play": [
+          { "go": "bad", "from": [80, 338], "to": [186, 338] },
+          { "shake": "gate" },
+          { "go": "bad" },
+          { "in": "x" },
+          { "go": "good", "from": [196, 338], "to": [238, 338], "ms": 350 },
+          { "wait": 200 },
+          { "now": "gate" },
+          { "go": "good" }
+        ],
+        "alt": "On the middle floor, a packet called altered lies in front of the gate with a cross. The gate is open, and a packet called approved has passed it."
+      },
+      {
+        "id": "chip", "t": "A chip that others can rely on",
+        "x": "Software can lie about itself. A *hardware root of trust* is a chip that other checks can rely on, such as a TPM (trusted platform module). It guards keys, and it records what started. What happens later is not in that record.",
+        "terms": ["hardware-root-of-trust"], "focus": ["chip", "gate"], "hide": ["opens"],
+        "change": { "gate": { "open": true, "label": "", "note": "" }, "chip": { "note": "" } },
+        "add": [
+          { "id": "rec", "draw": "records", "at": [236, 314], "title": "start", "wash": "violet", "size": 0.78 },
+          { "id": "sw", "draw": "packet", "at": [180, 322], "text": "approved", "wash": "green", "size": 0.95, "temp": true }
+        ],
+        "play": [{ "pulse": "gate" }, { "go": "sw", "from": "gate", "to": "chip" }, { "out": "sw" }, { "pulse": "chip" }, { "go": "rec", "from": "chip" }],
+        "alt": "The gate for start-up software is open. A chip called TPM has written a record with the title start."
+      },
+      {
+        "id": "walls", "t": "While it runs: walls between programs",
+        "x": "*Process isolation* puts a wall between running programs. Mail cannot read or change the memory, files or access rights of Payment. The system below the programs builds this wall, and it can also move it.",
+        "terms": ["process-isolation"], "focus": ["wall", "pay", "mail"], "hide": ["opens"], "change": { "wall": { "note": "" } },
+        "add": [
+          { "id": "ask", "draw": "packet", "at": [374, 196], "text": "show me", "wash": "blue", "size": 0.84 },
+          { "id": "x", "draw": "no", "at": [334, 166], "size": 0.8 }
+        ],
+        "play": [{ "go": "ask", "from": "mail", "to": [356, 196] }, { "shake": "wall" }, { "go": "ask" }, { "in": "x" }],
+        "alt": "On the top floor, mail sends a request with the words show me. It stops at the wall before payment and gets a cross."
+      },
+      {
+        "id": "disk", "t": "A stolen disk: only scrambled signs",
+        "x": "*Encryption* scrambles data so that only someone with the key can read it. A thief who carries the disk away holds signs that make no sense.",
+        "terms": ["encryption"], "focus": ["disk"], "hide": ["opens", "ring", "key"], "change": { "disk": { "at": [590, 452], "size": 1.2, "label": "", "note": "" } },
+        "add": [
+          { "id": "thief", "draw": "person", "at": [706, 540], "unknown": true, "size": 1.15 },
+          {
+            "id": "sees", "draw": "packet", "at": [690, 226], "text": "wages", "secret": true, "wash": "olive", "size": 1.5, "label": "what the thief sees",
+            "side": "above", "wide": 210
+          }
+        ],
+        "play": [{ "in": "thief", "by": "right" }, { "go": "disk" }, { "in": "sees", "by": "pop" }],
+        "alt": "A stranger stands outside the computer with the locked disk. What the stranger sees are three stars, no words."
+      },
+      {
+        "id": "inside", "t": "The same disk, read from inside",
+        "x": "While the computer runs, it has the key, because its programs need the data. So whoever is signed in reads plain words. Encryption of the disk does not stop them.",
+        "focus": ["disk"], "hide": ["opens", "ring", "key", "pay", "wall", "mail"], "change": { "disk": { "at": [96, 176], "label": "", "note": "", "shows": "ok" } },
+        "add": [
+          { "id": "way", "draw": "line", "from": "disk.right", "to": "who.left" },
+          {
+            "id": "who", "draw": "person", "at": [404, 231], "who": "Kai", "hold": "laptop", "flip": true, "size": 0.66, "label": "signed in", "side": "right",
+            "wide": 130
+          },
+          { "id": "plain", "draw": "packet", "at": [244, 188], "text": "wages", "wash": "olive", "size": 1.15 }
+        ],
+        "was": { "plain": { "secret": true }, "disk": { "shows": "lock" } },
+        "play": [{ "in": "who" }, { "in": "way" }, { "now": "disk" }, { "go": "plain", "from": "disk" }, { "now": "plain" }],
+        "alt": "On the top floor, Kai is signed in at a laptop. The disk is unlocked for Kai, and the word wages can be read."
+      },
+      {
+        "id": "key", "t": "Whoever has the key has the data",
+        "x": "*Key management* means looking after a key for its whole life. Who holds it? That is called *custody*. Where is it kept, and how is it replaced, recovered and destroyed? A thief who finds the key beside the disk reads everything.",
+        "terms": ["key-management"], "focus": ["ring", "key", "disk"], "hide": ["house", "pay", "mail", "wall", "gate", "chip", "opens"],
+        "change": { "ring": { "at": [180, 128], "size": 1.7, "note": "" }, "key": { "size": 0.95 }, "disk": { "at": [566, 440], "size": 1.5, "label": "", "note": "" } },
+        "add": [
+          {
+            "id": "list", "draw": "checklist", "at": [184, 404],
+            "rows": ["who holds it", "where it is kept", "how it is replaced", "how it is recovered", "how it is destroyed"]
+          },
+          { "id": "snap", "draw": "lock", "at": [0, -20], "on": "disk", "open": true, "size": 0.62, "wash": "olive" },
+          { "id": "taped", "draw": "key", "at": [10, 56], "on": "disk", "wash": "violet", "size": 0.95, "turn": -12 },
+          { "id": "thief", "draw": "person", "at": [706, 540], "unknown": true, "size": 1.15 },
+          {
+            "id": "loot", "draw": "packet", "at": [680, 226], "text": "wages", "wash": "olive", "size": 1.5, "label": "what the thief sees", "side": "above", "wide": 220
+          }
+        ],
+        "was": { "snap": { "open": false }, "loot": { "secret": true } },
+        "play": [{ "in": "list" }, { "in": "thief", "by": "right" }, { "in": "taped", "by": "left" }, { "now": "snap" }, { "now": "loot" }],
+        "alt": "On the left, round arrows circle a key, above a list: who holds it, where it is kept, how it is replaced, recovered and destroyed. On the right, a stranger has the disk with a key on it. The lock is open, and the word wages can be read."
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "wish", "t": "Three programs, one server",
+      "x": "Priya looks after the payment application of a shop. It shares one server with two less trusted services, a mail tool and a test tool. They must not be able to read or change the payments.",
+      "tag": ["The goal", "Decide first what must be protected, and from whom."],
+      "alt": "Priya stands beside a large box called one server. Three programs run in it: payment, mail and test.",
+      "items": [
+        { "id": "server", "draw": "zone", "at": [545, 222], "solid": true, "w": 484, "h": 364, "text": "one server" },
+        { "id": "priya", "draw": "person", "at": [140, 490], "who": "Priya", "size": 1.4 },
+        { "id": "pay", "draw": "program", "at": [385, 168], "text": "payment", "wash": "gold", "size": 0.88 },
+        { "id": "mail", "draw": "program", "at": [545, 168], "text": "mail", "wash": "blue", "size": 0.88 },
+        { "id": "test", "draw": "program", "at": [705, 168], "text": "test", "wash": "blue", "size": 0.88 }
+      ],
+      "play": [{ "in": ["pay", "mail", "test"], "by": "pop" }]
+    },
+    {
+      "id": "vms", "t": "A small computer for each program",
+      "x": "Software called a *hypervisor* gives each program a computer of its own inside the server, a *virtual machine*. It keeps them apart. When Mail asks for the payments, it gets no answer.",
+      "tag": ["Isolation", "Process isolation puts walls between programs. The hypervisor puts them between whole virtual machines."],
+      "alt": "Each of the three programs now has a dashed frame of its own, with walls between them. The hypervisor lies under all three.", "keep": true,
+      "items": [
+        { "id": "server", "draw": "zone", "at": [545, 222], "solid": true, "w": 484, "h": 364, "text": "one server" },
+        { "id": "hyper", "draw": "zone", "at": [545, 340], "w": 450, "h": 48, "wash": "teal", "solid": true, "text": "hypervisor" },
+        { "id": "vm1", "draw": "zone", "at": [385, 190], "w": 122, "h": 172 },
+        { "id": "vm2", "draw": "zone", "at": [545, 190], "w": 122, "h": 172 },
+        { "id": "vm3", "draw": "zone", "at": [705, 190], "w": 122, "h": 172 },
+        { "id": "pay", "draw": "program", "at": [385, 168], "text": "payment", "wash": "gold", "size": 0.88 },
+        { "id": "mail", "draw": "program", "at": [545, 168], "text": "mail", "wash": "blue", "size": 0.88 },
+        { "id": "test", "draw": "program", "at": [705, 168], "text": "test", "wash": "blue", "size": 0.88 },
+        { "id": "w1", "draw": "wall", "at": [463, 282], "h": 186, "wash": "clay" },
+        { "id": "w2", "draw": "wall", "at": [623, 282], "h": 186, "wash": "clay" },
+        { "id": "ask", "draw": "packet", "at": [545, 242], "text": "show me", "temp": true, "size": 0.84 }
+      ],
+      "play": [
+        { "in": "hyper", "by": "up" },
+        { "all": [{ "in": ["vm1", "vm2", "vm3"] }, { "in": ["w1", "w2"], "by": "up" }] },
+        { "go": "ask", "from": "mail", "to": [520, 242] },
+        { "shake": "w1" },
+        { "go": "ask", "to": [566, 242] },
+        { "out": "ask" }
+      ]
+    },
+    {
+      "id": "start", "t": "Seven o’clock: three ticks",
+      "x": "The server starts. Secure boot lets only approved software load, and the TPM records it. The disks are encrypted too, so a stolen one shows only scrambled signs. Every feature does its job.",
+      "tag": ["Three features, three jobs", "Secure boot checks the start, the TPM records it, encryption protects a stolen disk."],
+      "alt": "An open gate, a chip called TPM and a locked disk stand side by side. Each has a tick. A clock shows seven.",
+      "items": [
+        { "id": "gate", "draw": "gate", "at": [140, 330], "wash": "teal", "open": true, "size": 1.25, "label": "secure boot" },
+        { "id": "chip", "draw": "chip", "at": [400, 262], "text": "TPM", "wash": "violet", "size": 1.4, "label": "recorded" },
+        { "id": "disk", "draw": "drive", "at": [650, 256], "shows": "lock", "wash": "olive", "size": 1.4, "label": "encrypted" },
+        { "id": "y1", "draw": "yes", "at": [140, 430], "size": 1.3 },
+        { "id": "y2", "draw": "yes", "at": [400, 430], "size": 1.3 },
+        { "id": "y3", "draw": "yes", "at": [650, 430], "size": 1.3 },
+        { "id": "clock", "draw": "clock", "at": [400, 76], "time": "7:00" }
+      ],
+      "was": { "gate": { "open": false } },
+      "play": [{ "in": "clock" }, { "now": "gate" }, { "in": "y1" }, { "pulse": "chip" }, { "in": "y2" }, { "pulse": "disk" }, { "in": "y3" }]
+    },
+    {
+      "id": "belief", "t": "So nothing can cross?",
+      "x": "Omar leads the team. “Approved start, recorded start, encrypted disks,” says Omar. “So nothing can cross between the virtual machines.” Priya looks at the three ticks and is not so sure.",
+      "tag": ["A limited promise", "Each feature protects one thing. Several of them together may still leave a gap."],
+      "alt": "Omar, hands on hips, says: nothing can cross. Priya thinks: three ticks for what?",
+      "items": [
+        { "id": "omar", "draw": "person", "at": [230, 480], "who": "Omar", "mood": "proud", "pose": "hips", "size": 1.4 },
+        { "id": "priya", "draw": "person", "at": [590, 480], "who": "Priya", "mood": "flat", "pose": "think", "flip": true, "size": 1.4 },
+        { "id": "says", "draw": "bubble", "at": [250, 110], "text": "Nothing can cross.", "tail": "left" },
+        { "id": "hm", "draw": "bubble", "at": [610, 110], "text": "Three ticks for what?", "tail": "right", "thought": true }
+      ],
+      "play": [{ "in": "says", "by": "pop" }, { "wait": 300 }, { "in": "hm", "by": "pop" }]
+    },
+    {
+      "id": "console", "t": "One screen for the whole server",
+      "x": "Dev is the administrator. Somebody has to set up the virtual machines, and Dev does it on one screen, the *administrator console*. It controls the hypervisor, its networks and every virtual machine.",
+      "tag": ["Administrator", "A person with the right to set up and change a system."],
+      "alt": "Dev stands at a screen called console. A line runs from it to the hypervisor under the three programs.",
+      "items": [
+        { "id": "server", "draw": "zone", "at": [545, 222], "solid": true, "w": 484, "h": 364, "text": "one server" },
+        { "id": "hyper", "draw": "zone", "at": [545, 340], "w": 450, "h": 48, "wash": "teal", "solid": true, "text": "hypervisor" },
+        { "id": "vm1", "draw": "zone", "at": [385, 190], "w": 122, "h": 172 },
+        { "id": "vm2", "draw": "zone", "at": [545, 190], "w": 122, "h": 172 },
+        { "id": "vm3", "draw": "zone", "at": [705, 190], "w": 122, "h": 172 },
+        { "id": "pay", "draw": "program", "at": [385, 168], "text": "payment", "wash": "gold", "size": 0.88, "faint": true },
+        { "id": "mail", "draw": "program", "at": [545, 168], "text": "mail", "wash": "blue", "size": 0.88, "faint": true },
+        { "id": "test", "draw": "program", "at": [705, 168], "text": "test", "wash": "blue", "size": 0.88, "faint": true },
+        { "id": "w1", "draw": "wall", "at": [463, 282], "h": 186, "wash": "clay" },
+        { "id": "w2", "draw": "wall", "at": [623, 282], "h": 186, "wash": "clay" },
+        { "id": "dev", "draw": "person", "at": [72, 500], "who": "Dev", "pose": "point", "size": 1.08 },
+        { "id": "console", "draw": "monitor", "at": [220, 500], "text": "console", "wash": "teal", "size": 0.84 },
+        { "id": "cable", "draw": "line", "from": "console.top", "to": "hyper.left" },
+        { "id": "set", "draw": "packet", "at": [545, 340], "text": "settings", "temp": true }
+      ],
+      "play": [{ "in": "cable" }, { "go": "set", "along": "cable", "to": [520, 340] }, { "out": "set" }, { "pulse": ["vm1", "vm2", "vm3"] }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The less trusted services are the mail tool and the test tool.",
+      "alt": "The server with its three separated programs. A large question mark stands beside it.",
+      "items": [
+        { "id": "server", "draw": "zone", "at": [345, 222], "solid": true, "w": 484, "h": 364, "text": "one server" },
+        { "id": "hyper", "draw": "zone", "at": [345, 340], "w": 450, "h": 48, "wash": "teal", "solid": true, "text": "hypervisor" },
+        { "id": "vm1", "draw": "zone", "at": [185, 190], "w": 122, "h": 172 },
+        { "id": "vm2", "draw": "zone", "at": [345, 190], "w": 122, "h": 172 },
+        { "id": "vm3", "draw": "zone", "at": [505, 190], "w": 122, "h": 172 },
+        { "id": "pay", "draw": "program", "at": [185, 168], "text": "payment", "wash": "gold", "size": 0.88 },
+        { "id": "mail", "draw": "program", "at": [345, 168], "text": "mail", "wash": "blue", "size": 0.88 },
+        { "id": "test", "draw": "program", "at": [505, 168], "text": "test", "wash": "blue", "size": 0.88 },
+        { "id": "w1", "draw": "wall", "at": [263, 282], "h": 186, "wash": "clay" },
+        { "id": "w2", "draw": "wall", "at": [423, 282], "h": 186, "wash": "clay" },
+        { "id": "a", "draw": "ask", "at": [690, 222], "size": 2 }
+      ],
+      "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "A stranger stands at the console. The wall between payment and mail is gone, and card data has moved from payment into mail’s virtual machine.",
+        "items": [
+          { "id": "server", "draw": "zone", "at": [545, 222], "solid": true, "w": 484, "h": 364, "text": "one server" },
+          { "id": "hyper", "draw": "zone", "at": [545, 340], "w": 450, "h": 48, "wash": "teal", "solid": true, "text": "hypervisor" },
+          { "id": "vm1", "draw": "zone", "at": [385, 190], "w": 122, "h": 172 },
+          { "id": "vm2", "draw": "zone", "at": [545, 190], "w": 122, "h": 172 },
+          { "id": "vm3", "draw": "zone", "at": [705, 190], "w": 122, "h": 172 },
+          { "id": "pay", "draw": "program", "at": [385, 168], "text": "payment", "wash": "gold", "size": 0.88 },
+          { "id": "mail", "draw": "program", "at": [545, 168], "text": "mail", "wash": "blue", "size": 0.88 },
+          { "id": "test", "draw": "program", "at": [705, 168], "text": "test", "wash": "blue", "size": 0.88, "faint": true },
+          { "id": "w1", "draw": "wall", "at": [463, 282], "h": 186, "wash": "clay", "temp": true },
+          { "id": "w2", "draw": "wall", "at": [623, 282], "h": 186, "wash": "clay" },
+          { "id": "thief", "draw": "person", "at": [72, 500], "unknown": true, "size": 1.12 },
+          { "id": "console", "draw": "monitor", "at": [220, 500], "text": "console", "wash": "teal", "size": 0.84 },
+          { "id": "cable", "draw": "line", "from": "console.top", "to": "hyper.left" },
+          { "id": "set", "draw": "packet", "at": [545, 340], "text": "join", "temp": true },
+          { "id": "data", "draw": "packet", "at": [545, 244], "text": "cards", "wash": "gold", "size": 0.9 },
+          { "id": "no", "draw": "warn", "at": [463, 110], "size": 0.8 }
+        ],
+        "play": [
+          { "in": "thief", "by": "left" },
+          { "go": "set", "along": "cable", "to": [520, 340] },
+          { "all": [{ "out": "set" }, { "shake": "w1" }] },
+          { "out": "w1" },
+          { "go": "data", "from": "pay" },
+          { "in": "no" }
+        ]
+      }
+    },
+    {
+      "id": "why", "t": "Right ticks, wrong moment",
+      "x": "Secure boot was finished at seven. The disk never left the server. Suppose a stranger reaches the console at three. None of the three features looks there.",
+      "tag": ["Secure boot", "A check at the start. It does not watch what an administrator does later."],
+      "alt": "A line in time from seven to three. At seven stands the open gate with a tick. At three a stranger stands at the console.",
+      "items": [
+        { "id": "time", "draw": "timeline", "at": [400, 490], "marks": ["7:00", "15:00"], "spots": [18, 78], "w": 700 },
+        { "id": "gate", "draw": "gate", "at": [186, 440], "wash": "teal", "open": true, "size": 1.35 },
+        { "id": "y1", "draw": "yes", "at": [236, 400], "size": 1.3 },
+        { "id": "thief", "draw": "person", "at": [510, 450], "unknown": true, "size": 1.4 },
+        { "id": "console", "draw": "monitor", "at": [664, 440], "text": "console", "wash": "teal", "size": 1.15 },
+        { "id": "w", "draw": "warn", "at": [664, 214], "size": 1.1 }
+      ],
+      "play": [{ "in": "y1" }, { "wait": 300 }, { "in": "thief", "by": "right" }, { "in": "w" }]
+    },
+    {
+      "id": "guard", "t": "Guard whoever can move the walls",
+      "x": "So the team protects the console as well. Only two named people may use it, each with their own account. Every change goes into a log on another machine, and Priya reads it.",
+      "tag": ["Privileged account management", "Accounts with great power are few, personal, limited and checked."],
+      "alt": "Dev shows a badge at the console. A change goes from the console into a log, and Priya reads the log.",
+      "items": [
+        { "id": "dev", "draw": "person", "at": [100, 480], "who": "Dev", "wear": "badge", "size": 1.35 },
+        { "id": "console", "draw": "monitor", "at": [290, 480], "text": "console", "wash": "teal", "size": 1.2 },
+        { "id": "to", "draw": "line", "from": [400, 390], "to": [484, 390], "arrow": true },
+        { "id": "log", "draw": "records", "at": [556, 384], "title": "changes", "size": 1.2, "wash": "olive" },
+        { "id": "priya", "draw": "person", "at": [716, 480], "who": "Priya", "flip": true, "size": 1.35 },
+        { "id": "one", "draw": "packet", "at": [420, 390], "text": "1 change", "temp": true }
+      ],
+      "play": [{ "pulse": "dev" }, { "in": "to" }, { "go": "one", "from": "console", "to": [520, 390] }, { "out": "one" }, { "pulse": "log" }]
+    },
+    {
+      "id": "spare", "t": "A key for a bad day",
+      "x": "Now the encrypted disks. If their normal key is lost, nobody can read them, not even the company. So there are *recovery keys*: spare keys that unlock the disks in an emergency.",
+      "tag": ["Key management", "Looking after every key for its whole life, the spare ones too."],
+      "alt": "The normal key is crossed out. A ring with recovery keys unlocks the encrypted disk.",
+      "items": [
+        { "id": "disk", "draw": "drive", "at": [580, 280], "shows": "ok", "wash": "olive", "size": 2.4, "label": "encrypted disk" },
+        { "id": "normal", "draw": "key", "at": [230, 130], "wash": "violet", "size": 1.5, "label": "normal key, lost" },
+        { "id": "gone", "draw": "strike", "at": [230, 130], "w": 130, "h": 60 },
+        { "id": "keys", "draw": "keyring", "at": [300, 380], "n": 3, "size": 1.6, "label": "recovery keys" }
+      ],
+      "was": { "disk": { "shows": "lock" } }, "play": [{ "in": "gone" }, { "go": "keys", "to": [430, 330], "from": [230, 400] }, { "now": "disk" }, { "go": "keys" }]
+    },
+    {
+      "id": "near", "t": "Close at hand",
+      "x": "Lee manages the encrypted disks from a workstation, the computer on Lee’s desk. “Save the recovery keys there too,” says a colleague. “Then we lose no time.” Lee saves them.",
+      "tag": ["Custody", "Who holds a key, and where. It is a part of key management."],
+      "alt": "Lee stands beside a workstation on a desk. The recovery keys lie on it. A line runs from the workstation to the encrypted disks.",
+      "items": [
+        { "id": "lee", "draw": "person", "at": [110, 490], "who": "Lee", "size": 1.35 },
+        { "id": "desk2", "draw": "desk", "at": [320, 490], "size": 1.15 },
+        { "id": "station", "draw": "monitor", "at": [320, 402], "shows": "empty", "wash": "blue", "size": 1.25, "label": "workstation", "side": "above" },
+        { "id": "keys", "draw": "keyring", "at": [0, -14], "on": "station", "n": 3, "size": 0.92 },
+        { "id": "manage", "draw": "line", "from": "station.right", "to": "disk.left" },
+        { "id": "disk", "draw": "drive", "at": [660, 306], "shows": "lock", "wash": "olive", "size": 1.7, "label": "encrypted disks" }
+      ],
+      "play": [{ "in": "manage" }, { "go": "keys", "from": "lee" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "The workstation with the recovery keys on it, the line to the encrypted disks, and a question mark.",
+      "keep": ["desk2", "station", "keys", "manage", "disk"], "items": [{ "id": "a", "draw": "ask", "at": [510, 200], "size": 1.5 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "A stranger stands at the workstation. The keys are gone from it, and the disk stays locked. The recovery keys are in a closed vault. Beside it stands Ruth, the second person who must approve.",
+        "items": [
+          { "id": "ground", "draw": "line", "from": [40, 298], "to": [344, 298] },
+          { "id": "thief", "draw": "person", "at": [92, 296], "unknown": true, "size": 1.15 },
+          { "id": "station", "draw": "monitor", "at": [250, 296], "shows": "empty", "wash": "blue", "size": 1.05, "label": "workstation" },
+          { "id": "manage", "draw": "line", "from": "station.right", "to": "disk.left" },
+          { "id": "disk", "draw": "drive", "at": [620, 200], "shows": "lock", "wash": "olive", "size": 1.5 },
+          { "id": "no", "draw": "no", "at": [452, 206], "size": 1.2 },
+          { "id": "vault", "draw": "safe", "at": [330, 530], "wash": "violet", "size": 1.1, "label": "vault for the recovery keys", "side": "left", "wide": 190 },
+          { "id": "keys", "draw": "keyring", "at": [0, 0], "on": "vault", "n": 3, "size": 0.92, "temp": true },
+          { "id": "ruth", "draw": "person", "at": [480, 532], "who": "Ruth", "size": 0.95, "label": "a second person approves", "side": "right", "wide": 200 }
+        ],
+        "play": [
+          { "go": "keys", "from": "station", "to": "vault" },
+          { "out": "keys" },
+          { "in": "ruth", "by": "right" },
+          { "in": "thief", "by": "left" },
+          { "shake": "disk" },
+          { "in": "no" }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "x": "Every security feature protects one thing. Ask what it covers and when. Then look for the administrator, the key or the setting that can go around it.",
+    "ask": [
+      "What exactly does this feature protect, and at which moment does it work?", "Who can change its settings or switch it off?",
+      "Who holds the key, and where is it kept?"
+    ]
+  }
+}

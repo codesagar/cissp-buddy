@@ -74,7 +74,7 @@ export default defineConfig({
       testMatch: 'journeys/**/*.spec.ts',
       use: { ...devices['iPhone 15'], ...elsewhere },
     },
-    { name: 'lessons', testMatch: 'lessons.spec.ts', use: desktop, timeout: 240_000 },
+    { name: 'lessons', testMatch: 'lessons.spec.ts', use: desktop, timeout: 480_000 },
     { name: 'smoke', testMatch: 'smoke.spec.ts', use: desktop },
   ],
 });

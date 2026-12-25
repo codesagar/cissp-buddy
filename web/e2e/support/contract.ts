@@ -106,6 +106,46 @@ export function overflowing(): string[] {
   return names.length || page <= 1 ? names : [`the page scrolls sideways by ${page}px`];
 }
 
+/** What the open page of the whiteboard shows, and what is wrong with it. */
+export function boardPage(): { id: string; text: string; broken: Broken[] } {
+  const broken: Broken[] = [];
+  const area = document.querySelector<HTMLElement>('.board');
+  if (!area) return { id: '', text: '', broken: [{ rule: 'whiteboard', detail: 'there is no .board' }] };
+  const id = area.dataset.page || '';
+  const fail = (rule: string, detail: string) => broken.push({ rule, detail: `${id}: ${detail}` });
+  const picture = area.querySelector('.board-frame .board-picture');
+  if (picture) {
+    if (!picture.querySelector('.b-item path')) fail('picture', 'nothing is drawn');
+    if ((picture.getAttribute('aria-label') || '').split(/\s+/).length < 6)
+      fail('picture', 'nothing says in words what it shows');
+    const view = picture.getBoundingClientRect();
+    for (const text of picture.querySelectorAll('text')) {
+      const box = text.getBoundingClientRect();
+      if (!box.width) continue;
+      // The box of a line of text has air above and below the letters.
+      const air = (box.height / (text.childElementCount || 1)) * 0.25;
+      const cut = Math.max(
+        view.left - box.left,
+        box.right - view.right,
+        view.top - box.top - air,
+        box.bottom - air - view.bottom,
+      );
+      if (cut > 1) fail('words cut off', `“${text.textContent}” by ${Math.round(cut)}px`);
+    }
+  } else if (!area.querySelector('.board-end')) fail('picture', 'there is none');
+  const shown = [...document.querySelectorAll<HTMLElement>('#course-main :is(h1, h2, h3, h4)')].filter((part) =>
+    part.checkVisibility(),
+  );
+  const levels = shown.map((heading) => Number(heading.localName[1]));
+  if (levels.some((level, i) => i && level > levels[i - 1] + 1)) fail('headings', `skip a level: ${levels.join(' ')}`);
+  for (const button of area.querySelectorAll('button'))
+    if (!(button.getAttribute('aria-label') || button.innerText).trim()) fail('button without a name', button.className);
+  if (area.querySelectorAll('.board-dots [aria-current="step"]').length !== 1)
+    fail('dots', 'do not say which page is open');
+  if (/\*/.test(area.innerText)) fail('placeholder text', 'a star is left in the text');
+  return { id, text: area.innerText, broken };
+}
+
 /** Step through the worked case, and its variations if asked, and read each screen. */
 export async function walkSteps(variations: boolean): Promise<{ screen: string; text: string }[]> {
   const main = document.querySelector<HTMLElement>('#course-main')!;

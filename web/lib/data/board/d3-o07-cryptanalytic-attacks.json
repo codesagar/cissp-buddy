@@ -1,0 +1,302 @@
+{
+  "id": "d3-o07-cryptanalytic-attacks", "name": "How protection by encryption fails",
+  "idea": "Protection based on encryption can fail in different places. Sometimes the method is old and weak. Often the method is strong, but the machine shows a secret while it works. Or people are led to the wrong server. Each failure needs its own fix.",
+  "why": "After every incident, a company orders longer keys. But its server needs a little more time for some secrets, and somebody outside has a stopwatch. The keys were never the problem.",
+  "map": {
+    "alt": "Ruth stands on the left. A road leads from Ruth to a server on the right. Scrambled messages lie on the road, and above it a readable message with its scrambled form. One scrambled message lies before the server, which answers: error 2. A stopwatch stands above the server and a lightning bolt below it.",
+    "items": [
+      { "id": "road", "draw": "line", "from": [116, 330], "to": [618, 330], "arrow": true },
+      { "id": "ruth", "draw": "person", "who": "Ruth", "at": [62, 422], "size": 0.92 },
+      { "id": "server", "draw": "server", "shows": "lock", "wash": "blue", "at": [692, 422], "size": 1.35 },
+      { "id": "seen", "draw": "packet", "secret": true, "wash": "violet", "at": [232, 330], "label": "Ciphertext-only attack", "note": "only captured data", "wide": 230 },
+      { "id": "pair", "draw": "packet", "secret": true, "wash": "violet", "at": [232, 112], "label": "Known-plaintext attack", "note": "knows a message", "wide": 230 },
+      { "id": "plain", "draw": "packet", "text": "Hello", "wash": "olive", "at": [232, 60] },
+      {
+        "id": "sent", "draw": "packet", "secret": true, "wash": "violet", "at": [484, 330], "label": "Chosen-ciphertext attack", "note": "sends made-up data", "wide": 230
+      },
+      { "id": "reply", "draw": "bubble", "text": "error 2", "tail": "right", "at": [530, 242], "size": 0.95 },
+      {
+        "id": "watch", "draw": "stopwatch", "wash": "gold", "at": [692, 124], "size": 1.05, "label": "Timing attack", "note": "measures the time", "side": "left",
+        "wide": 215
+      },
+      {
+        "id": "bolt", "draw": "zap", "wash": "clay", "at": [692, 494], "size": 1.15, "label": "Fault injection", "note": "disturbs the device", "side": "left",
+        "wide": 230
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Where can it give way?",
+        "x": "Follow a message from Ruth to the server. Protection can give way on the road, at the machine, or with the people around it. *Next* visits these places one by one.",
+        "play": [{ "in": "road" }]
+      },
+      {
+        "id": "seen", "t": "Captured on the way", "terms": ["ciphertext-only-attack"],
+        "x": "Scrambled data is called *ciphertext*. In a *ciphertext-only attack*, somebody captures it on its way and has nothing else. They hope that a weak method has left a pattern behind. A modern, approved method is built not to leave one.",
+        "focus": ["seen", "road", "ruth", "server"], "hide": ["sent", "reply"],
+        "add": [
+          { "id": "m", "draw": "packet", "secret": true, "wash": "violet", "at": [484, 330], "size": 1, "temp": true },
+          { "id": "glass", "draw": "magnifier", "wash": "gold", "at": [318, 268], "size": 0.85 }
+        ],
+        "play": [
+          { "go": "m", "from": "ruth", "to": [232, 330] },
+          { "all": [{ "go": "m", "to": "server.left" }, { "in": "seen" }] },
+          { "out": "m" },
+          { "in": "glass", "by": "right" },
+          { "pulse": "seen" }
+        ]
+      },
+      {
+        "id": "known", "t": "One message in two forms", "terms": ["known-plaintext-attack"],
+        "x": "The readable form is called *plaintext*. In a *known-plaintext attack*, the attacker already knows a message, such as a standard letter, and has its scrambled form too. If the method is weak, comparing them can reveal the key or other messages.",
+        "focus": ["pair", "plain"], "hide": ["reply", "watch"],
+        "add": [
+          { "id": "to", "draw": "line", "from": [302, 86], "to": [406, 86], "look": "dash", "arrow": true },
+          { "id": "key", "draw": "key", "wash": "violet", "at": [478, 86], "size": 1.15, "label": "if the method is weak", "wide": 160 }
+        ],
+        "play": [{ "pulse": "plain" }, { "pulse": "pair" }, { "in": "to" }, { "go": "key", "from": [350, 86] }]
+      },
+      {
+        "id": "chosen", "t": "Feed the server and watch", "terms": ["chosen-ciphertext-attack"],
+        "x": "In a *chosen-ciphertext attack*, the attacker makes scrambled data and feeds it to the server. They watch how the server behaves when it tries to unlock it. Even with a strong method, replies that differ give hints.",
+        "focus": ["sent", "reply", "server", "road"], "hide": ["ruth", "seen"], "change": { "road": { "from": [280, 330] } },
+        "add": [
+          { "id": "spy", "draw": "person", "unknown": true, "at": [210, 422], "size": 0.92 },
+          { "id": "t1", "draw": "packet", "secret": true, "wash": "violet", "at": [484, 330], "size": 1, "temp": true },
+          { "id": "r1", "draw": "bubble", "text": "error 1", "tail": "right", "at": [530, 242], "size": 0.95, "temp": true }
+        ],
+        "play": [
+          { "go": "t1", "from": "spy", "to": [572, 330] },
+          { "in": "r1" },
+          { "wait": 300 },
+          { "out": ["r1", "t1"], "ms": 160 },
+          { "go": "sent", "from": "spy" },
+          { "in": "reply" }
+        ]
+      },
+      {
+        "id": "timing", "t": "The clock gives it away", "terms": ["timing-attack"],
+        "x": "The answer is right, but how long it takes may depend on a secret that the program is using. In a *timing attack*, somebody measures this again and again and works out the secret. Nobody has to open the server.",
+        "focus": ["server", "watch"], "hide": ["seen", "sent", "reply", "pair", "plain", "ruth", "road"], "change": { "watch": { "text": "longer" } },
+        "was": { "watch": { "text": "" } },
+        "add": [
+          {
+            "id": "bars", "draw": "bars", "values": [20, 20, 30, 20, 20], "mark": 3, "wash": "gold", "at": [290, 270], "size": 1.5, "label": "time for each answer",
+            "wide": 260
+          }
+        ],
+        "play": [{ "pulse": "server" }, { "in": "bars" }, { "now": "watch" }, { "pulse": "watch" }]
+      },
+      {
+        "id": "fault", "t": "A push at the right moment", "terms": ["fault-injection"],
+        "x": "In *fault injection*, the attacker disturbs a device on purpose, for example by changing its voltage for a moment. The device stumbles and skips a check, or reveals something. So the device itself needs protection, not only its data.",
+        "focus": ["server", "bolt"], "hide": ["watch", "seen", "sent", "reply", "pair", "plain", "ruth", "road"],
+        "change": { "bolt": { "at": [520, 330], "size": 1.6, "label": "", "note": "" } },
+        "add": [
+          { "id": "list", "draw": "checklist", "rows": ["switch on", "check", "run"], "done": ["yes", "", "yes"], "at": [170, 330], "size": 1.4 },
+          { "id": "skip", "draw": "line", "from": [314, 276], "to": [314, 390], "curve": 46, "arrow": true, "wash": "clay", "label": "skips", "side": "right" }
+        ],
+        "was": { "list": { "done": ["yes", "", ""] } }, "play": [{ "in": "list" }, { "go": "bolt" }, { "shake": "server" }, { "in": "skip" }, { "now": "list" }]
+      },
+      {
+        "id": "people", "t": "Nobody touched the encryption",
+        "x": "Ruth can be led to a look-alike server. Or a thief uses Ruth’s stolen login again, and the real server lets the thief in. The encryption works as designed, but it protects the wrong conversation. So first find out what gave way.",
+        "focus": ["ruth", "server"], "hide": ["seen", "sent", "reply", "pair", "plain", "road", "watch", "bolt"],
+        "add": [
+          { "id": "r2", "draw": "line", "from": [116, 330], "to": [206, 330], "arrow": true },
+          { "id": "fake", "draw": "server", "wash": "clay", "at": [284, 422], "size": 1.35, "label": "look-alike" },
+          { "id": "mask", "draw": "mask", "on": "fake", "at": [0, -46], "size": 1.15 },
+          { "id": "thief", "draw": "person", "unknown": true, "at": [552, 422], "size": 0.92 },
+          { "id": "badge", "draw": "badge", "who": "Ruth", "wash": "plum", "at": [560, 178], "size": 0.9, "label": "stolen login", "side": "above" },
+          { "id": "ok", "draw": "yes", "at": [692, 172], "size": 1.1 }
+        ],
+        "play": [{ "in": "r2" }, { "in": "mask", "by": "down" }, { "in": "thief" }, { "go": "badge", "from": "thief" }, { "in": "ok" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "cafe", "t": "Ruth works from a café",
+      "x": "Ruth, from the sales team, sits in a café, joins the public Wi-Fi and opens the company’s application. Everybody in the room can join the same network.",
+      "tag": ["On the way", "Where messages travel, strangers may be close."],
+      "alt": "Ruth holds a laptop. A wireless signal is in the air. Three other guests stand nearby.",
+      "items": [
+        { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "laptop", "at": [210, 470], "size": 1.5 },
+        { "id": "wifi", "draw": "wifi", "wash": "blue", "at": [440, 130], "size": 1.5, "label": "public Wi-Fi" },
+        { "id": "guests", "draw": "crowd", "who": ["Jo", "Max", "Kai"], "at": [630, 470], "size": 1.1, "label": "other guests" },
+        { "id": "floor", "draw": "line", "from": [40, 472], "to": [760, 472] }
+      ],
+      "play": [{ "in": "wifi", "by": "pop" }, { "in": "guests", "by": "right" }]
+    },
+    {
+      "id": "two", "t": "First the ID, then the messages",
+      "x": "The server shows a *certificate*, its digital ID. Ruth’s laptop checks it before anything else. After that, encryption scrambles every message, so strangers cannot read along.",
+      "tag": ["Certificate", "A digital ID that says which server is answering."],
+      "alt": "The company’s server shows a certificate with the words our app. It has a tick. Below it, a scrambled message travels from Ruth’s laptop to the server.",
+      "items": [
+        { "id": "lap", "draw": "laptop", "shows": "ok", "at": [140, 440], "size": 1.25 },
+        { "id": "server", "draw": "server", "shows": "lock", "wash": "blue", "at": [680, 440], "size": 1.6 },
+        { "id": "cert", "draw": "certificate", "text": "our app", "wash": "teal", "at": [400, 160], "size": 1.5 },
+        { "id": "ok", "draw": "yes", "at": [292, 96], "size": 1.3 },
+        { "id": "way", "draw": "line", "from": [270, 370], "to": [590, 370], "look": "dash", "arrow": true },
+        { "id": "msg", "draw": "packet", "secret": true, "wash": "violet", "at": [420, 370], "size": 1.3 }
+      ],
+      "play": [{ "go": "cert", "from": "server" }, { "in": "ok" }, { "in": "way" }, { "go": "msg", "from": "lap" }]
+    },
+    {
+      "id": "warning", "t": "A warning gets in the way",
+      "x": "“This certificate cannot be trusted.” Ruth has a customer on the phone and clicks “Continue”. The application loads as always. Colleagues have done the same.",
+      "tag": ["Certificate warning", "The laptop could not confirm that this is the real server."],
+      "alt": "A large laptop shows a warning. Next to it is a button that says Continue. Ruth is on the phone.",
+      "items": [
+        { "id": "lap", "draw": "laptop", "shows": "warn", "at": [290, 460], "size": 2.5 },
+        { "id": "go", "draw": "packet", "text": "Continue", "wash": "gold", "at": [620, 130], "size": 1.4 },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "phone", "flip": true, "mood": "worry", "at": [660, 470], "size": 1.3 }
+      ],
+      "was": { "lap": { "shows": "empty" } }, "play": [{ "now": "lap" }, { "shake": "lap" }, { "in": "go", "by": "pop" }, { "pulse": "go" }]
+    },
+    {
+      "id": "keys", "t": "Is the encryption to blame?",
+      "x": "Omar looks into the warnings. The encryption was switched on all the time, and nothing shows that anybody broke it. Alex suggests longer keys, because they take more guesses to find.",
+      "tag": ["Find what gave way", "The method, the machine, or the people and logins around them?"],
+      "alt": "Omar reads a report. Alex stands on the other side with a key and asks: longer keys?",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "paper", "at": [190, 480], "size": 1.5 },
+        { "id": "alex", "draw": "person", "who": "Alex", "flip": true, "pose": "reach", "at": [600, 480], "size": 1.5 },
+        { "id": "say", "draw": "bubble", "text": "Longer keys?", "tail": "right", "at": [430, 100], "size": 1.2 },
+        { "id": "key", "draw": "key", "wash": "violet", "at": [404, 300], "size": 1.6 }
+      ],
+      "play": [{ "in": "say" }, { "go": "key", "from": "alex" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Ruth is one of the staff.",
+      "alt": "Ruth’s laptop is connected to a server through public Wi-Fi. A scrambled message is on its way. A question mark hangs above.",
+      "items": [
+        { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "laptop", "at": [110, 470], "size": 1.3 },
+        { "id": "server", "draw": "server", "shows": "lock", "wash": "blue", "at": [690, 470], "size": 1.5 },
+        { "id": "way", "draw": "line", "from": [204, 340], "to": [606, 340], "look": "dash", "arrow": true },
+        { "id": "msg", "draw": "packet", "secret": true, "wash": "violet", "at": [400, 340], "size": 1.2 },
+        { "id": "wifi", "draw": "wifi", "wash": "blue", "at": [400, 430], "size": 1.05 },
+        { "id": "a", "draw": "ask", "at": [400, 150], "size": 1.7 }
+      ],
+      "play": [{ "in": "way" }, { "go": "msg", "from": "ruth.right" }, { "in": "a" }],
+      "answered": {
+        "alt": "A server with a mask stands between Ruth and the real server. Ruth’s scrambled message goes to it, is opened there and can be read. Then it is scrambled again and passed on to the real server.",
+        "keep": ["ruth", "server"],
+        "items": [
+          { "id": "fake", "draw": "server", "wash": "clay", "at": [400, 470], "size": 1.5, "label": "somebody else" },
+          { "id": "mask", "draw": "mask", "on": "fake", "at": [0, -56], "size": 1.3 },
+          { "id": "w1", "draw": "line", "from": [204, 372], "to": [320, 372], "arrow": true },
+          { "id": "w2", "draw": "line", "from": [480, 372], "to": [608, 372], "arrow": true },
+          { "id": "msg", "draw": "packet", "secret": true, "wash": "violet", "at": [262, 330], "size": 1 },
+          { "id": "m2", "draw": "packet", "secret": true, "wash": "violet", "at": [544, 330], "size": 1 },
+          { "id": "open", "draw": "packet", "text": "customer list", "wash": "olive", "at": [400, 150], "size": 1.2 }
+        ],
+        "play": [
+          { "in": ["fake", "mask"], "by": "down" },
+          { "in": "w1" },
+          { "pulse": "msg" },
+          { "go": "open", "from": "fake" },
+          { "in": "w2" },
+          { "go": "m2", "from": "fake" }
+        ]
+      }
+    },
+    {
+      "id": "longer", "t": "A longer key for a stranger",
+      "x": "Somebody in the middle, posing as the server: that is a *man-in-the-middle attack*. Suppose Ruth’s connection had used longer keys. The other guests could not read it, just as before. The stranger still could, because the laptop had agreed on the key with that stranger.",
+      "tag": ["Encryption is not identity", "It hides a message from others. It does not say who opens it."],
+      "alt": "A very large key hangs above. Below it, Ruth’s message goes to the server with the mask, where it lies open: customer list.",
+      "items": [
+        { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "laptop", "at": [120, 480], "size": 1.3 },
+        { "id": "key", "draw": "key", "wash": "violet", "at": [240, 90], "size": 2.6 },
+        { "id": "fake", "draw": "server", "wash": "clay", "at": [620, 480], "size": 1.6 },
+        { "id": "mask", "draw": "mask", "on": "fake", "at": [0, -60], "size": 1.35 },
+        { "id": "w1", "draw": "line", "from": [220, 380], "to": [530, 380], "arrow": true },
+        { "id": "msg", "draw": "packet", "secret": true, "wash": "violet", "at": [370, 336], "size": 1.15 },
+        { "id": "open", "draw": "packet", "text": "customer list", "wash": "olive", "at": [620, 170], "size": 1.2 }
+      ],
+      "play": [{ "in": "key", "by": "down" }, { "go": "msg", "from": "ruth.right" }, { "go": "open", "from": "fake" }]
+    },
+    {
+      "id": "closed", "t": "The page stays closed",
+      "x": "Omar leaves the keys as they are. From now on, a failed check stops the page from loading, and nobody can click past the warning. Ruth calls Omar instead.",
+      "tag": ["Fit the fix to the failure", "The weak point was the server’s identity, so that check gets stricter."],
+      "alt": "The large laptop shows a refusal instead of the page. The certificate of the server with the mask is refused.",
+      "items": [
+        { "id": "lap", "draw": "laptop", "shows": "no", "at": [230, 450], "size": 2.1 },
+        { "id": "cert", "draw": "certificate", "text": "our app", "seal": false, "wash": "clay", "at": [520, 130], "size": 1.15 },
+        { "id": "no", "draw": "no", "at": [430, 76], "size": 1.2 },
+        { "id": "fake", "draw": "server", "wash": "clay", "at": [690, 450], "size": 1.5 },
+        { "id": "mask", "draw": "mask", "on": "fake", "at": [0, -56], "size": 1.3 }
+      ],
+      "was": { "lap": { "shows": "warn" } }, "play": [{ "go": "cert", "from": "fake" }, { "shake": "cert" }, { "in": "no" }, { "now": "lap" }]
+    },
+    {
+      "id": "right", "t": "A new case: always the right answer",
+      "x": "Dev runs a service that decrypts messages: it makes them readable again. The method is strong and approved. Dev compares hundreds of results, and every one is correct.",
+      "tag": ["The method", "How data is scrambled and unscrambled. Here it is sound."],
+      "alt": "Dev watches a server. A scrambled message goes in on the left, and the readable word Hello comes out on the right with a tick.",
+      "items": [
+        { "id": "dev", "draw": "person", "who": "Dev", "mood": "happy", "at": [120, 480], "size": 1.4 },
+        { "id": "server", "draw": "server", "wash": "blue", "at": [470, 480], "size": 1.8 },
+        { "id": "in", "draw": "packet", "secret": true, "wash": "violet", "at": [300, 340], "size": 1.2 },
+        { "id": "out", "draw": "packet", "text": "Hello", "wash": "olive", "at": [642, 340], "size": 1.2 },
+        { "id": "ok", "draw": "yes", "at": [742, 340], "size": 1.3 }
+      ],
+      "play": [{ "in": "in", "by": "left" }, { "go": "in", "to": [380, 340], "ms": 500 }, { "go": "in", "ms": 400 }, { "go": "out", "from": "server" }, { "in": "ok" }]
+    },
+    {
+      "id": "late", "t": "Some answers come a little later",
+      "x": "Then Dev looks at the clock. Most answers take 20 thousandths of a second (20 ms), some take 23. For some values of a secret, the program takes a longer route. Anybody who sends requests can measure that.",
+      "tag": ["Timing", "How long the machine needs may say something about its secret."],
+      "alt": "Two routes lead out of a program. The short one is straight, and its stopwatch shows 20 ms. The long one makes a detour, and its stopwatch shows 23 ms.",
+      "items": [
+        { "id": "prog", "draw": "program", "wash": "blue", "at": [110, 310], "size": 1.35 },
+        { "id": "short", "draw": "line", "from": [206, 370], "to": [590, 370], "arrow": true },
+        { "id": "long", "draw": "line", "from": [206, 260], "via": [[270, 260], [270, 90], [500, 90], [500, 260]], "to": [590, 260], "arrow": true },
+        { "id": "w1", "draw": "stopwatch", "text": "20 ms", "wash": "gold", "at": [676, 400], "size": 1.35 },
+        { "id": "w2", "draw": "stopwatch", "text": "23 ms", "wash": "gold", "at": [676, 210], "size": 1.35 },
+        { "id": "d1", "draw": "packet", "secret": true, "wash": "violet", "at": [540, 370], "size": 0.8, "temp": true },
+        { "id": "d2", "draw": "packet", "secret": true, "wash": "violet", "at": [540, 260], "size": 0.8, "temp": true }
+      ],
+      "play": [
+        { "in": ["short", "long"] },
+        { "all": [{ "go": "d1", "along": "short", "ms": 900 }, { "go": "d2", "along": "long", "ms": 1900 }] },
+        { "in": ["w1", "w2"], "by": "pop" }
+      ]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The service is Dev’s.",
+      "alt": "The program with its short and its long route, the stopwatches 20 ms and 23 ms, and a question mark.", "keep": true,
+      "items": [{ "id": "a", "draw": "ask", "at": [385, 190], "size": 1.6 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "Both routes are now straight and equally long. Both stopwatches show 23 ms. A wrench lies next to the program.", "keep": ["prog", "short", "w1", "w2"],
+        "change": { "w1": { "text": "23 ms" } }, "was": { "w1": { "text": "20 ms" } },
+        "items": [
+          { "id": "long", "draw": "line", "from": [206, 260], "via": [[270, 260], [270, 90], [500, 90], [500, 260]], "to": [590, 260], "look": "dash", "temp": true },
+          { "id": "even", "draw": "line", "from": [206, 260], "to": [590, 260], "arrow": true },
+          { "id": "fix", "draw": "wrench", "wash": "olive", "at": [110, 150], "size": 1.2 },
+          { "id": "glass", "draw": "magnifier", "wash": "gold", "at": [390, 150], "size": 1.1, "temp": true }
+        ],
+        "play": [
+          { "in": "long", "by": "fade", "ms": 160 },
+          { "in": "glass", "by": "pop" },
+          { "wait": 300 },
+          { "in": "fix", "by": "pop" },
+          { "out": ["long", "glass"] },
+          { "in": "even" },
+          { "now": "w1" },
+          { "pulse": ["w1", "w2"] }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "x": "Encryption can fail without being broken. Find out what gave way and what the attacker needed. Then choose the fix.",
+    "ask": [
+      "What gave way: the method, the machine, or the people and logins around it?", "What did the attacker need: captured data, a reply, a stopwatch, or a click?",
+      "Does the fix change that place, or does it only make the encryption stronger?"
+    ]
+  }
+}

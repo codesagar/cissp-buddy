@@ -1,0 +1,416 @@
+{
+  "id": "d1-o07-business-continuity-requirements", "name": "Business continuity limits: MTD, RTO, RPO",
+  "idea": "When a service stops, you can lose two things: time without it, and recent data. A *business impact analysis* asks how much of each the business can bear. The answers become limits in time, set before anybody buys backups.",
+  "why": "It is night, and two systems are down. Nobody ever asked which one matters more, so the team repairs the lunch menu first. By morning, callers in trouble have waited all night, and a whole day of their cases is gone.",
+  "map": {
+    "alt": "A road in time ends at a cliff. Max sits at a claims desk at its start, and lightning strikes at zero hours. A stopwatch with fifteen minutes hangs under a short stretch just before the lightning. A flag stands at four hours. A warning sign stands at the cliff edge at six hours. A line leads from Max to a cloud called sign-in. A lifebuoy lies at the top.",
+    "items": [
+      { "id": "ground", "draw": "line", "from": [20, 400], "to": [160, 400] },
+      { "id": "band", "draw": "timeline", "marks": ["", ""], "w": 18.75, "stretch": [1, 2], "wash": "olive", "at": [150.6, 400] },
+      { "id": "time", "draw": "timeline", "marks": ["", "4 h", ""], "spots": [0, 66.7, 100], "w": 450, "stretch": [1, 2], "wash": "gold", "at": [385, 400] },
+      { "id": "cliff", "draw": "line", "from": [610, 400], "to": [622, 550] },
+      { "id": "six", "draw": "text", "text": "6 h", "at": [582, 432], "size": 0.84 },
+      { "id": "zero", "draw": "text", "text": "0 h", "at": [180, 432], "size": 0.84 },
+      { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "mood": "worry", "at": [76, 398], "size": 0.72 },
+      { "id": "desk", "draw": "desk", "text": "claims", "at": [76, 398], "size": 0.72, "wash": "blue" },
+      { "id": "zap", "draw": "zap", "at": [178, 344], "size": 1 },
+      { "id": "first", "draw": "lifebuoy", "at": [628, 62], "label": "Recovery priority", "note": "most harm, first help", "side": "below", "wash": "teal", "wide": 250 },
+      {
+        "id": "outside", "draw": "cloud", "text": "sign-in", "at": [292, 92], "size": 0.95, "label": "External dependency", "note": "outside, but needed", "side": "below",
+        "wide": 300, "wash": "blue"
+      },
+      { "id": "cable", "draw": "line", "from": "max.top", "to": "outside.left" },
+      { "id": "flag", "draw": "flag", "at": [460, 400], "label": "RTO", "note": "back by 4 h", "side": "above", "wide": 130, "wash": "gold" },
+      { "id": "edge", "draw": "warn", "at": [600, 362], "label": "MTD", "note": "unacceptable harm", "side": "right", "wide": 140, "wash": "clay" },
+      { "id": "fire", "draw": "fire", "at": [712, 488], "size": 1.1, "wash": "clay" },
+      {
+        "id": "lim", "draw": "stopwatch", "text": "15 min", "wash": "olive", "at": [150.6, 501], "size": 0.95, "label": "RPO", "note": "newest copy at most 15 min old",
+        "side": "right", "wide": 180
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Look back, and look ahead",
+        "x": "Max takes in claims for an insurance company: calls for help after damage. Lightning marks the moment when this service stops. Look back for lost data. Look ahead for the wait. That road ends at a cliff. *Next* goes through it part by part.",
+        "play": [{ "in": "zap" }, { "all": [{ "in": ["flag", "edge"], "by": "down" }, { "in": "lim", "by": "up" }] }]
+      },
+      {
+        "id": "edge", "t": "Where is the edge?",
+        "x": "Ask the business: after how long does the harm become unacceptable? Here, after six hours. This is the *maximum tolerable downtime*, or MTD. Some call it MAD, maximum allowable downtime.",
+        "alt": "The road runs from the lightning at zero hours past four hours to the cliff edge at six. An hourglass stands shortly before a warning sign at the edge. Fire burns below.",
+        "terms": ["maximum-tolerable-downtime"], "focus": ["time", "cliff", "edge", "fire", "max", "desk", "zap", "six", "zero"], "hide": ["cable", "flag"],
+        "change": { "time": { "stretch": [1, 3], "wash": "clay" } }, "add": [{ "id": "sand", "draw": "hourglass", "at": [500, 340], "size": 1.05 }],
+        "play": [
+          { "all": [{ "in": "sand", "by": "fade", "ms": 1 }, { "go": "sand", "from": [236, 340], "ms": 1900 }] },
+          { "shake": "sand" },
+          { "all": [{ "pulse": "edge" }, { "pulse": "fire" }] }
+        ]
+      },
+      {
+        "id": "flag", "t": "Plan to be back before that",
+        "x": "The *recovery time objective*, or RTO, is the planned time to get the service usable again. Here it is four hours. Two hours are left for trouble.",
+        "alt": "Priya walks along the road with a toolbox, just before the flag at four hours. An arrow marks two spare hours between the flag and the edge.",
+        "terms": ["recovery-time-objective"], "focus": ["time", "cliff", "edge", "flag", "max", "desk", "zero"], "hide": ["cable", "zap", "six"],
+        "change": { "max": { "mood": "happy" } }, "was": { "max": { "mood": "worry" } },
+        "add": [
+          { "id": "priya", "draw": "person", "who": "Priya", "hold": "toolbox", "pose": "walk", "at": [374, 398], "size": 0.8 },
+          { "id": "spare", "draw": "line", "from": [492, 442], "to": [596, 442], "arrow": "both", "label": "2 h spare", "side": "below" }
+        ],
+        "play": [{ "all": [{ "in": "priya", "by": "fade", "ms": 1 }, { "go": "priya", "from": [236, 318], "ms": 1500 }] }, { "now": "max" }, { "in": "spare" }]
+      },
+      {
+        "id": "late", "t": "Why not plan for six hours?", "alt": "The flag stands right at the cliff edge, at six hours. The hourglass has gone over the edge.",
+        "x": "Then the flag stands at the edge. One small delay, such as a missing part, and the wait goes over it. So the RTO must always be shorter than the MTD.",
+        "focus": ["time", "cliff", "flag", "fire", "max", "desk", "six", "zero"], "hide": ["cable", "edge", "zap"],
+        "change": { "fire": { "at": [712, 502], "size": 1 }, "flag": { "at": [604, 400], "note": "back by 6 h" }, "time": { "stretch": [1, 3] } },
+        "add": [{ "id": "sand", "draw": "hourglass", "turn": 20, "at": [712, 384], "size": 1.15 }],
+        "play": [
+          { "all": [{ "in": "sand", "by": "fade", "ms": 1 }, { "go": "sand", "from": [236, 340], "via": [[620, 340], [690, 326]], "ms": 2300 }] },
+          { "shake": "sand" },
+          { "pulse": "fire" }
+        ]
+      },
+      {
+        "id": "back", "t": "Now look back",
+        "alt": "The last hour before the stop, up close. A stopwatch with fifteen minutes stands over the last stretch. A backup tape was made ten minutes before the stop. Two sheets from before it have check marks. One sheet from after it is crossed out.",
+        "x": "The service returns with its newest backup copy. Everything after that copy is lost. The *recovery point objective*, or RPO, says how much that may be. Here it is fifteen minutes. This copy is ten minutes old, so that is good enough.",
+        "terms": ["recovery-point-objective"], "focus": ["lim", "zap"],
+        "hide": ["ground", "band", "six", "zero", "time", "cliff", "cable", "flag", "edge", "fire", "first", "outside", "max", "desk"],
+        "change": { "zap": { "at": [724, 340] }, "lim": { "at": [574, 246], "size": 1, "note": "", "side": "left" } },
+        "add": [
+          { "id": "hour", "draw": "timeline", "marks": ["1 h before", "", "stop"], "spots": [0, 75, 100], "w": 600, "stretch": [2, 3], "wash": "olive", "at": [400, 400] },
+          { "id": "near", "draw": "text", "text": "the last hour, up close", "at": [240, 250] },
+          { "id": "copy", "draw": "tape", "wash": "olive", "at": [600, 496], "size": 1, "label": "newest copy", "note": "10 min old", "side": "left" },
+          { "id": "up", "draw": "line", "from": [600, 414], "to": "copy.top", "look": "dots" },
+          { "id": "c1", "draw": "paper", "shows": "lines", "at": [200, 344], "size": 0.6 },
+          { "id": "c2", "draw": "paper", "shows": "lines", "at": [420, 344], "size": 0.6 },
+          { "id": "s1", "draw": "paper", "shows": "lines", "at": [200, 344], "size": 0.6, "temp": true },
+          { "id": "s2", "draw": "paper", "shows": "lines", "at": [420, 344], "size": 0.6, "temp": true },
+          { "id": "y1", "draw": "yes", "at": [240, 312], "size": 0.8 },
+          { "id": "y2", "draw": "yes", "at": [460, 312], "size": 0.8 },
+          { "id": "c3", "draw": "paper", "shows": "lines", "at": [652, 344], "size": 0.6 },
+          { "id": "x", "draw": "strike", "on": "c3", "w": 62, "h": 66, "label": "lost", "side": "above" }
+        ],
+        "play": [
+          { "in": ["c1", "c2"] },
+          { "in": ["copy", "up"] },
+          { "all": [{ "go": "s1", "from": "c1", "to": "copy" }, { "go": "s2", "from": "c2", "to": "copy" }] },
+          { "all": [{ "out": ["s1", "s2"] }, { "in": ["y1", "y2"] }] },
+          { "in": "c3" },
+          { "in": "zap" },
+          { "in": "x" }
+        ]
+      },
+      {
+        "id": "outside", "t": "It also needs somebody outside",
+        "alt": "A server beside the claims desk has a check mark. A question about Max stops at a cloud called sign-in, which has a cross.",
+        "x": "The server runs again, but Max cannot sign in. Another company checks the sign-ins, and its system is down. This is an *external dependency*: something outside your organization that the service needs. Plan for it, too.",
+        "terms": ["external-dependency"], "focus": ["outside", "cable", "max", "desk"], "hide": ["zap", "flag"],
+        "add": [
+          { "id": "server", "draw": "server", "shows": "ok", "at": [214, 398], "size": 0.72 },
+          { "id": "ask", "draw": "packet", "text": "Max?", "wash": "plum", "at": [150, 92] },
+          { "id": "no", "draw": "no", "at": [356, 46], "size": 1.1 }
+        ],
+        "play": [
+          { "in": "server" },
+          { "all": [{ "in": "ask", "by": "fade", "ms": 1 }, { "go": "ask", "from": "max", "along": "cable" }] },
+          { "shake": "ask" },
+          { "in": "no" }
+        ]
+      },
+      {
+        "id": "first", "t": "Which one comes back first?", "alt": "The claims desk has the lifebuoy and number one. A lunch menu with many happy visitors has number two.",
+        "x": "The lunch menu has more visitors. But nobody is hurt if it stays away, so the claims service comes back first. This order is the *recovery priority*. Harm decides it, not popularity.",
+        "terms": ["recovery-priority"], "focus": ["first", "max", "desk"],
+        "hide": ["zap", "flag", "edge", "outside", "cable", "fire", "band", "six", "zero", "cliff", "time", "lim"],
+        "change": { "first": { "at": [204, 300], "size": 1.1, "side": "right", "wide": 130 }, "ground": { "to": [784, 400] } },
+        "add": [
+          { "id": "menu", "draw": "monitor", "text": "lunch", "at": [572, 398], "size": 0.9 },
+          { "id": "fans", "draw": "crowd", "who": "Dev, Ruth, Lee", "mood": "happy", "at": [722, 398], "size": 0.66 },
+          { "id": "n1", "draw": "number", "text": "1", "at": [76, 216], "size": 1.1 },
+          { "id": "n2", "draw": "number", "text": "2", "at": [572, 226], "size": 1.1 }
+        ],
+        "play": [{ "all": [{ "in": "first", "by": "fade", "ms": 1 }, { "go": "first", "from": [628, 62], "to": [436, 300] }] }, { "go": "first" }, { "in": ["n1", "n2"] }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "calls", "t": "Max takes in emergency cases",
+      "x": "Max works for an insurance company and takes in claims: calls from people who need help after damage. A pipe has burst at Jo’s home. Jo calls, and Max types the case into the *claims service*. Now help can be sent.",
+      "tag": ["The service", "What callers depend on, even on a bad day."],
+      "alt": "Jo calls with a worried face. Max wears a headset and puts the case into a big screen called claims.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "call", "mood": "worry", "at": [110, 468], "size": 1.35, "label": "Jo" },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "at": [360, 468], "size": 1.35, "label": "Max" },
+        { "id": "pc", "draw": "monitor", "text": "claims", "wash": "blue", "at": [630, 468], "size": 1.35 },
+        { "id": "case", "draw": "packet", "text": "Jo’s case", "wash": "olive", "at": [630, 210], "size": 1.1 }
+      ],
+      "play": [{ "go": "case", "from": [170, 230], "to": [360, 160] }, { "go": "case" }, { "pulse": "pc" }]
+    },
+    {
+      "id": "wait", "t": "How long can callers wait?",
+      "x": "Omar answers for this service. Last year, Omar asked Max about the harm. A short wait is fine. After six hours the harm becomes unacceptable. That is the MTD. So the plan, the RTO, says: back within four.",
+      "tag": ["Business impact analysis", "Ask how much harm an outage does, and after how long. The answers become limits."],
+      "alt": "Omar asks Max how long callers can wait. Between them stand a flag for four hours and a warning sign for six hours.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "reach", "wear": "tie", "at": [120, 468], "size": 1.35, "label": "Omar" },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "at": [690, 468], "size": 1.35, "label": "Max", "flip": true },
+        { "id": "say", "draw": "bubble", "text": "How long can they wait?", "tail": "left", "at": [240, 96] },
+        { "id": "edge", "draw": "warn", "wash": "clay", "at": [540, 418], "size": 1.5, "label": "MTD 6 h", "side": "above" },
+        { "id": "flag", "draw": "flag", "wash": "gold", "at": [310, 468], "size": 1.45, "label": "RTO 4 h", "side": "above" }
+      ],
+      "play": [
+        { "in": "say" },
+        { "all": [{ "in": "edge", "by": "fade", "ms": 1 }, { "go": "edge", "from": "max" }] },
+        { "all": [{ "in": "flag", "by": "fade", "ms": 1 }, { "go": "flag", "from": "omar" }] }
+      ]
+    },
+    {
+      "id": "lose", "t": "How many cases may get lost?",
+      "x": "Hardly any, they agreed. A lost case is somebody who waits for help, and nobody knows about it. So the newest copy of the data may be at most fifteen minutes old.",
+      "tag": ["RPO", "How much recent data you can afford to lose, measured in time."],
+      "alt": "A big sheet of paper with Jo’s face on it is one case. Beside it are a backup tape and a stopwatch with fifteen minutes.",
+      "items": [
+        { "id": "sheet", "draw": "paper", "title": "case", "shows": "empty", "at": [220, 280], "size": 2.6 },
+        { "id": "jof", "draw": "face", "who": "Jo", "mood": "worry", "on": "sheet", "at": [-4, 40], "size": 1.6 },
+        { "id": "tape", "draw": "tape", "wash": "olive", "at": [580, 390], "size": 2, "label": "newest copy" },
+        { "id": "lim", "draw": "stopwatch", "text": "15 min", "wash": "olive", "at": [580, 190], "size": 1.5, "label": "RPO", "side": "above" }
+      ],
+      "play": [{ "in": "jof", "by": "pop" }, { "in": "tape", "by": "right" }, { "in": "lim" }]
+    },
+    {
+      "id": "stop", "t": "Then the service stops",
+      "x": "Half an hour after Jo’s call, the screen goes dark. Max cannot open a case, and no new one gets in. From this moment on, the clock runs.",
+      "tag": ["The outage begins", "Look back from here for data, and ahead for time."],
+      "alt": "Max looks shocked at a big dark screen that is hit by lightning. A stopwatch starts at zero.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "pc", "draw": "monitor", "shows": "empty", "at": [520, 468], "size": 2.1 },
+        { "id": "zap", "draw": "zap", "on": "pc", "at": [0, -34], "size": 2 },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "mood": "shock", "at": [190, 468], "size": 1.45 },
+        { "id": "clock", "draw": "stopwatch", "text": "0 h", "at": [330, 96], "size": 1.3 }
+      ],
+      "play": [{ "in": "zap" }, { "shake": "pc" }, { "in": "clock" }]
+    },
+    {
+      "id": "copy", "t": "Priya loads the newest copy",
+      "x": "Priya leads the recovery and looks for the newest copy that still works. It was saved one hour before the service stopped.",
+      "tag": ["The newest usable copy", "It brings the data back as it was when the copy was saved."],
+      "alt": "Priya brings a backup tape to a cabinet with servers. A label on the tape says one hour before the stop.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "reach", "at": [150, 468], "size": 1.45, "label": "Priya" },
+        { "id": "rack", "draw": "rack", "at": [650, 468], "size": 1.45 },
+        { "id": "tape", "draw": "tape", "wash": "olive", "at": [410, 330], "size": 1.7, "label": "1 hour before the stop", "side": "above", "wide": 200 }
+      ],
+      "play": [{ "all": [{ "in": "tape", "by": "fade", "ms": 1 }, { "go": "tape", "from": "priya" }] }, { "wait": 300 }, { "pulse": "rack" }]
+    },
+    {
+      "id": "usable", "t": "Max can work again",
+      "x": "After three hours the servers run again. But another company checks the sign-ins, and the connection to it still fails. After 3.5 hours it works, and Max takes the next case.",
+      "tag": ["External dependency", "Something outside your organization that the service needs."],
+      "alt": "Max with a laptop is connected to a cloud called sign-in, and from there to the servers. The servers ran after three hours, Max after three and a half.",
+      "items": [
+        { "id": "rack", "draw": "rack", "at": [130, 478], "size": 1.2 },
+        { "id": "h3", "draw": "stopwatch", "text": "3 h", "at": [262, 420], "size": 1.15 },
+        { "id": "cloud", "draw": "cloud", "text": "sign-in", "wash": "blue", "at": [390, 120], "size": 1.4 },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "hold": "laptop", "screen": "ok", "mood": "happy", "at": [670, 478], "size": 1.3 },
+        { "id": "h35", "draw": "stopwatch", "text": "3.5 h", "at": [520, 420], "size": 1.15 },
+        { "id": "l1", "draw": "line", "from": "max.top", "to": "cloud.right" },
+        { "id": "l2", "draw": "line", "from": "cloud.left", "to": "rack.top" },
+        { "id": "who", "draw": "packet", "text": "Max?", "wash": "plum", "at": [640, 100], "temp": true },
+        { "id": "no", "draw": "no", "at": [480, 60], "size": 1.3, "temp": true }
+      ],
+      "was": { "max": { "screen": "no", "mood": "flat" } },
+      "play": [
+        { "in": "h3" },
+        { "go": "who", "from": "max", "along": "l1", "to": "cloud", "ms": 1100 },
+        { "in": "no" },
+        { "out": "no" },
+        { "go": "who", "to": "rack", "along": "l2", "ms": 1100 },
+        { "now": "max" },
+        { "in": "h35" }
+      ]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Max is one of the staff.",
+      "alt": "A road in time. A copy lies one hour before the stop, and Max works again after three and a half hours. Three limits wait above, each with a question mark.",
+      "items": [
+        { "id": "road", "draw": "line", "from": [20, 400], "to": [610, 400] },
+        { "id": "on", "draw": "line", "from": [610, 400], "to": [780, 400] },
+        { "id": "when", "draw": "timeline", "marks": ["", "", "3.5 h"], "spots": [0, 22.2, 100], "w": 337.5, "at": [253.75, 400] },
+        { "id": "tape", "draw": "tape", "wash": "olive", "at": [85, 350], "size": 0.85, "label": "1 h before", "side": "above", "wide": 90 },
+        { "id": "zap", "draw": "zap", "at": [174, 344], "size": 0.95, "label": "stop", "side": "above" },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "mood": "happy", "at": [414.5, 398], "size": 0.8 },
+        { "id": "lim", "draw": "stopwatch", "text": "15 min", "wash": "olive", "at": [130, 82], "size": 1.1, "label": "RPO" },
+        { "id": "flag", "draw": "flag", "wash": "gold", "at": [362, 134], "size": 0.8, "label": "RTO 4 h" },
+        { "id": "edge", "draw": "warn", "wash": "clay", "at": [630, 92], "size": 1.2, "label": "MTD 6 h" },
+        { "id": "a1", "draw": "ask", "at": [216, 84] },
+        { "id": "a2", "draw": "ask", "at": [468, 84] },
+        { "id": "a3", "draw": "ask", "at": [716, 84] }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "The three limits stand on the road now. Max is back before the flag at four hours and before the edge at six. The copy lies outside the fifteen minutes.",
+        "keep": ["road", "tape", "zap", "max", "lim", "edge"],
+        "change": {
+          "edge": { "at": [604, 362], "size": 1, "label": "MTD 6 h", "side": "above" }, "lim": { "at": [150.6, 501], "size": 0.95, "label": "RPO", "side": "right" }
+        },
+        "items": [
+          {
+            "id": "time", "draw": "timeline", "marks": ["", "3.5 h", "", ""], "spots": [0, 58.3, 66.7, 100], "w": 450, "stretch": [1, 3], "wash": "gold", "at": [385, 400]
+          },
+          { "id": "flag", "draw": "flag", "wash": "gold", "at": [460, 400], "size": 1.15, "label": "RTO 4 h", "side": "above" },
+          { "id": "cliff", "draw": "line", "from": [610, 400], "to": [622, 550] },
+          { "id": "fire", "draw": "fire", "at": [712, 488], "size": 1.1 },
+          { "id": "band", "draw": "timeline", "marks": ["", ""], "w": 18.75, "stretch": [1, 2], "wash": "olive", "at": [150.6, 400] },
+          { "id": "a1", "draw": "no", "at": [62, 446], "size": 1.1 },
+          { "id": "a2", "draw": "yes", "at": [500, 176], "size": 1.1 },
+          { "id": "a3", "draw": "yes", "at": [604, 262], "size": 1.1 }
+        ],
+        "play": [{ "in": "a2" }, { "in": "a3" }, { "in": "a1" }]
+      }
+    },
+    {
+      "id": "gone", "t": "Jo’s case is gone",
+      "x": "The service came back in time. But Jo called half an hour before the stop, and the copy is older than that call. Nobody is on the way to Jo.",
+      "tag": ["Time and data", "Two different losses. Being fast again does not bring data back."],
+      "alt": "Jo calls again and asks where the help is. Max looks at a screen that shows no case.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "call", "mood": "worry", "at": [130, 468], "size": 1.45 },
+        { "id": "say", "draw": "bubble", "text": "Where is the help?", "tail": "left", "at": [280, 90] },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "mood": "shock", "at": [420, 468], "size": 1.45 },
+        { "id": "pc", "draw": "monitor", "shows": "ask", "wash": "olive", "at": [650, 468], "size": 1.35, "label": "" }
+      ],
+      "play": [{ "in": "say" }, { "shake": "pc" }]
+    },
+    {
+      "id": "often", "t": "A new copy every ten minutes",
+      "x": "A faster repair would not have saved the case. A newer copy would. So copies are now made every ten minutes. With them, Jo’s case would have been safe a few minutes after the call.",
+      "tag": ["RPO", "Copies more often than every fifteen minutes keep the loss inside the limit."],
+      "alt": "Four backup tapes stand in a row in time, ten minutes apart. The sheet with Jo’s face goes into the next one.",
+      "items": [
+        { "id": "l", "draw": "line", "from": [40, 420], "to": [760, 420] },
+        { "id": "t0", "draw": "tape", "wash": "olive", "at": [125, 368], "size": 1.1 },
+        { "id": "t1", "draw": "tape", "wash": "olive", "at": [308, 368], "size": 1.1 },
+        { "id": "t2", "draw": "tape", "wash": "olive", "at": [491, 368], "size": 1.1 },
+        { "id": "t3", "draw": "tape", "wash": "olive", "at": [674, 368], "size": 1.1 },
+        { "id": "m0", "draw": "line", "from": [135, 446], "to": [298, 446], "arrow": true, "label": "10 min", "side": "below" },
+        { "id": "m1", "draw": "line", "from": [318, 446], "to": [481, 446], "arrow": true, "label": "10 min", "side": "below" },
+        { "id": "m2", "draw": "line", "from": [501, 446], "to": [664, 446], "arrow": true, "label": "10 min", "side": "below" },
+        { "id": "sheet", "draw": "paper", "shows": "empty", "at": [400, 160], "size": 1.5 },
+        { "id": "jof", "draw": "face", "who": "Jo", "mood": "happy", "on": "sheet", "at": [-4, 6], "size": 1.1 },
+        { "id": "in", "draw": "line", "from": "sheet.bottom", "to": "t2.top", "arrow": true }
+      ],
+      "play": [{ "in": ["t0", "t1", "t2", "t3"], "by": "left" }, { "in": "in" }, { "pulse": "t2" }]
+    },
+    {
+      "id": "test", "t": "Then they try all of it",
+      "x": "They try it on a second set of servers, while the real service keeps running. Priya loads the copy, the outside company checks the sign-in, and Max takes a test case. The clock stops when the last part works: after three hours.",
+      "tag": ["Tested end to end", "Everything that people need, not only the servers."],
+      "alt": "Priya points at a list called practice with three ticks: the data is back, the sign-in works, Max takes a case. A stopwatch shows three hours.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "point", "mood": "happy", "at": [106, 468], "size": 1.35 },
+        {
+          "id": "list", "draw": "checklist", "rows": ["data is back", "sign-in works", "Max takes a case"], "done": ["yes", "yes", "yes"], "at": [430, 290], "size": 1.25,
+          "title": "practice"
+        },
+        { "id": "clock", "draw": "stopwatch", "text": "3 h", "wash": "gold", "at": [704, 290], "size": 1.4 }
+      ],
+      "was": { "list": { "done": ["", "", ""] }, "clock": { "text": "1 h" } },
+      "play": [
+        { "now": "list", "props": { "done": ["yes", "", ""] } },
+        { "wait": 300 },
+        { "all": [{ "now": "list", "props": { "done": ["yes", "yes", ""] } }, { "now": "clock", "props": { "text": "2 h" } }] },
+        { "wait": 300 },
+        { "all": [{ "now": "list" }, { "now": "clock" }] }
+      ]
+    },
+    {
+      "id": "again", "t": "Months later, it stops again",
+      "x": "This time the newest copy holds every case, and nothing is lost. But a broken part has to be replaced, and that takes hours. After six hours the servers run again.",
+      "tag": ["A new outage", "Ask both questions again, one after the other."],
+      "alt": "Priya repairs a cabinet with servers. A tape has a check mark. A stopwatch shows six hours.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "tape", "draw": "tape", "wash": "olive", "at": [120, 344], "size": 1.4, "label": "no case lost", "side": "below" },
+        { "id": "ok", "draw": "yes", "on": "tape", "at": "top-right", "size": 1.2 },
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "reach", "mood": "worry", "at": [340, 468], "size": 1.45 },
+        { "id": "rack", "draw": "rack", "at": [630, 468], "size": 1.45, "wash": "blue" },
+        { "id": "w", "draw": "wrench", "on": "priya", "at": [104, 16], "size": 1.1 },
+        { "id": "clock", "draw": "stopwatch", "text": "6 h", "at": [738, 106], "size": 1.15 }
+      ],
+      "play": [{ "in": "ok" }, { "shake": "w" }, { "shake": "w" }, { "in": "clock" }]
+    },
+    {
+      "id": "seven", "t": "Max still cannot sign in",
+      "x": "The servers run, but the connection for the sign-in has to be set up again. That takes another hour. After seven hours in all, Max takes the next case.",
+      "tag": ["Two times", "The servers run after six hours. People can work after seven."],
+      "alt": "Max waits in front of a screen with a password field and a cross. An hourglass runs.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "pose": "hips", "mood": "flat", "at": [170, 468], "size": 1.45 },
+        { "id": "pc", "draw": "monitor", "shows": "form", "wash": "blue", "at": [470, 468], "size": 1.9 },
+        { "id": "no", "draw": "no", "at": [610, 210], "size": 1.5 },
+        { "id": "sand", "draw": "hourglass", "at": [710, 398], "size": 1.4, "label": "1 h more", "side": "above" }
+      ],
+      "play": [{ "in": "no" }, { "in": "sand" }, { "shake": "sand" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Max is one of the staff.",
+      "alt": "The road in time again. The servers run after six hours, and Max works after seven. Three limits wait above, each with a question mark.",
+      "items": [
+        { "id": "road", "draw": "line", "from": [20, 400], "to": [610, 400] },
+        { "id": "on", "draw": "line", "from": [610, 400], "to": [780, 400] },
+        { "id": "when", "draw": "timeline", "marks": ["", "6 h", "7 h"], "spots": [0, 85.7, 100], "w": 525, "at": [422.5, 400] },
+        { "id": "tape", "draw": "tape", "wash": "olive", "at": [90, 350], "size": 0.85, "label": "nothing lost", "side": "above", "wide": 95 },
+        { "id": "zap", "draw": "zap", "at": [174, 344], "size": 0.95, "label": "stop", "side": "above" },
+        { "id": "server", "draw": "server", "shows": "ok", "at": [604, 398], "size": 0.65 },
+        { "id": "max", "draw": "person", "who": "Max", "hat": "headset", "mood": "happy", "at": [689, 398], "size": 0.8 },
+        { "id": "lim", "draw": "stopwatch", "text": "15 min", "wash": "olive", "at": [130, 82], "size": 1.1, "label": "RPO" },
+        { "id": "flag", "draw": "flag", "wash": "gold", "at": [362, 134], "size": 0.8, "label": "RTO 4 h" },
+        { "id": "edge", "draw": "warn", "wash": "clay", "at": [630, 92], "size": 1.2, "label": "MTD 6 h" },
+        { "id": "a1", "draw": "ask", "at": [216, 84] },
+        { "id": "a2", "draw": "ask", "at": [468, 84] },
+        { "id": "a3", "draw": "ask", "at": [716, 84] }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "The flag stands at four hours and the edge at six. A stopwatch with seven hours is past the flag and over the edge. The copy has a check mark.",
+        "keep": ["road", "tape", "zap", "lim", "edge"],
+        "change": {
+          "edge": { "at": [604, 362], "size": 1, "label": "MTD 6 h", "side": "above" }, "lim": { "at": [150.6, 501], "size": 0.95, "label": "RPO", "side": "right" }
+        },
+        "items": [
+          { "id": "time", "draw": "timeline", "marks": ["", "", ""], "spots": [0, 66.7, 100], "w": 450, "stretch": [1, 2], "wash": "gold", "at": [385, 400] },
+          { "id": "flag", "draw": "flag", "wash": "gold", "at": [460, 400], "size": 1.15, "label": "RTO 4 h", "side": "above" },
+          { "id": "cliff", "draw": "line", "from": [610, 400], "to": [622, 550] },
+          { "id": "fire", "draw": "fire", "at": [712, 502], "size": 1 },
+          { "id": "band", "draw": "timeline", "marks": ["", ""], "w": 18.75, "stretch": [1, 2], "wash": "olive", "at": [150.6, 400] },
+          { "id": "wait", "draw": "stopwatch", "text": "7 h", "wash": "gold", "turn": 14, "at": [697, 386], "size": 1.2 },
+          { "id": "a1", "draw": "yes", "at": [70, 446], "size": 1.1 },
+          { "id": "a2", "draw": "no", "at": [500, 176], "size": 1.1 },
+          { "id": "a3", "draw": "no", "at": [604, 262], "size": 1.1 }
+        ],
+        "play": [
+          { "in": "a1" },
+          { "all": [{ "in": "wait", "by": "fade", "ms": 1 }, { "go": "wait", "from": [250, 340], "via": [[620, 330]], "ms": 1700 }] },
+          { "in": "a2" },
+          { "in": "a3" }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "x": "When a service stops, look both ways. Back: how old is the newest copy? That is for the RPO. Ahead: when can people really work again? That is for the RTO and the MTD.",
+    "ask": [
+      "How old is the newest usable copy, and how old may it be?", "When could people really use the service again? Compare that with the RTO, then with the MTD.",
+      "What does the service need from outside, and does that come back in time, too?"
+    ]
+  }
+}
