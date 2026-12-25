@@ -89,11 +89,12 @@ export const inSight = (board: Pick<DOMRect, 'top' | 'bottom' | 'height'>, scree
 /** A press on the board: what it hits, how many clicks belong together, and the time since the page changed. */
 export type Hit = { on: 'answer' | 'next'; clicks: number; touch: boolean; since: number; justAnswered: boolean };
 /**
- * The second half of a double click or of a fast tap lands on whatever the first half brought. It must not answer
- * a question, show its answer, or press Next over a reason that has just appeared.
+ * The second half of a double click lands on whatever the first half brought. It must not answer a question, show
+ * its answer, or press Next over a reason that has just appeared. A finger that still taps its way through the
+ * pages must not answer either.
  */
 export const strayHit = ({ on, clicks, touch, since, justAnswered }: Hit): boolean =>
-  (clicks > 1 || (touch && since < 400)) && (on === 'answer' || (justAnswered && since < 800));
+  on === 'answer' ? clicks > 1 || (touch && since < 400) : clicks > 1 && justAnswered && since < 800;
 export type Touch = { x: number; y: number; at: number };
 /** A quick, level stroke of the finger. Anything steeper is scrolling, and the edge of the screen belongs to the browser. */
 export function swipeMove(from: Touch, to: Touch, width: number): 'next' | 'back' | null {

@@ -192,6 +192,7 @@ test('the second half of a double click answers nothing and skips nothing', () =
   assert.equal(hit({ on: 'next', clicks: 3 }), false, 'reading on fast is allowed');
   assert.equal(hit({ on: 'next', clicks: 2, justAnswered: true }), true, 'the reason has just appeared');
   assert.equal(hit({ on: 'next', clicks: 2, justAnswered: true, since: 2000 }), false);
+  assert.equal(hit({ on: 'next', touch: true, justAnswered: true }), false, 'Next is somewhere else on a touch screen');
 });
 
 test('a swipe is quick and level, and scrolling stays scrolling', () => {
