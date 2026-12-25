@@ -3,7 +3,7 @@
   "idea": "“Secure” can mean that no secret leaks, or that no record is wrong. A security model is a strict set of rules against one such harm. So first ask what must not happen, then choose the model.",
   "why": "A payment system can keep every secret and still send $700 to a supplier who does not exist. Rules against leaks do not stop that. With the wrong model you protect the wrong thing.",
   "map": {
-    "alt": "A book of rules on top. Below it three houses in a street. In the first, a secret lies upstairs over a barrier, and a green arrow points up. In the second, a book of facts lies upstairs and a rumor downstairs, and the arrow points down. The third has no floors, only two counters. The second and third stand in an area called integrity.",
+    "alt": "A book of rules on top. Below it three houses in a street. In the first, a secret lies upstairs over a barrier, and a green arrow points up. In the second, a book of facts lies upstairs and a rumor downstairs, and the arrow points down. The third has no floors, only two desks, step 1 and step 2. The second and third stand in an area called integrity.",
     "items": [
       { "id": "z1", "draw": "zone", "w": 230, "h": 420, "at": [123, 328], "text": "Confidentiality" },
       { "id": "z2", "draw": "zone", "w": 546, "h": 420, "at": [519, 328], "text": "Integrity" },
@@ -37,7 +37,7 @@
     "steps": [
       {
         "id": "all", "t": "Three houses, three kinds of rules",
-        "x": "Two houses have floors, and information may cross in one direction only. The third has counters instead. *Next* goes from house to house.",
+        "x": "Two houses have floors, and information may cross in one direction only. The third has no floors. Work goes through fixed steps there. *Next* goes from house to house.",
         "play": [
           { "in": ["l1", "l2"] },
           { "all": [{ "in": "z1" }, { "in": "roof1" }, { "in": "up1" }, { "in": "blp" }, { "in": "secret" }, { "in": "bar1" }, { "in": "rise" }] },
@@ -48,7 +48,7 @@
       },
       {
         "id": "model", "t": "Strict rules against one harm",
-        "x": "A *security model* is a set of strict rules: who may read or change what, to protect one goal. On paper, rules stop nobody. A real system has to check every request, like the barriers and counters in these houses.",
+        "x": "A *security model* is a set of strict rules: who may read or change what, to protect one goal. On paper, rules stop nobody. A real system has to check every request, like the barriers and the fixed steps in these houses.",
         "terms": ["security-model"], "focus": ["model", "bar1", "bar2", "step1", "step2"], "hide": ["dana", "omar"],
         "play": [
           { "pulse": "model" },
@@ -64,8 +64,8 @@
       {
         "id": "readup", "t": "Nobody opens what lies above",
         "x": "*Bell-LaPadula* protects *confidentiality*: secrets must not reach the wrong people. Everybody has a *clearance*, the highest level they may see. Kai’s clearance is for the lower floor, so the secret upstairs stays closed. The rule is *no read up*.",
-        "terms": ["bell-lapadula"], "focus": ["z1", "roof1", "up1", "blp", "secret", "bar1"], "hide": ["rise", "dana", "omar"],
-        "change": { "secret": { "at": [123, 268] } },
+        "terms": ["bell-lapadula"], "focus": ["z1", "roof1", "up1", "blp", "secret", "bar1"],
+        "hide": ["rise", "dana", "omar", "model", "l1", "l2", "roof3", "cw", "step1", "step2", "rec"], "change": { "secret": { "at": [123, 268] } },
         "add": [
           { "id": "kai", "draw": "face", "who": "Kai", "at": [66, 402] },
           { "id": "read", "draw": "packet", "text": "read?", "at": [160, 366], "size": 0.9 },
@@ -76,7 +76,7 @@
       {
         "id": "writedown", "t": "Nobody writes a secret down below",
         "x": "Ruth works upstairs and knows the secret. Ruth may not write it into a note for the lower floor: *no write down*. The other way is fine: Kai may send a report up. Information may rise, but never sink.",
-        "focus": ["roof1", "up1", "blp", "bar1", "rise"], "hide": ["secret", "dana", "omar"],
+        "focus": ["z1", "roof1", "up1", "blp", "bar1", "rise"], "hide": ["secret", "dana", "omar", "model", "l1", "l2", "roof3", "cw", "step1", "step2", "rec"],
         "add": [
           { "id": "kai", "draw": "face", "who": "Kai", "at": [66, 402] },
           { "id": "ruth", "draw": "face", "who": "Ruth", "at": [62, 254], "size": 0.9 },
@@ -96,7 +96,10 @@
         "id": "integrity", "t": "Another harm: a wrong record",
         "x": "Harm can happen without any leak. Here $100 quietly turns into $700, and people rely on it. *Integrity* means that information stays accurate and complete, and changes only in ways that were authorized.",
         "terms": ["integrity"], "focus": ["z2"],
-        "hide": ["roof2", "up2", "biba", "facts", "rumor", "sink", "bar2", "roof3", "cw", "dana", "omar", "step1", "step2", "rec"],
+        "hide": [
+          "roof2", "up2", "biba", "facts", "rumor", "sink", "bar2", "roof3", "cw", "dana", "omar", "step1", "step2", "rec", "model", "l1", "l2", "z1", "roof1", "up1",
+          "blp", "secret", "rise", "bar1"
+        ],
         "add": [
           { "id": "sum", "draw": "records", "title": "paid", "at": [400, 336], "size": 1.9, "wash": "olive" },
           { "id": "amount", "draw": "packet", "text": "$700", "on": "sum", "at": [22, 34], "size": 1.4, "wash": "clay" },
@@ -108,19 +111,21 @@
       {
         "id": "biba", "t": "Nobody reads what lies below", "terms": ["biba"],
         "x": "*Biba* protects integrity by levels of trust: checked facts upstairs, unchecked rumors downstairs. Mina keeps the book of facts. Whatever Mina reads downstairs could climb up into it. So Mina may not read it at all: *no read down*.",
-        "focus": ["roof2", "up2", "biba", "facts", "rumor", "bar2"], "hide": ["sink", "dana", "omar"],
-        "change": { "facts": { "at": [298, 262], "size": 0.8 }, "rumor": { "at": [404, 398] }, "bar2": { "w": 190, "at": [364, 330] } },
+        "focus": ["z2", "roof2", "up2", "biba", "facts", "rumor", "bar2"],
+        "hide": ["sink", "dana", "omar", "model", "l1", "l2", "z1", "roof1", "up1", "blp", "secret", "rise", "bar1"],
+        "change": { "facts": { "at": [300, 268], "size": 0.75 }, "rumor": { "at": [404, 398] }, "bar2": { "w": 190, "at": [364, 330] } },
         "add": [
-          { "id": "mina", "draw": "face", "who": "Mina", "at": [368, 244], "size": 0.8 },
-          { "id": "read2", "draw": "packet", "text": "read?", "at": [416, 297], "size": 0.85 },
-          { "id": "no3", "draw": "no", "at": [416, 332] }
+          { "id": "mina", "draw": "face", "who": "Mina", "at": [372, 250], "size": 0.75 },
+          { "id": "read2", "draw": "packet", "text": "read?", "at": [418, 308], "size": 0.8 },
+          { "id": "no3", "draw": "no", "at": [418, 344] }
         ],
         "play": [{ "all": [{ "in": "read2", "by": "fade", "ms": 200 }, { "go": "read2", "from": "mina" }] }, { "shake": "read2" }, { "in": "no3" }]
       },
       {
         "id": "writeup", "t": "Nothing unchecked may climb up",
         "x": "Max works downstairs and has heard a rumor. Max may not write it into the book of facts: *no write up*. The other way is fine: checked facts may come down. Here information may sink, but never rise.",
-        "focus": ["roof2", "up2", "biba", "facts", "rumor", "bar2", "sink"], "change": { "facts": { "at": [345, 268] }, "rumor": { "at": [392, 368], "size": 0.85 } },
+        "focus": ["z2", "roof2", "up2", "biba", "facts", "rumor", "bar2", "sink"],
+        "change": { "facts": { "at": [345, 268] }, "rumor": { "at": [392, 368], "size": 0.85 } },
         "add": [
           { "id": "max", "draw": "face", "who": "Max", "at": [304, 408], "size": 0.85 },
           { "id": "no5", "draw": "no", "at": [392, 330] },
@@ -132,12 +137,12 @@
           { "in": "no5" },
           { "go": "copy", "along": "sink" }
         ],
-        "hide": ["dana", "omar"]
+        "hide": ["dana", "omar", "model", "l1", "l2", "z1", "roof1", "up1", "blp", "secret", "rise", "bar1"]
       },
       {
         "id": "steps", "t": "Fixed steps, two people",
         "x": "*Clark-Wilson* protects integrity too, but without levels. A record changes only through approved procedures, called *well-formed transactions*, like counters in an office. Duties that conflict go to different people, so nobody can cheat alone. This is *separation of duties*.",
-        "terms": ["clark-wilson"], "focus": ["roof3", "cw", "step1", "step2", "rec", "dana", "omar"], "add": [{ "id": "ok5", "draw": "yes", "at": [706, 236] }],
+        "terms": ["clark-wilson"], "focus": ["z2", "roof3", "cw", "step1", "step2", "rec", "dana", "omar"], "add": [{ "id": "ok5", "draw": "yes", "at": [706, 236] }],
         "play": [
           { "in": "dana", "by": "up" },
           { "go": "rec", "to": "step1" },
@@ -145,7 +150,8 @@
           { "go": "rec", "to": "step2" },
           { "go": "rec" },
           { "in": "ok5" }
-        ]
+        ],
+        "hide": ["model", "l1", "l2", "z1", "roof1", "up1", "blp", "secret", "rise", "bar1"]
       }
     ]
   },
@@ -244,7 +250,7 @@
     },
     {
       "id": "fresh", "t": "Priya looks at it first",
-      "x": "Priya did not enter the payment. So Priya compares the bill with the order: same supplier, same amount. It is real, and Priya releases it. An invented one would stop here, before the money is gone.",
+      "x": "The payment waits until the next morning. Then Priya comes, who did not enter it. Priya compares the bill with the order: same supplier, same amount. It is real, and Priya releases it. An invented one would stop here, before the money is gone.",
       "tag": ["Separation of duties", "Duties that conflict are split between different people."],
       "alt": "Priya points at a bill and an order that match. A check mark lies between them, and the money leaves.",
       "items": [
@@ -265,7 +271,7 @@
     },
     {
       "id": "boss", "t": "The boss wants a shortcut",
-      "x": "Next day Alex, who leads the team, is in a hurry. Alex tells Jo to change an amount directly in the record. Jo tries, but the system refuses and writes the attempt down.",
+      "x": "Later that day Alex, who leads the team, is in a hurry. Alex tells Jo to change an amount directly in the record. Jo tries, but the system refuses and records the attempt.",
       "tag": ["Well-formed transaction", "No change past the approved procedure, not even for the boss."],
       "alt": "Alex points and says: just change it there. Jo’s edit bounces off a store of payments.",
       "items": [

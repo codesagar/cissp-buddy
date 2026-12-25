@@ -3,42 +3,46 @@
   "idea": "Many systems write records, called logs, and each one looks at its own clock. Clocks disagree. To find out what came first, you correct each time, allow for some doubt and then compare. This gives you the order of events. It never tells you why they happened.",
   "why": "The door’s log says that Sam came in at 8:02. A server stopped at 8:05, so Sam gets the blame. A week later, somebody looks at the door’s clock. It is ten minutes behind.",
   "map": {
-    "alt": "A server and a door, each with its own clock. A dotted line leads from each of them down to a note with a time, and the two notes stand on one line of time. A large trusted clock is on the left, a sealed bag with an original record on the right.",
+    "alt": "A server and a door, each with its own clock. The door’s clock shows ten minutes less. A dotted line leads from each of them down to a note on one line of time: 8:05 and 8:12. A large clock with the correct time is on the left. A sealed bag on the right holds the door’s original, 8:02.",
     "items": [
-      { "id": "g1", "draw": "line", "from": "server.bottom", "to": [228, 404], "look": "dots" },
-      { "id": "g2", "draw": "line", "from": "door.bottom", "to": [472, 404], "look": "dots" },
-      { "id": "rule", "draw": "line", "from": [104, 322], "to": [104, 452], "look": "dash", "arrow": true },
+      { "id": "g1", "draw": "line", "from": "server.bottom", "to": [225, 416], "look": "dots" },
+      { "id": "g2", "draw": "line", "from": "door.bottom", "to": [470, 416], "look": "dots" },
       { "id": "keep", "draw": "line", "from": "door.right", "to": "bag.left", "arrow": true },
-      { "id": "time", "draw": "timeline", "at": [400, 470], "marks": ["8:00", "8:10", "8:20"], "w": 700, "label": "One line of time", "wide": 300 },
+      { "id": "time", "draw": "timeline", "at": [400, 482], "marks": ["8:00", "8:10", "8:20"], "w": 700 },
       {
-        "id": "server", "draw": "server", "at": [292, 300], "size": 1.05, "wash": "blue", "label": "Event source", "note": "has its own clock", "side": "above",
-        "wide": 260
+        "id": "server", "draw": "server", "at": [308, 310], "size": 1.15, "wash": "blue", "label": "Event source", "note": "writes records", "side": "above", "wide": 260
       },
-      { "id": "door", "draw": "door", "at": [508, 300], "size": 0.86, "icon": "server", "wash": "blue" },
+      { "id": "door", "draw": "door", "at": [518, 310], "size": 0.95, "icon": "server", "wash": "blue" },
       { "id": "c_server", "draw": "clock", "at": [46, -52], "size": 0.7, "on": "server", "time": "9:00" },
       { "id": "c_door", "draw": "clock", "at": [48, -54], "size": 0.7, "on": "door", "time": "8:50" },
       {
-        "id": "trusted", "draw": "clock", "at": [112, 120], "size": 1.5, "time": "9:00", "wash": "gold", "label": "Time synchronization",
-        "note": "how far off is each clock?", "wide": 200
+        "id": "trusted", "draw": "clock", "at": [112, 138], "size": 1.5, "time": "9:00", "wash": "gold", "label": "Time synchronization", "note": "how far off?",
+        "wide": 200
       },
-      { "id": "bag", "draw": "evidencebag", "at": [706, 216], "size": 1.2, "text": "8:02", "label": "Log integrity", "note": "shows any change", "wide": 175 },
-      { "id": "s_server", "draw": "room", "gap": "none", "wash": "olive", "w": 70, "h": 42, "text": "8:05", "at": [225, 433] },
+      { "id": "bag", "draw": "evidencebag", "at": [700, 212], "size": 1.2, "text": "8:02", "label": "Log integrity", "note": "shows changes", "wide": 180 },
+      { "id": "s_server", "draw": "room", "gap": "none", "wash": "olive", "w": 70, "h": 42, "text": "8:05", "at": [225, 445] },
       {
-        "id": "s_door", "draw": "room", "gap": "none", "wash": "olive", "w": 70, "h": 42, "text": "8:12", "at": [470, 433], "label": "Event context",
+        "id": "s_door", "draw": "room", "gap": "none", "wash": "olive", "w": 70, "h": 42, "text": "8:12", "at": [470, 445], "label": "Event context",
         "note": "who, what, when, result", "side": "right", "wide": 260
       }
     ],
     "steps": [
       {
         "id": "all", "t": "Two witnesses, two clocks",
-        "x": "A server and a door each saw a part of what happened. Their notes belong on one line of time. *Next* goes through it part by part.",
-        "play": [{ "go": "s_server", "from": "server" }, { "go": "s_door", "from": "door" }, { "in": "rule" }]
+        "x": "Begin with the two systems and their clocks. The door’s clock was slow, so its note of 8:02 belongs at 8:12. *Next* goes through it part by part.",
+        "play": [
+          { "go": "s_server", "from": "server" },
+          { "go": "s_door", "from": "door", "via": [[300, 372], [130, 380]], "to": [120, 445] },
+          { "go": "s_door", "via": [[165, 375], [270, 350], [410, 385]] },
+          { "now": "s_door" }
+        ],
+        "was": { "s_door": { "text": "8:02" } }
       },
       {
         "id": "source", "t": "Every system is a witness",
         "x": "An *event source* is a system that writes records. The server notes when it starts and stops. The door reads cards and notes who came in. Each one knows only its own part, and each looks at its own clock.",
         "alt": "A server and a door with a card reader. Each has its own clock, and the clocks differ. Below each lies a note: stopped 8:05, came in 8:02.",
-        "terms": ["event-source"], "focus": ["server", "door", "c_server", "c_door"], "hide": ["g1", "g2", "rule", "keep", "time", "trusted", "bag", "s_server", "s_door"],
+        "terms": ["event-source"], "focus": ["server", "door", "c_server", "c_door"], "hide": ["g1", "g2", "keep", "time", "trusted", "bag", "s_server", "s_door"],
         "change": {
           "server": { "at": [220, 350], "size": 1.8, "label": "", "note": "" }, "door": { "at": [570, 350], "size": 1.45 }, "c_server": { "at": [80, -118], "size": 1.2 },
           "c_door": { "at": [88, -118], "size": 1.2 }
@@ -59,8 +63,7 @@
         "id": "context", "t": "What a good record says",
         "x": "“Came in, 8:02” only raises questions. The *event context* answers them: who did what, to which thing, when, and whether it worked. A shared ID ties related records together. Here it is Sam’s card number, 77.",
         "alt": "Below the door is a note: Sam, opened room 4, 8:02, it worked, card 77. Below a printer is a note: Sam, printed 3 pages, 8:15, it worked, card 77. A line joins the two card numbers.",
-        "terms": ["event-context"], "focus": ["door"],
-        "hide": ["g1", "g2", "rule", "keep", "time", "server", "c_server", "c_door", "trusted", "bag", "s_server", "s_door"],
+        "terms": ["event-context"], "focus": ["door"], "hide": ["g1", "g2", "keep", "time", "server", "c_server", "c_door", "trusted", "bag", "s_server", "s_door"],
         "change": { "door": { "at": [190, 232], "size": 1.02 } },
         "add": [
           { "id": "printer", "draw": "printer", "at": [610, 232], "size": 1.4, "wash": "blue" },
@@ -84,7 +87,7 @@
         "id": "seal", "t": "The original gets a seal",
         "x": "*Log integrity* is protection that shows whether a record was altered after it was written. One way is a hash, a fingerprint of the content. Change one digit, and it no longer fits. But if the clock was wrong, the seal protects a wrong time.",
         "alt": "Two evidence bags. The left one is sealed, says 8:02 and has a check mark. The right one is open, says 8:22 and has a cross.", "terms": ["log-integrity"],
-        "focus": ["bag"], "hide": ["g1", "g2", "rule", "keep", "time", "server", "door", "c_server", "c_door", "trusted", "s_server", "s_door"],
+        "focus": ["bag"], "hide": ["g1", "g2", "keep", "time", "server", "door", "c_server", "c_door", "trusted", "s_server", "s_door"],
         "change": { "bag": { "at": [230, 250], "size": 2.3, "note": "as it was written", "wide": 240 } },
         "add": [
           { "id": "ok", "draw": "yes", "at": [330, 120], "size": 1.3 },
@@ -99,12 +102,12 @@
         "play": [{ "in": "ok" }, { "go": "rub", "from": [740, 60], "to": [650, 240] }, { "shake": "rub" }, { "now": "bag2" }, { "out": "rub" }, { "in": "bad" }]
       },
       {
-        "id": "sync", "t": "Compare each clock with a trusted one",
-        "x": "*Time synchronization* means keeping clocks in agreement, or knowing how far each one is off. That difference is called the *offset*. Here it is 9:00, but the door’s clock says 8:50. It runs 10 minutes behind.",
-        "alt": "A large trusted clock shows 9:00. The clock on the door shows 8:50. An arrow between them says: 10 min behind.", "terms": ["time-synchronization"],
-        "focus": ["trusted", "door", "c_door"], "hide": ["g1", "g2", "rule", "keep", "time", "server", "c_server", "bag", "s_server", "s_door"],
+        "id": "sync", "t": "How far off is the door’s clock?",
+        "x": "*Time synchronization* means keeping clocks in agreement, or knowing how far each one is off. That difference is called the *offset*. At exactly 9:00, the door’s clock says 8:50. It runs 10 minutes behind.",
+        "alt": "A large clock with the correct time shows 9:00. The clock on the door shows 8:50. An arrow between them says: 10 min behind.",
+        "terms": ["time-synchronization"], "focus": ["trusted", "door", "c_door"], "hide": ["g1", "g2", "keep", "time", "server", "c_server", "bag", "s_server", "s_door"],
         "change": {
-          "trusted": { "at": [170, 260], "size": 2.4, "label": "trusted clock", "note": "9:00", "wide": 210 },
+          "trusted": { "at": [170, 260], "size": 2.4, "label": "correct time", "note": "9:00", "wide": 210 },
           "door": { "at": [640, 440], "size": 1.7, "label": "door’s clock", "note": "8:50", "side": "below" }, "c_door": { "at": [-4, -20], "size": 1.7 }
         },
         "add": [
@@ -117,54 +120,53 @@
         "id": "move", "t": "The note moves, the original stays",
         "x": "The door wrote 8:02, but its clock ran 10 minutes behind. So add 10 minutes. A clock that runs ahead gets its minutes taken off. The original keeps 8:02, so that anybody can check your sum.",
         "alt": "On the line of time, the door’s note has moved from 8:02, past the server’s note at 8:05, to 8:12. The sealed original above still says 8:02.",
-        "focus": ["time", "s_door", "s_server", "bag"], "hide": ["g1", "g2", "rule", "keep", "server", "door", "c_server", "c_door", "trusted"],
+        "focus": ["time", "s_door", "s_server", "bag"], "hide": ["g1", "g2", "keep", "server", "door", "c_server", "c_door", "trusted"],
         "change": {
-          "s_server": { "label": "server", "side": "above" }, "s_door": { "label": "door", "note": "", "side": "above" }, "time": { "label": "" },
+          "s_server": { "label": "server", "side": "above" }, "s_door": { "label": "door", "note": "", "side": "above" },
           "bag": { "at": [100, 130], "size": 1.5, "label": "original", "note": "", "wide": 140 }
         },
         "add": [
-          { "id": "plus", "draw": "line", "from": [128, 392], "to": [452, 366], "curve": 130, "arrow": true },
-          { "id": "ten", "draw": "text", "at": [290, 222], "size": 1, "text": "+ 10 min", "wash": "gold" },
-          { "id": "old", "draw": "zone", "at": [120, 433], "w": 70, "h": 42 }
+          { "id": "plus", "draw": "line", "from": [128, 404], "to": [452, 378], "curve": 130, "arrow": true },
+          { "id": "ten", "draw": "text", "at": [290, 234], "size": 1, "text": "+ 10 min", "wash": "gold" },
+          { "id": "old", "draw": "zone", "at": [120, 445], "w": 70, "h": 42 }
         ],
         "was": { "s_door": { "text": "8:02" } },
         "play": [
-          { "go": "s_door", "from": "bag", "to": [120, 433] },
+          { "go": "s_door", "from": "bag", "to": [120, 445] },
           { "in": "old", "ms": 150 },
           { "in": "ten" },
-          { "all": [{ "in": "plus", "ms": 1200 }, { "go": "s_door", "via": [[200, 320], [290, 290], [390, 320]], "ms": 1300 }] },
+          { "all": [{ "in": "plus", "ms": 1200 }, { "go": "s_door", "via": [[200, 332], [290, 302], [390, 332]], "ms": 1300 }] },
           { "now": "s_door" }
         ]
       },
       {
         "id": "range", "t": "Each note is as wide as its doubt",
         "x": "No clock is exact. The door’s may be 1 minute off either way, so its note covers 8:11 to 8:13. The printer’s clock is worse, so its note is wider. Notes that do not touch have a clear order. If they overlap, either could be first.",
-        "alt": "On the line of time, the notes of the server and the door stand apart, with a check mark between them. The printer’s note is much wider and reaches over the door’s note. There is a question mark.",
-        "focus": ["time", "s_door", "s_server"], "hide": ["g1", "g2", "rule", "keep", "server", "door", "c_server", "c_door", "trusted", "bag"],
-        "change": { "s_server": { "label": "server", "side": "above" }, "s_door": { "label": "door", "note": "", "side": "above" }, "time": { "label": "" } },
+        "alt": "On the line of time, the notes of the server and the door stand apart, with a check mark between them. The printer’s note is much wider and reaches over the end of the door’s note. A colored strip with a question mark runs through the piece that both cover.",
+        "focus": ["time", "s_door", "s_server"], "hide": ["g1", "g2", "keep", "server", "door", "c_server", "c_door", "trusted", "bag"],
+        "change": { "s_server": { "label": "server", "side": "above" }, "s_door": { "label": "door, 8:12", "note": "", "side": "right", "text": "" } },
         "add": [
-          { "id": "s_printer", "draw": "room", "gap": "none", "wash": "olive", "w": 210, "h": 42, "text": "", "at": [575, 322], "label": "printer", "side": "above" },
+          { "id": "both", "draw": "zone", "at": [487, 384], "w": 36, "h": 196, "wash": "gold" },
+          { "id": "s_printer", "draw": "room", "gap": "none", "wash": "olive", "w": 210, "h": 42, "text": "", "at": [575, 350], "label": "printer", "side": "right" },
           { "id": "t3", "draw": "text", "at": [0, 0], "size": 0.78, "on": "s_printer", "text": "8:15" },
-          { "id": "ok", "draw": "yes", "at": [348, 433], "size": 1.2 },
-          { "id": "q", "draw": "ask", "at": [430, 322], "size": 1.15 }
+          { "id": "ok", "draw": "yes", "at": [348, 445], "size": 1.2 },
+          { "id": "q", "draw": "ask", "at": [487, 262], "size": 1.15 }
         ],
         "was": { "s_printer": { "w": 70 } },
-        "play": [{ "pulse": ["s_server", "s_door"] }, { "in": "ok" }, { "in": ["s_printer", "t3"] }, { "now": "s_printer" }, { "in": "q" }]
+        "play": [{ "pulse": ["s_server", "s_door"] }, { "in": "ok" }, { "in": ["s_printer", "t3"] }, { "now": "s_printer" }, { "in": "both" }, { "in": "q" }]
       },
       {
         "id": "reason", "t": "An order is not a reason",
         "x": "The server stopped, and then Sam came in. Did Sam come because of that? The times cannot say. They also cannot show what nobody wrote down. So say what came first, and stop there.",
         "alt": "Two notes on the line of time: server stopped, Sam came in. A dashed arrow from one to the other says: because? Between them is an empty dashed place with a question mark. Sam shrugs.",
-        "focus": ["time", "s_door", "s_server"], "hide": ["g1", "g2", "rule", "keep", "server", "door", "c_server", "c_door", "trusted", "bag"],
-        "change": {
-          "s_server": { "label": "server stopped", "side": "above" }, "s_door": { "label": "Sam came in", "note": "", "side": "above" }, "time": { "label": "" }
-        },
+        "focus": ["time", "s_door", "s_server"], "hide": ["g1", "g2", "keep", "server", "door", "c_server", "c_door", "trusted", "bag"],
+        "change": { "s_server": { "label": "server stopped", "side": "above" }, "s_door": { "label": "Sam came in", "note": "", "side": "above" } },
         "add": [
           { "id": "why", "draw": "line", "from": [225, 362], "to": [470, 362], "curve": 90, "arrow": true, "look": "dash" },
           { "id": "bc", "draw": "text", "at": [348, 236], "size": 1, "text": "because?" },
           { "id": "sam", "draw": "person", "at": [670, 440], "size": 1.45, "who": "Sam", "pose": "shrug", "mood": "worry" },
-          { "id": "gap", "draw": "zone", "at": [348, 433], "w": 70, "h": 48 },
-          { "id": "gq", "draw": "ask", "at": [348, 433], "size": 0.75 }
+          { "id": "gap", "draw": "zone", "at": [348, 445], "w": 70, "h": 48 },
+          { "id": "gq", "draw": "ask", "at": [348, 445], "size": 0.75 }
         ],
         "play": [{ "in": "why" }, { "in": "bc" }, { "in": "sam", "by": "right" }, { "in": ["gap", "gq"] }]
       }
@@ -190,15 +192,16 @@
       "id": "ask", "t": "Ruth wants a name",
       "x": "Ruth runs the company. Max is an operator, somebody who keeps the systems running, and works with the customer database every day. Dana investigates and does not guess.",
       "tag": ["The question", "An investigation starts with what you want to know."],
-      "alt": "Ruth on the left asks: Was it Max? Dana on the right holds a sheet of paper and says: First the records.",
+      "alt": "Ruth on the left points at an ID card with the face of Max and asks: Was it Max? Dana on the right holds a sheet of paper and says: First the records.",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
         { "id": "ruth", "draw": "person", "at": [180, 478], "size": 1.45, "who": "Ruth", "mood": "worry", "pose": "point", "label": "Ruth" },
         { "id": "dana", "draw": "person", "at": [600, 478], "size": 1.45, "who": "Dana", "hold": "paper", "flip": true, "label": "Dana" },
         { "id": "b1", "draw": "bubble", "at": [250, 110], "text": "Was it Max?", "tail": "left" },
-        { "id": "b2", "draw": "bubble", "at": [560, 110], "text": "First the records", "tail": "right" }
+        { "id": "b2", "draw": "bubble", "at": [560, 110], "text": "First the records", "tail": "right" },
+        { "id": "max", "draw": "badge", "who": "Max", "at": [392, 330], "size": 1.35, "label": "Max", "wash": "plum" }
       ],
-      "play": [{ "in": "b1", "by": "pop" }, { "in": "b2", "by": "pop" }]
+      "play": [{ "in": "max" }, { "in": "b1", "by": "pop" }, { "in": "b2", "by": "pop" }]
     },
     {
       "id": "three", "t": "Three systems took notes",
@@ -239,11 +242,11 @@
     },
     {
       "id": "clock", "t": "One clock runs ahead",
-      "x": "Dana compares every clock with a trusted one. At 11:00, the database says 11:04: four minutes ahead. The sign-in clock is right, and the sensor’s time is already corrected. Each time may still be off by two seconds.",
-      "tag": ["Time synchronization", "Knowing how far each clock is off. The difference is the *offset*, here plus four minutes."],
-      "alt": "A large trusted clock shows 11:00. The clock on the database shows 11:04. An arrow between them says: 4 min ahead.",
+      "x": "Dana holds the correct time next to each system. When it is 11:00, the database says 11:04: four minutes ahead. The sign-in clock is right, and the sensor had already corrected its time. Each time may still be off by two seconds.",
+      "tag": ["Time synchronization", "Knowing how far each clock is off. The difference is the *offset*, here four minutes ahead."],
+      "alt": "A large clock with the correct time shows 11:00. The clock on the database shows 11:04. An arrow between them says: 4 min ahead.",
       "items": [
-        { "id": "trusted", "draw": "clock", "at": [170, 260], "size": 2.4, "time": "11:00", "wash": "gold", "label": "trusted clock", "note": "11:00" },
+        { "id": "trusted", "draw": "clock", "at": [170, 260], "size": 2.4, "time": "11:00", "wash": "gold", "label": "correct time", "note": "11:00" },
         { "id": "db", "draw": "database", "at": [640, 432], "size": 2.3, "wash": "olive", "label": "database clock", "note": "11:04" },
         { "id": "cdb", "draw": "clock", "at": [0, 50], "size": 1.8, "on": "db", "time": "11:04" },
         { "id": "gap", "draw": "line", "from": [292, 280], "to": [486, 280], "arrow": "both" },
@@ -326,12 +329,12 @@
     },
     {
       "id": "lost", "t": "Suppose nobody had measured it",
-      "x": "Suppose Kai, a technician, had restarted the database before Dana came. The clock is right again. But nobody noted how far off it was, or whether it was ahead or behind. The record still says 10:04:20.",
+      "x": "Suppose Kai, a technician, had restarted the database before Dana came. The clock would be right again. But nobody would know how far off it had been, or whether it ran ahead or behind. The record still says 10:04:20.",
       "tag": ["Unknown offset", "The clock was wrong, and nobody can say by how much."],
       "alt": "Kai stands next to the database with a toolbox. The clock on the database is right again. The sealed record still says 10:04:20, with a question mark above it.",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
-        { "id": "kai", "draw": "person", "at": [150, 478], "size": 1.4, "who": "Kai", "hold": "toolbox", "mood": "shock" },
+        { "id": "kai", "draw": "person", "at": [150, 478], "size": 1.4, "who": "Kai", "hold": "toolbox", "mood": "worry" },
         { "id": "db", "draw": "database", "at": [410, 478], "size": 2, "wash": "olive" },
         { "id": "cdb", "draw": "clock", "at": [0, 46], "size": 1.6, "on": "db", "time": "11:00" },
         { "id": "b3", "draw": "evidencebag", "at": [660, 370], "size": 1.6, "text": "10:04:20" },
@@ -411,7 +414,7 @@
     }
   ],
   "end": {
-    "x": "Correct each clock, keep the original and allow for doubt. Notes that do not touch have an order. An order is never a reason.",
+    "x": "A time is only as good as the clock that wrote it. Correct it, but keep the original. Notes that do not touch have an order. An order is never a reason.",
     "ask": [
       "Which clock wrote this time, and how far off was it?", "Does the order still hold when you allow for the doubt?",
       "Do the records show this, or is it only a good story?"

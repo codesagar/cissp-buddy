@@ -3,42 +3,52 @@
   "idea": "Sometimes an outsider has to reach your systems, for example to repair a machine. Encryption scrambles the data on the way, so nobody can listen in. That answers one question only. Who comes, what they may touch, when they stop and what they leave behind are questions of their own.",
   "why": "A repair company connects through a perfectly encrypted line. Two years later, its old sign-in still works. A former technician uses it at night, and the encryption protects that visit just as well.",
   "map": {
-    "alt": "Max stands on the left with a laptop. Violet tunnels called VPN and TLS lead from Max into the company network, to a guarded computer. Another tunnel called SSH leads on to server 7. A lock hangs above, a ticket below.",
+    "alt": "Max stands on the left with a laptop. A violet cover called VPN leads from Max to the edge of the company network. Another one, called TLS, leads to a guarded computer inside. From there, one called SSH leads on to server 7. A lock hangs above.",
     "items": [
-      { "id": "zn", "draw": "zone", "at": [575, 252], "w": 434, "h": 342, "text": "Company network" },
-      { "id": "vpn", "draw": "zone", "at": [252, 240], "w": 206, "h": 126, "solid": true, "wash": "violet", "text": "VPN" },
-      { "id": "tls", "draw": "zone", "at": [308, 262], "w": 300, "h": 48, "solid": true, "wash": "violet", "text": "TLS" },
-      { "id": "ssh", "draw": "zone", "at": [660, 262], "w": 82, "h": 48, "solid": true, "wash": "violet", "text": "SSH" },
-      { "id": "lk", "draw": "lock", "at": [56, 62], "size": 0.9, "label": "Secure channel", "note": "a cover and rules", "side": "right", "wide": 280 },
+      { "id": "zn", "draw": "zone", "at": [596, 300], "w": 392, "h": 350, "text": "Company network" },
+      { "id": "vpn", "draw": "zone", "at": [282, 196], "w": 228, "h": 48, "solid": true, "wash": "violet", "label": "VPN", "note": "to the network", "wide": 220 },
+      { "id": "tls", "draw": "zone", "at": [310, 318], "w": 284, "h": 48, "solid": true, "wash": "violet", "label": "TLS", "note": "one session", "wide": 200 },
       {
-        "id": "max", "draw": "person", "who": "Max", "hold": "laptop", "hat": "headset", "at": [84, 330], "size": 0.86, "wash": "plum",
+        "id": "ssh", "draw": "zone", "at": [648, 318], "w": 92, "h": 48, "solid": true, "wash": "violet", "label": "SSH", "note": "commands", "side": "above", "wide": 130
+      },
+      { "id": "lk", "draw": "lock", "at": [56, 70], "size": 0.9, "label": "Secure channel", "note": "a cover and rules", "side": "right", "wide": 280 },
+      {
+        "id": "max", "draw": "person", "who": "Max", "hold": "laptop", "hat": "headset", "at": [84, 390], "size": 0.86, "wash": "plum",
         "label": "Third-party connectivity", "note": "another company", "wide": 180
       },
       {
-        "id": "jump", "draw": "monitor", "shows": "shield", "at": [540, 316], "size": 0.84, "wash": "blue", "label": "Remote access", "note": "one guarded way in",
+        "id": "jump", "draw": "monitor", "shows": "shield", "at": [522, 368], "size": 0.74, "wash": "blue", "label": "Remote access", "note": "one guarded way in",
         "wide": 240
       },
-      { "id": "srv", "draw": "server", "text": "7", "at": [748, 326], "size": 0.82, "wash": "olive" },
-      { "id": "tk", "draw": "tag", "text": "Ticket", "lines": ["server 7", "2 to 4 PM"], "wash": "teal", "at": [284, 488], "size": 1 }
+      { "id": "srv", "draw": "server", "text": "7", "at": [750, 378], "size": 0.74, "wash": "olive" }
     ],
     "steps": [
       {
-        "id": "all", "t": "A covered road with rules",
-        "x": "Max works for another company and has to repair server 7. The violet covers hide the data on the way. The ticket holds the rules for this visit. *Next* goes through it part by part.",
-        "add": [{ "id": "go", "draw": "packet", "secret": true, "text": "fix", "wash": "violet", "at": [400, 262], "size": 0.8, "temp": true }],
-        "play": [{ "go": "go", "from": "max.right", "to": "jump", "ms": 1500 }, { "go": "go", "to": "srv", "ms": 800 }, { "out": "go" }]
+        "id": "all", "t": "A covered road for a visitor",
+        "x": "Go from left to right. Max comes from another company and has to repair server 7. Three violet covers hide the data, each on its own stretch.",
+        "add": [{ "id": "go", "draw": "packet", "secret": true, "text": "fix", "wash": "violet", "at": [310, 318], "size": 0.8, "temp": true }],
+        "play": [
+          { "go": "go", "from": "max.right", "ms": 600 },
+          { "go": "go", "to": "jump", "ms": 500 },
+          { "now": "go", "props": { "secret": false, "wash": "gold" } },
+          { "wait": 300 },
+          { "now": "go" },
+          { "go": "go", "to": "ssh", "ms": 400 },
+          { "go": "go", "to": "srv", "ms": 300 },
+          { "now": "go", "props": { "secret": false, "wash": "gold" } },
+          { "wait": 200 },
+          { "out": "go" }
+        ]
       },
       {
         "id": "channel", "t": "The cover is only half of it",
         "x": "*Encryption* scrambles the message, so the stranger outside sees signs without a meaning. But a *secure channel* needs more: two known ends, and rules about who may use it, for what and for how long.",
-        "terms": ["secure-channel"], "focus": ["max", "jump", "tk"], "hide": ["zn", "vpn", "tls", "ssh", "lk", "srv"],
-        "change": {
-          "max": { "at": [92, 300], "size": 1.1, "label": "", "note": "" }, "jump": { "at": [704, 300], "size": 1, "label": "", "note": "" },
-          "tk": { "at": [640, 446], "text": "Rules", "lines": ["who", "for what", "how long"], "size": 1.1 }
-        },
+        "terms": ["secure-channel"], "focus": ["max", "jump"], "hide": ["zn", "vpn", "tls", "ssh", "lk", "srv"],
+        "change": { "max": { "at": [92, 300], "size": 1.1, "label": "", "note": "" }, "jump": { "at": [704, 300], "size": 1, "label": "", "note": "" } },
         "add": [
           { "id": "big", "draw": "zone", "at": [388, 230], "w": 410, "h": 96, "solid": true, "wash": "violet" },
           { "id": "m", "draw": "packet", "secret": true, "text": "repair 7", "wash": "violet", "at": [400, 230], "size": 1.3 },
+          { "id": "rl", "draw": "tag", "text": "Rules", "lines": ["who", "for what", "how long"], "wash": "teal", "at": [640, 446], "size": 1.1 },
           { "id": "x", "draw": "person", "unknown": true, "pose": "think", "at": [290, 524], "size": 1.05 },
           { "id": "hm", "draw": "bubble", "text": "* * * ?", "thought": true, "tail": "left", "at": [414, 356] }
         ],
@@ -50,15 +60,15 @@
           { "in": "x", "by": "up" },
           { "in": "hm" },
           { "wait": 300 },
-          { "in": "tk", "by": "pop" }
+          { "in": "rl", "by": "pop" }
         ]
       },
       {
         "id": "vpn", "t": "VPN: a tunnel into the network",
         "x": "A *VPN*, or virtual private network, covers the traffic between two points, such as a laptop and a company network. Many things travel in one tunnel. At the entrance, the cover ends. What Max may open inside is another question.",
-        "terms": ["vpn"], "focus": ["vpn", "max", "zn"], "hide": ["tls", "ssh", "lk", "jump", "srv", "tk"],
+        "terms": ["vpn"], "focus": ["vpn", "max", "zn"], "hide": ["tls", "ssh", "lk", "jump", "srv"],
         "change": {
-          "max": { "at": [84, 384], "size": 1.05, "label": "", "note": "" }, "vpn": { "at": [336, 300], "w": 336, "h": 190 },
+          "max": { "at": [84, 384], "size": 1.05, "label": "", "note": "" }, "vpn": { "at": [336, 300], "w": 336, "h": 190, "text": "VPN", "label": "", "note": "" },
           "zn": { "at": [650, 280], "w": 268, "h": 480 }
         },
         "add": [
@@ -79,8 +89,9 @@
       },
       {
         "id": "tls", "t": "TLS: one talk with one server",
-        "x": "*TLS* covers one session of one application, such as your browser talking to a website. The cover ends at the server that *decrypts*, which means makes the data readable again. Behind that server, the data is open unless somebody protects it again.",
-        "terms": ["tls"], "focus": ["tls"], "hide": ["zn", "vpn", "ssh", "lk", "max", "jump", "srv", "tk"], "change": { "tls": { "at": [320, 270], "w": 212, "h": 104 } },
+        "x": "*TLS* (Transport Layer Security) covers one session of one application, such as your browser talking to a website. The cover ends at the server that *decrypts*, which means makes the data readable again. Behind that server, the data is open unless somebody protects it again.",
+        "terms": ["tls"], "focus": ["tls"], "hide": ["zn", "vpn", "ssh", "lk", "max", "jump", "srv"],
+        "change": { "tls": { "at": [320, 270], "w": 212, "h": 104, "text": "TLS", "label": "", "note": "" } },
         "add": [
           { "id": "web", "draw": "website", "address": "shop.example", "shows": "form", "at": [106, 270], "size": 1.1, "label": "browser" },
           { "id": "w", "draw": "server", "text": "web", "at": [484, 354], "size": 1.08, "wash": "blue", "label": "website" },
@@ -93,9 +104,9 @@
       },
       {
         "id": "ssh", "t": "SSH: commands from a distance",
-        "x": "With *SSH*, an administrator signs in to a machine far away and gives it commands. First the machine shows that it is the right one. Then the administrator proves who is asking. Only then does the command travel, under a cover.",
-        "terms": ["ssh"], "focus": ["ssh", "srv"], "hide": ["zn", "vpn", "tls", "lk", "max", "jump", "tk"],
-        "change": { "ssh": { "at": [394, 308], "w": 270, "h": 104 }, "srv": { "at": [620, 420], "size": 1.45 } },
+        "x": "With *SSH* (Secure Shell), an administrator signs in to a machine far away and gives it commands. First the machine shows that it is the right one. Then the administrator proves who is asking. Only then does the command travel, under a cover.",
+        "terms": ["ssh"], "focus": ["ssh", "srv"], "hide": ["zn", "vpn", "tls", "lk", "max", "jump"],
+        "change": { "ssh": { "at": [394, 308], "w": 270, "h": 104, "text": "SSH", "label": "", "note": "" }, "srv": { "at": [620, 420], "size": 1.45 } },
         "add": [
           { "id": "om", "draw": "person", "who": "Omar", "hold": "laptop", "at": [146, 450], "size": 1.3, "label": "administrator" },
           { "id": "cm", "draw": "packet", "secret": true, "text": "restart", "wash": "violet", "at": [404, 322], "size": 1.25 },
@@ -116,7 +127,7 @@
       {
         "id": "remote", "t": "One guarded way in",
         "x": "*Remote access* means reaching internal systems from outside. It needs an approved route. Here it runs through the *jump host*, a guarded server. Max needs a strong sign-in, such as a password and a code, and gets only the rights for this work.",
-        "terms": ["remote-access"], "focus": ["max", "jump", "srv", "zn"], "hide": ["vpn", "tls", "ssh", "lk", "tk"],
+        "terms": ["remote-access"], "focus": ["max", "jump", "srv", "zn"], "hide": ["vpn", "tls", "ssh", "lk"],
         "change": {
           "max": { "at": [84, 380], "size": 1.05, "label": "", "note": "" }, "jump": { "at": [456, 393], "size": 1.1, "label": "jump host", "note": "" },
           "srv": { "at": [730, 397], "size": 1.1 }, "zn": { "at": [570, 280], "w": 440, "h": 480 }
@@ -135,7 +146,7 @@
       {
         "id": "third", "t": "Another company gets an end date",
         "x": "*Third-party connectivity* is a connection for another company, such as a supplier or a repair firm. Three things belong to it: a contract, a *scope*, which says what it may reach, and an end date. On that day, the way is closed.",
-        "terms": ["third-party-connectivity"], "focus": ["max", "srv"], "hide": ["zn", "vpn", "tls", "ssh", "lk", "jump", "tk"],
+        "terms": ["third-party-connectivity"], "focus": ["max", "srv"], "hide": ["zn", "vpn", "tls", "ssh", "lk", "jump"],
         "change": { "max": { "at": [110, 460], "size": 1.2, "label": "", "note": "" }, "srv": { "at": [690, 484], "size": 1.3 } },
         "add": [
           { "id": "ln", "draw": "line", "from": "max.right", "to": "srv.left" },
@@ -148,14 +159,14 @@
       },
       {
         "id": "leave", "t": "The visitor goes, some things stay",
-        "x": "When Max disconnects, only the tunnel closes. An account may still work, and a file may still lie on the server. So somebody in the company looks at the *record* of the visit and at what is left.",
-        "focus": ["srv"], "hide": ["zn", "vpn", "tls", "ssh", "lk", "max", "jump", "tk"], "change": { "srv": { "at": [690, 480], "size": 1.35 } },
+        "x": "When Max disconnects, only the tunnel closes. A gap in the *firewall*, the wall around the network, may still be open. A file may still lie on the server. So somebody in the company looks at the *record* of the visit and at what is left.",
+        "focus": ["srv"], "hide": ["zn", "vpn", "tls", "ssh", "lk", "max", "jump"], "change": { "srv": { "at": [690, 480], "size": 1.35 } },
         "add": [
           { "id": "max", "draw": "person", "who": "Max", "hold": "laptop", "hat": "headset", "wash": "plum", "at": [110, 480], "size": 1.2, "temp": true },
           { "id": "gone", "draw": "zone", "at": [390, 330], "w": 410, "h": 96, "solid": true, "wash": "violet", "temp": true },
-          { "id": "mina", "draw": "person", "who": "Mina", "at": [110, 480], "size": 1.3 },
+          { "id": "ruth", "draw": "person", "who": "Ruth", "at": [110, 480], "size": 1.3 },
           { "id": "rec", "draw": "records", "title": "record", "at": [240, 180], "size": 1 },
-          { "id": "ac", "draw": "login", "filled": true, "wash": "plum", "at": [420, 380], "size": 1.15, "label": "account" },
+          { "id": "gap", "draw": "firewall", "gap": true, "wash": "clay", "at": [430, 480], "size": 1.4, "label": "open gap" },
           { "id": "fi", "draw": "paper", "shows": "code", "title": "file", "at": [690, 170], "size": 1 },
           { "id": "look", "draw": "magnifier", "at": [560, 210], "size": 1.05 }
         ],
@@ -163,10 +174,10 @@
           { "all": [{ "in": "max" }, { "in": "gone", "by": "fade" }] },
           { "wait": 300 },
           { "all": [{ "out": "gone" }, { "out": "max" }] },
-          { "all": [{ "in": "ac", "by": "pop" }, { "in": "fi", "by": "pop" }] },
-          { "in": "mina", "by": "left" },
+          { "all": [{ "in": "gap", "by": "pop" }, { "in": "fi", "by": "pop" }] },
+          { "in": "ruth", "by": "left" },
           { "in": "rec" },
-          { "go": "look", "from": "rec", "to": "ac", "ms": 700 },
+          { "go": "look", "from": "rec", "to": [430, 220], "ms": 700 },
           { "go": "look", "ms": 600 }
         ]
       }
@@ -188,22 +199,22 @@
       "play": [{ "shake": "srv" }, { "in": "w" }, { "in": "max", "by": "right" }, { "in": "say", "by": "pop" }]
     },
     {
-      "id": "ticket", "t": "Mina opens a ticket",
-      "x": "Mina arranges the visit, so Mina is the *sponsor*. Before anybody connects, Mina opens a ticket. It names the company, the machine, the repair and the time.",
+      "id": "ticket", "t": "Ruth opens a ticket",
+      "x": "Ruth arranges the visit, so Ruth is the *sponsor*. Before anybody connects, Ruth opens a ticket. It names the company, the machine, the repair and the time.",
       "tag": ["Sponsor", "The employee who arranges a visit and stays responsible until it is closed."],
-      "alt": "Mina holds a pen beside a large ticket. It names Max’s company, the repair of server 7 and the time from 2 to 4 PM.",
+      "alt": "Ruth holds a pen beside a large ticket. It names Max’s company, the repair of server 7 and the time from 2 to 4 PM.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
-        { "id": "mina", "draw": "person", "who": "Mina", "hold": "pen", "at": [150, 468], "size": 1.45, "label": "Mina" },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "pen", "at": [150, 468], "size": 1.45, "label": "Ruth" },
         { "id": "tk", "draw": "tag", "text": "Ticket", "lines": ["Max’s company", "repair server 7", "2 to 4 PM"], "wash": "teal", "at": [510, 270], "size": 1.75 }
       ],
-      "was": { "tk": { "lines": [] } }, "play": [{ "in": "mina", "by": "left" }, { "in": "tk", "by": "pop" }, { "wait": 200 }, { "now": "tk" }]
+      "was": { "tk": { "lines": [] } }, "play": [{ "in": "ruth", "by": "left" }, { "in": "tk", "by": "pop" }, { "wait": 200 }, { "now": "tk" }]
     },
     {
       "id": "enter", "t": "2 PM: Max comes in",
       "x": "Max connects. The line is encrypted and ends at the *jump host*, a guarded server between visitors and the live systems. Max signs in with a password and a code.",
       "tag": ["Remote access", "Reaching internal systems from outside, by an approved route and with a strong sign-in."],
-      "alt": "A violet tunnel leads from Max’s laptop to a large screen with a shield, the jump host. A password and a code lie below the tunnel.",
+      "alt": "A violet tunnel leads from Max’s laptop to a large screen with a shield, the jump host. A password and a code hang above the tunnel.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
         { "id": "tube", "draw": "zone", "at": [372, 316], "w": 290, "h": 92, "solid": true, "wash": "violet" },
@@ -218,7 +229,7 @@
     {
       "id": "reach", "t": "The account opens three servers",
       "x": "Max signs in with an *account* that all technicians of the repair company share. It was made for every kind of repair. So it opens server 7, but also servers 6 and 8.",
-      "tag": ["Shared account", "One sign-in that several people use. Later, nobody can tell which of them it was."],
+      "tag": ["Shared account", "One sign-in for several people. Later, nobody can tell who it was. Each technician should have an account of their own."],
       "alt": "An account with a name and a password. Lines run from it to three servers with the numbers 6, 7 and 8.",
       "items": [
         { "id": "ac", "draw": "login", "filled": true, "wash": "plum", "at": [170, 290], "size": 1.6, "label": "shared account" },
@@ -276,36 +287,32 @@
     },
     {
       "id": "hold", "t": "The jump host keeps to the ticket",
-      "x": "Max asks, and Mina says no: server 8 needs a ticket of its own. Mina also sets the jump host to this ticket. Now it opens only server 7, only until 4 PM, and writes down every command.",
+      "x": "Max asks, and Ruth says no: server 8 needs a ticket of its own. Ruth now does what was due before 2 PM and sets the jump host to this ticket. It opens only server 7, until 4 PM, and writes down every command.",
       "tag": ["Secure channel", "Protected on the way, and with rules: who may use it, for what and for how long."],
-      "alt": "The jump host in the middle lets a command pass to server 7. A command for server 8 is stopped before it. A stopwatch and a record hang above.",
+      "alt": "Max sends commands to the jump host in the middle. It lets one pass to server 7. The one for server 8 is stopped before it. Above are Ruth, a clock at four and a record.",
       "items": [
-        { "id": "jump", "draw": "monitor", "shows": "shield", "wash": "blue", "at": [396, 430], "size": 1.3, "label": "jump host" },
+        { "id": "jump", "draw": "monitor", "shows": "shield", "wash": "blue", "at": [410, 430], "size": 1.3, "label": "jump host" },
         { "id": "srv", "draw": "server", "text": "7", "wash": "olive", "at": [722, 424], "size": 1.13 },
-        { "id": "l1", "draw": "line", "from": [40, 336], "to": "jump.left" },
+        { "id": "l1", "draw": "line", "from": [104, 336], "to": "jump.left" },
         { "id": "l2", "draw": "line", "from": "jump.right", "to": "srv.left" },
-        { "id": "c7", "draw": "packet", "text": "restart 7", "wash": "gold", "at": [586, 296], "size": 0.92 },
-        { "id": "c8", "draw": "packet", "text": "update 8", "wash": "gold", "at": [156, 336], "size": 1.1 },
-        { "id": "no", "draw": "no", "at": [240, 282], "size": 1.25 },
-        { "id": "t", "draw": "clock", "time": "4:00", "wash": "gold", "at": [300, 100], "size": 1.2, "label": "until 4 PM" },
-        { "id": "log", "draw": "records", "title": "record", "at": [500, 110], "size": 0.95 }
+        { "id": "c7", "draw": "packet", "text": "restart 7", "wash": "gold", "at": [594, 296], "size": 0.9 },
+        { "id": "c8", "draw": "packet", "text": "update 8", "wash": "gold", "at": [184, 336], "size": 1 },
+        { "id": "no", "draw": "no", "at": [262, 288], "size": 1.25 },
+        { "id": "max", "draw": "face", "who": "Max", "at": [58, 330], "size": 0.95, "label": "Max" },
+        { "id": "ruth", "draw": "face", "who": "Ruth", "at": [150, 100], "size": 1.15, "label": "Ruth" },
+        { "id": "t", "draw": "clock", "time": "4:00", "wash": "gold", "on": "jump", "at": [-66, -236], "size": 1.1, "label": "until 4 PM" },
+        { "id": "log", "draw": "records", "title": "record", "on": "jump", "at": [90, -224], "size": 0.85 }
       ],
-      "play": [
-        { "go": "c7", "from": [92, 336], "via": ["jump"], "ms": 1300 },
-        { "in": "log", "by": "pop" },
-        { "go": "c8", "from": [92, 336] },
-        { "shake": "c8" },
-        { "in": "no" }
-      ]
+      "play": [{ "go": "c7", "from": "max", "via": ["jump"], "ms": 1300 }, { "in": "log", "by": "pop" }, { "go": "c8", "from": "max" }, { "shake": "c8" }, { "in": "no" }]
     },
     {
       "id": "call", "t": "The call ends, the recording stays",
-      "x": "Mina and Max also spoke on a video call. It was *end-to-end encrypted*: only the two of them could follow it. But the recording is a file. Mina decides who may open it and when it is deleted.",
+      "x": "Ruth and Max also spoke on a video call. It was *end-to-end encrypted*: only the two of them could follow it. But the recording is a file. Ruth decides who may open it and when it is deleted.",
       "tag": ["Live and stored", "Encryption covers the live call. The stored file needs protection of its own."],
-      "alt": "On the left, Mina and Max see each other on a screen with a closed lock. On the right, a folder called recording lies beside an open lock.",
+      "alt": "On the left, Ruth and Max see each other on a screen with a closed lock. On the right, a folder called recording lies beside an open lock.",
       "items": [
         { "id": "scr", "draw": "monitor", "shows": "empty", "at": [210, 390], "size": 1.9, "label": "live call" },
-        { "id": "f1", "draw": "face", "who": "Mina", "on": "scr", "at": [-62, -28], "size": 1.05 },
+        { "id": "f1", "draw": "face", "who": "Ruth", "on": "scr", "at": [-62, -28], "size": 1.05 },
         { "id": "f2", "draw": "face", "who": "Max", "on": "scr", "at": [62, -28], "size": 1.05 },
         { "id": "k1", "draw": "lock", "on": "scr", "at": "top-right", "size": 1.15 },
         { "id": "fo", "draw": "folder", "text": "video", "wash": "gold", "at": [620, 300], "size": 1.7, "label": "recording" },
@@ -315,20 +322,20 @@
     },
     {
       "id": "later", "t": "4 PM: Max is gone",
-      "x": "The repair works, and Max has disconnected. Before Mina closes the ticket, Mina looks once more. The shared account still works. And on server 7 lies a *script*, a small file with commands. Max copied it there.",
+      "x": "The repair works, and Max has disconnected. Before Ruth closes the ticket, Ruth looks once more. The shared account still works. And on server 7 lies a *script*, a small file with commands. Max copied it there.",
       "tag": ["The end of a visit", "Somebody checks it as carefully as the beginning."],
-      "alt": "Mina stands on the left. In front of Mina is the shared account, still open. On the right is server 7 with a script above it.",
+      "alt": "Ruth stands on the left. In front of Ruth is the shared account, still open. On the right is server 7 with a script above it.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
-        { "id": "mina", "draw": "person", "who": "Mina", "pose": "think", "at": [110, 468], "size": 1.35 },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "pose": "think", "at": [110, 468], "size": 1.35 },
         { "id": "ac", "draw": "login", "filled": true, "wash": "plum", "at": [370, 330], "size": 1.45, "label": "shared account", "side": "above" },
         { "id": "srv", "draw": "server", "text": "7", "wash": "olive", "at": [660, 468], "size": 1.35 },
         { "id": "sc", "draw": "paper", "shows": "code", "title": "script", "at": [660, 150], "size": 1.05 }
       ],
-      "play": [{ "in": "mina", "by": "left" }, { "in": "ac" }, { "pulse": "ac" }, { "in": "sc", "by": "pop" }]
+      "play": [{ "in": "ruth", "by": "left" }, { "in": "ac" }, { "pulse": "ac" }, { "in": "sc", "by": "pop" }]
     },
     {
-      "id": "q2", "ask": "transfer", "lead": "The sponsor is Mina. The vendor’s technician is Max.",
+      "id": "q2", "ask": "transfer", "lead": "The sponsor is Ruth. The vendor’s technician is Max.",
       "alt": "The shared account and the script are still there. Each carries a question mark.", "keep": true,
       "items": [{ "id": "a1", "draw": "ask", "at": [520, 262], "size": 1.2 }, { "id": "a2", "draw": "ask", "at": [750, 90], "size": 1.2 }],
       "play": [{ "in": ["a1", "a2"] }],

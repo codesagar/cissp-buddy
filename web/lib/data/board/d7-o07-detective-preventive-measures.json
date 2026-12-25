@@ -17,7 +17,7 @@
       { "id": "cam", "draw": "camera", "at": [300, 190], "size": 1, "label": "Detective control", "note": "shows it", "side": "left", "wide": 130 },
       {
         "id": "tune", "draw": "wrench", "at": [322, 92], "size": 0.85, "wash": "teal", "label": "Control tuning", "note": "adjusts what it reports", "side": "left",
-        "wide": 220, "turn": 90
+        "wide": 250, "turn": 90
       },
       {
         "id": "max", "draw": "person", "who": "Max", "hat": "cap", "wear": "star", "at": [190, 455], "size": 0.95, "wash": "plum", "label": "Compensating control",
@@ -31,7 +31,7 @@
     "steps": [
       {
         "id": "all", "t": "Omar’s shop at night",
-        "x": "A lock, a camera, a guard, a repair, and a program on the computer. Each of them protects the shop in a different way. *Next* goes through it part by part."
+        "x": "Begin at the door. Each thing in the shop does one job, and the wrench keeps the camera useful. *Next* goes through it part by part."
       },
       {
         "id": "stop", "t": "The lock stops a thief",
@@ -44,11 +44,12 @@
       {
         "id": "show", "t": "The camera shows it",
         "x": "The thief comes back with tools and breaks the lock. The camera sends Omar a picture. A *detective control* shows that something happened, such as an alert or a look through the log, the list of events. It stops nobody. Somebody has to look and act.",
-        "alt": "The door is open, and a stranger is inside the shop. The camera has sent a picture to a phone.", "terms": ["detective-control"],
+        "alt": "The door is open, and a stranger is inside the shop. The camera has sent a picture to the phone beside Omar.", "terms": ["detective-control"],
         "focus": ["cam", "door", "shop", "ground"], "hide": ["max", "kai", "tune", "pc", "desk", "lock"], "change": { "door": { "open": true, "label": "", "note": "" } },
         "add": [
           { "id": "thief", "draw": "person", "unknown": true, "at": [510, 455], "size": 1 },
-          { "id": "phone", "draw": "phone", "shows": "face", "at": [120, 326], "size": 1.1, "label": "Omar’s phone", "wide": 200 },
+          { "id": "omar", "draw": "face", "who": "Omar", "at": [62, 326], "size": 0.8, "label": "Omar" },
+          { "id": "phone", "draw": "phone", "shows": "face", "at": [156, 326], "size": 1.1 },
           { "id": "pic", "draw": "packet", "text": "picture", "wash": "olive", "at": [215, 290], "temp": true }
         ],
         "was": { "door": { "open": false }, "phone": { "shows": "empty" } },
@@ -57,7 +58,7 @@
           { "shake": "door" },
           { "now": "door" },
           { "go": "thief" },
-          { "in": "phone" },
+          { "in": ["omar", "phone"] },
           { "go": "pic", "from": "cam", "to": "phone.right" },
           { "out": "pic" },
           { "now": "phone" }
@@ -65,18 +66,19 @@
       },
       {
         "id": "repair", "t": "Kai repairs the damage",
-        "x": "Now the door does not close any more. A *corrective control* repairs what is broken and brings back what is lost: a new lock, or files from a spare copy. Kai can repair the door, but the new lock comes only on Friday.",
-        "alt": "Kai stands with a toolbox beside the open door. A calendar page says Friday.", "focus": ["kai", "door", "shop", "ground"],
-        "hide": ["max", "cam", "tune", "pc", "desk", "lock"], "change": { "door": { "open": true, "label": "", "note": "" }, "kai": { "at": [216, 455], "size": 1.1 } },
+        "x": "Now the door does not close any more. A *corrective control* repairs what is broken and brings back what is lost: a door, a lock, or files from a spare copy. Kai makes the door close again. The new lock comes only on Friday.",
+        "alt": "Kai stands with a toolbox beside the door. The door is closed again, but has no lock. A calendar page says: Friday, new lock.",
+        "focus": ["kai", "door", "shop", "ground"], "hide": ["max", "cam", "tune", "pc", "desk", "lock"],
+        "change": { "door": { "label": "no lock", "note": "", "wide": 130 }, "kai": { "at": [216, 455], "size": 1.1 } },
         "add": [{ "id": "fri", "draw": "calendar", "text": "Friday", "at": [510, 330], "size": 1.1, "label": "new lock" }],
-        "play": [{ "go": "kai", "from": [60, 350] }, { "in": "fri" }]
+        "play": [{ "go": "kai", "from": [60, 350] }, { "shake": "door" }, { "now": "door" }, { "wait": 300 }, { "in": "fri" }], "was": { "door": { "open": true } }
       },
       {
         "id": "standin", "t": "Max stands in for the lock",
         "x": "Until Friday, Max stands at the door. That is a *compensating control*: a stand-in, used while the usual one is missing. Its worth depends on what it can really see or stop. Max stops a thief at the front, but not at the back.",
-        "alt": "Max stands at the open front door and sends a stranger away. At the back of the shop, a second stranger stands at another door.",
+        "alt": "Max stands before the front door, which has no lock, and sends a stranger away. At the back of the shop, a second stranger stands at another door.",
         "terms": ["compensating-control"], "focus": ["max", "door", "shop", "ground"], "hide": ["kai", "cam", "tune", "pc", "desk", "lock"],
-        "change": { "door": { "open": true, "label": "", "note": "" }, "max": { "at": [258, 455], "size": 1.02, "pose": "stop", "flip": true, "wide": 200 } },
+        "change": { "door": { "label": "no lock", "note": "", "wide": 80 }, "max": { "at": [244, 455], "size": 1.02, "pose": "stop", "flip": true, "wide": 200 } },
         "add": [
           { "id": "thief", "draw": "person", "unknown": true, "at": [82, 455], "size": 0.95 },
           { "id": "no", "draw": "no", "at": [172, 270], "size": 1.2 },
@@ -94,7 +96,7 @@
       },
       {
         "id": "inside", "t": "A guard inside the computer",
-        "x": "A USB stick brings a harmful program into the shop’s computer. Neither the camera nor Max can see it. *Endpoint protection* is software on the computer itself, called an agent. It can spot and block what never crosses a network.",
+        "x": "A USB stick brings a harmful program into the shop’s computer. Neither the camera nor the guard can see it. *Endpoint protection* is software on the computer itself, called an agent. It can spot and block what never crosses a network.",
         "alt": "A USB stick is plugged into the computer. A virus comes from it, and the shield on the screen turns it away.", "terms": ["endpoint-protection"],
         "focus": ["pc"], "hide": ["kai", "tune", "desk", "lock", "door", "shop", "ground", "max", "cam"], "change": { "pc": { "at": [300, 470], "size": 2, "wide": 300 } },
         "add": [
@@ -107,13 +109,14 @@
       {
         "id": "tree", "t": "The camera and the tree",
         "x": "Each time the wind moves the tree, the camera sends an alert. Soon Omar reads none of them. *Control tuning* adjusts the rules of a tool, so that it reports what matters: people yes, branches no. When the street changes, the rules must change, too.",
-        "alt": "The camera with a wrench beside it. On the left a tree, with a silent bell above it. A stranger walks on the street. Omar’s phone shows a person.",
+        "alt": "The camera with a wrench beside it. On the left a tree, with a silent bell above it. A stranger walks on the street. The phone beside Omar shows a person.",
         "terms": ["security-control-tuning"], "focus": ["cam", "tune", "ground"], "hide": ["kai", "max", "desk", "lock", "door", "shop", "pc"],
         "change": { "cam": { "at": [440, 170], "size": 1.5, "label": "", "note": "" }, "tune": { "at": [590, 120], "size": 1.1, "side": "above", "wide": 300 } },
         "add": [
           { "id": "tree", "draw": "tree", "at": [110, 455], "size": 1.4 },
           { "id": "thief", "draw": "person", "unknown": true, "at": [290, 455], "size": 0.95 },
-          { "id": "phone", "draw": "phone", "shows": "face", "at": [650, 322], "size": 1.2, "label": "Omar’s phone" },
+          { "id": "phone", "draw": "phone", "shows": "face", "at": [640, 322], "size": 1.2 },
+          { "id": "omar", "draw": "face", "who": "Omar", "at": [738, 322], "size": 0.85, "label": "Omar" },
           { "id": "a1", "draw": "packet", "text": "tree!", "wash": "gold", "at": [540, 270], "temp": true },
           { "id": "a2", "draw": "packet", "text": "tree!", "wash": "gold", "at": [540, 315], "temp": true },
           { "id": "a3", "draw": "packet", "text": "tree!", "wash": "gold", "at": [540, 360], "temp": true },
@@ -183,11 +186,11 @@
       "id": "sensor", "t": "One watcher is left",
       "x": "A network sensor still watches the traffic to and from the server, like a camera at a road. It is an intrusion detection system, or IDS. It raises alerts, but blocks nothing. And it is noisy: many of its alerts turn out to be nothing.",
       "tag": ["Detective control", "Shows that something happened, so that somebody can respond."],
-      "alt": "A cable leads to the server. A camera called network sensor watches it. Several alerts pile up next to the camera. A message passes on the cable.",
+      "alt": "A cable leads to the server, and a message passes on it. A camera called network sensor looks at the message. Several alerts pile up behind the camera.",
       "items": [
         { "id": "srv", "draw": "server", "text": "orders", "wash": "olive", "at": [660, 470], "size": 1.8 },
         { "id": "wire", "draw": "line", "from": [30, 390], "to": [566, 390] },
-        { "id": "cam", "draw": "camera", "at": [300, 210], "size": 1.5, "label": "network sensor", "side": "above" },
+        { "id": "cam", "draw": "camera", "at": [300, 210], "size": 1.5, "label": "network sensor", "side": "above", "flip": true, "turn": 18 },
         { "id": "msg", "draw": "packet", "text": "order", "at": [430, 390], "size": 1.2 },
         { "id": "a1", "draw": "packet", "text": "alert", "wash": "gold", "at": [106, 270], "size": 1.1 },
         { "id": "a2", "draw": "packet", "text": "alert", "wash": "gold", "on": "a1", "at": [10, -58], "size": 1.1 },
@@ -201,7 +204,7 @@
       ]
     },
     {
-      "id": "ideas", "t": "Two quick ideas",
+      "id": "ideas", "t": "Two ideas",
       "x": "Alex thinks that the sensor can replace the agent. Lee, a colleague, is tired of its alerts and wants to switch it off, too. Ruth is responsible for security and has to decide.",
       "tag": ["Compensating control", "A stand-in for the usual one. Its worth depends on what it can really see or stop."],
       "alt": "Alex says: It replaces the agent. Lee says: Switch it off, too. Ruth stands between them and thinks.",
@@ -221,7 +224,7 @@
       "items": [
         { "id": "srv", "draw": "server", "text": "orders", "wash": "olive", "at": [560, 490], "size": 1.8 },
         { "id": "wire", "draw": "line", "from": [30, 400], "to": [466, 400] },
-        { "id": "cam", "draw": "camera", "at": [230, 250], "size": 1.4 },
+        { "id": "cam", "draw": "camera", "at": [230, 250], "size": 1.4, "flip": true, "turn": 18 },
         { "id": "what", "draw": "ask", "at": [380, 120], "size": 1.8 },
         { "id": "sw", "draw": "lever", "is": "off", "at": [718, 330], "size": 1.1, "label": "agent" }
       ],
@@ -236,20 +239,20 @@
           { "id": "tag", "draw": "tag", "text": "exception", "lines": ["owner: Ruth", "until 1 March"], "at": [400, 110], "size": 1.2 },
           { "id": "string", "draw": "line", "from": "tag.bottom", "to": [430, 232], "look": "dots" },
           { "id": "ruth", "draw": "person", "who": "Ruth", "flip": true, "at": [706, 490], "size": 1.3, "label": "Ruth" },
-          { "id": "look", "draw": "magnifier", "on": "srv", "at": [-34, -50], "size": 0.95 }
+          { "id": "look", "draw": "magnifier", "on": "srv", "at": [-14, -86], "size": 0.95 }
         ],
         "play": [{ "in": "ruth", "by": "right" }, { "go": "look", "from": "ruth" }, { "in": "fw", "by": "down" }, { "in": "tag", "by": "down" }, { "in": "string" }]
       }
     },
     {
       "id": "quiet", "t": "The tempting mistake",
-      "x": "Suppose Ruth had made the sensor quiet and called it the agent’s replacement. An encrypted message goes past it. Nobody on the way can read what is in it. On the server, a harmful program comes out of it. The sensor is still quiet.",
+      "x": "Suppose they had made the sensor quiet and called it the agent’s replacement. An encrypted message goes past it. Nobody on the way can read what is in it. On the server, a harmful program comes out of it. The sensor is still quiet.",
       "tag": ["What a network sensor cannot see", "What is inside encrypted traffic, and what happens on the server itself."],
       "alt": "A locked message has passed the camera on its way to the server. A virus sits on the server. The bell beside the camera is crossed out.",
       "items": [
         { "id": "srv", "draw": "server", "text": "orders", "wash": "olive", "at": [630, 480], "size": 1.9 },
         { "id": "wire", "draw": "line", "from": [30, 400], "to": [530, 400] },
-        { "id": "cam", "draw": "camera", "at": [300, 210], "size": 1.5 },
+        { "id": "cam", "draw": "camera", "at": [300, 210], "size": 1.5, "flip": true, "turn": 18 },
         { "id": "bell", "draw": "bell", "off": true, "at": [120, 190], "size": 1.2 },
         { "id": "msg", "draw": "packet", "text": "order", "secret": true, "at": [420, 400], "size": 1.3 },
         { "id": "lk", "draw": "lock", "on": "msg", "at": "top-right", "size": 0.55 },
@@ -266,9 +269,10 @@
       "id": "test", "t": "Ruth tries three test attacks",
       "x": "First, a strange connection: the sensor reports it. Then an encrypted message with something odd inside: no report. Then a program that starts on the server itself: no report. Now Ruth knows the two gaps.",
       "tag": ["Tested, not assumed", "A stand-in counts only for what a test has proved."],
-      "alt": "Three tests under the camera. An open eye stands below the strange connection. Closed eyes stand below the encrypted message and below the program on the server.",
+      "alt": "Three tests under the camera, and Ruth beside it. An open eye stands below the strange connection. Closed eyes stand below the encrypted message and below the program on the server.",
       "items": [
         { "id": "cam", "draw": "camera", "at": [400, 90], "size": 1.5 },
+        { "id": "ruth", "draw": "face", "who": "Ruth", "at": [140, 100], "size": 0.95, "label": "Ruth" },
         { "id": "t1", "draw": "packet", "text": "hello?", "wash": "clay", "at": [140, 290], "size": 1.4, "label": "strange connection", "wide": 150 },
         { "id": "t2", "draw": "packet", "text": "order", "secret": true, "at": [400, 290], "size": 1.4, "label": "encrypted message", "wide": 150 },
         { "id": "t3", "draw": "server", "text": "orders", "wash": "olive", "at": [660, 330], "size": 0.95, "label": "program on the server", "wide": 190 },
@@ -280,31 +284,36 @@
     },
     {
       "id": "cover", "t": "They cover the two gaps",
-      "x": "For now, a firewall lets only the company’s order website connect to the server. No program may start there except the ones on a short list. And each morning, Mina reads the server’s log, a list of what happened on it.",
-      "tag": ["Compensating control", "Two of these stop something, the log shows something. Together they still do less than the agent."],
-      "alt": "A brick wall with one opening stands in front of the server. The line from the order website goes through it. A strange message is turned away. A log hangs on the server.",
+      "x": "For now, a firewall lets encrypted messages in only from the company’s order website. A stranger’s message is refused. On the server itself, only programs on a short list may start.",
+      "tag": ["Compensating control", "Both measures stop something. Together they still do less than the agent."],
+      "alt": "A brick wall with one opening stands in front of the server. The line from the order website goes through it. An encrypted message from a stranger is refused. Above the server hangs a list: may start, orders, backup. A virus beside the server is refused, too.",
       "items": [
-        { "id": "srv", "draw": "server", "text": "orders", "wash": "olive", "at": [650, 490], "size": 1.8 },
-        { "id": "fw", "draw": "firewall", "gap": true, "at": [420, 490], "size": 1.9 },
-        { "id": "site", "draw": "website", "shows": "form", "address": "orders", "at": [146, 318], "size": 0.98, "label": "order website", "wide": 220 },
-        { "id": "mw", "draw": "line", "from": [252, 342], "to": [556, 342] },
-        { "id": "msg", "draw": "packet", "text": "hello?", "wash": "clay", "at": [110, 484], "size": 1.3 },
-        { "id": "no", "draw": "no", "at": [280, 484], "size": 1.3 },
-        { "id": "log", "draw": "records", "title": "log", "on": "srv", "at": [62, -70], "size": 0.75 }
+        { "id": "srv", "draw": "server", "text": "orders", "wash": "olive", "at": [560, 490], "size": 1.7 },
+        { "id": "fw", "draw": "firewall", "gap": true, "at": [366, 490], "size": 1.8 },
+        { "id": "site", "draw": "website", "shows": "form", "address": "orders", "at": [130, 300], "size": 0.95, "label": "order website", "wide": 220 },
+        { "id": "mw", "draw": "line", "from": [226, 349], "to": [470, 349] },
+        { "id": "msg", "draw": "packet", "text": "order", "secret": true, "at": [112, 484], "size": 1.3, "label": "a stranger’s", "side": "above", "wide": 220 },
+        { "id": "no", "draw": "no", "on": "msg", "at": [126, 0], "size": 1.2 },
+        { "id": "list", "draw": "checklist", "title": "may start", "rows": ["orders", "backup"], "done": ["yes", "yes"], "on": "srv", "at": [0, -222] },
+        { "id": "bad", "draw": "virus", "at": [718, 440], "size": 1.15 },
+        { "id": "no2", "draw": "no", "on": "bad", "at": [-20, -104], "size": 1.2 }
       ],
       "play": [
         { "in": "fw", "by": "down" },
         { "in": "mw" },
-        { "go": "msg", "from": [40, 484], "to": [250, 484] },
-        { "shake": "fw" },
-        { "go": "msg" },
+        { "go": "msg", "from": [40, 484], "to": [256, 484], "ms": 600 },
+        { "go": "msg", "ms": 500 },
         { "in": "no" },
-        { "in": "log" }
+        { "in": "list", "by": "down" },
+        { "go": "bad", "from": [750, 540], "to": [690, 420], "ms": 500 },
+        { "shake": "srv" },
+        { "go": "bad", "ms": 400 },
+        { "in": "no2" }
       ]
     },
     {
       "id": "tune", "t": "The sensor learns what matters",
-      "x": "The sensor no longer reports every printer. It reports strange connections to this server, and each alert goes to Lee, who has to answer it. Then Ruth sends the first test attack again. The alert comes.",
+      "x": "The sensor no longer reports every printer. It reports strange connections to this server, and each alert goes to Lee, who has to answer it. Then they repeat the first test attack. The alert comes.",
       "tag": ["Control tuning", "Adjusting the rules of a tool, so that it reports what matters."],
       "alt": "A camera above, a wrench beside it. Below left a printer with a silent bell. Lee on the right gets an alert on the phone.",
       "items": [

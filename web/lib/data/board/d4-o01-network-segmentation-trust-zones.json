@@ -22,15 +22,15 @@
       },
       { "id": "gate", "draw": "turnstile", "at": [400, 320], "size": 0.8, "wash": "teal", "label": "Zero trust", "note": "asks every time" },
       {
-        "id": "pk", "draw": "packet", "at": [250, 264], "text": "1 report", "wash": "gold", "size": 0.86, "label": "Traffic flow", "note": "one journey", "side": "above",
+        "id": "pk", "draw": "packet", "at": [250, 264], "text": "1 report?", "wash": "gold", "size": 0.86, "label": "Traffic flow", "note": "one journey", "side": "above",
         "wide": 130
       },
-      { "id": "sw", "draw": "switchbox", "at": [400, 490], "size": 1.2, "wash": "blue", "label": "VLAN", "note": "one switch, two networks", "wide": 280 }
+      { "id": "sw", "draw": "switchbox", "at": [400, 490], "size": 1.2, "wash": "blue", "label": "Switch with two VLANs", "note": "one box, two networks", "wide": 320 }
     ],
     "steps": [
       {
         "id": "all", "t": "A name, a wall and a check",
-        "x": "Two zones of one network. The names say what each zone is for. The wall and its one opening do the real work. *Next* goes through it part by part.",
+        "x": "Begin with the two dashed boxes, the zones. Then look at the wall between them and its one opening. The switch below connects both zones.",
         "play": [{ "in": ["f1", "f2"] }, { "in": ["c1", "c2"] }]
       },
       {
@@ -46,7 +46,8 @@
       {
         "id": "name", "t": "A name stops nothing",
         "x": "On a diagram, a zone is a dashed line with a name. Say Priya’s laptop in research catches *malware*, a harmful program. Nothing on the path checks it, so it walks across the line into production.",
-        "focus": ["zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk"], "change": { "priya": { "mood": "worry" }, "zp": { "label": "", "note": "" } },
+        "focus": ["zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk", "sw", "c1", "c2"],
+        "change": { "priya": { "mood": "worry" }, "zp": { "label": "", "note": "" } },
         "add": [
           { "id": "path", "draw": "line", "from": [180, 240], "to": [540, 240], "look": "dots" },
           { "id": "bug", "draw": "bug", "at": [588, 240], "size": 1.05 },
@@ -57,7 +58,7 @@
       {
         "id": "wall", "t": "The wall holds the malware back",
         "x": "*Network segmentation* means: split the network, and check the traffic where it crosses. Now the malware runs into a wall. Trouble in research can no longer move freely into production.",
-        "terms": ["network-segmentation"], "focus": ["zr", "priya", "wall", "gate", "zp", "db"], "hide": ["f1", "f2", "pk"],
+        "terms": ["network-segmentation"], "focus": ["zr", "priya", "wall", "gate", "zp", "db"], "hide": ["f1", "f2", "pk", "sw", "c1", "c2"],
         "change": { "priya": { "mood": "worry" }, "gate": { "label": "", "note": "" }, "zp": { "label": "", "note": "" } },
         "add": [{ "id": "bug", "draw": "bug", "at": [270, 176], "size": 1.05 }, { "id": "hit", "draw": "no", "at": [354, 176], "size": 1.05 }],
         "play": [
@@ -73,7 +74,7 @@
         "terms": ["traffic-flows"], "focus": ["priya", "pk", "f1", "f2", "gate", "db"],
         "change": { "gate": { "label": "", "note": "" }, "zp": { "text": "", "label": "", "note": "" }, "wall": { "label": "", "note": "" }, "zr": { "text": "" } },
         "add": [
-          { "id": "go1", "draw": "packet", "at": [250, 264], "text": "1 report", "wash": "gold", "size": 0.86, "temp": true },
+          { "id": "go1", "draw": "packet", "at": [250, 264], "text": "1 report?", "wash": "gold", "size": 0.86, "temp": true },
           { "id": "log", "draw": "records", "at": [400, 410], "title": "log", "size": 0.9 },
           { "id": "ok", "draw": "yes", "at": [490, 206] }
         ],
@@ -82,8 +83,8 @@
           { "in": "ok" },
           { "in": "log", "by": "pop" },
           { "go": "go1", "to": "db" },
-          { "go": "go1" },
-          { "all": [{ "in": "pk", "by": "fade", "ms": 1 }, { "out": "go1", "ms": 60 }] }
+          { "out": "go1" },
+          { "in": "pk", "by": "pop" }
         ],
         "hide": ["sw", "c1", "c2"]
       },
@@ -105,7 +106,7 @@
         "id": "vlan", "t": "One switch, two networks",
         "x": "Both zones are often plugged into the same box, a *switch*. A *VLAN* splits this one physical network into several logical ones: VLAN 10 for research, VLAN 20 for production.",
         "terms": ["vlan"], "focus": ["sw", "c1", "c2", "zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk"],
-        "change": { "zp": { "label": "", "note": "" } },
+        "change": { "zp": { "label": "", "note": "" }, "sw": { "label": "switch", "note": "" } },
         "add": [
           { "id": "v1", "draw": "tag", "at": [190, 414], "text": "VLAN 10", "wash": "blue" },
           { "id": "v2", "draw": "tag", "at": [620, 414], "text": "VLAN 20", "wash": "olive" }
@@ -173,7 +174,7 @@
         { "id": "arm", "draw": "robot", "at": [0, -126], "on": "b1", "size": 1.15, "wash": "blue" },
         { "id": "db", "draw": "database", "at": [706, 468], "size": 1.2, "wash": "olive" },
         { "id": "rep", "draw": "paper", "at": [250, 220], "title": "report", "shows": "chart", "size": 1.05 },
-        { "id": "rq", "draw": "packet", "at": [486, 250], "text": "1 report", "wash": "gold", "temp": true }
+        { "id": "rq", "draw": "packet", "at": [486, 250], "text": "1 report?", "wash": "gold", "temp": true }
       ],
       "play": [
         { "go": "rq", "from": "priya", "via": ["cp"], "to": "b1" },
@@ -218,8 +219,10 @@
     },
     {
       "id": "test", "t": "Dana tests the wall",
-      "x": "Dana designs networks and wants proof. Dana sends a test straight to production from Priya’s laptop, twice. The wall stops it both times.",
-      "tag": ["Network segmentation", "The wall is a *firewall*. A router passes everything until a rule says no. A firewall stops everything until a *rule* says yes."],
+      "x": "Dana designs networks and wants proof. Dana sends a test straight to production from a laptop in research, twice. The wall stops it both times.",
+      "tag": [
+        "Network segmentation", "The wall is a *firewall*. A router passes everything until a rule says no. This firewall stops everything until a *rule* says yes."
+      ],
       "alt": "Dana sends a test from a laptop toward the order data. It hits a brick wall and stops.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
@@ -313,7 +316,7 @@
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
         { "id": "priya", "draw": "person", "at": [110, 468], "who": "Priya", "hold": "laptop", "mood": "flat", "size": 1.4 },
         { "id": "cp", "draw": "turnstile", "at": [490, 468], "size": 1.75, "wash": "teal", "label": "checkpoint" },
-        { "id": "rq", "draw": "packet", "at": [300, 300], "text": "all names", "size": 1.05, "wash": "gold" },
+        { "id": "rq", "draw": "packet", "at": [296, 300], "text": "all names?", "size": 1.05, "wash": "gold" },
         { "id": "no", "draw": "no", "at": [384, 238], "size": 1.2 },
         { "id": "rec", "draw": "checklist", "at": [650, 190], "title": "record", "rows": ["1 report", "all names"], "done": ["yes", "no"] }
       ],
@@ -337,7 +340,7 @@
     },
     {
       "id": "job", "t": "A small job, a wide door",
-      "x": "The backup appliance has one real job: one copy of the order data, once a night. The company needs that copy. But the old rule lets everything through, at any time. Now Ruth wants every way in checked.",
+      "x": "The backup appliance has one real job: one copy of the order data, once a night. The company needs that copy. But the old rule lets everything through, at any time. And the company wants a check on every way in.",
       "tag": ["Need and permission", "The job needs one small journey. The old rule allows far more."],
       "alt": "On the left a small door, just big enough for one copy. On the right a huge open door.",
       "items": [

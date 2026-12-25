@@ -21,7 +21,7 @@
     "steps": [
       {
         "id": "all", "t": "Two ways in, two permissions",
-        "x": "Here, one person wants to reach one machine. A door stands on the first way, a guarded computer on the second. *Next* goes through it part by part.",
+        "x": "Start on the left: one person wants to reach one machine. The upper way leads through a door, the lower way through a guarded computer.",
         "play": [{ "in": ["up1", "up2"] }, { "in": ["low1", "low2"] }]
       },
       {
@@ -31,9 +31,13 @@
       {
         "id": "doorno", "t": "Stopped at the door",
         "x": "The first way leads through a place. Visitors need a yes from somebody inside, and this one has none. The point where a request is checked is called an *access boundary*.",
-        "terms": ["access-control-boundary"], "focus": ["sam", "door"],
-        "add": [{ "id": "ask1", "draw": "packet", "text": "let me in", "at": [258, 262] }, { "id": "no1", "draw": "no", "at": [318, 218] }],
-        "play": [{ "go": "ask1", "from": "sam" }, { "shake": "ask1" }, { "in": "no1" }], "change": { "sam": { "mood": "flat" } }
+        "terms": ["access-control-boundary"], "focus": ["sam", "door"], "hide": ["up2", "low2", "machine"],
+        "add": [
+          { "id": "ask1", "draw": "packet", "text": "let me in", "at": [258, 262] },
+          { "id": "no1", "draw": "no", "at": [318, 218] },
+          { "id": "ab", "draw": "text", "text": "access boundary", "at": [552, 172], "width": 110, "size": 0.9 }
+        ],
+        "play": [{ "go": "ask1", "from": "sam" }, { "shake": "ask1" }, { "in": "no1" }, { "in": "ab" }], "change": { "sam": { "mood": "flat" } }
       },
       {
         "id": "dooryes", "t": "Let in at the door",
@@ -50,8 +54,17 @@
         "id": "wireyes", "t": "Through the network",
         "x": "The second way leads through a system. A guarded computer, the *jump host*, is the access boundary here. It checks each connection, and the agreed update passes. This is *logical access*: permission to do something inside a computer system.",
         "terms": ["logical-access"], "focus": ["sam", "jump", "machine", "low1", "low2"], "hide": ["bar"],
-        "add": [{ "id": "up", "draw": "packet", "text": "1 update", "wash": "olive", "at": [566, 324], "size": 0.8 }, { "id": "ok2", "draw": "yes", "at": [486, 366] }],
-        "play": [{ "go": "up", "from": "sam.right", "via": [[269, 310], [269, 428]], "to": "jump", "ms": 900 }, { "in": "ok2" }, { "go": "up", "via": [[571, 428]] }]
+        "add": [
+          { "id": "up", "draw": "packet", "text": "1 update", "wash": "olive", "at": [566, 324], "size": 0.8 },
+          { "id": "ok2", "draw": "yes", "at": [486, 366] },
+          { "id": "ab", "draw": "text", "text": "access boundary", "at": [586, 466], "width": 110, "size": 0.9 }
+        ],
+        "play": [
+          { "in": "ab" },
+          { "go": "up", "from": "sam.right", "via": [[269, 310], [269, 428]], "to": "jump", "ms": 900 },
+          { "in": "ok2" },
+          { "go": "up", "via": [[571, 428]] }
+        ]
       },
       {
         "id": "wireno", "t": "Stopped on the network",
@@ -170,7 +183,7 @@
       "play": [{ "go": "sam", "from": [110, 335] }, { "shake": "door" }, { "in": "hit" }]
     },
     {
-      "id": "yesdoor", "t": "A yes for the door", "x": "If Sam has to touch the machine, the sponsor agrees to the visit, and an escort walks along the whole time.",
+      "id": "yesdoor", "t": "A yes for the door", "x": "Sam first has to look at the machine. The sponsor agrees to this visit, and an escort walks along the whole time.",
       "tag": ["Physical access, approved", "Agreed by the sponsor, checked at the door."],
       "alt": "Sponsor and escort are both ticked. The lab door is open, and an escort walks with Sam.",
       "items": [
@@ -200,10 +213,9 @@
       "play": [{ "in": "list" }, { "go": "up", "from": "sam", "to": "jump" }, { "go": "up" }, { "now": "ctl" }], "was": { "ctl": { "ok": false } }
     },
     {
-      "id": "done", "t": "The job is done",
-      "x": "Now each yes is canceled, one at the door and one on the network. Somebody tries both ways to make sure that they really are closed.",
+      "id": "done", "t": "The job is done", "x": "The update is in, and the visit is over. Now each yes is canceled, one for the door and one for the network.",
       "tag": ["Access ends, twice", "Closing one way does not close the other."],
-      "alt": "The door and the jump host are both barred again. Somebody tries each way, and both refuse.",
+      "alt": "The visit and the update are each crossed out. The door and the jump host are both barred again.",
       "items": [
         { "id": "ctl", "draw": "controller", "at": [690, 340], "size": 1.1 },
         { "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [400, 250], "size": 0.95, "wash": "clay" },
@@ -211,22 +223,12 @@
         { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 180 },
         { "id": "u2", "draw": "line", "from": "door.right", "to": "ctl.left" },
         { "id": "l2", "draw": "line", "from": "jump.right", "to": "ctl.left" },
-        { "id": "t1", "draw": "packet", "text": "try it", "at": [190, 182] },
-        { "id": "t2", "draw": "packet", "text": "try it", "at": [180, 440] },
-        { "id": "k1", "draw": "no", "at": [466, 84] },
-        { "id": "k2", "draw": "no", "at": [486, 372] }
+        { "id": "t1", "draw": "packet", "text": "1 visit", "wash": "plum", "at": [190, 172], "size": 1.2 },
+        { "id": "t2", "draw": "packet", "text": "1 update", "wash": "olive", "at": [180, 440], "size": 1.2 },
+        { "id": "k1", "draw": "strike", "on": "t1", "w": 150, "h": 74 },
+        { "id": "k2", "draw": "strike", "on": "t2", "w": 166, "h": 74 }
       ],
-      "was": { "door": { "open": true, "barred": false } },
-      "play": [
-        { "all": [{ "now": "door" }, { "in": "bar" }] },
-        { "go": "t1", "from": [70, 182], "to": [268, 182], "ms": 700 },
-        { "shake": "t1" },
-        { "in": "k1" },
-        { "all": [{ "go": "t1", "ms": 350 }, { "go": "t2", "from": [70, 440], "to": [248, 440], "ms": 700 }] },
-        { "shake": "t2" },
-        { "in": "k2" },
-        { "go": "t2", "ms": 350 }
-      ]
+      "was": { "door": { "open": true, "barred": false } }, "play": [{ "in": "k1" }, { "now": "door" }, { "wait": 300 }, { "in": "k2" }, { "in": "bar", "by": "down" }]
     },
     {
       "id": "later", "t": "A new case: Alex",
@@ -236,13 +238,11 @@
       "items": [
         { "id": "home", "draw": "house", "open": true, "at": [116, 342], "size": 1.05 },
         { "id": "alex", "draw": "person", "who": "Alex", "hold": "laptop", "screen": "ok", "at": [108, 340], "size": 0.95, "label": "Alex" },
-        { "id": "ctl", "draw": "controller", "at": [690, 340], "size": 1.1, "faint": true },
-        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [400, 250], "size": 0.95 },
-        { "id": "jump", "draw": "monitor", "shows": "shield", "at": [400, 500], "size": 0.95 },
-        { "id": "l1", "draw": "line", "from": [200, 344], "to": "jump.left" },
-        { "id": "l2", "draw": "line", "from": "jump.right", "to": "ctl.left" },
-        { "id": "badge", "draw": "badge", "who": "Alex", "at": [540, 120], "size": 1.2, "label": "badge" },
-        { "id": "cert", "draw": "certificate", "at": [254, 440], "size": 0.85, "label": "certificate" }
+        { "id": "door", "draw": "door", "icon": "lab", "barred": true, "at": [530, 250], "size": 0.95 },
+        { "id": "jump", "draw": "monitor", "shows": "shield", "at": [530, 500], "size": 0.95 },
+        { "id": "l1", "draw": "line", "from": [200, 330], "to": "jump.left" },
+        { "id": "badge", "draw": "badge", "who": "Alex", "at": [686, 120], "size": 1.2, "label": "badge" },
+        { "id": "cert", "draw": "certificate", "at": [368, 440], "size": 0.85, "label": "certificate" }
       ],
       "play": [{ "in": "badge", "by": "pop" }, { "in": "cert", "by": "pop" }]
     },
@@ -251,9 +251,22 @@
       "alt": "Alex at home. The badge is crossed out and the door stays shut. The certificate is still there, and the jump host is open.", "keep": true,
       "items": [{ "id": "x1", "draw": "strike", "on": "badge", "w": 110, "h": 70 }], "play": [{ "in": "x1" }],
       "answered": {
-        "alt": "The certificate is crossed out too. The bar at the jump host is down.", "keep": true, "change": { "jump": { "wash": "blue" } },
-        "items": [{ "id": "x2", "draw": "strike", "on": "cert", "w": 126, "h": 90 }, { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 180 }],
-        "play": [{ "in": "x2" }, { "in": "bar" }]
+        "alt": "The certificate is crossed out too, and the bar at the jump host is down. A try from Alex’s laptop is refused.", "keep": true,
+        "change": { "jump": { "wash": "blue" } },
+        "items": [
+          { "id": "x2", "draw": "strike", "on": "cert", "w": 126, "h": 90 },
+          { "id": "bar", "draw": "bar", "on": "jump", "at": [0, 18], "w": 180 },
+          { "id": "t2", "draw": "packet", "text": "try it", "at": [300, 344] },
+          { "id": "k2", "draw": "no", "at": [616, 372] }
+        ],
+        "play": [
+          { "in": "x2" },
+          { "in": "bar" },
+          { "go": "t2", "from": "alex", "to": [386, 372], "ms": 800 },
+          { "shake": "t2" },
+          { "in": "k2" },
+          { "go": "t2", "ms": 350 }
+        ]
       }
     }
   ],
