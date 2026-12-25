@@ -131,9 +131,22 @@ export const dot = (x: number, y: number, r: number, c = INK) => `<circle cx="${
 export const fill = (d: string, c: string) => `<path d="${d}" fill="${isWash(c) ? color(`w-${c}`) : c}"/>`;
 export const g = (x: number, y: number, body: string, k = 1, rot = 0) => `<g transform="${place(x, y, k, rot)}">${body}</g>`;
 export const flip = (body: string) => `<g transform="scale(-1 1)">${body}</g>`;
+/** Scrambled writing: a line of stars is drawn, so that it is never read out or copied as text. */
+const scrambled = /^[* ?]*\*[* ?]*$/;
+function stars(line: string, x: number, y: number, size: number, a: string, c: string): string {
+  const all = textWidth(line, size), left = x - (a === 'start' ? 0 : a === 'end' ? all : all / 2), r = size * 0.22;
+  let marks = '', rest = '';
+  for (let i = 0; i < line.length; i++) {
+    const at = left + textWidth(line.slice(0, i), size), cx = at + textWidth(line[i], size) / 2, cy = y - size * 0.34;
+    if (line[i] === '*') marks += `M${n1(cx)} ${n1(cy - r)}v${n1(2 * r)}M${n1(cx - r * 0.87)} ${n1(cy - r / 2)}l${n1(r * 1.74)} ${n1(r)}M${n1(cx - r * 0.87)} ${n1(cy + r / 2)}l${n1(r * 1.74)} ${n1(-r)}`;
+    else if (line[i] !== ' ') rest += tx(line[i], at, y, { size, a: 'start', c });
+  }
+  return st(marks, n1(size * 0.12), c) + rest;
+}
 /** Text in the hand font. y is the baseline of the first line. */
 export function tx(text: string, x: number, y: number, o: { size?: number; a?: 'start' | 'middle' | 'end'; c?: string; width?: number; cls?: string } = {}) {
   const { size = 26, a = 'middle', c = INK, width, cls } = o, lines = wrap(text, size, width);
+  if (scrambled.test(text)) return lines.map((l, i) => stars(l, x, y + i * size * 1.14, size, a, c)).join('');
   return `<text class="${cls || 'b-text'}" font-family="'Shantell Sans', 'Comic Neue', sans-serif" font-weight="700" font-size="${size}" fill="${c}" text-anchor="${a}">${lines.map((l, i) => `<tspan x="${n1(x)}" y="${n1(y + i * size * 1.14)}">${escape(l)}</tspan>`).join('')}</text>`;
 }
 /** A squiggle that stands for writing. */
