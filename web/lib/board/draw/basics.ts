@@ -8,7 +8,7 @@ const wash = (p: Props) => text(p.wash) || undefined;
 const around = (w: number, h: number): Box => [-w / 2, -h / 2, w / 2, h / 2];
 
 /* ---- Words */
-const packetWidth = (p: Props) => Math.max(56, textWidth(text(p.text), 26) + 30);
+const packetWidth = (p: Props) => text(p.text) ? Math.max(56, textWidth(text(p.text), 26) + 30) : 78;
 const bubble = (p: Props) => {
   const lines = wrap(text(p.text), 25, Number(p.width) || 220);
   return { lines, w: Math.max(70, ...lines.map((l) => textWidth(l, 25))) + 34, h: lines.length * 29 + 26 };
