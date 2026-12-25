@@ -49,7 +49,7 @@ function checkItems(where: string, items: Item[], f: Findings) {
       const choices = /^(?:[^:]*: )?((?:[\w-]+, )+(?:or )?[\w-]+|[\w-]+ or [\w-]+)$/.exec(known.replace(/ or empty$/, ', empty'))?.[1]?.split(/, (?:or )?| or /);
       if (choices && typeof v === 'string' && k !== 'who' && !choices.includes(v)) f.errors.push(`${where}: ${i.id} has ${k} ${JSON.stringify(v)}. Use ${choices.join(', ')}.`);
     }
-    if (i.draw === 'person' || i.draw === 'face') { const cast = drawings.person.props!.who.split(': ')[1].split(', '); if (!i.unknown && !cast.includes(String(i.who))) f.errors.push(`${where}: ${i.id} is "${i.who}", who is not in the cast.`); }
+    if (i.draw === 'person' || i.draw === 'face') { const cast = drawings.person.props!.who.split(': ')[1].split(', '); if (!i.unknown && !cast.includes(String(i.who))) f.errors.push(`${where}: ${i.id} is ${JSON.stringify(i.who)}, who is not in the cast.`); }
     if ((i.size ?? 1) < 0.5 && !marks.has(i.draw)) f.look.push(`${where}: ${i.id} is drawn at size ${i.size}, which is hard to see.`);
   }
 }

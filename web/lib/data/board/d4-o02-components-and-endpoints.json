@@ -16,7 +16,7 @@
       },
       { "id": "sw", "draw": "switchbox", "at": [528, 357], "size": 1, "wash": "blue", "label": "Network components", "note": "carry the traffic", "wide": 190 },
       {
-        "id": "cal", "draw": "calendar", "at": [692, 414], "size": 0.76, "text": "2029", "wash": "gold", "label": "Support lifecycle", "note": "years with fixes",
+        "id": "cal", "draw": "calendar", "at": [682, 414], "size": 0.76, "text": "2029", "wash": "gold", "label": "Support lifecycle", "note": "years with fixes",
         "wide": 170
       },
       { "id": "air", "draw": "wifi", "at": [600, 284], "size": 0.8, "label": "Transmission media", "note": "cable or radio", "side": "above", "wide": 180 },
@@ -25,26 +25,27 @@
     "steps": [
       {
         "id": "all", "t": "A check, a device and a road",
-        "x": "A laptop wants to come in from outside. It meets a barrier first. Behind it, other machines carry its traffic to the plans. *Next* goes through it part by part.",
+        "x": "Start at the laptop on the left. It meets the barrier first. Behind it, machines, cables and radio carry its traffic to the plans.",
         "play": [{ "in": "road" }, { "in": "wire" }]
       },
       {
         "id": "nac", "t": "The entrance looks at two things",
-        "x": "*Network access control*, or NAC, checks a device when it joins. First the *identity*: who is using it? It is Jo, who is expected. Then the *posture*: what security condition is the device in? All is well, so the barrier opens.",
+        "x": "*Network access control*, or NAC, checks a device when it joins. First the *identity*: who is using it? It is somebody who is expected. Then the *posture*: what security condition is the device in? All is well, so the barrier opens.",
         "terms": ["network-access-control"], "focus": ["lap", "sh", "gate", "road"], "change": { "gate": { "open": true }, "lap": { "label": "", "note": "" } },
         "add": [
           {
-            "id": "q", "draw": "checklist", "at": [128, 98], "size": 0.92, "rows": ["who: Jo", "updates", "encryption", "monitoring"],
+            "id": "q", "draw": "checklist", "at": [128, 98], "size": 0.92, "rows": ["known user", "updates", "encryption", "monitoring"],
             "done": ["yes", "yes", "yes", "yes"]
           }
         ],
         "was": { "gate": { "open": false }, "q": { "done": ["", "", "", ""] } },
-        "play": [{ "in": "q", "by": "down" }, { "now": "q", "props": { "done": ["yes", "", "", ""] } }, { "wait": 250 }, { "now": "q" }, { "now": "gate" }]
+        "play": [{ "in": "q", "by": "down" }, { "now": "q", "props": { "done": ["yes", "", "", ""] } }, { "wait": 250 }, { "now": "q" }, { "now": "gate" }],
+        "hide": ["cal", "air", "srv", "wire"]
       },
       {
         "id": "ways", "t": "More than yes or no",
         "x": "NAC can allow a device, limit it to a part of the network, isolate it or refuse it. This other laptop misses updates. It has to turn around and wait in *quarantine*, a separate place where it can be repaired.",
-        "terms": ["network-access-control"], "focus": ["gate", "road"], "hide": ["lap", "sh"],
+        "terms": ["network-access-control"], "focus": ["gate", "road"], "hide": ["lap", "sh", "cal", "air", "srv", "wire"],
         "add": [
           { "id": "room", "draw": "room", "at": [110, 454], "w": 194, "h": 186, "gap": "top", "text": "quarantine" },
           { "id": "l2", "draw": "laptop", "shows": "warn", "at": [106, 534], "size": 0.8 },
@@ -83,10 +84,12 @@
           "lap": { "at": [440, 462], "size": 1.4, "note": "" }, "sh": { "size": 1.2, "at": [0, -16] }, "gate": { "at": [104, 462], "label": "", "note": "", "open": true }
         },
         "add": [
-          { "id": "p1", "draw": "plaster", "at": [236, 236], "size": 1, "label": "updates" },
-          { "id": "p2", "draw": "firewall", "at": [360, 166], "size": 0.75, "label": "firewall" },
-          { "id": "p3", "draw": "lock", "at": [520, 118], "size": 1.05, "label": "encryption" },
-          { "id": "p4", "draw": "signal", "at": [664, 222], "size": 0.9, "label": "monitoring", "wash": "blue" }
+          { "id": "p1", "draw": "plaster", "at": [222, 244], "size": 1, "label": "updates" },
+          { "id": "p5", "draw": "magnifier", "at": [300, 92], "size": 1.1, "label": "virus scanner" },
+          { "id": "b5", "draw": "bug", "on": "p5", "at": [-10, -10], "size": 0.5 },
+          { "id": "p2", "draw": "firewall", "at": [464, 140], "size": 0.75, "label": "firewall" },
+          { "id": "p3", "draw": "lock", "at": [612, 138], "size": 1.05, "label": "encryption" },
+          { "id": "p4", "draw": "signal", "at": [704, 278], "size": 0.9, "label": "monitoring", "wash": "blue" }
         ],
         "play": [
           {
@@ -97,7 +100,7 @@
               { "go": "sh", "from": [104, 354], "ms": 1200 }
             ]
           },
-          { "in": ["p1", "p2", "p3", "p4"], "by": "pop" }
+          { "in": ["p1", "p5", "b5", "p2", "p3", "p4"], "by": "pop" }
         ]
       },
       {
@@ -115,7 +118,7 @@
       },
       {
         "id": "way", "t": "Three ways to carry a signal",
-        "x": "*Transmission media* are what the signal travels through. Somebody can tap a copper cable and listen. A digger can cut a fiber line. Another radio can disturb a wireless signal. So each way has to be protected and watched.",
+        "x": "*Transmission media* are what the signal travels through: copper, glass fiber or radio. Somebody can tap a cable and listen, or a digger can cut it. Radio can be heard by everybody in reach, and other signals can disturb it. Each way needs protection.",
         "terms": ["transmission-media"], "focus": ["sw", "srv", "air"], "hide": ["zn", "lap", "sh", "gate", "cal", "wire", "road"],
         "change": {
           "sw": { "at": [104, 306], "size": 1.1, "label": "", "note": "" }, "srv": { "at": [716, 386], "size": 1.35 },
@@ -123,13 +126,13 @@
         },
         "add": [
           { "id": "cu", "draw": "line", "from": "sw.top", "to": "srv.top", "via": [[104, 166], [716, 166]], "wash": "gold", "w": 7 },
-          { "id": "fi1", "draw": "line", "from": "sw.right", "to": [382, 281], "wash": "blue", "w": 7 },
-          { "id": "fi2", "draw": "line", "from": [452, 281], "to": "srv.left", "wash": "blue", "w": 7 },
+          { "id": "fi1", "draw": "line", "from": "sw.right", "to": [382, 326], "wash": "blue", "w": 7, "via": [[382, 281]] },
+          { "id": "fi2", "draw": "line", "from": [456, 326], "to": "srv.left", "wash": "blue", "w": 7, "via": [[456, 281]] },
           { "id": "ra", "draw": "line", "from": [320, 470], "to": [700, 470], "look": "dots" },
           { "id": "t1", "draw": "text", "at": [226, 138], "text": "copper" },
           { "id": "t2", "draw": "text", "at": [280, 250], "text": "fiber" },
           { "id": "x", "draw": "person", "unknown": true, "hat": "headset", "pose": "think", "at": [418, 164], "size": 0.72 },
-          { "id": "cut", "draw": "no", "at": [417, 281], "size": 1.1 },
+          { "id": "cut", "draw": "text", "text": "cut", "at": [419, 256], "size": 0.95 },
           { "id": "z", "draw": "zap", "at": [470, 464], "size": 1.2 }
         ],
         "play": [
@@ -143,7 +146,7 @@
       },
       {
         "id": "end", "t": "Fixes come only for some years",
-        "x": "The maker of a switch sends fixes, but not forever. *Support lifecycle* means: know when fixes and spare parts end. After that day, nobody repairs a newly found flaw. So Dev replaces the switch in time.",
+        "x": "The maker of a switch sends fixes, but not forever. *Support lifecycle* means: know when fixes and spare parts end. After that day, nobody repairs a newly found flaw. So the network team replaces the switch in time.",
         "terms": ["support-lifecycle"], "focus": ["sw", "cal"], "hide": ["zn", "lap", "sh", "gate", "air", "srv", "wire", "road"],
         "change": { "sw": { "at": [640, 240], "size": 1.25, "label": "old switch", "note": "" }, "cal": { "at": [390, 120], "size": 1.25, "label": "", "note": "" } },
         "add": [
@@ -161,7 +164,7 @@
   "story": [
     {
       "id": "need", "t": "Jo brings a laptop",
-      "x": "Jo is a *contractor*: an expert from outside who helps for a few days. The company builds a new pump, and Jo needs the plans. They are in *engineering*, a closed part of the network.",
+      "x": "Jo is a *contractor*, an expert from outside who helps for a few days. Jo has brought their own laptop. The company builds a new pump, and Jo needs the plans. They are in *engineering*, a closed part of the network.",
       "tag": ["The problem", "The company knows Jo. About this laptop, it knows nothing yet."],
       "alt": "Jo holds a laptop on the left. On the right, a server with plans stands in an area called engineering.",
       "items": [
@@ -177,17 +180,18 @@
       "id": "check", "t": "8 AM: the entrance takes a look",
       "x": "Jo signs in, and NAC accepts the name. Then it looks at the laptop. The updates are there, the files are encrypted, and monitoring is on. The barrier opens.",
       "tag": ["Network access control", "A check when a device joins: who uses it, and what condition is it in?"],
-      "alt": "A laptop with a shield stands in front of an open barrier. A list with four ticks and a clock at eight hang above.",
+      "alt": "Jo stands on the left. A laptop with a shield stands in front of an open barrier. A list with four ticks and a clock at eight hang above.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
-        { "id": "gate", "draw": "gate", "open": true, "wash": "teal", "at": [560, 468], "size": 1.7 },
-        { "id": "lap", "draw": "laptop", "shows": "empty", "at": [226, 468], "size": 1.35 },
-        { "id": "sh", "draw": "shield", "on": "lap", "at": [0, -16], "size": 1.2 },
-        { "id": "q", "draw": "checklist", "at": [226, 140], "rows": ["who: Jo", "updates", "encryption", "monitoring"], "done": ["yes", "yes", "yes", "yes"] },
-        { "id": "c", "draw": "clock", "time": "8:00", "wash": "gold", "at": [640, 116], "size": 1.25, "label": "8 AM" }
+        { "id": "jo", "draw": "person", "who": "Jo", "at": [84, 468], "size": 1.2, "label": "Jo" },
+        { "id": "gate", "draw": "gate", "open": true, "wash": "teal", "at": [596, 468], "size": 1.6 },
+        { "id": "lap", "draw": "laptop", "shows": "empty", "at": [290, 468], "size": 1.25 },
+        { "id": "sh", "draw": "shield", "on": "lap", "at": [0, -16], "size": 1.1 },
+        { "id": "q", "draw": "checklist", "at": [290, 140], "rows": ["who: Jo", "updates", "encryption", "monitoring"], "done": ["yes", "yes", "yes", "yes"] },
+        { "id": "c", "draw": "clock", "time": "8:00", "wash": "gold", "at": [660, 116], "size": 1.25, "label": "8 AM" }
       ],
       "was": { "gate": { "open": false }, "q": { "done": ["", "", "", ""] } },
-      "play": [{ "all": [{ "go": "lap", "from": [100, 380] }, { "go": "sh", "from": [100, 360] }] }, { "in": "q" }, { "now": "q" }, { "now": "gate" }]
+      "play": [{ "all": [{ "go": "lap", "from": "jo" }, { "go": "sh", "from": "jo" }] }, { "in": "q" }, { "now": "q" }, { "now": "gate" }]
     },
     {
       "id": "part", "t": "One part opens, the rest stays closed",
@@ -210,7 +214,7 @@
     {
       "id": "usb", "t": "2 PM: a file from outside",
       "x": "Jo is still connected. A customer has given Jo a USB stick with a file for the pump. Jo plugs it in. *Malware*, a harmful program, comes along with the file.",
-      "tag": ["Endpoint", "A device that people work on, such as a laptop or a phone. It meets new things all day."],
+      "tag": ["Endpoint", "A device at the end of a network line, such as this laptop. It meets new things all day."],
       "alt": "Jo stands beside a large laptop with a shield. A USB stick is plugged in, and a bug sits on the laptop. The clock shows two.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
@@ -271,15 +275,16 @@
       "id": "apart", "t": "Dev takes the laptop out",
       "x": "Dev moves the laptop to *quarantine*. From there, it cannot reach the plans. Dev removes the malware and has NAC look at the laptop once more. Then Jo can go on.",
       "tag": ["Quarantine", "A device is kept apart while somebody checks and repairs it."],
-      "alt": "The laptop is in a separate room called quarantine under a magnifying glass. The way to engineering is barred.",
+      "alt": "Dev stands beside the laptop in a separate room called quarantine. A magnifying glass hangs above the laptop. The way to engineering is barred.",
       "items": [
         { "id": "room", "draw": "room", "at": [214, 300], "w": 360, "h": 420, "gap": "right", "text": "quarantine" },
         { "id": "z", "draw": "zone", "at": [646, 300], "w": 240, "h": 420, "text": "Engineering" },
         { "id": "srv", "draw": "server", "text": "plans", "wash": "olive", "at": [646, 440], "size": 1.3 },
-        { "id": "lap", "draw": "laptop", "shows": "empty", "at": [200, 470], "size": 1.4 },
-        { "id": "sh", "draw": "shield", "on": "lap", "at": [0, -16], "size": 1.25, "mark": "yes" },
-        { "id": "bug", "draw": "bug", "on": "lap", "at": [104, 44], "size": 0.9, "temp": true },
-        { "id": "look", "draw": "magnifier", "at": [312, 226], "size": 1.1 },
+        { "id": "dev", "draw": "person", "who": "Dev", "at": [104, 478], "size": 1.2, "label": "Dev", "side": "above" },
+        { "id": "lap", "draw": "laptop", "shows": "empty", "at": [274, 474], "size": 1.1 },
+        { "id": "sh", "draw": "shield", "on": "lap", "at": [0, -16], "size": 1, "mark": "yes" },
+        { "id": "bug", "draw": "bug", "on": "lap", "at": [80, 36], "size": 0.75, "temp": true },
+        { "id": "look", "draw": "magnifier", "at": [290, 246], "size": 1.1 },
         { "id": "bar", "draw": "bar", "at": [462, 300], "w": 170, "turn": 90 }
       ],
       "was": { "sh": { "mark": "empty" } },
@@ -294,7 +299,7 @@
     },
     {
       "id": "switch", "t": "The switch had its fixes",
-      "x": "The malware had also tried to get into the *switch*, the box that connects engineering with the rest. It used an old flaw. But the maker still sends fixes, and Dev had installed this one.",
+      "x": "The malware had also tried to get into the *switch*, the box that connects engineering with the rest. It used an old flaw. But the maker still sends fixes, and this switch already had the right one.",
       "tag": ["Support lifecycle", "Somebody tracks how long the maker sends fixes, and replaces the device before that ends."],
       "alt": "A bug bounces off a large switch with a plaster on it. A calendar says that fixes come until 2029.",
       "items": [
@@ -324,9 +329,9 @@
       "play": [{ "in": "l1" }, { "pulse": "mon" }, { "now": "c" }, { "now": "mon" }, { "shake": "mon" }]
     },
     {
-      "id": "q2", "ask": "transfer", "lead": "The contractor is Jo. Dev is on the network team.",
-      "alt": "The laptop is still connected to the plans. Its monitoring shows a flat line, and Dev has to decide.", "keep": ["z", "lap", "sh", "srv", "l1", "mon"],
-      "items": [{ "id": "a", "draw": "ask", "at": [440, 150], "size": 1.6 }], "play": [{ "in": "a" }],
+      "id": "q2", "ask": "transfer", "lead": "The contractor is Jo.",
+      "alt": "The laptop is still connected to the plans. The display of its monitoring shows a flat line. A question mark stands beside it.",
+      "keep": ["z", "lap", "sh", "srv", "l1", "mon"], "items": [{ "id": "a", "draw": "ask", "at": [440, 150], "size": 1.6 }], "play": [{ "in": "a" }],
       "answered": {
         "alt": "A bar lies across the way from the laptop to the plans. A magnifying glass looks at the monitoring.", "keep": ["z", "lap", "sh", "srv", "l1", "mon"],
         "items": [{ "id": "bar", "draw": "bar", "at": [470, 372], "w": 170, "turn": 90 }, { "id": "look", "draw": "magnifier", "at": [350, 150], "size": 1.1 }],

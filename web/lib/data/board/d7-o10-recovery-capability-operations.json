@@ -26,8 +26,9 @@
     "steps": [
       {
         "id": "all", "t": "A tower that has to stand again",
-        "x": "On top is what people see: the web page of a clinic. Everything below holds it up. On the left is the copy that the data comes from. On the right, a patient waits. *Next* goes through it part by part.",
-        "play": [{ "in": ["net"], "by": "down" }, { "in": ["login", "keys"], "by": "down" }, { "in": ["data", "comp"], "by": "down" }, { "in": "app", "by": "down" }]
+        "x": "Start at the top: the web page of a clinic. Everything below holds it up. On the left is the copy that the data comes from. On the right, a patient waits.",
+        "play": [{ "in": ["net"], "by": "down" }, { "in": ["login", "keys"], "by": "down" }, { "in": ["data", "comp"], "by": "down" }, { "in": "app", "by": "down" }],
+        "change": { "backup": { "note": "" }, "test": { "note": "" } }
       },
       {
         "id": "map", "t": "What stands on what", "terms": ["dependency-mapping"], "focus": ["dep", "net", "login", "keys", "data", "comp", "app"],
@@ -48,31 +49,75 @@
         ]
       },
       {
-        "id": "missing", "t": "One missing piece is enough", "focus": ["login", "keys", "data", "comp", "app"],
-        "hide": ["dep", "road", "backup", "guard", "test", "try", "ready", "patient", "spare", "net"],
+        "id": "missing", "t": "One missing piece is enough", "focus": ["net", "login", "keys", "data", "comp", "app"],
+        "hide": ["dep", "road", "backup", "guard", "test", "try", "ready", "patient", "spare"],
         "x": "A storm has cut the clinic’s network. The computers run, and the data is complete. Still, not one patient can book. Five good pieces do not help if everything stands on the sixth.",
         "alt": "The network box at the bottom is gone. The tower leans to the side, and the page on top does not load. Alex looks worried.",
         "change": {
-          "login": { "at": [276, 368], "turn": 9 }, "keys": { "at": [382, 433], "turn": 9 }, "data": { "at": [291, 321], "turn": 9 },
-          "comp": { "at": [393, 338], "turn": 9 }, "app": { "at": [363, 182], "turn": 9 }
+          "net": { "temp": true }, "login": { "temp": true }, "keys": { "temp": true }, "data": { "temp": true }, "comp": { "temp": true }, "app": { "temp": true }
         },
         "add": [
           { "id": "slot", "draw": "zone", "at": [325, 462], "w": 222, "h": 68 },
+          { "id": "login2", "draw": "login", "text": "sign-in", "at": [276, 368], "size": 0.62, "wash": "plum", "turn": 9 },
+          { "id": "keys2", "draw": "keysafe", "at": [382, 433], "size": 0.77, "wash": "violet", "turn": 9 },
+          { "id": "data2", "draw": "database", "at": [291, 321], "size": 0.74, "wash": "olive", "turn": 9 },
+          { "id": "comp2", "draw": "rack", "at": [393, 338], "size": 0.5, "wash": "blue", "turn": 9 },
+          { "id": "app2", "draw": "window", "text": "clinic", "at": [363, 182], "size": 0.95, "wash": "gold", "turn": 9 },
           { "id": "gone", "draw": "no", "at": [325, 462], "size": 1.1 },
-          { "id": "storm", "draw": "zap", "at": [325, 462], "size": 1, "temp": true },
+          { "id": "storm", "draw": "zap", "at": [325, 440], "size": 1.3, "temp": true },
           { "id": "alex", "draw": "person", "who": "Alex", "mood": "worry", "flip": true, "at": [650, 496], "size": 1.15 },
           { "id": "say", "draw": "bubble", "text": "It does not load.", "tail": "right", "at": [610, 190], "width": 240 }
         ],
-        "play": [{ "in": "storm" }, { "wait": 400 }, { "out": "storm" }, { "in": "gone" }, { "shake": "app" }, { "in": "say" }]
+        "play": [
+          { "in": "storm" },
+          { "shake": "net" },
+          { "out": ["storm", "net"] },
+          {
+            "all": [
+              { "out": ["login", "keys", "data", "comp", "app"], "ms": 160 },
+              { "in": "slot", "ms": 160 },
+              { "in": "login2", "ms": 160 },
+              { "in": "keys2", "ms": 160 },
+              { "in": "data2", "ms": 160 },
+              { "in": "comp2", "ms": 160 },
+              { "in": "app2", "ms": 160 }
+            ]
+          },
+          { "in": "gone" },
+          { "shake": "app2" },
+          { "in": "say" }
+        ]
       },
       {
         "id": "second", "t": "A second one holds the tower", "terms": ["resilience"], "focus": ["spare", "net", "login", "keys", "data", "comp", "app"],
         "hide": ["dep", "road", "backup", "guard", "test", "try", "ready", "patient"],
-        "x": "*Resilience* means that a service goes on, or comes back, when something it relies on fails. Here, a second network takes over, and the tower stands. But it helps only at that place. A second network does not replace lost data.",
-        "alt": "The first network box lies on the right with a cross. The second one has moved under the tower and holds it.",
-        "change": { "spare": { "at": [325, 496], "size": 1.5, "note": "the second one holds", "side": "left", "wide": 170 }, "net": { "at": [650, 496] } },
-        "add": [{ "id": "gone", "draw": "no", "at": [650, 400], "size": 1.1 }],
-        "play": [{ "shake": "net" }, { "in": "gone" }, { "go": "spare", "from": [120, 460] }, { "pulse": "app" }]
+        "x": "*Resilience* means that a service goes on, or comes back, when something it relies on fails. Here, a second network takes over. It is smaller, so it can carry fewer patients. And it helps only at its place: a second network does not replace lost data.",
+        "alt": "The first network box lies on the right with a cross. The second one, a little smaller, has moved under the tower and holds it.",
+        "change": { "spare": { "at": [325, 477], "note": "the second one holds", "side": "below", "wide": 240 }, "net": { "at": [650, 496] } },
+        "add": [
+          { "id": "slot", "draw": "zone", "at": [325, 462], "w": 222, "h": 68, "temp": true },
+          { "id": "login2", "draw": "login", "text": "sign-in", "at": [276, 368], "size": 0.62, "wash": "plum", "turn": 9, "temp": true },
+          { "id": "keys2", "draw": "keysafe", "at": [382, 433], "size": 0.77, "wash": "violet", "turn": 9, "temp": true },
+          { "id": "data2", "draw": "database", "at": [291, 321], "size": 0.74, "wash": "olive", "turn": 9, "temp": true },
+          { "id": "comp2", "draw": "rack", "at": [393, 338], "size": 0.5, "wash": "blue", "turn": 9, "temp": true },
+          { "id": "app2", "draw": "window", "text": "clinic", "at": [363, 182], "size": 0.95, "wash": "gold", "turn": 9, "temp": true },
+          { "id": "gone", "draw": "no", "at": [650, 400], "size": 1.1 }
+        ],
+        "play": [
+          { "all": [{ "go": "net", "from": [325, 460], "ms": 800 }, { "go": "gone", "ms": 800 }] },
+          { "go": "spare", "from": [650, 320], "via": [[480, 451]], "ms": 1100 },
+          {
+            "all": [
+              { "out": ["slot", "login2", "keys2", "data2", "comp2", "app2"], "ms": 160 },
+              { "in": "login", "ms": 160 },
+              { "in": "keys", "ms": 160 },
+              { "in": "data", "ms": 160 },
+              { "in": "comp", "ms": 160 },
+              { "in": "app", "ms": 160 }
+            ]
+          },
+          { "pulse": "app" }
+        ]
       },
       {
         "id": "backup", "t": "A copy that nobody can change", "terms": ["immutable-backup"], "focus": ["backup", "guard", "data"],
@@ -114,7 +159,7 @@
       {
         "id": "ready", "t": "Running is not yet ready", "terms": ["recovery-readiness"], "focus": ["ready", "road", "patient", "app"],
         "hide": ["backup", "guard", "test", "try", "spare"],
-        "x": "*Recovery readiness* tells how close a service is to being safely used again. Three checks measure it. They are called *acceptance gates*. Does it work? Is it secure? Is it right for the business? The barrier opens after the third yes.",
+        "x": "*Recovery readiness* tells how close a service is to being safely used again. Three checks measure it. They are called *acceptance gates*. Technical: does it work? Security: is it secure? Business: is every booking there? The barrier opens after the third yes.",
         "alt": "Three faces, technical, security and business, each with a check mark. The barrier is open, and the patient has passed it on the way to the page.",
         "change": { "ready": { "open": true, "label": "", "note": "" }, "patient": { "at": [506, 234], "mood": "happy" } }, "was": { "ready": { "open": false } },
         "add": [
@@ -122,7 +167,7 @@
           { "id": "y1", "draw": "yes", "at": [762, 300], "size": 0.9 },
           { "id": "f2", "draw": "face", "who": "Dana", "at": [530, 392], "size": 0.78, "label": "security", "note": "is it secure?", "side": "right", "wide": 170 },
           { "id": "y2", "draw": "yes", "at": [762, 392], "size": 0.9 },
-          { "id": "f3", "draw": "face", "who": "Mina", "at": [530, 484], "size": 0.78, "label": "business", "note": "is it right?", "side": "right", "wide": 170 },
+          { "id": "f3", "draw": "face", "who": "Mina", "at": [530, 484], "size": 0.78, "label": "business", "note": "every booking there?", "side": "right", "wide": 170 },
           { "id": "y3", "draw": "yes", "at": [762, 484], "size": 0.9 }
         ],
         "play": [
@@ -154,7 +199,7 @@
     },
     {
       "id": "copy", "t": "One copy was out of reach",
-      "x": "The attackers also looked for the copies. But one older backup lies in a separate account, apart from everything else, and nobody can change it. Sam, the technician, looks at it. It can be read.",
+      "x": "The attackers also looked for the copies. But one older backup lies in a separate account, apart from everything else, and nobody can change it. The team can still read it.",
       "tag": ["Immutable backup", "A saved copy that nobody can change."],
       "alt": "A backup tape with a shield lies in a dashed area called separate account. The harmful software is stopped outside.",
       "items": [
@@ -168,7 +213,7 @@
     },
     {
       "id": "running", "t": "Can we open?",
-      "x": "Sam starts new computers in place of the locked ones. An hour later, all of them run. Omar, who is responsible for the payments, has heard complaints all morning. Omar wants to open now.",
+      "x": "Sam, the technician, starts new computers in place of the locked ones. An hour later, all of them run. Omar, who is responsible for the payments, has heard complaints all morning. Omar wants to open now.",
       "tag": ["Computers", "One of the pieces that the payments stand on."],
       "alt": "A cabinet of new computers has a check mark. Sam stands next to it. Omar is on the phone and asks: can we open?",
       "items": [
@@ -242,7 +287,7 @@
     },
     {
       "id": "gap", "t": "The copy ends too early",
-      "x": "Now Sam brings the data back and tests it. It opens, and it is correct. But the copy was made 23 minutes before the attack. Every payment after that is missing. Jo writes that down.",
+      "x": "Now the team brings the data back and tests it. It opens, and it is correct. But the copy was made 23 minutes before the attack. Every payment after that is missing. That goes on the list.",
       "tag": ["Restore testing", "Really bring the data back, and look at it."],
       "alt": "A line in time. The copy comes first, the attack 23 minutes later. The stretch between them is marked. Below, a magnifying glass checks the data.",
       "items": [
@@ -256,7 +301,7 @@
     },
     {
       "id": "mistake", "t": "The tempting mistake",
-      "x": "Everything works now. Suppose Jo lets the customers in. Max paid for a book ten minutes before the attack. The shop knows nothing of it and asks for the money again. The computers are fine, but the shop loses a customer.",
+      "x": "Everything works now. Suppose the shop opens at once. Max paid for a book ten minutes before the attack. The shop knows nothing of it and asks for the money again. The computers are fine, but the shop loses a customer.",
       "tag": ["Recovery readiness", "“It works” is only one of three checks."], "alt": "A screen says pay again. Max stands in front of it and says: I paid already!",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
@@ -268,7 +313,7 @@
     },
     {
       "id": "three", "t": "Three people say yes",
-      "x": "Sam checks that the system works, carries the load and is watched. Priya from security checks that the attackers’ way in is closed. Omar compares the missing payments with the bank. After the third yes, Jo sends the customers to the new system.",
+      "x": "Sam checks that the system works, that it can carry the customers, and that an alarm sounds if it fails. Priya from security checks that the attackers’ way in is closed. Omar compares the missing payments with the bank. After the third yes, the customers come back.",
       "tag": ["Acceptance gates", "Technical, security and business. One yes does not replace another."],
       "alt": "Sam, Priya and Omar each have a check mark. The barrier below is open, and Max walks through with a laptop that shows a check mark.",
       "items": [
@@ -329,14 +374,14 @@
       "id": "q2", "ask": "transfer", "alt": "The two sites on their board, the single sign-in page with a cross, and the team. Site 2 has a question mark.", "keep": true,
       "items": [{ "id": "ask", "draw": "ask", "at": [700, 340], "size": 1.4 }], "play": [{ "in": "ask" }],
       "answered": {
-        "alt": "A striped bar lies across both sites. Max waits below, because the only sign-in page does not work. The computers and the storage of site 2 are fine.",
+        "alt": "A striped bar lies across both sites. Ruth looks worried, because the only sign-in page does not work. The computers and the storage of site 2 are fine.",
         "keep": ["s1", "s2", "r1", "d1", "r2", "d2", "board", "login", "no", "kai", "lee", "duty"],
         "items": [
           { "id": "b1", "draw": "bar", "w": 280, "on": "s1", "at": [0, 20] },
           { "id": "b2", "draw": "bar", "w": 280, "on": "s2", "at": [0, 20] },
-          { "id": "max", "draw": "person", "who": "Max", "mood": "worry", "flip": true, "hold": "phone", "at": [650, 520], "size": 1 }
+          { "id": "ruth", "draw": "person", "who": "Ruth", "mood": "worry", "pose": "think", "flip": true, "at": [650, 520], "size": 1 }
         ],
-        "play": [{ "go": "max", "from": [740, 420] }, { "pulse": "login" }, { "shake": "max" }, { "in": ["b1", "b2"], "by": "left" }]
+        "play": [{ "go": "ruth", "from": [740, 420] }, { "pulse": "login" }, { "in": ["b1", "b2"], "by": "left" }, { "shake": "ruth" }]
       }
     }
   ],

@@ -3,7 +3,7 @@
   "idea": "Some rooms hold servers, backups or evidence. Thieves are not the only danger there. Water, fire, heat and a power cut can ruin these things too. Each danger needs its own safeguard, and a safeguard only counts when it works on the day something goes wrong.",
   "why": "A drive could prove who broke in. But it lay in an open room, and nobody can say who touched it. Now nobody can be sure what it proves.",
   "map": {
-    "alt": "A room with a shelf of drives and a sealed evidence bag. Above it wait a stranger, water, fire and lightning. A door stands on the left, a sensor hangs in the room, and a battery and a generator stand on the right. A magnifying glass lies below.",
+    "alt": "A room with a shelf and a sealed evidence bag with a drive in it. Above it wait a stranger, water, fire and a crossed-out plug. A door stands on the left, a sensor hangs in the room, and a battery and a generator stand on the right. A magnifying glass lies below.",
     "items": [
       { "id": "walls", "draw": "zone", "solid": true, "w": 446, "h": 332, "at": [410, 292] },
       { "id": "cab2", "draw": "line", "from": [722, 266], "to": [722, 230], "arrow": true },
@@ -11,13 +11,15 @@
       { "id": "g1", "draw": "face", "unknown": true, "at": [112, 66], "size": 0.8 },
       { "id": "g2", "draw": "drop", "at": [366, 66], "size": 0.95, "wash": "blue" },
       { "id": "g3", "draw": "fire", "at": [446, 62], "size": 0.8, "wash": "clay" },
-      { "id": "g4", "draw": "zap", "at": [722, 66], "size": 1.05 },
+      { "id": "g4", "draw": "plug", "at": [722, 62], "size": 0.9 },
+      { "id": "g4x", "draw": "strike", "on": "g4", "w": 86, "h": 58 },
       { "id": "door", "draw": "door", "at": [112, 342], "size": 0.8, "label": "Physical access control", "note": "who may enter", "wide": 148, "wash": "clay" },
-      { "id": "shelf", "draw": "shelf", "at": [300, 340], "size": 0.82, "label": "Media storage", "note": "counted, locked away", "wide": 214, "wash": "olive" },
+      { "id": "shelf", "draw": "shelf", "at": [300, 340], "size": 0.82, "label": "Media storage", "note": "counted and locked", "wide": 214, "wash": "olive" },
       {
-        "id": "bag", "draw": "evidencebag", "text": "case 7", "at": [524, 274], "size": 0.92, "label": "Evidence storage", "note": "unchanged, every hand recorded",
-        "wide": 214, "wash": "olive"
+        "id": "bag", "draw": "evidencebag", "text": "case 7", "at": [524, 274], "size": 0.92, "label": "Evidence storage", "note": "every hand recorded", "wide": 214,
+        "wash": "olive"
       },
+      { "id": "drv", "draw": "drive", "on": "bag", "at": [4, 34], "size": 0.4 },
       { "id": "sensor", "draw": "sensor", "at": [406, 174], "size": 0.8, "label": "Sensor", "note": "raises an alarm", "side": "right", "wash": "blue" },
       { "id": "ups", "draw": "battery", "level": 3, "at": [722, 196], "size": 1, "wash": "gold" },
       { "id": "gen", "draw": "generator", "at": [718, 350], "size": 0.92, "label": "Power resilience", "note": "battery, then generator", "wide": 150, "wash": "gold" },
@@ -29,8 +31,8 @@
     "steps": [
       {
         "id": "all", "t": "One room, four unwelcome guests",
-        "x": "Four guests that nobody wants wait above this room. Below each one stands its safeguard. Under them all lies one question: does it work for real? *Next* goes through it part by part.",
-        "play": [{ "in": "g1", "by": "down" }, { "in": "g2", "by": "down" }, { "in": "g3", "by": "down" }, { "in": "g4", "by": "down" }]
+        "x": "Above the room wait a stranger, water, fire and a power cut. Below each one stands its safeguard. The magnifying glass asks whether they work.",
+        "play": [{ "in": "g1", "by": "down" }, { "in": "g2", "by": "down" }, { "in": "g3", "by": "down" }, { "in": "g4", "by": "down" }, { "in": "g4x" }]
       },
       {
         "id": "enter", "t": "The door knows who came in", "terms": ["physical-access-control"], "focus": ["door"],
@@ -39,20 +41,20 @@
         "add": [
           { "id": "bad", "draw": "badge", "who": "Kai", "at": [54, 132], "size": 0.9 },
           { "id": "ok1", "draw": "yes", "at": [84, 100], "size": 0.8 },
-          { "id": "rec", "draw": "records", "title": "entries", "at": [150, 104], "size": 0.78 }
+          { "id": "rec", "draw": "records", "title": "entries", "at": [142, 104], "size": 0.74 }
         ],
         "play": [{ "go": "bad", "from": [54, 40] }, { "in": "ok1" }, { "now": "door" }, { "in": "rec" }]
       },
       {
         "id": "media", "t": "Every drive has its place", "terms": ["media-storage"], "focus": ["shelf"],
         "x": "*Media storage* means that drives, tapes and discs are counted and locked away. When nobody needs one any more, it is not just thrown out. It is properly destroyed.",
-        "hide": ["bag", "sensor"],
+        "hide": ["bag", "drv", "sensor"],
         "add": [
           { "id": "lk", "draw": "lock", "at": [376, 222], "size": 0.62 },
           { "id": "shr", "draw": "shredder", "at": [520, 352], "size": 1, "label": "destroyed" },
-          { "id": "old", "draw": "drive", "at": [520, 206], "size": 0.6, "temp": true }
+          { "id": "old", "draw": "drive", "on": "shr", "at": [0, -47], "size": 0.68 }
         ],
-        "play": [{ "in": "lk" }, { "in": "shr" }, { "go": "old", "from": "shelf" }, { "out": "old" }, { "shake": "shr" }]
+        "play": [{ "in": "lk" }, { "in": "shr" }, { "go": "old", "from": "shelf" }, { "shake": "shr" }]
       },
       {
         "id": "proof", "t": "Every hand is written down", "terms": ["evidence-storage"], "focus": ["bag"],
@@ -66,14 +68,14 @@
         "play": [
           { "in": ["h1", "h2"] },
           { "in": "cust" },
-          { "go": "bag", "from": "h1", "to": [462, 200], "ms": 900 },
+          { "all": [{ "go": "bag", "from": "h1", "to": [462, 200], "ms": 900 }, { "go": "drv", "from": [250, 225], "to": [462, 231], "ms": 900 }] },
           { "pulse": "cust" },
-          { "go": "bag", "ms": 700 },
+          { "all": [{ "go": "bag", "ms": 700 }, { "go": "drv", "ms": 700 }] },
           { "pulse": "cust" }
         ]
       },
       {
-        "id": "sense", "t": "Water passes the limit", "focus": ["sensor", "g2", "g3"], "hide": ["shelf", "bag"],
+        "id": "sense", "t": "Water passes the limit", "focus": ["sensor", "g2", "g3"], "hide": ["shelf", "bag", "drv"],
         "x": "Sensors measure smoke, water, heat or damp air. When a reading passes its limit, the sensor raises an alarm. Against fire there is also *fire suppression*, equipment that puts a fire out.",
         "add": [
           { "id": "fall", "draw": "drop", "at": [406, 122], "size": 0.5, "temp": true, "wash": "blue" },
@@ -83,14 +85,15 @@
         "play": [{ "go": "fall", "from": "g2" }, { "out": "fall" }, { "pulse": "sensor" }, { "in": "bell" }, { "shake": "bell" }, { "in": "ext" }]
       },
       {
-        "id": "power", "t": "The power fails, the room goes on", "terms": ["power-resilience"], "focus": ["ups", "gen", "g4", "walls"], "hide": ["sensor"],
-        "change": { "ups": { "label": "UPS", "side": "above" } },
-        "x": "*Power resilience* means that the power stays on, or that the room recovers safely, when the supply fails. A battery, the *UPS*, covers the first minutes. This is its *ride-through*. Then a generator takes over.",
+        "id": "power", "t": "The power fails, the room goes on", "terms": ["power-resilience"], "focus": ["ups", "gen", "g4", "walls", "sensor", "cab1", "cab2"],
+        "hide": ["shelf", "bag", "drv"],
+        "change": { "ups": { "label": "UPS", "side": "above" }, "sensor": { "at": [312, 284], "size": 1.3, "side": "below", "note": "needs power too", "wide": 200 } },
+        "x": "Sensors and alarms need power too. *Power resilience* means that it stays on, or that the room recovers safely, when the supply fails. A battery, the *UPS*, covers the first minutes. This is its *ride-through*. Then a generator takes over.",
         "add": [
-          { "id": "p1", "draw": "packet", "text": "first minutes", "at": [530, 151], "size": 0.86, "wash": "gold" },
-          { "id": "p2", "draw": "packet", "text": "after that", "at": [540, 188], "size": 0.86, "wash": "gold" }
+          { "id": "p1", "draw": "packet", "text": "first minutes", "at": [526, 196], "size": 0.95, "wash": "gold" },
+          { "id": "p2", "draw": "packet", "text": "after that", "at": [542, 312], "size": 0.95, "wash": "gold" }
         ],
-        "play": [{ "shake": "g4" }, { "pulse": "ups" }, { "go": "p1", "from": "ups" }, { "pulse": "gen" }, { "go": "p2", "from": "gen", "via": ["ups"], "ms": 1200 }]
+        "play": [{ "in": "g4x" }, { "pulse": "ups" }, { "go": "p1", "from": "ups" }, { "pulse": "gen" }, { "go": "p2", "from": "gen", "via": ["ups"], "ms": 1200 }]
       },
       {
         "id": "test", "t": "Does it work for real?", "terms": ["control-assessment"], "focus": ["lens", "door"],
@@ -110,19 +113,20 @@
       "id": "drive", "t": "Kai stores the evidence",
       "x": "Kai looks into security incidents. The drives from each case are evidence. They lie in a small room, next to cables and printers for the whole company. A list shows who had each drive and when.",
       "tag": ["Evidence storage", "Things from an investigation stay unchanged. The list of all hands is the chain of custody."],
-      "alt": "Kai puts a sealed evidence bag next to a shelf with supplies. A custody list hangs above it.",
+      "alt": "Kai has put a drive into a sealed evidence bag. It stands next to a shelf with supplies. A custody list hangs above it.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
         { "id": "kai", "draw": "person", "who": "Kai", "at": [140, 468], "size": 1.4, "label": "Kai" },
         { "id": "bag", "draw": "evidencebag", "text": "case 7", "at": [370, 374], "size": 1.3, "wash": "olive" },
+        { "id": "drv", "draw": "drive", "on": "bag", "at": [6, 49], "size": 0.56 },
         { "id": "cust", "draw": "records", "title": "custody", "at": [370, 150], "size": 1.15 },
         { "id": "shelf", "draw": "shelf", "at": [630, 468], "size": 1.75, "label": "supplies" }
       ],
-      "play": [{ "in": "kai", "by": "left" }, { "go": "bag", "from": "kai" }, { "in": "cust" }]
+      "play": [{ "in": "kai", "by": "left" }, { "in": "bag" }, { "go": "drv", "from": "kai" }, { "in": "cust" }]
     },
     {
       "id": "badge", "t": "One badge for everybody",
-      "x": "The support team fetches supplies here all day, and everybody uses the same badge. If a drive is missing one day, the record cannot tell who was in the room. Kai asks for one badge per person.",
+      "x": "The support team fetches supplies here all day, and everybody uses the same badge. If a drive is missing one day, the record cannot tell who was in the room. Every person needs a badge of their own.",
       "tag": ["Physical access control, broken", "The door must know who comes in. A shared badge hides it."],
       "alt": "Three people from support share one badge at an open door. The entry record ends in a question mark.",
       "items": [
@@ -137,7 +141,7 @@
     },
     {
       "id": "list", "t": "Mina asks a hard question",
-      "x": "Mina, the manager, wants to know whether the evidence is really protected. Kai has a list. There are locks, sensors for water and smoke, and a generator for a power cut.",
+      "x": "Mina, the manager, wants to know whether the evidence is really protected. There is a list of what the company has: locks, sensors for water and smoke, and a generator for a power cut.",
       "tag": ["Control assessment", "Finding out whether a safeguard does its job. A list only shows that you own it."],
       "alt": "Mina asks whether the evidence is really protected. A list next to her ticks locks, water sensor, smoke sensor and generator.",
       "items": [
@@ -161,6 +165,7 @@
         { "id": "room", "draw": "zone", "solid": true, "text": "evidence room", "w": 332, "h": 390, "at": [596, 276] },
         { "id": "pipe", "draw": "line", "from": [444, 146], "to": [750, 146], "w": 9 },
         { "id": "bag", "draw": "evidencebag", "text": "case 7", "on": "room", "at": [66, 106], "size": 1.35, "wash": "olive" },
+        { "id": "drv", "draw": "drive", "on": "bag", "at": [6, 49], "size": 0.56 },
         { "id": "sensor", "draw": "sensor", "on": "room", "at": [-98, 148], "size": 1.05, "wash": "blue" },
         { "id": "wat", "draw": "water", "w": 324, "h": 20, "at": [596, 448] },
         { "id": "dr", "draw": "drop", "on": "room", "at": [-40, -50], "size": 1.1, "wash": "blue" },
@@ -175,7 +180,7 @@
       "items": [{ "id": "a", "draw": "ask", "at": [230, 390], "size": 1.5 }], "play": [{ "shake": "bell" }, { "in": "a" }],
       "answered": {
         "alt": "Max stands in the hallway with a phone. The alarm has reached Max, with a check mark.",
-        "keep": ["fl", "room", "pipe", "bag", "sensor", "wat", "dr", "bell"], "change": { "bell": { "label": "" } },
+        "keep": ["fl", "room", "pipe", "bag", "drv", "sensor", "wat", "dr", "bell"], "change": { "bell": { "label": "" } },
         "items": [
           { "id": "max", "draw": "person", "who": "Max", "hold": "phone", "at": [130, 468], "size": 1.4 },
           { "id": "msg", "draw": "packet", "text": "water!", "at": [310, 314], "size": 1.05, "wash": "blue" },
@@ -194,6 +199,7 @@
         { "id": "room", "draw": "zone", "solid": true, "text": "evidence room", "w": 332, "h": 390, "at": [596, 276] },
         { "id": "pipe", "draw": "line", "from": [444, 146], "to": [750, 146], "w": 9 },
         { "id": "bag", "draw": "evidencebag", "text": "case 7", "on": "room", "at": [66, 106], "size": 1.35, "wash": "olive" },
+        { "id": "drv", "draw": "drive", "on": "bag", "at": [6, 49], "size": 0.56 },
         { "id": "sensor", "draw": "sensor", "on": "room", "at": [-98, 148], "size": 1.05, "wash": "blue" },
         { "id": "s2", "draw": "sensor", "on": "room", "at": [-98, 56], "size": 1.05, "wash": "blue" },
         { "id": "wat", "draw": "water", "w": 324, "h": 78, "at": [596, 390] },
@@ -205,9 +211,9 @@
     },
     {
       "id": "max", "t": "Max knows what to do",
-      "x": "Tonight the alarm goes to Max, the person named for it. Max first checks that nobody is in danger. Then Max closes the pipe, carries the drives to a dry table and writes down what happened.",
+      "x": "Back to tonight: the alarm goes to Max, the person named for it. Max first checks that nobody is in danger. Then Max closes the pipe and carries the drives to a dry table. The custody list gets a new line: who, when and why.",
       "tag": ["A named responder", "One person gets the alarm, protects people and evidence, and records the result."],
-      "alt": "Max has closed the valve on the pipe. The evidence bag stands on a dry table, and a record of the night hangs beside it.",
+      "alt": "Max has closed the valve on the pipe. The evidence bag with the drive stands on a dry table, and the custody list hangs beside Max.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
         { "id": "dr", "draw": "drop", "at": [620, 260], "size": 1.1, "wash": "blue", "temp": true },
@@ -215,7 +221,8 @@
         { "id": "max", "draw": "person", "who": "Max", "mood": "happy", "at": [410, 468], "size": 1.4, "label": "Max" },
         { "id": "table", "draw": "desk", "text": "dry", "at": [160, 468], "size": 1.15 },
         { "id": "bag", "draw": "evidencebag", "text": "case 7", "on": "table", "at": [0, -106], "size": 0.95, "wash": "olive" },
-        { "id": "log", "draw": "records", "title": "log", "at": [630, 366], "size": 1.15 }
+        { "id": "drv", "draw": "drive", "on": "bag", "at": [4, 35], "size": 0.41 },
+        { "id": "cust", "draw": "records", "title": "custody", "at": [630, 366], "size": 1.15 }
       ],
       "was": { "valve": { "is": "open" } },
       "play": [
@@ -223,13 +230,13 @@
         { "in": "dr", "by": "down" },
         { "now": "valve" },
         { "out": "dr" },
-        { "go": "bag", "from": [640, 380], "ms": 900 },
-        { "in": "log" }
+        { "all": [{ "go": "bag", "from": [640, 380], "ms": 900 }, { "go": "drv", "from": [640, 412], "ms": 900 }] },
+        { "in": "cust" }
       ]
     },
     {
       "id": "away", "t": "And when Max is away?",
-      "x": "Mina tries it out. While Max is on vacation, Mina sets off the alarm on purpose. Max does not answer. After five minutes, the alarm goes on to Jo, and Jo comes.",
+      "x": "Does it work without Max too? While Max is on vacation, the team sets off the alarm on purpose. Max does not answer. After five minutes, the alarm goes on to Jo, and Jo comes.",
       "tag": ["Control assessment", "Try the safeguard for real, also when a key person is away."],
       "alt": "Max walks away with a suitcase and does not get the alarm. The alarm goes on to Jo, who holds a phone. A check mark stands beside Jo.",
       "items": [
@@ -253,7 +260,7 @@
     },
     {
       "id": "gen", "t": "Next question: the power",
-      "x": "For a power cut, the building has a UPS and a generator. The number printed on the generator, its *nameplate capacity*, is higher than what the building uses on average. On paper, both look large enough.",
+      "x": "The door lock, the sensors and the alarm need power. For a power cut, the building has a UPS and a generator. The number printed on the generator, its *nameplate capacity*, is higher than what the building uses on average. On paper, both look large enough.",
       "tag": ["Power resilience", "A UPS battery for the first minutes, then a generator for longer."],
       "alt": "The normal supply feeds the important equipment of the evidence room. A battery and a generator with a nameplate stand on the left. Their cables are only dotted.",
       "items": [
