@@ -14,6 +14,7 @@ import { useMedia } from '../use-media.ts';
 import { BoardPicture, BoardStill, quietCorner } from './board-picture.tsx';
 import {
   END,
+  inSight,
   keyMove,
   lastOpen,
   mapAt,
@@ -23,6 +24,7 @@ import {
   shownKey,
   storyAt,
   storyPages,
+  strayHit,
   swipeMove,
 } from './pages.ts';
 import type { Asked, Part, Touch } from './pages.ts';
@@ -123,6 +125,8 @@ export function BoardPage({
     bar = useRef<HTMLDivElement>(null),
     moved = useRef(false),
     held = useRef(''),
+    turned = useRef({ id, answered: false, at: 0 }),
+    lifted = useRef(-9999),
     finger = useRef<Touch | null>(null);
   const [close, setClose] = useState(() => typeof window !== 'undefined' && window.innerWidth < 652),
     [again, setAgain] = useState(0);
@@ -163,11 +167,13 @@ export function BoardPage({
       if (event.defaultPrevented || document.querySelector('dialog[open]')) return;
       // A key that stays down turns one page. It must not go on to scroll the page either.
       if (event.repeat) {
-        if (event.key === held.current) event.preventDefault();
+        const onBoard = event.key === 'Enter' && root.current?.contains(event.target as Node);
+        if (event.key === held.current || onBoard) event.preventDefault();
         return;
       }
       held.current = '';
-      const move = keyMove(event);
+      const area = root.current?.getBoundingClientRect(),
+        move = area && inSight(area, window.innerHeight) ? keyMove(event) : null;
       // While a question waits, Space still scrolls the page.
       if (move === 'next' && !onNext) return;
       if (!act(move)) return;
@@ -186,9 +192,23 @@ export function BoardPage({
     const end = (event: TouchEvent) => {
       const from = finger.current;
       finger.current = null;
+      lifted.current = event.timeStamp;
       if (from && !window.getSelection()?.toString()) act(swipeMove(from, point(event), window.innerWidth));
     };
-    const click = () => {
+    const click = (event: MouseEvent) => {
+      const target = event.target as Element,
+        on = target.closest('button.board-option, .board-help button') ? 'answer' : target.closest('.board-next') ? 'next' : null;
+      const hit = {
+        clicks: event.detail,
+        touch: event.timeStamp - lifted.current < 700,
+        since: event.timeStamp - turned.current.at,
+        justAnswered: turned.current.answered,
+      };
+      if (on && strayHit({ on, ...hit })) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       moved.current = true;
     };
     const area = root.current;
@@ -203,6 +223,11 @@ export function BoardPage({
       area?.removeEventListener('touchend', end);
     };
   });
+  // Next is gone on a question, and the last page has its words in the place of the picture.
+  const reads = !!dots[at].asks || !picture;
+  useLayoutEffect(() => {
+    if (turned.current.id !== id) turned.current = { id, answered: id === `${turned.current.id}!`, at: performance.now() };
+  }, [id]);
   // After a move the picture and its words come into sight, and the reading place follows.
   useLayoutEffect(() => {
     if (!id || !moved.current || !root.current) return;
@@ -212,7 +237,7 @@ export function BoardPage({
       // A button that is gone leaves the focus on the page around the board.
       lost = !document.activeElement || document.activeElement.contains(root.current);
     if (answer) answer.focus({ preventScroll: true });
-    else if (lost) heading?.focus({ preventScroll: true });
+    else if (lost || reads) heading?.focus({ preventScroll: true });
     const top = view.current?.getBoundingClientRect(),
       end = (answer || words.current)?.getBoundingClientRect();
     if (!top || !end) return;
@@ -220,7 +245,7 @@ export function BoardPage({
     const loose = bar.current && getComputedStyle(bar.current).position !== 'sticky' ? bar.current.getBoundingClientRect().bottom : 0;
     const both = { top: top.top, bottom: Math.max(top.bottom, end.bottom, loose) } as DOMRect;
     revealPart({ getBoundingClientRect: () => both } as Element, bar.current, reduced);
-  }, [id, reduced]);
+  }, [id, reads, reduced]);
   const notes = picture && close ? notesOf(picture) : [];
   const noteList = notes.length > 0 && (
     <dl className="board-notes">
@@ -362,6 +387,14 @@ export function questionPage({ check, kind, guide, lead, position, onOption, onD
               {!earlier.answered
                 ? 'You have read the explanation, so this answer is saved as assisted. That is a good way to learn. A later review checks it without help.'
                 : 'This question has been rewritten since you answered it. Your earlier answer is kept in Review, under your saved attempts. You know how this case ends, so the new answer is saved as assisted.'}
+            </p>
+          )}
+          {draft.guess && (
+            <p className="board-small">
+              You marked this question as a guess, so your answer will come back for review.{' '}
+              <button type="button" className="text-button" onClick={() => onDraft({ guess: false })}>
+                Take the mark off
+              </button>
             </p>
           )}
           <ol className="board-options">
@@ -569,9 +602,13 @@ function StoryView({
     kind = page.ask,
     waits = !!kind && !settled[kind];
   const go = (index: number) => onStory(pages[index].id, pages[index].part);
+  // A rewritten question can stand before the page they were on. Its reason is read here, not there.
+  const stay = () => position.exploration?.boardStep !== page.id && go(at);
   const answer = (index: number) => {
     const option = kind && teaching[kind].options[index];
-    if (kind && option) onAnswer(kind, option.id);
+    if (!kind || !option) return;
+    stay();
+    onAnswer(kind, option.id);
   };
   const ending = page.id === END,
     id = kind && !waits ? `${page.id}!` : page.id;
@@ -585,7 +622,10 @@ function StoryView({
           position,
           onOption: answer,
           onDraft: (patch) => onDraft(step.ask, patch),
-          onShow: (shown) => onShow(step.ask, shown),
+          onShow: (shown) => {
+            stay();
+            onShow(step.ask, shown);
+          },
         })
       : null;
   return (

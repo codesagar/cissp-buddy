@@ -72,6 +72,40 @@ test('keys belong to a field, a dialog or the menu while one of them is in use',
   await lesson.expectPage(second.id);
 });
 
+test('a double click, a key held down and a long page do nothing by accident', async ({ course: page, learner }) => {
+  const lesson = new Whiteboard(page, LESSON);
+  const { map, story } = lesson.lesson,
+    { id } = lesson.asks('prediction');
+  await lesson.open();
+  await lesson.expectPage(map.steps[0].id);
+  // Enter on Next turns one page, however long it is held.
+  await lesson.next.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await lesson.expectPage(map.steps[1].id);
+  await lesson.toQuestion('prediction');
+  // The second half of a double click on Next.
+  await lesson.options.first().dispatchEvent('click', { detail: 2 });
+  await lesson.area.getByRole('button', { name: 'Not sure? Show me the answer' }).dispatchEvent('click', { detail: 2 });
+  await lesson.expectPage(id);
+  await expect(lesson.result).toHaveCount(0);
+  await expectSaved(page);
+  expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(0);
+  await lesson.answer('prediction', true);
+  await lesson.readTo(story[lesson.asks('prediction').at + 1].id);
+});
+
+test('the last page is read out: the reading place goes to its heading', async ({ course: page }) => {
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.toQuestion('prediction');
+  await expect(lesson.area.getByRole('heading', { level: 2 })).toBeFocused();
+  await lesson.answer('prediction', true);
+  await lesson.toQuestion('transfer');
+  await lesson.answer('transfer', true);
+  await press(lesson.next);
+  await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeFocused();
+});
+
 test('one press answers, and a wrong answer hears at once what was right', async ({ course: page, learner }) => {
   const lesson = new Whiteboard(page, LESSON);
   const { at } = lesson.asks('prediction');

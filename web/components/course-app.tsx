@@ -75,7 +75,7 @@ import { loadBoard } from '@/lib/board/load';
 import type { BoardLesson as Board } from '@/lib/board/types';
 import { BoardLesson, LessonTabs, MapLink } from './board/board-lesson';
 import type { BoardView } from './board/board-lesson';
-import { settledQuestions, storyPages, storyPart } from './board/pages';
+import { settledQuestions, storyPages, storyPart, tooEarly } from './board/pages';
 import { answerQuestion, draftAnswer, rememberPlace, showAnswer } from './board/progress';
 import { docked, handheld, phone, useMedia } from './use-media';
 import { revealPart, revealStep } from '../lib/course/reveal';
@@ -761,9 +761,11 @@ function UnitView({
   useEffect(() => {
     if (unit?.id === id && !addressed) window.location.replace(unitLink(id, stage));
   }, [addressed, stage, id, unit]);
-  // The story opens at its first question before anything that comes after it.
+  // The story is read from its start before anything that comes after its first question.
   const early =
-    !!board && requestedStage === 'transfer' && !settledQuestions(position, unit!.teaching!).prediction;
+    !!board &&
+    requestedStage === 'transfer' &&
+    tooEarly(storyPages(board.story), position.exploration?.boardStep, settledQuestions(position, unit!.teaching!));
   useEffect(() => {
     if (early) rename(unitLink(id, 'predict'));
   }, [early, id]);

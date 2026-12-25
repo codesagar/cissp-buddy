@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   END,
+  inSight,
   keyMove,
   lastOpen,
   mapAt,
@@ -14,7 +15,9 @@ import {
   storyAt,
   storyPages,
   storyPart,
+  strayHit,
   swipeMove,
+  tooEarly,
 } from '../components/board/pages.ts';
 import { answerQuestion, draftAnswer, rememberPlace, showAnswer } from '../components/board/progress.ts';
 import { themes } from '../lib/board/colors.ts';
@@ -94,6 +97,15 @@ test('the story opens where somebody was, but never behind an open question', ()
   assert.equal(mapAt(lesson.map.steps, lesson.map.steps.at(-1).id), lesson.map.steps.length - 1);
 });
 
+test('somebody who answered in the detailed view begins the story at its start', () => {
+  assert.equal(tooEarly(pages, undefined, first), true, 'the first question is answered, but the story is new');
+  assert.equal(tooEarly(pages, undefined, both), true);
+  assert.equal(tooEarly(pages, 'gone', both), true, 'a step that no longer exists');
+  assert.equal(tooEarly(pages, pages[q1].id, none), true);
+  assert.equal(tooEarly(pages, pages[q1].id, first), false);
+  assert.equal(tooEarly(pages, END, both), false);
+});
+
 test('one press records the same answer as the course always did', () => {
   const right = prediction.options.find((option) => option.correct),
     wrong = prediction.options.find((option) => !option.correct);
@@ -159,6 +171,27 @@ test('keys act on the board and nowhere else', () => {
     assert.equal(press('ArrowRight', { target: inside(place) }), null, place);
   assert.equal(press('Enter', { target: inside('button') }), null, 'a button keeps its own keys');
   assert.equal(press('ArrowRight', { target: inside('button') }), 'next');
+});
+
+test('keys reach the board only while it is in sight', () => {
+  const at = (top, height = 500) => inSight({ top, height, bottom: top + height }, 720);
+  assert.equal(at(190), true, 'where a lesson opens');
+  assert.equal(at(-300), true, 'scrolled a little');
+  assert.equal(at(-420), false, 'reading what stands below');
+  assert.equal(at(-900), false);
+  assert.equal(at(-1100, 1400), true, 'a tall board on a phone');
+});
+
+test('the second half of a double click answers nothing and skips nothing', () => {
+  const hit = (more) => strayHit({ on: 'answer', clicks: 1, touch: false, since: 150, justAnswered: false, ...more });
+  assert.equal(hit(), false, 'one click answers, however fast');
+  assert.equal(hit({ clicks: 0 }), false, 'so does a key');
+  assert.equal(hit({ clicks: 2 }), true);
+  assert.equal(hit({ touch: true }), true, 'a finger that is still tapping');
+  assert.equal(hit({ touch: true, since: 500 }), false);
+  assert.equal(hit({ on: 'next', clicks: 3 }), false, 'reading on fast is allowed');
+  assert.equal(hit({ on: 'next', clicks: 2, justAnswered: true }), true, 'the reason has just appeared');
+  assert.equal(hit({ on: 'next', clicks: 2, justAnswered: true, since: 2000 }), false);
 });
 
 test('a swipe is quick and level, and scrolling stays scrolling', () => {

@@ -73,7 +73,11 @@ export const answersTransfer = (state: { id: string; title: string }) =>
 
 /** Touch where the learner has a touch screen, click where they have a mouse. */
 export async function press(target: Locator) {
-  const touch = await target.page().evaluate(() => navigator.maxTouchPoints > 0);
+  const page = target.page(),
+    touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  // On the board, a finger that is still tapping from the page before answers nothing.
+  if (touch && (await target.evaluate((element) => !!element.closest('button.board-option, .board-help'))))
+    await page.waitForTimeout(450);
   await (touch ? target.tap() : target.click());
 }
 /** Wait until the account control says that the latest change is saved. */
@@ -142,8 +146,11 @@ export class Lesson {
     }, `#/unit/${this.content.id}${stage && `/${stage}`}`);
     await this.expectTitle();
   }
-  expectTitle = () =>
-    expect(this.page.getByRole('heading', { level: 1, name: this.content.title })).toBeVisible();
+  /** An address without a stage then gets the one that was resumed. A move before that would be undone by it. */
+  async expectTitle() {
+    await expect(this.page.getByRole('heading', { level: 1, name: this.content.title })).toBeVisible();
+    await expect(this.page).toHaveURL(new RegExp(`#/unit/${this.content.id}/\\w+`));
+  }
   expectStage = (stage: Stage) =>
     expect(
       this.page
