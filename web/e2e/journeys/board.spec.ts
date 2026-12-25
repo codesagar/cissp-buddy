@@ -182,7 +182,7 @@ test('the place in the map and in the story is kept, and a link to the second ha
   await lesson.expectPage(story[1].id);
 });
 
-test('a picture moves, ends in its finished state and can move again', async ({ course: page }) => {
+test('a picture moves, ends in its finished state and can move again', async ({ visitor: page }) => {
   const lesson = new Whiteboard(page, LESSON);
   const { steps } = lesson.lesson.map;
   const again = lesson.area.getByRole('button', { name: 'Play the motion again' });
@@ -207,7 +207,7 @@ test('a picture moves, ends in its finished state and can move again', async ({ 
   expect(await drawn()).toBe(finished);
 });
 
-test('with reduced motion every picture is finished at once', async ({ course: page }) => {
+test('with reduced motion every picture is finished at once', async ({ visitor: page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const lesson = new Whiteboard(page, LESSON);
   await lesson.open();
@@ -256,7 +256,7 @@ test('a finger turns the pages with a swipe, and scrolling stays scrolling', asy
 });
 
 for (const id of three)
-  test(`on a small phone ${id} fits, page by page`, async ({ course: page }) => {
+  test(`on a small phone ${id} fits, page by page`, async ({ visitor: page }) => {
     const height = 740;
     await page.setViewportSize({ width: 360, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -321,7 +321,7 @@ async function photograph(page: Page, name: string, attach: (name: string, path:
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), top);
   }
 }
-test('three lessons in pictures', async ({ course: page }, info) => {
+test('three lessons in pictures', async ({ visitor: page }, info) => {
   test.slow();
   const attach = (name: string, path: string) => info.attach(name, { path, contentType: 'image/png' });
   for (const id of three) {

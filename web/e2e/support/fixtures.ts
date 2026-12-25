@@ -173,6 +173,8 @@ export const test = base.extend<{
   learner: Learner;
   /** A signed-in learner on Today. */
   course: Page;
+  /** Somebody who has not signed in, on Today. For what needs no account, so the test database stays out of it. */
+  visitor: Page;
 }>({
   // oxlint-disable-next-line no-empty-pattern -- Playwright reads which fixtures are wanted from this pattern.
   problems: async ({}, provide) => {
@@ -193,6 +195,11 @@ export const test = base.extend<{
   course: async ({ page, learner }, provide) => {
     await page.goto('./');
     await signIn(page, learner);
+    await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+    await provide(page);
+  },
+  visitor: async ({ page }, provide) => {
+    await page.goto('./');
     await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
     await provide(page);
   },
