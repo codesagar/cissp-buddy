@@ -62,7 +62,7 @@ npm run dev                                                          # then open
 
 **A map step** is `{ "id", "t", "x", "terms", "focus", "add", "change", "hide", "was", "play", "alt" }`.
 
-- There are 5 to 8 steps. The first is `"all"`, the whole map, and the page shows `idea` and `why` with it. Its own words say only what `idea` does not. Every other step holds one thought.
+- There are 5 to 8 steps. The first is `"all"`, the whole map, and the page shows `idea` and `why` with it. Its own words, at most 30, say only what `idea` does not: where to begin and how to read the picture. Every other step holds one thought and has its own `alt`.
 - `t` is a title of 2 to 9 words. `x` is 10 to 52 words.
 - One step teaches each term of the guide. It names the concept ID in `terms`, marks the term `*like this*` and explains it.
 - `items` of the map are 3 to 8 named parts, better 4 to 6. Each has a `label`, which is the term, and a `note` of 2 to 6 words, so that the map alone works as a refresher.

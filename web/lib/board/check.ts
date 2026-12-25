@@ -145,6 +145,8 @@ function check(lesson: BoardLesson, guide: LessonGuide, model: TeachingModel, f:
     for (const t of s.terms || []) if (!s.x.includes('*')) f.errors.push(`${where} teaches ${t} but marks no *term* in its text.`);
     for (const id of [...(s.focus || []), ...Object.keys(s.change || {}), ...(s.hide || [])]) if (!map.items.some((i) => i.id === id)) f.errors.push(`${where}: "${id}" is not on the map.`);
     if (n && !s.focus?.length) f.errors.push(`${where} needs a focus: the parts its text speaks of.`);
+    if (n && !s.alt) f.errors.push(`${where} needs an alt of its own. Without it, the text for the whole map is read out again.`);
+    if (!n && words(s.x) > 30) f.errors.push(`${where} x has ${words(s.x)} words; use at most 30, because the idea stands above it.`);
     const p = mapPicture(map, s);
     checkItems(where, p.items, f);
     const main = checkPlaces(where, p.items, layOut(p.items), f);
