@@ -46,7 +46,7 @@ test('the arrow keys lead through the whole map and the whole story', async ({ c
   }
   await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
-  await lesson.expectPage(`${story.at(-1)!.id}!`);
+  await lesson.expectPage(story.at(-1)!.id);
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await lesson.expectStage('Review');
@@ -102,7 +102,7 @@ test('the last page is read out: the reading place goes to its heading', async (
   await lesson.answer('prediction', true);
   await lesson.toQuestion('transfer');
   await lesson.answer('transfer', true);
-  await press(lesson.next);
+  await lesson.readToEnd();
   await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeFocused();
 });
 
@@ -301,7 +301,7 @@ test('the map can be reached from the end of the story and from the review', asy
   await lesson.answer('prediction', true);
   await lesson.toQuestion('transfer');
   await lesson.answer('transfer', true);
-  await press(lesson.next);
+  await lesson.readToEnd();
   await press(small);
   await lesson.expectStage('Memory map');
   await lesson.expectPage(lesson.lesson.map.steps[0].id);

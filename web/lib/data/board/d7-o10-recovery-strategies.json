@@ -1,16 +1,16 @@
 {
   "id": "d7-o10-recovery-strategies", "name": "Recovery strategies",
   "idea": "Any important service can stop one day. So a company decides in advance how it will come back: how fast, with how much of its recent data, and where. This plan is its recovery strategy. It has to cover everything that the service leans on, people included.",
-  "why": "The main site is dead, and the spare servers start at once. Everybody is relieved. Then the first customer tries to sign in, and nothing happens. Nobody had thought of the sign-in.",
+  "why": "Lightning strikes at two in the morning. The second place is ready. But nobody knows whose phone should ring now. So the shop stays closed until the day shift arrives.",
   "map": {
-    "alt": "A ground line with two places on it. On the left stands the main site with two servers. On the right, in the second place, stand a copy of the data, a shield and a third server. An arrow leads from the main site to the copy, and a stopwatch hangs above it. At the top lie a sheet called plan and a second stopwatch. A pipe runs under the ground from the left place to the right one, through a sign-in page, a network box and a safe with keys.",
+    "alt": "A ground line with two places on it. On the left stands the main site with two servers. On the right, in the second place, stand a copy of the data and a third server. One arrow leads from the main site to the copy, with a stopwatch above it, and one from the copy to the third server. A flag stands on the second place. A pipe runs under the ground from the left place to the right one, through a sign-in page, a network box and a safe with keys.",
     "items": [
       { "id": "ground", "draw": "line", "from": [10, 320], "to": [790, 320] },
-      { "id": "second", "draw": "zone", "w": 398, "h": 196, "text": "Second place", "at": [591, 222] },
+      { "id": "second", "draw": "zone", "w": 398, "h": 196, "text": "Second place", "solid": true, "at": [591, 222] },
       { "id": "pipeL", "draw": "line", "from": [110, 326], "to": [660, 446], "via": [[110, 446]], "w": 9, "wash": "blue" },
       { "id": "pipeR", "draw": "line", "from": [660, 446], "to": [738, 326], "via": [[738, 446]], "w": 9, "wash": "blue" },
       {
-        "id": "pair", "draw": "zone", "w": 190, "h": 196, "text": "Main site", "at": [110, 222], "label": "Fault tolerance", "note": "one breaks, one runs",
+        "id": "pair", "draw": "zone", "w": 190, "h": 196, "text": "Main site", "solid": true, "at": [110, 222], "label": "Fault tolerance", "note": "one breaks, one runs",
         "side": "above"
       },
       { "id": "s1", "draw": "server", "at": [62, 317], "size": 0.76, "wash": "blue" },
@@ -28,10 +28,7 @@
       { "id": "srv", "draw": "server", "at": [738, 317], "size": 0.76, "wash": "blue" },
       { "id": "d1", "draw": "line", "from": [502, 265], "to": [536, 265] },
       { "id": "d2", "draw": "line", "from": [634, 265], "to": [692, 265] },
-      {
-        "id": "rto", "draw": "stopwatch", "text": "2 h", "wash": "gold", "at": [738, 66], "size": 0.95, "label": "RTO", "note": "back by then", "side": "left",
-        "wide": 150
-      },
+      { "id": "rto", "draw": "flag", "wash": "gold", "at": [732, 122], "size": 0.76, "label": "RTO", "note": "back within 2 h", "side": "left", "wide": 170 },
       { "id": "signin", "draw": "login", "at": [452, 446], "size": 0.56, "wash": "plum" },
       {
         "id": "net", "draw": "router", "at": [556, 484], "size": 0.68, "wash": "blue", "label": "Supporting services", "note": "sign-in, network, keys", "side": "below",
@@ -46,9 +43,10 @@
     "steps": [
       {
         "id": "all", "t": "A second place, ready in advance",
-        "x": "A ticket shop runs on the left. If it stops, the second place takes over. Both lean on what lies underground. *Next* goes through it part by part.",
+        "x": "A ticket shop runs on the left. If it stops, the second place takes over. Both lean on what lies underground.", "hide": ["plan", "trust", "d1", "d2"],
+        "add": [{ "id": "feed", "draw": "line", "from": [502, 265], "to": [692, 265], "arrow": true }],
         "play": [{ "in": ["pipeL", "pipeR"], "by": "draw" }, { "in": ["rpo", "rto"], "by": "down" }],
-        "change": { "pair": { "note": "" }, "rpo": { "note": "" }, "trust": { "note": "" }, "rto": { "note": "" }, "net": { "note": "" }, "plan": { "note": "" } }
+        "change": { "pair": { "note": "" }, "rpo": { "note": "" }, "rto": { "note": "" }, "net": { "note": "" } }
       },
       {
         "id": "one", "t": "One part breaks, the shop goes on",
@@ -74,35 +72,39 @@
         ]
       },
       {
-        "id": "rto", "t": "How long may it stay closed?",
-        "x": "Lightning puts out the whole main site, both servers at once. The shop has to open again at the second place. The *recovery time objective*, or RTO, is the longest time that this should take. Here, it is two hours.",
+        "id": "rto", "t": "How soon should it open again?",
+        "x": "Lightning puts out the whole main site, both servers at once. The shop has to open again at the second place. The *recovery time objective*, or RTO, is the target time for this. Here, it is two hours.",
         "terms": ["rto"], "focus": ["pair", "s1", "s2", "srv", "rto", "second"],
         "hide": ["copy", "rpo", "trust", "d1", "d2", "plan", "net", "signin", "keys", "pipeL", "pipeR", "db"],
-        "alt": "Lightning has struck the main site, and both servers have a cross. Lee waits in front of the server at the second place. A stopwatch above it shows two hours.",
-        "change": { "s1": { "shows": "no" }, "s2": { "shows": "no" }, "pair": { "label": "", "note": "" }, "srv": { "shows": "ok" } },
+        "alt": "Lightning has struck the main site, and both servers have a cross. Lee waits in front of the server at the second place. Below, a line in time runs from the lightning to a flag at two hours.",
+        "change": {
+          "s1": { "shows": "no" }, "s2": { "shows": "no" }, "pair": { "label": "", "note": "" }, "srv": { "shows": "ok" },
+          "rto": { "at": [640, 496], "size": 0.95, "side": "left" }
+        },
         "add": [
           { "id": "zap", "draw": "zap", "at": [180, 126], "size": 1.5 },
-          { "id": "lee", "draw": "person", "who": "Lee", "at": [610, 318], "size": 0.86, "mood": "flat", "label": "" }
+          { "id": "lee", "draw": "person", "who": "Lee", "at": [610, 318], "size": 0.86, "mood": "flat", "label": "" },
+          { "id": "time", "draw": "timeline", "marks": ["lightning", "2 h"], "spots": [40, 90], "stretch": [1, 2], "wash": "gold", "w": 600, "at": [400, 500] }
         ],
         "was": { "s1": { "shows": "ok" }, "s2": { "shows": "ok" }, "srv": { "shows": "" }, "lee": { "mood": "worry" } },
         "play": [
           { "in": "zap" },
           { "all": [{ "now": ["s1", "s2"] }, { "shake": "pair" }] },
-          { "go": "lee", "from": [300, 232], "ms": 1100 },
-          { "pulse": "rto" },
+          { "all": [{ "go": "lee", "from": [300, 232], "ms": 1100 }, { "in": "time", "by": "left", "ms": 900 }] },
+          { "in": "rto", "by": "down" },
           { "now": "srv" },
           { "now": "lee" }
         ]
       },
       {
         "id": "rpo", "t": "How much may be missing?",
-        "x": "Each sale is copied to the second place, but always a little late. The *recovery point objective*, or RPO, says how much recent data the shop can afford to lose. Here, it is the last five minutes. So RPO looks back from the lightning. RTO looks ahead.",
+        "x": "Each sale is copied to the second place, but always a little late. The *recovery point objective*, or RPO, says how much recent data the shop can afford to lose. Here, it is five minutes. RPO looks back from the lightning. RTO looks ahead.",
         "terms": ["rpo"], "focus": ["pair", "s1", "s2", "copy", "db", "rpo", "rto"],
         "hide": ["trust", "d1", "d2", "plan", "srv", "net", "signin", "keys", "pipeL", "pipeR", "second"],
-        "alt": "A sale is on its way from the main site to the copy of the data when lightning strikes. It is crossed out. Below, a line in time: the last copy, the lightning, open again. The RPO stopwatch stands over the stretch before the lightning, the RTO stopwatch over the stretch after it.",
+        "alt": "A sale is on its way from the main site to the copy of the data when lightning strikes. It is crossed out. Below, a line in time: the last copy, the lightning, two hours. The RPO stopwatch hangs over the stretch before the lightning. The RTO flag stands after it, at two hours.",
         "change": {
           "s1": { "shows": "no" }, "s2": { "shows": "no" }, "pair": { "label": "", "note": "" }, "rpo": { "at": [248, 414], "side": "left", "note": "", "size": 0.9 },
-          "rto": { "at": [490, 414], "side": "right", "note": "", "size": 0.9 }
+          "rto": { "at": [640, 496], "side": "right", "note": "", "size": 0.95 }
         },
         "add": [
           { "id": "a", "draw": "paper", "shows": "money", "at": [400, 240], "size": 0.5, "temp": true },
@@ -110,7 +112,7 @@
           { "id": "zap", "draw": "zap", "at": [180, 126], "size": 1.5 },
           { "id": "x", "draw": "strike", "on": "c", "w": 58, "h": 62 },
           {
-            "id": "time", "draw": "timeline", "marks": ["last copy", "lightning", "open again"], "spots": [10, 40, 90], "stretch": [1, 2], "wash": "olive", "w": 600,
+            "id": "time", "draw": "timeline", "marks": ["last copy", "lightning", "2 h"], "spots": [10, 40, 90], "stretch": [1, 2], "wash": "olive", "w": 600,
             "at": [400, 500]
           }
         ],
@@ -123,17 +125,17 @@
           { "in": "zap" },
           { "now": ["s1", "s2"] },
           { "in": "x" },
-          { "in": "time" },
+          { "now": "time" },
           { "in": "rpo", "by": "pop" },
-          { "in": "rto", "by": "pop" }
+          { "pulse": "rto" }
         ]
       },
       {
         "id": "plan", "t": "The plan for both targets",
-        "x": "The *recovery strategy* is the chosen way to meet both targets. It names the place, the data copies, the people and the services that the shop leans on. Priya’s team decides it long before any lightning.",
+        "x": "The *recovery strategy* is the chosen way to meet both targets. It names the place, the data copies, the services that the shop leans on, and the people to call, even at night. Priya’s team decides it long before any lightning.",
         "terms": ["recovery-strategy"], "focus": ["plan", "rpo", "rto", "second", "db", "srv", "signin", "net", "keys", "pipeR"],
         "hide": ["trust", "d1", "d2", "pair", "s1", "s2", "copy", "pipeL"],
-        "alt": "At the top lies the plan between two stopwatches, five minutes and two hours. Below, in the second place, stand a copy of the data, Priya with a paper and a server. A pipe connects them to the sign-in, the network and the keys under the ground.",
+        "alt": "At the top lies the plan, between the stopwatch with five minutes and the flag for two hours. Below, in the second place, stand a copy of the data, Priya with a paper and a server. A pipe connects them to the sign-in, the network and the keys under the ground.",
         "add": [{ "id": "priya", "draw": "person", "who": "Priya", "at": [592, 318], "size": 0.86, "hold": "paper" }],
         "play": [
           { "in": "plan", "by": "down" },
@@ -143,23 +145,27 @@
           { "in": ["signin", "net", "keys"], "by": "up" },
           { "in": "pipeR", "by": "draw" }
         ],
-        "change": { "rpo": { "at": [262, 66], "side": "left", "note": "" }, "rto": { "at": [650, 66], "side": "right", "note": "" }, "plan": { "note": "" } }
+        "change": { "rpo": { "at": [262, 66], "side": "left", "note": "" }, "rto": { "at": [628, 118], "side": "right", "note": "" }, "plan": { "note": "" } }
       },
       {
-        "id": "under", "t": "Nobody thought of the sign-in",
-        "x": "The sign-in checks who a customer is. The servers at the second place run, but they have no connection to it. So Lee gets no ticket. A service leans on such *supporting services*. They have to work at the second place, too.",
-        "focus": ["srv", "signin", "second"], "hide": ["plan", "trust", "d1", "d2", "rto", "pipeL", "pipeR", "copy", "rpo", "pair", "s1", "s2", "net", "keys", "db"],
-        "alt": "Lee looks worried beside a running server at the second place. The way from the server down to the sign-in is only dotted, and a cross lies on it.",
-        "change": { "srv": { "shows": "ok" }, "signin": { "size": 0.8, "at": [452, 456], "label": "sign-in", "side": "left" } },
+        "id": "under", "t": "Three helpers under the ground",
+        "x": "The servers at the second place run. But a ticket needs three helpers: a sign-in that checks Lee, a network, and a key that opens the locked data. They are *supporting services*, and nothing connects them to the second place. Lee gets no ticket.",
+        "focus": ["srv", "signin", "net", "keys", "second"], "hide": ["plan", "trust", "d1", "d2", "rto", "pipeL", "pipeR", "copy", "rpo", "pair", "s1", "s2", "db"],
+        "alt": "Lee looks worried beside a running server at the second place. Below the ground stand a sign-in page, a network box and a safe with keys. The way from the server down to them is only dotted, and a cross lies on it.",
+        "change": {
+          "srv": { "shows": "ok" }, "signin": { "size": 0.72, "at": [282, 444], "label": "sign-in", "side": "below" },
+          "net": { "at": [444, 498], "size": 0.95, "label": "network", "note": "", "side": "below" },
+          "keys": { "at": [606, 498], "size": 0.85, "label": "keys", "side": "below" }
+        },
         "add": [
-          { "id": "gap", "draw": "line", "from": [738, 326], "to": [504, 456], "via": [[738, 456]], "look": "dots" },
+          { "id": "gap", "draw": "line", "from": [738, 326], "to": [672, 450], "via": [[738, 450]], "look": "dots" },
           { "id": "lee", "draw": "person", "who": "Lee", "at": [588, 318], "size": 0.86, "mood": "worry" },
           { "id": "req", "draw": "packet", "text": "Lee?", "wash": "plum", "at": [666, 180], "size": 0.9 },
-          { "id": "no", "draw": "no", "at": [738, 404], "size": 1.2 }
+          { "id": "no", "draw": "no", "at": [738, 400], "size": 1.2 }
         ],
         "play": [
           { "go": "req", "from": "lee.right", "ms": 600 },
-          { "go": "req", "to": [738, 362], "via": [[738, 180]], "ms": 900 },
+          { "go": "req", "to": [738, 358], "via": [[738, 180]], "ms": 900 },
           { "shake": "req" },
           { "in": "no" },
           { "go": "req", "via": [[738, 180]], "ms": 700 }
@@ -167,7 +173,7 @@
       },
       {
         "id": "trust", "t": "Is the copy clean?",
-        "x": "A faulty update writes wrong prices. A minute later, the newest copy has them too. More servers do not help, because all show the same prices. *Trusted recovery* means coming back to a state that you can rely on: a clean source, correct data, working security. Only the older copy gives that.",
+        "x": "A faulty update writes wrong prices. A minute later, the newest copy has them too, and so does every server. *Trusted recovery* means coming back to a state you can rely on: a clean source, correct data, working security. Here, only the older copy helps.",
         "terms": ["trusted-recovery"], "focus": ["db", "trust", "srv", "d2"],
         "hide": ["plan", "rpo", "rto", "d1", "pair", "s1", "s2", "net", "signin", "keys", "pipeL", "pipeR", "second"],
         "alt": "The newest copy of the data has a bug in it and stops at the shield with a cross. An older, clean copy above it passes the shield and reaches the server.",
@@ -217,21 +223,21 @@
     {
       "id": "targets", "t": "Dana sets two targets",
       "x": "What if the service stops? Dana says: payments must work again within 30 minutes. And almost no payment may be lost, because each one is somebody’s money.",
-      "tag": ["RTO and RPO", "The longest time until it is back, and how much recent data may be lost."],
-      "alt": "Dana points at two big stopwatches. One shows thirty minutes, the other says almost zero.",
+      "tag": ["RTO and RPO", "The target time for being back, and how much recent data may be lost."],
+      "alt": "Dana points at two big things. A flag stands for thirty minutes, and a stopwatch says almost zero.",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
         { "id": "dana", "draw": "person", "who": "Dana", "at": [140, 468], "size": 1.45, "pose": "point" },
-        { "id": "rto", "draw": "stopwatch", "text": "30 min", "wash": "gold", "at": [400, 240], "size": 2.1, "label": "RTO", "note": "time until it is back" },
+        { "id": "rto", "draw": "flag", "wash": "gold", "at": [380, 468], "size": 1.75, "label": "RTO: 30 min", "note": "time until it is back", "side": "above" },
         { "id": "rpo", "draw": "stopwatch", "text": "almost 0", "wash": "olive", "at": [650, 240], "size": 2.1, "label": "RPO", "note": "data that may be lost" }
       ],
       "play": [{ "in": "rto", "by": "pop" }, { "in": "rpo", "by": "pop" }]
     },
     {
       "id": "second", "t": "Kai prepares a second place",
-      "x": "Kai leads the technical team. The team sets up servers in another town. This is the *recovery site*. Each payment is copied there a moment after it is made.",
+      "x": "Kai leads the technical team. The team sets up servers in another town. This is the *recovery site*. Each payment is copied there a moment after it is made. The copies are *encrypted*: nobody can read them without a key.",
       "tag": ["Recovery strategy", "So far, it has a place, servers and a copy of the data."],
-      "alt": "A payment of eighty dollars lies above the main site on the left. An arc leads over Kai to the recovery site on the right, where a copy of the payment lies.",
+      "alt": "A payment of eighty dollars lies above the main site on the left. An arc leads over Kai to the recovery site on the right, where a copy lies in secret signs.",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
         { "id": "main", "draw": "datacenter", "at": [165, 468], "size": 1.25, "label": "main site", "wash": "blue" },
@@ -239,37 +245,23 @@
         { "id": "kai", "draw": "person", "who": "Kai", "at": [400, 468], "size": 1.12, "label": "Kai" },
         { "id": "arc", "draw": "line", "from": [250, 332], "to": [550, 332], "curve": 140, "arrow": true },
         { "id": "m0", "draw": "packet", "text": "$80", "wash": "gold", "at": [150, 292], "size": 1.1 },
-        { "id": "m", "draw": "packet", "text": "$80", "wash": "gold", "at": [650, 292], "size": 1.1 }
+        { "id": "m", "draw": "packet", "text": "$80", "secret": true, "wash": "gold", "at": [650, 292], "size": 1.1 }
       ],
       "play": [{ "in": "rec", "by": "up" }, { "in": "m0" }, { "in": "arc" }, { "go": "m", "from": "m0", "along": "arc", "ms": 1500 }, { "pulse": "rec" }]
     },
     {
-      "id": "locked", "t": "The payments are locked away",
-      "x": "Payment data is secret, so it is stored *encrypted*: nobody can read it without a key. The keys are not kept beside the data. A separate *key service* guards them and opens the data when a payment needs it.",
-      "tag": ["Supporting services", "The service leans on others: on the keys, on the sign-in, on the network."],
-      "alt": "A database with a padlock on the left. A key comes from a safe with keys on the right, and the padlock is open.",
-      "items": [
-        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
-        { "id": "db", "draw": "database", "wash": "olive", "at": [230, 468], "size": 2, "label": "payments" },
-        { "id": "lock", "draw": "lock", "open": true, "wash": "violet", "on": "db", "at": [0, 34], "size": 1.3 },
-        { "id": "safe", "draw": "keysafe", "wash": "violet", "at": [620, 468], "size": 1.8, "label": "key service" },
-        { "id": "key", "draw": "key", "turn": 180, "wash": "violet", "at": [430, 350], "size": 1.2 }
-      ],
-      "was": { "lock": { "open": false } }, "play": [{ "go": "key", "from": "safe", "to": [390, 350], "ms": 1000 }, { "now": "lock" }, { "go": "key", "ms": 400 }]
-    },
-    {
       "id": "dark", "t": "The main site fails, the servers start",
-      "x": "One night, the power fails at the main site. Kai’s team starts the servers at the recovery site. After ten minutes, every server passes its *health check*, and the copy of the data is complete. Kai is happy.",
+      "x": "One night at two, the power fails at the main site. Kai is at work and starts the servers at the recovery site. After ten minutes, every server passes its *health check*, and the copy of the data is complete. Kai is happy.",
       "tag": ["Health check", "A simple test that shows whether a server is up and running."],
-      "alt": "Kai cheers beside a cabinet of servers with a check mark. A stopwatch shows ten minutes.",
+      "alt": "Kai cheers beside a cabinet of servers with a check mark. A clock shows ten past two.",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
         { "id": "kai", "draw": "person", "who": "Kai", "at": [220, 468], "size": 1.45, "pose": "cheer", "mood": "happy" },
         { "id": "rack", "draw": "rack", "wash": "blue", "at": [520, 468], "size": 1.55, "label": "recovery site" },
         { "id": "ok", "draw": "yes", "on": "rack", "at": "top-left", "size": 1.5 },
-        { "id": "t", "draw": "stopwatch", "text": "10 min", "wash": "clay", "at": [708, 130], "size": 1.4, "label": "so far", "side": "above" }
+        { "id": "t", "draw": "clock", "time": "2:10", "at": [712, 120], "size": 1.35, "label": "2:10 at night", "wide": 120 }
       ],
-      "play": [{ "in": "rack", "by": "up" }, { "in": "t" }, { "in": "ok" }, { "in": "kai", "by": "up" }]
+      "was": { "t": { "time": "2:00" } }, "play": [{ "in": "t" }, { "in": "rack", "by": "up" }, { "now": "t" }, { "in": "ok" }, { "in": "kai", "by": "up" }]
     },
     {
       "id": "q1", "ask": "prediction", "lead": "Dana is the service owner. Kai is the technical lead.",
@@ -309,8 +301,8 @@
       }
     },
     {
-      "id": "suppose", "t": "What if everybody had been told?",
-      "x": "Suppose all shops had got the message: we are back. Jo tries to pay. The sign-in does not answer, and the payments stay locked. The servers run well, and still nobody can pay.",
+      "id": "suppose", "t": "What if everybody is told now?",
+      "x": "Suppose all shops get a message now: we are back. Jo tries to pay. But nothing connects the servers to the sign-in, the network and the keys. The servers run well, and still nobody can pay.",
       "tag": ["The tempting mistake", "Running servers are one part of the service, not the service."],
       "alt": "Jo wants to pay eighty dollars. The sign-in page refuses with a cross. The server behind it has a check mark.",
       "items": [
@@ -324,76 +316,110 @@
       "play": [{ "go": "m", "from": "jo", "to": [262, 300], "ms": 800 }, { "shake": "m" }, { "in": "no" }, { "go": "m", "ms": 500 }]
     },
     {
-      "id": "three", "t": "Three hours instead of thirty minutes",
-      "x": "Back to that night. The service is not recovered yet. Kai’s team gets people out of bed and connects the network, the sign-in and the keys, one after the other. That takes three hours. The target was 30 minutes.",
-      "tag": ["An incomplete strategy", "It had a place and a copy, but nothing that they lean on."],
-      "alt": "Kai with a toolbox stands above the pipes that lead to the recovery site. A stopwatch with thirty minutes is the target. Another one shows three hours.",
-      "items": [
-        { "id": "ground", "draw": "line", "from": [40, 330], "to": [760, 330] },
-        { "id": "rack", "draw": "rack", "wash": "blue", "at": [560, 328], "size": 1.2 },
-        { "id": "l1", "draw": "line", "from": [150, 470], "to": [560, 338], "via": [[560, 470]], "w": 9, "wash": "blue" },
-        { "id": "signin", "draw": "login", "wash": "plum", "at": [150, 460], "size": 0.8 },
-        { "id": "net", "draw": "router", "wash": "blue", "at": [300, 504], "size": 0.95 },
-        { "id": "keys", "draw": "keysafe", "wash": "violet", "at": [450, 518], "size": 0.85 },
-        { "id": "kai", "draw": "person", "who": "Kai", "at": [370, 328], "size": 1.15, "hold": "toolbox", "mood": "worry" },
-        { "id": "t1", "draw": "stopwatch", "text": "30 min", "wash": "gold", "at": [110, 130], "size": 1.3, "label": "target" },
-        { "id": "t2", "draw": "stopwatch", "text": "3 h", "wash": "clay", "on": "t1", "at": [130, 0], "size": 1.3, "label": "so far" }
-      ],
-      "play": [{ "in": "kai", "by": "left" }, { "in": "l1", "by": "draw", "ms": 1200 }, { "in": "t2" }, { "shake": "t2" }]
-    },
-    {
-      "id": "right", "t": "Is everything right?",
-      "x": "Mina from the data team compares the copy with the lists of the shops. Jo’s payment stands there twice, so Mina corrects it. The alarms work again, too. Jo can pay, the data is right, and now Dana says yes.",
-      "tag": ["Trusted recovery", "A clean source, correct data and working security. Being fast is not enough."],
-      "alt": "Mina looks at a list of payments through a magnifier. Jo’s eighty dollars stand there twice, and the second one is crossed out. Dana stands on the right with a check mark.",
+      "id": "who", "t": "Who gets up now?",
+      "x": "It is still ten past two. The connections belong to three other teams. Who of them gets up at night? The plan does not say. Everybody sleeps, and the phones are switched off. Kai calls and calls.",
+      "tag": ["People", "They are part of the strategy, too. This plan names nobody for the night."],
+      "alt": "Kai is on the phone and looks worried. Three houses stand on the right, one for each team. Above each one it says z z z.",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
-        { "id": "mina", "draw": "person", "who": "Mina", "at": [120, 468], "size": 1.4, "pose": "reach", "label": "Mina" },
-        { "id": "list", "draw": "checklist", "title": "payments", "rows": ["Jo $80", "Jo $80", "Sam $25"], "done": ["yes", "no", "yes"], "at": [492, 236], "size": 1.45 },
-        { "id": "mag", "draw": "magnifier", "at": [268, 250], "size": 1.15 },
-        { "id": "dana", "draw": "person", "who": "Dana", "mood": "happy", "flip": true, "at": [708, 468], "size": 1.3, "label": "Dana" },
-        { "id": "ok", "draw": "yes", "at": [708, 150], "size": 1.3 }
+        { "id": "kai", "draw": "person", "who": "Kai", "at": [130, 468], "size": 1.4, "hold": "call", "mood": "worry" },
+        { "id": "t", "draw": "clock", "time": "2:10", "at": [110, 92], "size": 1.25 },
+        { "id": "h1", "draw": "house", "at": [350, 468], "size": 1.05, "label": "sign-in" },
+        { "id": "h2", "draw": "house", "at": [520, 468], "size": 1.05, "label": "network" },
+        { "id": "h3", "draw": "house", "at": [690, 468], "size": 1.05, "label": "keys" },
+        { "id": "z1", "draw": "text", "text": "z z z", "at": [350, 280], "size": 1.4 },
+        { "id": "z2", "draw": "text", "text": "z z z", "at": [520, 280], "size": 1.4 },
+        { "id": "z3", "draw": "text", "text": "z z z", "at": [690, 280], "size": 1.4 },
+        { "id": "ring", "draw": "bell", "wash": "gold", "at": [350, 180], "size": 0.8, "temp": true }
       ],
-      "was": { "list": { "done": ["", "", ""] } },
       "play": [
-        { "go": "mag", "from": "mina", "ms": 800 },
-        { "now": "list", "props": { "done": ["yes", "", ""] } },
-        { "wait": 300 },
-        { "now": "list", "props": { "done": ["yes", "no", ""] } },
+        { "in": ["z1", "z2", "z3"] },
+        { "go": "ring", "from": [200, 180], "ms": 500 },
+        { "shake": "ring" },
+        { "go": "ring", "to": [520, 180], "ms": 450 },
+        { "shake": "ring" },
+        { "go": "ring", "to": [690, 180], "ms": 450 },
+        { "shake": "ring" }
+      ]
+    },
+    {
+      "id": "right", "t": "Dana says yes at five",
+      "x": "At four, somebody from each team is awake and at work. Shortly before five, Jo can pay. Mina checks the data and the security: the copy is clean, no payment is missing, and only the right people get in. Now Dana says yes.",
+      "tag": ["Trusted recovery", "A clean source, correct data and working security. Being fast is not enough."],
+      "alt": "Mina looks through a magnifier at a large store of payments with a check mark and a shield. Dana stands on the right with a check mark. A clock shows five.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "mina", "draw": "person", "who": "Mina", "at": [110, 468], "size": 1.35, "pose": "reach", "label": "Mina" },
+        { "id": "db", "draw": "database", "wash": "olive", "shows": "ok", "at": [370, 468], "size": 1.8, "label": "payments" },
+        { "id": "trust", "draw": "shield", "mark": "yes", "wash": "teal", "on": "db", "at": [96, -96], "size": 1 },
+        { "id": "mag", "draw": "magnifier", "wash": "gold", "at": [252, 200], "size": 1.15 },
+        { "id": "dana", "draw": "person", "who": "Dana", "mood": "happy", "flip": true, "at": [690, 468], "size": 1.35, "label": "Dana" },
+        { "id": "ok", "draw": "yes", "at": [690, 150], "size": 1.3 },
+        { "id": "t", "draw": "clock", "time": "5:00", "at": [540, 92], "size": 1.25 }
+      ],
+      "was": { "db": { "shows": "" }, "t": { "time": "4:00" } },
+      "play": [
+        { "go": "mag", "from": "mina", "ms": 700 },
         { "shake": "mag" },
-        { "now": "list" },
+        { "now": "db" },
+        { "in": "trust", "by": "pop" },
+        { "now": "t" },
         { "in": "dana", "by": "right" },
         { "in": "ok" }
       ]
     },
     {
-      "id": "complete", "t": "The plan gets its missing parts",
-      "x": "The next day, Dana and Kai complete the plan. A second sign-in, a network line and a way to the keys now stand ready at the recovery site. And the plan names the people to call at night.",
-      "tag": ["Recovery strategy, complete", "Place, data copies, people and supporting services."],
-      "alt": "Dana and Kai stand beside a list called plan. Place, data copy, sign-in, network and keys, and people all have a check mark.",
+      "id": "three", "t": "Three hours instead of thirty minutes",
+      "x": "Dana looks at both targets. No payment is lost, so the RPO is met. But the RTO was 30 minutes, and it took three hours. The servers took ten minutes, the connections one hour. The rest was waiting.",
+      "tag": ["Two targets, two results", "Each one has to be measured for itself."],
+      "alt": "A line in time from two to five at night. The RPO stopwatch before it has a check mark. The RTO flag stands early on the line, at half past two, with a cross. A long marked stretch up to four o’clock is called waiting.",
+      "items": [
+        {
+          "id": "time", "draw": "timeline", "marks": ["2:00", "", "", "4:00", "5:00"], "spots": [0, 5.6, 16.7, 66.7, 100], "stretch": [2, 4], "wash": "clay", "w": 530,
+          "at": [494, 400]
+        },
+        { "id": "rpo", "draw": "stopwatch", "text": "almost 0", "wash": "olive", "at": [110, 330], "size": 1.4, "label": "RPO" },
+        { "id": "a1", "draw": "yes", "at": [110, 212], "size": 1.2 },
+        { "id": "rto", "draw": "flag", "wash": "gold", "at": [320, 400], "size": 1.35, "label": "RTO 30 min", "side": "above" },
+        { "id": "a2", "draw": "no", "at": [320, 148], "size": 1.2 },
+        { "id": "zz", "draw": "text", "text": "z z z", "at": [500, 300], "size": 1.7 },
+        { "id": "w", "draw": "text", "text": "waiting", "at": [500, 352] },
+        { "id": "kai", "draw": "person", "who": "Kai", "at": [690, 398], "size": 1.05, "hold": "toolbox" }
+      ],
+      "play": [{ "in": "rpo" }, { "in": "a1" }, { "in": "rto", "by": "down" }, { "in": ["zz", "w"] }, { "go": "kai", "from": [610, 296], "ms": 700 }, { "in": "a2" }]
+    },
+    {
+      "id": "complete", "t": "A name for every night",
+      "x": "Dana and Kai complete the plan. The connections now stand ready at the recovery site. And every night, one person from each team keeps the phone on. The plan has their names. In a night test, Dana says yes after 25 minutes.",
+      "tag": ["Recovery strategy, complete", "Place, data copies, supporting services and people."],
+      "alt": "The same three houses. Above each one is a face now, awake and happy. Kai is on the phone and smiles. The clock shows twenty-five past two.",
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
-        { "id": "dana", "draw": "person", "who": "Dana", "at": [110, 468], "size": 1.35 },
-        {
-          "id": "plan", "draw": "checklist", "title": "plan", "rows": ["place", "data copy", "sign-in", "network, keys", "people"],
-          "done": ["yes", "yes", "yes", "yes", "yes"], "at": [400, 250], "size": 1.35
-        },
-        { "id": "kai", "draw": "person", "who": "Kai", "at": [690, 468], "size": 1.35, "flip": true, "pose": "point" }
+        { "id": "kai", "draw": "person", "who": "Kai", "at": [130, 468], "size": 1.4, "hold": "call", "mood": "happy" },
+        { "id": "t", "draw": "clock", "time": "2:25", "at": [110, 92], "size": 1.25 },
+        { "id": "h1", "draw": "house", "at": [350, 468], "size": 1.05, "label": "sign-in" },
+        { "id": "h2", "draw": "house", "at": [520, 468], "size": 1.05, "label": "network" },
+        { "id": "h3", "draw": "house", "at": [690, 468], "size": 1.05, "label": "keys" },
+        { "id": "p1", "draw": "face", "who": "Alex", "mood": "happy", "at": [350, 262], "size": 1.05 },
+        { "id": "p2", "draw": "face", "who": "Omar", "mood": "happy", "at": [520, 262], "size": 1.05 },
+        { "id": "p3", "draw": "face", "who": "Dev", "mood": "happy", "at": [690, 262], "size": 1.05 },
+        { "id": "ring", "draw": "bell", "wash": "gold", "at": [350, 160], "size": 0.8, "temp": true }
       ],
-      "was": { "plan": { "done": ["yes", "yes", "", "", ""] } },
+      "was": { "t": { "time": "2:00" } },
       "play": [
-        { "wait": 300 },
-        { "now": "plan", "props": { "done": ["yes", "yes", "yes", "", ""] } },
-        { "wait": 250 },
-        { "now": "plan", "props": { "done": ["yes", "yes", "yes", "yes", ""] } },
-        { "wait": 250 },
-        { "now": "plan" }
+        { "go": "ring", "from": [200, 160], "ms": 450 },
+        { "in": "p1", "by": "up" },
+        { "go": "ring", "to": [520, 160], "ms": 400 },
+        { "in": "p2", "by": "up" },
+        { "go": "ring", "to": [690, 160], "ms": 400 },
+        { "in": "p3", "by": "up" },
+        { "now": "t" }
       ]
     },
     {
       "id": "cloud", "t": "A new case: two regions",
       "x": "A year later, the service runs in the cloud, on computers that it rents from a provider. It runs in two *regions*. Each region is a group of data centers in its own area. If one fails, the other should go on.",
-      "tag": ["Fault tolerance", "A service keeps running when one part breaks. Here, the part is a whole region."],
+      "tag": ["Fault tolerance", "A service keeps running when one part breaks. Two regions make that possible. They do not prove it."],
       "alt": "A cloud called provider with lines to two data centers, region 1 on the left and region 2 on the right.",
       "items": [
         { "id": "cloud", "draw": "cloud", "text": "provider", "at": [400, 110], "size": 1.6 },
@@ -406,7 +432,7 @@
     },
     {
       "id": "status", "t": "One region fails",
-      "x": "Region 1 goes dark, and customers can no longer pay. The provider has a *status page*, a web page that shows which of its systems run. For region 2, it says: the application is healthy.",
+      "x": "Region 1 goes dark. The service does not switch to region 2 by itself, and customers can no longer pay. The provider has a *status page*, a web page that shows which of its systems run. For region 2, it says: the application is healthy.",
       "tag": ["Status page", "Here, the provider tells its customers how its own systems are doing."],
       "alt": "Region 1 is crossed out and hit by lightning. A big web page called status shows a check mark for region 2.", "keep": ["r1", "r2"],
       "items": [
@@ -421,7 +447,7 @@
       "alt": "Customers wait on the left. On the right stand region 2 and the status page with a check mark. A question mark hangs between them.", "keep": ["web"],
       "items": [
         { "id": "r2", "draw": "datacenter", "wash": "blue", "at": [620, 460], "size": 1.3, "label": "region 2" },
-        { "id": "who", "draw": "crowd", "who": "Jo, Sam, Ruth", "mood": "worry", "at": [170, 460], "size": 1.4, "label": "customers" },
+        { "id": "who", "draw": "crowd", "who": ["Jo", "Sam", "Ruth"], "mood": "worry", "at": [170, 460], "size": 1.4, "label": "customers" },
         { "id": "q", "draw": "ask", "at": [390, 330], "size": 1.9 }
       ],
       "change": { "web": { "size": 1.3, "at": [620, 170] } }, "play": [{ "in": "who", "by": "left" }, { "in": "q" }],
@@ -436,12 +462,38 @@
         ],
         "play": [{ "in": "l1" }, { "go": "m", "from": "mina", "to": [620, 300], "ms": 1100 }, { "pulse": "r2" }, { "go": "m", "ms": 600 }, { "in": "ok" }]
       }
+    },
+    {
+      "id": "bell", "t": "Jo’s bike gets a bell",
+      "x": "Mina’s payments go through, and Dana says yes. 28 minutes after the failure, the shops read: we are back. Jo buys a bell for the bike. Region 1 stays dark until the next evening.",
+      "tag": ["RTO", "30 minutes were allowed. The shops were back after 28."],
+      "alt": "Jo holds a phone and smiles. A payment of twelve dollars has reached region 2 and has a check mark. A line in time shows twenty-eight minutes, just before the flag. A bell hangs beside Jo.",
+      "keep": ["r2"],
+      "items": [
+        { "id": "time", "draw": "timeline", "marks": ["failure", "28 min", ""], "spots": [0, 78, 88], "stretch": [1, 2], "wash": "gold", "w": 400, "at": [530, 160] },
+        { "id": "flag", "draw": "flag", "wash": "gold", "at": [682, 160], "size": 0.95, "label": "RTO", "side": "left" },
+        { "id": "jo", "draw": "person", "who": "Jo", "at": [130, 460], "size": 1.4, "hold": "phone", "mood": "happy", "label": "Jo" },
+        { "id": "ring", "draw": "bell", "wash": "gold", "at": [150, 80], "size": 1.1 },
+        { "id": "l1", "draw": "line", "from": [230, 390], "to": [478, 390], "arrow": true },
+        { "id": "m", "draw": "packet", "text": "$12", "wash": "gold", "at": [356, 330], "size": 1.2 },
+        { "id": "ok", "draw": "yes", "at": [356, 262], "size": 1.3 }
+      ],
+      "play": [
+        { "all": [{ "in": "time", "by": "left" }, { "in": "flag", "by": "down" }] },
+        { "in": "l1" },
+        { "go": "m", "from": "jo", "to": [620, 330], "ms": 900 },
+        { "pulse": "r2" },
+        { "go": "m", "ms": 500 },
+        { "in": "ok" },
+        { "in": "ring", "by": "pop" },
+        { "shake": "ring" }
+      ]
     }
   ],
   "end": {
     "x": "Servers that start are not a recovered service. Check the data, sign-in, keys, network and people. Then let the business accept the result.",
     "ask": [
-      "How fast must it be back, and how much recent data may be lost?", "What does the service lean on, and does all of that work at the second place?",
+      "How fast must it be back, and how much recent data may be lost?", "What does the service lean on at the second place, and who gets up at night for it?",
       "Is the source clean, and who says yes at the end?"
     ]
   }

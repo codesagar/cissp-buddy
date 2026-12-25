@@ -3,35 +3,36 @@
   "idea": "On a network you cannot see who you are talking to. A certificate is a digital ID card that says who somebody is. A private key, which stays secret, proves that the card is really theirs. The whole system is called public key infrastructure, or PKI.",
   "why": "A thief who copies the private key of your bank can pass as your bank. The card still looks perfect, and people send their money to the thief.",
   "map": {
-    "alt": "Two servers called North and South. A stamp at the top signs a certificate for North, and an open lock hangs on the certificate. North has a private key and a spare in a safe. South looks at the certificate through a magnifier. A trust anchor stands at the top right.",
+    "alt": "Two servers called North and South. A stamp at the top signs a certificate for North, and an open lock hangs on the certificate. North has a private key. South looks at the certificate through a magnifier. A trust anchor stands at the top right.",
     "items": [
       { "id": "sign", "draw": "line", "from": "ca.bottom", "to": "cert.top", "arrow": true },
       { "id": "behind", "draw": "line", "from": "ca.right", "to": "anchor.left", "look": "dots" },
       { "id": "shows", "draw": "line", "from": "north.right", "to": "cert.left" },
       { "id": "reads", "draw": "line", "from": "cert.right", "to": "south.left" },
-      { "id": "spare", "draw": "line", "from": "key.right", "to": "safe.top", "look": "dots" },
+      { "id": "spare", "draw": "line", "from": "cab.right", "to": "safe.left", "look": "dots" },
       { "id": "north", "draw": "server", "text": "North", "wash": "gold", "at": [92, 300] },
       { "id": "south", "draw": "server", "text": "South", "wash": "olive", "at": [716, 400] },
       { "id": "anchor", "draw": "anchor", "at": [706, 68], "size": 0.8, "label": "Trust anchor", "note": "trusted from the start", "side": "below", "wide": 170 },
       { "id": "cert", "draw": "certificate", "text": "North", "at": [340, 236], "size": 1.15, "label": "Certificate", "note": "a name and its open lock" },
-      { "id": "pub", "draw": "lock", "open": true, "on": "cert", "at": [74, -46], "size": 0.62 },
+      { "id": "pub", "draw": "lock", "wash": "blue", "open": true, "on": "cert", "at": [74, -46], "size": 0.62 },
       { "id": "ca", "draw": "seal", "at": [270, 72], "label": "Certificate authority (CA)", "note": "checks, then signs", "side": "left", "wide": 200 },
-      { "id": "key", "draw": "key", "at": [92, 362], "size": 1.1, "label": "Private key", "note": "stays secret" },
-      { "id": "safe", "draw": "safe", "at": [240, 530], "size": 0.8, "label": "Key recovery", "note": "an approved spare", "side": "right" },
+      { "id": "key", "draw": "key", "wash": "teal", "at": [92, 362], "size": 1.1, "label": "Private key", "note": "stays secret" },
+      { "id": "cab", "draw": "cabinet", "locked": true, "at": [92, 544], "size": 0.68, "label": "Old records", "note": "locked with a key" },
+      { "id": "safe", "draw": "safe", "at": [270, 540], "size": 0.8, "label": "Key recovery", "note": "a spare for stored data", "side": "right" },
       { "id": "look", "draw": "magnifier", "at": [540, 268], "size": 0.95, "label": "Validation", "note": "checked every time" }
     ],
     "steps": [
       {
         "id": "all", "t": "The card says it, the key proves it",
         "x": "North tells South whom to pay, and South must be sure that it is North. Start at the stamp: it makes North’s card. Then follow the card to South.",
-        "change": { "anchor": { "note": "" }, "cert": { "note": "" }, "ca": { "note": "" }, "key": { "note": "" }, "safe": { "note": "" }, "look": { "note": "" } },
-        "play": [{ "in": ["sign", "shows", "reads"] }]
+        "change": { "anchor": { "note": "" }, "cert": { "note": "" }, "ca": { "note": "" }, "key": { "note": "" }, "look": { "note": "" } },
+        "hide": ["cab", "safe", "spare"], "play": [{ "in": ["sign", "shows", "reads"] }]
       },
       {
         "id": "issue", "t": "The issuer makes the card",
         "x": "The *certificate authority*, or CA, checks that North is really North. Then it signs a *certificate*: a digital ID card with North’s name and North’s open lock, the *public key*. The seal is its signature.",
         "alt": "The certificate authority’s stamp sealed a certificate for North, with an open lock at its corner. North has a check mark, and South and the trust anchor are pale.",
-        "terms": ["certificate-authority", "certificate"], "focus": ["ca", "cert", "sign", "north"], "hide": ["look", "key", "spare", "safe", "reads", "behind"],
+        "terms": ["certificate-authority", "certificate"], "focus": ["ca", "cert", "sign", "north"], "hide": ["look", "key", "spare", "safe", "cab", "reads", "behind"],
         "add": [{ "id": "ok", "draw": "yes", "at": [146, 152], "size": 1.1 }],
         "play": [
           { "in": ["cert", "pub"] },
@@ -48,7 +49,7 @@
         "id": "anchor", "t": "Why South believes the seal",
         "x": "The seal helps only if South trusts the issuer. An issuer above can vouch for this CA. The chain must end at an issuer that South was set up to trust: a *trust anchor*, also called a root.",
         "alt": "A chain runs from the CA’s stamp over the issuer above to the trust anchor. A check mark has come from the anchor to the CA.", "terms": ["trust-anchor"],
-        "focus": ["south", "anchor", "ca", "cert", "sign"], "hide": ["look", "behind", "north", "shows", "key", "spare", "safe"],
+        "focus": ["south", "anchor", "ca", "cert", "sign"], "hide": ["look", "behind", "north", "shows", "key", "spare", "safe", "cab"],
         "play": [
           { "pulse": "cert" },
           { "in": "c1" },
@@ -70,7 +71,7 @@
         "x": "South looks at five things before it relies on the card. This is *certificate validation*. A card made for email does not count for payments: wrong purpose. An issuer can also withdraw a card before its end date, so South asks about that. If one check fails, South stops.",
         "alt": "South has looked at North’s certificate through a magnifier. A list has five check marks: right name, right purpose, still in date, trusted issuer, not withdrawn.",
         "terms": ["certificate-validation"], "focus": ["south", "look", "cert", "reads"],
-        "hide": ["safe", "spare", "ca", "sign", "behind", "anchor", "shows", "north", "key"],
+        "hide": ["safe", "cab", "spare", "ca", "sign", "behind", "anchor", "shows", "north", "key"],
         "change": { "cert": { "at": [470, 120] }, "look": { "at": [300, 156], "label": "", "note": "", "size": 1.1 } },
         "add": [
           {
@@ -84,12 +85,12 @@
         "id": "lock", "t": "South asks for proof",
         "x": "The card is good, but anybody can show a copy of it. So South picks a secret number and snaps the lock from the card shut on it. Now nobody can read the number on its way to North. That is *encryption*.",
         "alt": "A number from South, now three stars behind a closed lock, moves along the dashed arrow toward North. North’s certificate with its open lock hangs beside South.",
-        "focus": ["south", "cert", "north"], "hide": ["look", "anchor", "ca", "sign", "behind", "safe", "spare", "shows", "reads"],
+        "focus": ["south", "cert", "north"], "hide": ["look", "anchor", "ca", "sign", "behind", "safe", "cab", "spare", "shows", "reads"],
         "change": { "cert": { "at": [540, 150] }, "key": { "label": "", "note": "" } },
         "add": [
           { "id": "way", "draw": "line", "from": [600, 420], "to": [190, 420], "look": "dash", "arrow": true },
           { "id": "num", "draw": "packet", "text": "47", "secret": true, "wash": "violet", "at": [300, 420], "size": 1.3 },
-          { "id": "shut", "draw": "lock", "at": [396, 412], "size": 0.95 }
+          { "id": "shut", "draw": "lock", "wash": "blue", "at": [396, 412], "size": 0.95 }
         ],
         "was": { "num": { "secret": false }, "shut": { "open": true } },
         "play": [
@@ -103,11 +104,11 @@
         "id": "open", "t": "Only one key opens it",
         "x": "North opens the lock with the *private key* and tells South the number. That is *decryption*. Only whoever has the key can do it, so South knows that this is North.",
         "alt": "North’s key has opened the lock. The number 47 now lies readable next to South, and South has a check mark.", "focus": ["north", "key", "south"],
-        "hide": ["look", "anchor", "ca", "sign", "behind", "safe", "spare", "shows", "reads", "cert", "pub"],
+        "hide": ["look", "anchor", "ca", "sign", "behind", "safe", "cab", "spare", "shows", "reads", "cert", "pub"],
         "change": { "key": { "at": [236, 212], "label": "", "note": "" } },
         "add": [
           { "id": "num", "draw": "packet", "text": "47", "wash": "violet", "at": [604, 330], "size": 1.3 },
-          { "id": "shut", "draw": "lock", "open": true, "at": [340, 212], "size": 1.05 },
+          { "id": "shut", "draw": "lock", "wash": "blue", "open": true, "at": [340, 212], "size": 1.05 },
           { "id": "ok", "draw": "yes", "at": [668, 238], "size": 1.3 }
         ],
         "was": { "num": { "secret": true }, "shut": { "open": false } },
@@ -121,17 +122,32 @@
         ]
       },
       {
-        "id": "spare", "t": "A spare key, under control",
-        "x": "If North loses its key, *key recovery* is the approved way to get back to it. A record shows who used it. Without approval and a record, it is just a hidden way to copy keys.",
-        "alt": "The safe called Key recovery stands open, with a spare of North’s private key inside. On the right is a list called who used it.",
-        "terms": ["key-recovery"], "focus": ["key", "safe", "spare", "north"],
+        "id": "spare", "t": "Which key gets a spare",
+        "x": "Some keys lock stored data: lose the key, lose the data. *Key recovery* is the approved, recorded way to get such a key back. A key that only signs or proves who you are gets no spare: nobody else may hold it.",
+        "alt": "North’s private key has a cross: no spare. A filing cabinet called old records has an open lock with a square keyhole. A dotted line joins it to an open safe called key recovery, with a square key inside. Below is a list called who used it.",
+        "terms": ["key-recovery"], "focus": ["key", "safe", "spare", "cab", "north"],
         "hide": ["look", "ca", "sign", "behind", "anchor", "south", "reads", "cert", "pub", "shows"],
         "add": [
-          { "id": "extra", "draw": "key", "wash": "violet", "on": "safe", "at": [20, 8], "size": 0.62 },
-          { "id": "log", "draw": "records", "at": [690, 430], "size": 0.85, "label": "who used it" }
+          { "id": "no", "draw": "no", "at": [166, 320], "size": 1 },
+          { "id": "dl", "draw": "lock", "shape": "square", "open": true, "on": "cab", "at": [52, 34], "size": 0.8 },
+          { "id": "extra", "draw": "key", "shape": "square", "wash": "violet", "on": "safe", "at": [20, 8], "size": 0.62 },
+          { "id": "log", "draw": "records", "at": [650, 456], "size": 0.85, "label": "who used it", "side": "left" }
         ],
-        "change": { "safe": { "at": [300, 530], "size": 1.15, "open": true } },
-        "play": [{ "now": "safe" }, { "in": "extra" }, { "in": "spare" }, { "in": "log", "by": "left" }]
+        "change": {
+          "key": { "label": "private key: no spare", "note": "", "wide": 170 }, "cab": { "at": [330, 330], "size": 1.3, "locked": false, "note": "" },
+          "safe": { "at": [650, 300], "size": 1.15, "open": true, "side": "below", "wide": 260 }, "spare": { "from": [410, 246], "to": [530, 246] }
+        },
+        "play": [
+          { "in": "no" },
+          { "shake": "dl" },
+          { "now": "safe" },
+          { "in": "extra" },
+          { "go": "extra", "to": [440, 284] },
+          { "now": "dl" },
+          { "go": "extra" },
+          { "in": "log", "by": "up" }
+        ],
+        "was": { "dl": { "open": false }, "safe": { "open": false } }
       }
     ]
   },
@@ -156,24 +172,28 @@
       "alt": "A large certificate with the name North and a seal. An open lock hangs on its corner. Next to it is a calendar page with the end date.",
       "items": [
         { "id": "card", "draw": "certificate", "text": "North", "at": [322, 250], "size": 3.2 },
-        { "id": "pub", "draw": "lock", "open": true, "on": "card", "at": "top-right", "size": 1.6, "label": "open lock", "side": "right" },
+        { "id": "pub", "draw": "lock", "wash": "blue", "open": true, "on": "card", "at": "top-right", "size": 1.6, "label": "open lock", "side": "right" },
         { "id": "date", "draw": "calendar", "text": "31 Dec", "at": [688, 420], "size": 1.1, "label": "end date" }
       ],
       "play": [{ "in": "card", "by": "left" }, { "in": ["pub", "date"], "by": "pop" }]
     },
     {
       "id": "status", "t": "Has it been withdrawn?",
-      "x": "Issuers keep a list of the cards that they have withdrawn. South does not read all of it each time. It asks a *status service* about this one card. South can save the answer, but it gets old.",
+      "x": "Issuers keep a list of withdrawn cards, the *CRL* (certificate revocation list). South does not read all of it. It asks a *status service* about this one card, through *OCSP* (online certificate status protocol). South can save the answer, but it gets old.",
       "tag": ["Revocation", "Withdrawing a certificate before its end date, and telling everyone who relies on it."],
-      "alt": "South asks a radio mast called status service about the card. The answer comes back: still good, 9:00.",
+      "alt": "At the top is a list called CRL. South asks a radio mast called status service about one card, over a line called OCSP. The answer comes back: still good, 9:00.",
       "items": [
+        {
+          "id": "crl", "draw": "records", "title": "CRL", "wash": "teal", "at": [410, 110], "size": 1.05, "label": "list of withdrawn cards", "side": "right", "wide": 150
+        },
         { "id": "south", "draw": "server", "text": "South", "wash": "olive", "at": [670, 460], "size": 1.7 },
         { "id": "mast", "draw": "tower", "at": [150, 460], "size": 1.7, "label": "status service" },
         { "id": "line", "draw": "line", "from": "south.left", "to": [232, 330], "look": "dash" },
         { "id": "q", "draw": "packet", "text": "North?", "temp": true, "at": [410, 260], "size": 1.2 },
-        { "id": "a", "draw": "packet", "text": "still good, 9:00", "wash": "green", "at": [424, 330], "size": 1.2 }
+        { "id": "a", "draw": "packet", "text": "still good, 9:00", "wash": "green", "at": [418, 290], "size": 1.2 },
+        { "id": "name", "draw": "text", "text": "OCSP", "at": [410, 366], "size": 1 }
       ],
-      "play": [{ "in": "line" }, { "go": "q", "from": "south", "to": "mast" }, { "out": "q" }, { "go": "a", "from": "mast" }]
+      "play": [{ "in": "crl", "by": "pop" }, { "in": ["line", "name"] }, { "go": "q", "from": "south", "to": "mast" }, { "out": "q" }, { "go": "a", "from": "mast" }]
     },
     {
       "id": "key", "t": "North proves it",
@@ -183,8 +203,8 @@
       "items": [
         { "id": "north", "draw": "server", "text": "North", "wash": "gold", "at": [130, 460], "size": 1.7 },
         { "id": "south", "draw": "server", "text": "South", "wash": "olive", "at": [670, 460], "size": 1.7 },
-        { "id": "key", "draw": "key", "at": [300, 170], "size": 1.5 },
-        { "id": "lock", "draw": "lock", "open": true, "at": [446, 170], "size": 1.5 },
+        { "id": "key", "draw": "key", "wash": "teal", "at": [300, 170], "size": 1.5 },
+        { "id": "lock", "draw": "lock", "wash": "blue", "open": true, "at": [446, 170], "size": 1.5 },
         { "id": "num", "draw": "packet", "text": "47", "wash": "violet", "at": [510, 350], "size": 1.7 },
         { "id": "ok", "draw": "yes", "at": [592, 202], "size": 1.5 }
       ],
@@ -204,7 +224,7 @@
       "items": [
         { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
         { "id": "north", "draw": "server", "text": "North", "wash": "gold", "at": [150, 468], "size": 1.7 },
-        { "id": "key", "draw": "key", "at": [320, 220], "size": 1.5, "label": "North’s key" },
+        { "id": "key", "draw": "key", "wash": "teal", "at": [320, 220], "size": 1.5, "label": "North’s key" },
         { "id": "thief", "draw": "person", "unknown": true, "hold": "key", "at": [590, 468], "size": 1.45, "label": "somebody" }
       ],
       "play": [{ "in": "thief", "by": "right" }, { "pulse": "key" }]
@@ -218,7 +238,7 @@
         { "id": "thief", "draw": "person", "unknown": true, "hold": "key", "at": [120, 460], "size": 1.4 },
         { "id": "south", "draw": "server", "text": "South", "shows": "ok", "wash": "olive", "at": [680, 460], "size": 1.6 },
         { "id": "card", "draw": "certificate", "text": "North", "at": [350, 170], "size": 1.4 },
-        { "id": "pub", "draw": "lock", "open": true, "on": "card", "at": "top-right", "size": 0.75 },
+        { "id": "pub", "draw": "lock", "wash": "blue", "open": true, "on": "card", "at": "top-right", "size": 0.75 },
         { "id": "cash", "draw": "money", "text": "$5,000", "at": [400, 380], "size": 1.4 },
         { "id": "ok", "draw": "yes", "at": [254, 108], "size": 1.4 }
       ],
@@ -233,10 +253,10 @@
       "alt": "North and the thief hold the same key. Between them is North’s certificate with a question mark above it.",
       "items": [
         { "id": "north", "draw": "server", "text": "North", "wash": "gold", "at": [110, 330], "size": 1.4 },
-        { "id": "key", "draw": "key", "at": [110, 400], "size": 1.3 },
+        { "id": "key", "draw": "key", "wash": "teal", "at": [110, 400], "size": 1.3 },
         { "id": "thief", "draw": "person", "unknown": true, "hold": "key", "at": [690, 400], "size": 1.3, "flip": true },
         { "id": "card", "draw": "certificate", "text": "North", "at": [370, 240], "size": 1.7 },
-        { "id": "pub", "draw": "lock", "open": true, "on": "card", "at": "top-right", "size": 0.9 },
+        { "id": "pub", "draw": "lock", "wash": "blue", "open": true, "on": "card", "at": "top-right", "size": 0.9 },
         { "id": "a", "draw": "ask", "at": [370, 104], "size": 1.5 }
       ],
       "play": [{ "in": "a" }],
@@ -268,13 +288,13 @@
     },
     {
       "id": "mistake", "t": "The tempting mistake",
-      "x": "The old card with a new date looks like a fresh start. But the lock on it is the same, and the thief’s key still opens it.",
+      "x": "Suppose the CA only puts a new date on the old card. It looks like a fresh start. But the lock on it is the same, and the thief’s key still opens it. A key like North’s, copied or lost, is always replaced.",
       "tag": ["Date and key are two things", "The end date says how long a card runs, not who holds the key."],
       "alt": "The card has a new end date, but its lock is open again. The thief’s key fits.",
       "items": [
         { "id": "card", "draw": "certificate", "text": "North", "at": [180, 240], "size": 1.7 },
         { "id": "date", "draw": "calendar", "text": "new date", "at": [180, 430], "size": 1.2 },
-        { "id": "lock", "draw": "lock", "open": true, "at": [400, 270], "size": 1.7 },
+        { "id": "lock", "draw": "lock", "wash": "blue", "open": true, "at": [400, 270], "size": 1.7 },
         { "id": "thief", "draw": "person", "unknown": true, "hold": "key", "flip": true, "at": [650, 460], "size": 1.4 }
       ],
       "was": { "lock": { "open": false } }, "play": [{ "in": "date", "by": "pop" }, { "go": "thief", "from": [740, 330] }, { "now": "lock" }]
@@ -297,16 +317,31 @@
     {
       "id": "q2", "ask": "transfer", "alt": "South, the broken status service and the waiting payments, with a question mark.", "keep": true,
       "answered": {
-        "alt": "South uses the answer about the new card that it saved at two o’clock. One small payment goes through with a time limit. It is written down to be checked again later.",
+        "alt": "South uses the answer about the new card that it saved at two o’clock. A list allows small sums until 4:00, and one small payment goes through. It is written down to be checked again later.",
         "keep": ["south", "mast", "break"],
         "items": [
           { "id": "saved", "draw": "packet", "text": "new card good, 2:00", "wash": "green", "at": [370, 96], "size": 1.1 },
-          { "id": "limit", "draw": "checklist", "rows": ["small sums", "for 1 hour", "check later"], "done": ["yes", "yes", "yes"], "at": [400, 256] },
+          { "id": "limit", "draw": "checklist", "rows": ["small sums", "until 4:00", "check later"], "done": ["yes", "yes", "yes"], "at": [400, 256] },
           { "id": "one", "draw": "packet", "text": "1 payment", "wash": "gold", "at": [250, 480], "size": 1.2 },
           { "id": "log", "draw": "records", "title": "log", "at": [430, 466] }
         ],
         "play": [{ "in": "saved", "by": "pop" }, { "in": "limit" }, { "go": "one", "from": "south" }, { "in": "log" }]
       }
+    },
+    {
+      "id": "lee", "t": "Lee can pay for the medicine",
+      "x": "Lee stands in a pharmacy. At half past three, the $90 arrives, and Lee can pay for the medicine. At six, the status service is back: the new card is still good. South ticks the payment in its log.",
+      "tag": ["Outage plan", "The small payment went out in time. The missing check came later."],
+      "alt": "Lee stands at the counter of a pharmacy with money in hand. The payment, pay Lee $90, has arrived. The log above has a tick.", "keep": ["log"],
+      "change": { "log": { "at": [640, 110], "size": 1.05 } },
+      "items": [
+        { "id": "desk", "draw": "counter", "who": "Mina", "text": "Pharmacy", "at": [560, 480], "size": 1.25 },
+        { "id": "lee", "draw": "person", "who": "Lee", "hold": "money", "mood": "happy", "at": [230, 480], "size": 1.45, "label": "Lee" },
+        { "id": "pay", "draw": "packet", "text": "pay Lee $90", "wash": "gold", "at": [230, 110], "size": 1.3 },
+        { "id": "ok", "draw": "yes", "at": [710, 166], "size": 1.2 }
+      ],
+      "was": { "lee": { "hold": "", "mood": "worry" } },
+      "play": [{ "in": ["desk", "lee"] }, { "go": "pay", "from": [450, 40] }, { "now": "lee" }, { "wait": 300 }, { "in": "ok" }]
     }
   ],
   "end": {

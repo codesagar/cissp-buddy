@@ -159,11 +159,13 @@ function check(lesson: BoardLesson, guide: LessonGuide, model: TeachingModel, f:
   /* The story */
   const asks = story.filter(isQuestion);
   if (asks.map((s) => s.ask).join() !== 'prediction,transfer') f.errors.push('The story must ask "prediction" first and "transfer" later, each once.');
-  if (story.length < 9 || story.length > 13) f.errors.push(`The story has ${story.length} steps; use 9 to 13, questions included.`);
+  if (story.length < 10 || story.length > 14) f.errors.push(`The story has ${story.length} steps; use 10 to 14, questions included.`);
   if (story[0] && isQuestion(story[0])) f.errors.push('The story cannot start with a question.');
   const i1 = story.findIndex((s) => isQuestion(s) && s.ask === 'prediction'), i2 = story.findIndex((s) => isQuestion(s) && s.ask === 'transfer');
   if (i1 < 3) f.errors.push('At least three steps must tell the case before the first question.');
   if (i2 - i1 < 3) f.errors.push('Between the questions, at least one step must explain the first answer and one must tell the new case.');
+  const closing = i2 < 0 ? [] : story.slice(i2 + 1);
+  if (closing.length < 1 || closing.length > 2) f.errors.push(`${closing.length} steps follow the second question. One must show how the second case ends, two at the very most.`);
   if (new Set(story.map((s) => s.id)).size !== story.length) f.errors.push('Two story steps have the same id.');
   before = null;
   for (const { key, step, answered, picture } of storyPictures(lesson)) {
@@ -195,6 +197,8 @@ function check(lesson: BoardLesson, guide: LessonGuide, model: TeachingModel, f:
     const early = [...map.steps.map((s) => [`map ${s.id}`, said(s)]), ...story.slice(0, limit + 1).map((s) => [`story ${s.id}`, said(s)])];
     for (const [where, text] of early) { const hit = [...reveals(tells, text), ...quotes(q.options, q.prompt, text)]; if (hit.length) f.errors.push(`${where} gives away the answer to the ${kind} question (${hit.join(', ')}).`); }
   }
+  // The review comes right after the last page, so the closing step must not say its answer.
+  for (const s of [...closing.map((s) => [`story ${s.id}`, said(s)]), ['end', [lesson.end?.x, ...(lesson.end?.ask || [])].join(' ')]]) { const hit = quotes(model.retry.options, model.retry.prompt, s[1]); if (hit.length) f.errors.push(`${s[0]} gives away the answer to the review question (${hit.join(', ')}).`); }
   for (const [text, where] of [[lesson.idea, 'idea'], [lesson.why, 'why']]) for (const kind of ['prediction', 'transfer'] as const) { const q = model[kind], hit = quotes(q.options, q.prompt, text); if (hit.length) f.errors.push(`${where} quotes the answer to the ${kind} question.`); }
 
 }

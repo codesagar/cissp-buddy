@@ -244,6 +244,8 @@ export class Whiteboard extends Lesson {
     }
     throw new Error(`Next never leads to ${id}.`);
   }
+  /** From the answer to the second question over the end of its case to the last page. */
+  readToEnd = () => this.readTo('~end');
   /** From anywhere in the course to a question of the story, answered or not. */
   async toQuestion(kind: 'prediction' | 'transfer') {
     const { at, id } = this.asks(kind);

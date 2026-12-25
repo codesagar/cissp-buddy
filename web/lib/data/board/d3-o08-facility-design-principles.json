@@ -3,7 +3,7 @@
   "idea": "A building has two jobs that can pull against each other. It keeps the wrong people out, and it lets everybody get out fast in an emergency. So you first ask what could go wrong at a site. Then you plan the location, light, doors, staff and alarms together.",
   "why": "A company buys the strongest lock in the shop. One day a fire starts, the power fails, and the people behind that lock cannot leave.",
   "map": {
-    "alt": "A site inside a dashed line. The way in leads from a lamp and a low bush on the right, past a guard at reception, to a closed room with equipment on the left. The way out leads from the door of the room under an exit sign back to the street on the right.",
+    "alt": "A site inside a dashed line. The way in leads from a lamp and a low bush on the right, past a guard at reception, to a closed room with equipment on the left. The lamp, reception and the door carry the numbers 1, 2 and 3. The way out leads from the door of the room under an exit sign back to the street on the right.",
     "items": [
       {
         "id": "site", "draw": "zone", "w": 772, "h": 466, "at": [400, 314], "label": "Facility security", "note": "the whole plan for the site", "side": "above",
@@ -34,9 +34,14 @@
     "steps": [
       {
         "id": "all", "t": "The way in and the way out",
-        "x": "Start at the street on the right. The way in leads past reception to the most important room. The way out leads back to the street.",
+        "x": "Start on the right. The way in has three layers: if one fails, the next still holds. This is *defense in depth*. The way out leads back to the street.",
         "change": { "guard": { "note": "" }, "lamp": { "note": "" } },
-        "play": [{ "in": "in1", "by": "draw" }, { "in": "in2", "by": "draw" }, { "in": "out", "by": "draw", "ms": 900 }]
+        "play": [{ "in": "in1", "by": "draw" }, { "in": "k1" }, { "in": "k2" }, { "in": "in2", "by": "draw" }, { "in": "k3" }, { "in": "out", "by": "draw", "ms": 900 }],
+        "add": [
+          { "id": "k1", "draw": "number", "text": "1", "at": [584, 196], "size": 0.62 },
+          { "id": "k2", "draw": "number", "text": "2", "at": [352, 200], "size": 0.62 },
+          { "id": "k3", "draw": "number", "text": "3", "at": [252, 160], "size": 0.62 }
+        ]
       },
       {
         "id": "plan", "t": "First ask what could go wrong", "terms": ["facility-security"], "focus": ["site"],
@@ -123,20 +128,32 @@
       },
       {
         "id": "way", "t": "In a fire, lives come first", "terms": ["safety"], "focus": ["exit", "room", "rack", "door", "out"],
-        "x": "A fire breaks out in the room. Whoever is inside has to reach the street, and fast. This is *safety*: protecting people’s lives in normal use, in an emergency and when equipment fails.",
+        "x": "A fire breaks out. Whoever is inside has to reach the street, fast. This is *safety*: protecting people’s lives, also when equipment fails. So decide what a lock does without power: *fail-secure* stays locked (fail closed), *fail-safe* unlocks (fail open).",
         "hide": ["site", "in1", "in2", "guard", "desk", "cam", "lamp", "bush"],
         "change": {
           "room": { "at": [180, 318], "w": 300, "h": 264, "label": "", "note": "" }, "rack": { "at": [112, 448], "size": 1.2 },
-          "door": { "at": [330, 450], "size": 1.25, "open": true }, "exit": { "at": [340, 130], "size": 1.1, "note": "" },
+          "door": { "at": [330, 450], "size": 1.25, "open": true }, "exit": { "at": [340, 100], "size": 1.1, "note": "", "side": "below" },
           "out": { "from": [430, 486], "via": [], "to": [760, 486] }
         },
-        "was": { "door": { "open": false } },
+        "was": { "door": { "open": false }, "lo": { "open": false } },
         "add": [
           { "id": "fire", "draw": "fire", "on": "rack", "at": [0, 40], "size": 1.3, "wash": "clay" },
-          { "id": "run", "draw": "person", "who": "Kai", "mood": "worry", "pose": "walk", "at": [600, 474], "size": 1.3, "wash": "plum" }
+          { "id": "run", "draw": "person", "who": "Kai", "mood": "worry", "pose": "walk", "at": [600, 474], "size": 1.3, "wash": "plum" },
+          { "id": "z", "draw": "zap", "at": [620, 92], "size": 0.95, "label": "" },
+          { "id": "ls", "draw": "lock", "at": [524, 92], "size": 0.78, "label": "fail-secure" },
+          { "id": "lo", "draw": "lock", "open": true, "at": [716, 92], "size": 0.78, "label": "fail-safe" }
         ],
-        "play": [{ "in": "fire" }, { "now": "door" }, { "pulse": "exit" }, { "in": "out", "by": "draw" }, { "go": "run", "from": [230, 344], "ms": 1500 }],
-        "alt": "Fire burns at the equipment in the room. The door is open under an exit sign, and Kai walks out along the arrow to the street."
+        "play": [
+          { "in": "fire" },
+          { "now": "door" },
+          { "pulse": "exit" },
+          { "in": "out", "by": "draw" },
+          { "go": "run", "from": [230, 344], "ms": 1400 },
+          { "in": ["ls", "lo"] },
+          { "in": "z" },
+          { "now": "lo" }
+        ],
+        "alt": "Fire burns at the equipment in the room. The door is open under an exit sign, and Kai walks out along the arrow to the street. At the top, lightning stands between two padlocks: the closed one is called fail-secure, the open one fail-safe."
       }
     ]
   },
@@ -239,7 +256,7 @@
     },
     {
       "id": "open", "t": "Open for everybody?",
-      "x": "Suppose the door unlocked on both sides in an alarm or a power cut: fail-safe for everybody. Omar gets out, which is good. But a stranger only has to set off the alarm to walk in and reach the equipment.",
+      "x": "Suppose the door is fail-safe for everybody: in an alarm or a power cut, it unlocks on both sides. Omar gets out, which is good. But a stranger can set off the alarm and walk in. Security people call this *fail open*.",
       "tag": ["Physical security, lost", "The alarm has switched off the door’s only check."],
       "alt": "The alarm sounds and the door stands open. Omar is outside on the right. The stranger walks in toward the equipment.",
       "items": [
@@ -255,7 +272,7 @@
     },
     {
       "id": "shut", "t": "Locked for everybody?",
-      "x": "Suppose the door stayed locked on both sides: fail-secure for everybody. The stranger stays out, but Omar has to wait until reception has checked the alarm. In a real fire, these minutes can cost lives.",
+      "x": "Suppose the door stays locked on both sides: fail-secure for everybody. The stranger stays out, but Omar has to wait until reception has checked the alarm. In a real fire, these minutes can cost lives.",
       "tag": ["Safety", "Protecting people’s lives. No lock may keep them from getting out."],
       "alt": "Fire on the left. Omar stands at the door, which has a closed padlock, and cannot get out while time runs.",
       "items": [
@@ -325,6 +342,30 @@
           { "go": "lee", "ms": 700 }
         ]
       }
+    },
+    {
+      "id": "three", "t": "From four minutes to three seconds",
+      "x": "That night, it was only smoke from a kitchen. Ruth came with the key after four minutes. In May, the door has a push handle inside. Dana switches the power off on purpose. Lee pushes it and stands outside in three seconds.",
+      "tag": ["Safety", "Everybody gets out at once, also when equipment fails."],
+      "alt": "The power switch is off. The door of the operations room stands open, and Lee is outside with both arms up. A stopwatch shows three seconds.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 470], "to": [760, 470] },
+        { "id": "sw", "draw": "powerswitch", "is": "off", "at": [110, 110], "size": 1.25, "wash": "gold", "label": "power", "side": "right" },
+        { "id": "door", "draw": "door", "open": true, "at": [380, 468], "size": 1.4, "wash": "clay" },
+        { "id": "lee", "draw": "person", "who": "Lee", "mood": "happy", "pose": "cheer", "at": [600, 468], "size": 1.35, "label": "Lee" },
+        { "id": "sto", "draw": "stopwatch", "text": "3 s", "at": [600, 112], "size": 1.4, "wash": "gold" }
+      ],
+      "was": { "sw": { "is": "on" }, "door": { "open": false }, "sto": { "text": "4 min" }, "lee": { "mood": "calm", "pose": "walk" } },
+      "play": [
+        { "in": "sto" },
+        { "wait": 500 },
+        { "now": "sw" },
+        { "go": "lee", "from": [150, 332], "to": [190, 332], "ms": 300 },
+        { "now": "door" },
+        { "go": "lee", "ms": 900 },
+        { "now": "sto" },
+        { "now": "lee" }
+      ]
     }
   ],
   "end": {

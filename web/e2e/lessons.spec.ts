@@ -275,9 +275,10 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
       add('takeaway too early', `${screen} already says what to remember`);
   }
   if (board) {
-    // Now everything is open: the last page, and then every page again at the other width.
+    // Now everything is open: how the second case ends, the last page, and then every page again at the other width.
     const { map, story, end } = board.lesson;
     await page.evaluate(() => document.querySelector<HTMLButtonElement>('.board-next')!.click());
+    await readStory(board.asks('transfer').at + 1, story.length);
     await turned('~end');
     const last = await readPage('~end');
     for (const text of [end.x, ...end.ask])

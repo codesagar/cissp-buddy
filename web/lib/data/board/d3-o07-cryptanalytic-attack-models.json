@@ -66,18 +66,28 @@
       },
       {
         "id": "chosen", "t": "Send something in and listen", "terms": ["chosen-ciphertext-attack"],
-        "x": "*Chosen-ciphertext attack*: the attacker makes up scrambled data and sends it to a system that tries to unlock it. The system reacts, sometimes one way, sometimes another. Each reaction is a small clue for the next try. Now they do not just look, they ask.",
-        "alt": "On the top step, the attacker sent two scrambled messages to the server. The server replied with error 1 and then with error 2.",
+        "x": "*Chosen-ciphertext attack*: the attacker makes up scrambled data and sends it to a system that tries to unlock it. Each reaction is a small clue. The other way round, they have their own text scrambled and compare: a *chosen-plaintext attack*.",
+        "alt": "On the top step, the attacker sent two scrambled messages to the server. The server replied with error 1 and then with error 2. Below, the other way round: a text of the attacker’s own goes in and comes out scrambled, called chosen-plaintext attack.",
         "focus": ["spy", "sent", "reply1", "reply2", "server"], "hide": ["seen", "pair", "plain"], "change": { "spy": { "at": [502, 210] } },
-        "add": [{ "id": "try1", "draw": "packet", "secret": true, "wash": "violet", "at": [622, 184], "temp": true }],
+        "add": [
+          { "id": "try1", "draw": "packet", "secret": true, "wash": "violet", "at": [622, 184], "temp": true },
+          { "id": "mine", "draw": "packet", "text": "my text", "wash": "olive", "at": [470, 430] },
+          { "id": "turn", "draw": "line", "from": [536, 430], "to": [622, 430], "arrow": true },
+          { "id": "back", "draw": "packet", "secret": true, "wash": "violet", "at": [684, 430] },
+          { "id": "cpa", "draw": "text", "text": "Chosen-plaintext attack", "at": [580, 484], "size": 0.88 }
+        ],
         "play": [
           { "go": "spy", "via": [[400, 180], [470, 110]], "ms": 800 },
           { "go": "try1", "from": "spy", "to": [660, 184], "ms": 450 },
           { "in": "reply1" },
-          { "wait": 300 },
+          { "wait": 200 },
           { "out": "try1", "ms": 160 },
           { "go": "sent", "from": "spy", "ms": 450 },
-          { "in": "reply2" }
+          { "in": "reply2" },
+          { "wait": 200 },
+          { "in": ["mine", "cpa"], "ms": 300 },
+          { "in": "turn", "ms": 300 },
+          { "go": "back", "from": "mine", "ms": 500 }
         ]
       },
       {
@@ -89,8 +99,35 @@
         "change": { "spy": { "at": [650, 530], "size": 0.95 } }
       },
       {
+        "id": "guess", "t": "No clue needed: try them all",
+        "x": "*Brute-force attack*: the attacker needs no clue. They try one key or password after another until one fits. A long key has so many possible values that trying them all takes far too long. A short password falls quickly.",
+        "alt": "Beside the pale stairs, the attacker stands with a ring of keys in front of a padlock. Two keys did not fit. The third one did, and the padlock is open.",
+        "focus": ["spy"], "hide": ["seen", "pair", "plain", "sent", "reply1", "reply2", "server"], "change": { "spy": { "at": [306, 534], "size": 0.95 } },
+        "add": [
+          { "id": "ring", "draw": "keyring", "n": 5, "wash": "violet", "at": [416, 420], "size": 0.95 },
+          {
+            "id": "lock", "draw": "lock", "open": true, "wash": "blue", "at": [640, 410], "size": 1.5, "label": "Brute-force attack", "note": "tries every key",
+            "wide": 300
+          },
+          { "id": "k1", "draw": "key", "shape": "star", "wash": "violet", "at": [538, 420], "size": 0.95, "temp": true },
+          { "id": "k2", "draw": "key", "shape": "square", "wash": "violet", "at": [538, 420], "size": 0.95, "temp": true },
+          { "id": "k3", "draw": "key", "wash": "violet", "at": [538, 420], "size": 0.95 }
+        ],
+        "was": { "lock": { "open": false } },
+        "play": [
+          { "go": "k1", "from": "ring", "ms": 450 },
+          { "shake": "lock" },
+          { "out": "k1", "ms": 160 },
+          { "go": "k2", "from": "ring", "ms": 450 },
+          { "shake": "lock" },
+          { "out": "k2", "ms": 160 },
+          { "go": "k3", "from": "ring", "ms": 450 },
+          { "now": "lock" }
+        ]
+      },
+      {
         "id": "fix", "t": "Take away what they learn from",
-        "x": "A modern, approved method with a long secret key, used the right way, helps on every step. It leaves no usable pattern. Choose one that also notices changed messages. At the top that is not enough. There the server must check every message fully and stop giving clues.",
+        "x": "A modern, approved method with a long secret key, used the right way, leaves no usable pattern. That covers the lower steps. At the top, add two things: a method that notices changed messages, and a server that never tells a stranger what was wrong.",
         "alt": "A shield stands on each of the three steps, the first one called modern method. At the top, the replies error 1 and error 2 are crossed out.",
         "focus": ["server", "reply1", "reply2", "sent"], "hide": ["spy"],
         "add": [
@@ -311,6 +348,21 @@
           { "shake": "bell" }
         ]
       }
+    },
+    {
+      "id": "wait", "t": "Four seconds, or 46 days",
+      "x": "On Monday, Sam mistypes the password. Sam waits four seconds, tries again and is in. The attacker waits four seconds too, after every guess. For a million guesses, that takes 46 days. Priya’s alert rang on the first evening.",
+      "tag": ["Brute-force attack", "One guess after another. A short wait hurts only somebody who needs very many of them."],
+      "alt": "Sam is happy. The laptop shows a tick, and a stopwatch above Sam says 4 s. On the right, a hooded person sits below a calendar page that says 46 days.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 492], "to": [760, 492] },
+        { "id": "sam", "draw": "person", "who": "Sam", "mood": "happy", "hold": "laptop", "screen": "ok", "at": [190, 490], "size": 1.4 },
+        { "id": "t", "draw": "stopwatch", "text": "4 s", "wash": "gold", "at": [190, 116], "size": 1.3 },
+        { "id": "spy", "draw": "person", "unknown": true, "hold": "laptop", "at": [600, 490], "size": 1.3 },
+        { "id": "cal", "draw": "calendar", "text": "46", "wash": "gold", "at": [600, 104], "size": 1.4, "label": "days", "side": "right" }
+      ],
+      "was": { "cal": { "text": "1" } },
+      "play": [{ "in": "sam", "by": "left" }, { "in": "t", "by": "pop" }, { "wait": 300 }, { "in": "cal" }, { "now": "cal" }, { "shake": "spy" }]
     }
   ],
   "end": {

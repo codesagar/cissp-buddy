@@ -3,7 +3,7 @@
   "idea": "A network can be divided into zones, such as one for research and one for production. That limits how far trouble can spread. But a name on a diagram stops nothing. Something on the real path has to check each request, allow or refuse it, and write it down.",
   "why": "One laptop catches a harmful program. If every machine can reach every other, the same program is in the order system by the evening, and nobody can buy anything.",
   "map": {
-    "alt": "Two zones side by side, research with Priya on the left and production with a database on the right. A brick wall with one turnstile stands between them. Below, one switch connects both.",
+    "alt": "Two zones side by side, research with Priya on the left and production with a database on the right. A brick wall with one turnstile stands between them. Below, both zones plug into one switch, as two separate networks.",
     "items": [
       { "id": "zr", "draw": "zone", "at": [170, 205], "w": 312, "h": 230, "text": "Research" },
       {
@@ -30,7 +30,7 @@
     "steps": [
       {
         "id": "all", "t": "A name, a wall and a check",
-        "x": "Begin with the two dashed boxes, the zones. Then look at the wall between them and its one opening. The switch below connects both zones.",
+        "x": "Begin with the two dashed boxes, the zones. Then look at the wall between them and its one opening. Both zones plug into one switch below, as two separate networks.",
         "play": [{ "in": ["f1", "f2"] }, { "in": ["c1", "c2"] }]
       },
       {
@@ -73,7 +73,7 @@
       },
       {
         "id": "flow", "t": "One journey is allowed",
-        "x": "The wall has an opening for work that has to cross. A *traffic flow* is one specific journey: from Priya’s laptop, through this opening, to the order data, for one report. The gate writes the journey down.",
+        "x": "The wall has an opening with a checkpoint, for work that has to cross. A *traffic flow* is one specific journey: from Priya’s laptop, through this opening, to the order data, for one report. The checkpoint writes the journey down.",
         "alt": "The request for one report, called traffic flow, goes from Priya through the turnstile to the database. It gets a check mark, and a clipboard called log hangs below.",
         "terms": ["traffic-flows"], "focus": ["priya", "pk", "f1", "f2", "gate", "db"],
         "change": { "gate": { "label": "", "note": "" }, "zp": { "text": "", "label": "", "note": "" }, "wall": { "label": "", "note": "" }, "zr": { "text": "" } },
@@ -109,15 +109,20 @@
       },
       {
         "id": "vlan", "t": "One switch, two networks",
-        "x": "Both zones are often plugged into the same box, a *switch*. A *VLAN* splits this one physical network into several logical ones: VLAN 10 for research, VLAN 20 for production.",
-        "alt": "One switch connects both zones with a cable each: a blue one marked VLAN 10 to research, a green one marked VLAN 20 to production.", "terms": ["vlan"],
-        "focus": ["sw", "c1", "c2", "zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk"],
-        "change": { "zp": { "label": "", "note": "" }, "sw": { "label": "switch", "note": "" } },
+        "x": "Both zones often plug into one box, a *switch*. A *VLAN* splits this one physical network into logical ones: VLAN 10 for research, VLAN 20 for production. A machine with no connection at all is separated physically, by an *air gap*.",
+        "alt": "Both zones plug into one switch with a cable each: a blue one marked VLAN 10 to research, a green one marked VLAN 20 to production. On the right is an empty space with the words air gap. Behind it stands a machine without any cable.",
+        "terms": ["vlan"], "focus": ["sw", "c1", "c2", "zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk"],
+        "change": {
+          "zp": { "at": [404, 205], "w": 240, "label": "", "note": "" }, "sw": { "at": [269, 490], "label": "switch", "note": "" }, "zr": { "at": [134, 205], "w": 240 },
+          "priya": { "at": [108, 318] }, "db": { "at": [440, 318] }, "c1": { "from": [36, 322], "via": [[36, 461]] }, "c2": { "to": [502, 322], "via": [[502, 461]] }
+        },
         "add": [
-          { "id": "v1", "draw": "tag", "at": [190, 414], "text": "VLAN 10", "wash": "blue" },
-          { "id": "v2", "draw": "tag", "at": [620, 414], "text": "VLAN 20", "wash": "olive" }
+          { "id": "v1", "draw": "tag", "at": [126, 400], "text": "VLAN 10", "wash": "blue" },
+          { "id": "v2", "draw": "tag", "at": [412, 400], "text": "VLAN 20", "wash": "olive" },
+          { "id": "alone", "draw": "controller", "at": [716, 318], "size": 1 },
+          { "id": "ag", "draw": "text", "text": "air gap", "width": 50, "at": [590, 210], "size": 1.05 }
         ],
-        "play": [{ "pulse": "sw" }, { "in": "c1" }, { "in": "v1" }, { "in": "c2" }, { "in": "v2" }]
+        "play": [{ "pulse": "sw" }, { "in": "c1" }, { "in": "v1" }, { "in": "c2" }, { "in": "v2" }, { "in": "alone", "by": "right" }, { "in": "ag" }]
       },
       {
         "id": "router", "t": "The router joins them again",
@@ -403,6 +408,29 @@
           { "in": "log", "by": "pop" }
         ]
       }
+    },
+    {
+      "id": "closed", "t": "Every way in is guarded",
+      "x": "Dana repeats the test from the management subnet. This time, the wall stops it. Three ways lead in, each with a broker. “Every way in is guarded,” says Ruth. Last time, that was a hope. Today, Dana has tested it.",
+      "tag": ["Network segmentation", "The wall holds on every side. A test shows it, not only the plan."],
+      "alt": "Dana stands with a laptop in the management subnet. The test has run into a closed brick wall, with a cross. Behind the wall, Ruth smiles beside the order data.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "zm", "draw": "zone", "at": [152, 300], "w": 276, "h": 360, "text": "Management subnet" },
+        { "id": "dana", "draw": "person", "who": "Dana", "hold": "laptop", "at": [104, 478], "size": 1.3, "label": "Dana" },
+        { "id": "w1", "draw": "firewall", "wash": "clay", "at": [402, 478], "size": 2.1 },
+        { "id": "tst", "draw": "packet", "text": "test", "wash": "gold", "at": [246, 300], "size": 1.25 },
+        { "id": "no", "draw": "no", "at": [298, 244], "size": 1.2 },
+        { "id": "db", "draw": "database", "wash": "olive", "at": [574, 478], "size": 1.05, "label": "order data" },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "mood": "happy", "at": [718, 478], "size": 1.2, "label": "Ruth" }
+      ],
+      "play": [
+        { "in": "w1", "by": "down" },
+        { "all": [{ "in": "tst", "by": "fade", "ms": 1 }, { "go": "tst", "from": "dana", "ms": 600 }] },
+        { "shake": "tst" },
+        { "in": "no" },
+        { "in": "ruth", "by": "right" }
+      ]
     }
   ],
   "end": {

@@ -47,7 +47,7 @@ for (const right of [true, false]) {
     await expect(lesson.assisted).toBeHidden();
     const transferred = await lesson.answer('transfer', true);
 
-    await press(lesson.next);
+    await lesson.readToEnd();
     await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeVisible();
     await expect(lesson.area).toContainText(plain(end.x));
     await expect(lesson.next).toHaveText('Review with a new case');
@@ -87,7 +87,7 @@ test('a finished lesson hands over to the next one', async ({ course: page }) =>
   await lesson.answer('prediction', true);
   await lesson.readTo(lesson.asks('transfer').id);
   await lesson.answer('transfer', true);
-  await press(lesson.next);
+  await lesson.readToEnd();
   await press(lesson.next);
   await lesson.expectStage('Review');
   await expect(done).toHaveCount(2);

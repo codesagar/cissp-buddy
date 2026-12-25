@@ -80,7 +80,9 @@ npm run dev                                                          # then open
 - `lead` is optional and says who in your story is who in the question: “The technician is Sam.”
 - The picture before the answer shows the situation and must not hint at the answer. The answered picture shows the right answer happening.
 
-The story has 9 to 13 steps: three to five tell the case, then the first question, the tempting mistake and why it fails, how it is done right, a new case with every fact the second question needs, and the second question. The last page comes from `end`. Follow the case of the guide.
+The story has 10 to 14 steps: three to five tell the case, then the first question, the tempting mistake and why it fails, how it is done right, a new case with every fact the second question needs, the second question, and one step (two at the very most) that shows how the second case ends. The last page comes from `end`. Follow the case of the guide.
+
+The ending shows a result that somebody can see: the clinic opens, the thief gets nothing, Mina finds the file. It names no new fact that the question lacked, does not repeat the feedback the learner has just read, and does not say the answer of the review, which comes next. Lessons on related topics get cases of their own, so that eleven lessons on recovery do not tell the same power cut eleven times.
 
 ### Things on the board
 
@@ -115,14 +117,15 @@ The board is 800 wide and 560 high. Things are drawn in the order of the list, l
 ### Words
 
 - Everyday words, short sentences, active voice, US spelling, no dashes as punctuation. No sentence over 22 words. Say “you” and use names.
-- Keep the exam's own word and always give its meaning, where it first appears.
+- Keep the exam's own word and always give its meaning, where it first appears. Where the exam has two names for a thing, give both once: “no write down, also called the star property”.
+- Keep a screen short: 45 words are enough for almost every step. When it needs more, it usually holds two thoughts.
 - Concrete before abstract: “The door knows nothing about the sign-in”, not “authorization is evaluated independently”.
 - Never talk about the lesson, the picture or the learner. Invent no laws, products or statistics.
 - `alt` says what is drawn, not what you meant to draw. Somebody who cannot see the picture hears it.
 
 ### Do not give an answer away
 
-Nothing before a question may answer it: no title, label, tag or number on a sheet of paper. The check compares the words of the map and of the story with the options. It cannot see what a picture hints at, so look for that yourself.
+Nothing before a question may answer it: no title, label, tag or number on a sheet of paper. The check compares the words of the map and of the story with the options. It cannot see what a picture hints at, so look for that yourself. The ending and the last page come before the review, so the check compares them with its options, too.
 
 ## How pictures and motion work
 

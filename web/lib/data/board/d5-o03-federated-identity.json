@@ -3,7 +3,7 @@
   "idea": "With federated identity, you use your own company’s sign-in to enter another company’s service. You need no new account or password there. Your company vouches for you: in a signed message, it confirms who you are. The other side checks the message and decides what you may do.",
   "why": "Without it, you need a new password for every service. When you leave your job, somebody forgets one of those accounts, and it stays open. But a service that believes the wrong message lets a stranger in under your name.",
   "map": {
-    "alt": "A dotted line separates two companies. At the top, a person signs in on the left, a stamp signs a message, and the message crosses the line to a service that checks it. At the bottom, an application from the other side uses a key to reach some folders.",
+    "alt": "A dotted line separates two companies. A person signs in on the left, a stamp signs a message, and the message crosses the line to a locked service. A magnifying glass checks it on the way.",
     "items": [
       { "id": "border", "draw": "line", "from": [404, 242], "to": [404, 392], "look": "dots" },
       { "id": "l1", "draw": "line", "from": [128, 200], "to": [184, 172] },
@@ -33,20 +33,45 @@
     "steps": [
       {
         "id": "all", "t": "One side vouches, the other side decides",
-        "x": "Start at the top left: a signed message lets Priya into a service. Below, a key lets an application reach some data. *Next* goes through both, part by part.",
-        "play": [{ "in": ["l1", "l2", "l3"] }, { "in": ["l4", "l5"] }]
+        "x": "Priya signs in on the left. A signed message crosses the line, and the service on the right checks it before it opens. *Next* goes through it part by part.",
+        "hide": ["l4", "l5", "f1", "f2", "f3", "key", "app"],
+        "change": {
+          "border": { "from": [404, 338], "to": [404, 540] }, "l1": { "from": [128, 290], "to": [184, 262] }, "priya": { "at": [68, 406] }, "idp": { "at": [236, 252] },
+          "msg": { "at": [402, 250] }, "look": { "at": [530, 250] }, "portal": { "at": [690, 249] }
+        },
+        "add": [{ "id": "upper", "draw": "line", "from": [404, 14], "to": [404, 112], "look": "dots" }], "play": [{ "in": ["l1", "l2", "l3"] }]
       },
       {
         "id": "home", "t": "You sign in at your own company",
-        "x": "Priya wants to use a service of another company. But the password goes only to Priya’s own company. Its *identity provider* is the system that signs people in and vouches for them.",
-        "alt": "Priya has signed in at the identity provider, which has a check mark. The password stays on this side of the dotted line. The other side is gray.",
-        "terms": ["identity-provider"], "focus": ["priya", "idp", "l1", "here", "border"], "hide": ["l4", "l5", "f1", "f2", "f3", "key", "app"],
-        "change": { "border": { "to": [404, 540] } },
+        "x": "Priya wants to use a service of another company. But the password goes only to Priya’s own company. Its *identity provider* is the system that signs people in and vouches for them. One sign-in for many services is called *single sign-on*, SSO.",
+        "alt": "Priya has signed in at the identity provider, which has a check mark. The password stays on this side of the dotted line. Three arrows lead across it to three open services of other companies: one sign-in for all.",
+        "terms": ["identity-provider"], "focus": ["priya", "idp", "l1", "here", "there", "border", "portal"],
+        "hide": ["l2", "l3", "msg", "look", "l4", "l5", "f1", "f2", "f3", "key", "app"],
+        "change": {
+          "border": { "from": [404, 14], "to": [404, 540] }, "portal": { "at": [676, 128], "size": 0.8, "label": "", "note": "", "shows": "lines" },
+          "there": { "text": "Other companies" }
+        },
         "add": [
           { "id": "pw", "draw": "password", "at": [244, 390], "size": 1.15, "label": "never crosses the line", "wide": 300 },
-          { "id": "ok", "draw": "yes", "at": [180, 112], "size": 1 }
+          { "id": "ok", "draw": "yes", "at": [180, 112], "size": 1 },
+          { "id": "w2", "draw": "website", "address": "travel", "shows": "lines", "wash": "blue", "at": [676, 256], "size": 0.8 },
+          {
+            "id": "w3", "draw": "website", "address": "training", "shows": "lines", "wash": "blue", "at": [676, 384], "size": 0.8, "label": "single sign-on (SSO)",
+            "wide": 260
+          },
+          { "id": "s1", "draw": "line", "from": [304, 160], "to": [594, 130], "arrow": true },
+          { "id": "s2", "draw": "line", "from": [304, 170], "to": [594, 252], "arrow": true },
+          { "id": "s3", "draw": "line", "from": [304, 180], "to": [594, 374], "arrow": true }
         ],
-        "play": [{ "in": "pw", "by": "draw", "go": "pw", "from": "priya.right", "to": "idp" }, { "pulse": "idp" }, { "in": "ok" }, { "go": "pw" }]
+        "play": [
+          { "all": [{ "in": "l1" }, { "in": "pw", "by": "draw", "go": "pw", "from": "priya.right", "to": "idp" }] },
+          { "pulse": "idp" },
+          { "in": "ok" },
+          { "go": "pw" },
+          { "in": ["s1", "s2", "s3"] },
+          { "now": ["portal", "w2", "w3"] }
+        ],
+        "was": { "portal": { "shows": "lock" }, "w2": { "shows": "lock" }, "w3": { "shows": "lock" } }
       },
       {
         "id": "message", "t": "A signed message, not a password",
@@ -248,7 +273,7 @@
     },
     {
       "id": "projects", "t": "The vendor also asks for a key",
-      "x": "Max has a second wish. The portal’s own application wants to read project data by itself. Max asks for a *token*, a kind of key, that opens every project: Bridge, Tower and Harbor. Priya’s work is about the Bridge.",
+      "x": "Max has a second wish. The portal’s application wants to read project data that Priya’s company keeps. Max asks for a *token*, a kind of key, that opens every project: Bridge, Tower and Harbor. Priya’s work is about the Bridge.",
       "tag": ["OAuth and its scopes", "OAuth gives an application limited access to data. The scopes list what it may reach."],
       "alt": "Three project folders named Bridge, Tower and Harbor. Max asks for one key that opens all of them.",
       "items": [
@@ -290,7 +315,7 @@
     },
     {
       "id": "mistake", "t": "The tempting mistake: allow all, log all",
-      "x": "Suppose Omar had said: “Open every project and keep a log.” That sounds careful. But somebody who steals that key reads Tower and Harbor too. The log shows it a day later, when the data is gone.",
+      "x": "Suppose Omar says: “Open every project and keep a log.” That sounds careful. But somebody who steals that key reads Tower and Harbor too. The log shows it a day later, when the data is gone.",
       "tag": ["Scopes that are too wide", "The key opens everything on its list, no matter who holds it."],
       "alt": "A stranger holds a key and stands before the three project folders. Tower and Harbor are marked in red. A log appears a day later.",
       "items": [
@@ -305,7 +330,7 @@
     },
     {
       "id": "two", "t": "The key is not a name tag",
-      "x": "The application shows its key, and the Bridge folder opens. But the key does not say who sits at the screen. To know that it is Priya, the portal still needs the signed message.",
+      "x": "The key opens the Bridge folder. But it does not say who sits at the screen. For that, the portal needs the signed message. So there are two kinds of *token*: one says who somebody is, the other only opens a door.",
       "tag": ["Two different jobs", "SAML and OpenID Connect carry the sign-in. OAuth carries access to data."],
       "alt": "On the left, the signed message shows that it is Priya. On the right, the key opens the Bridge folder.",
       "items": [
@@ -376,6 +401,32 @@
         "was": { "safe": { "open": false } },
         "play": [{ "in": "cam", "by": "down" }, { "now": "safe" }, { "in": "way" }, { "in": "pw", "by": "draw", "go": "pw", "from": "safe" }]
       }
+    },
+    {
+      "id": "eight", "t": "At 8:00, nobody notices anything",
+      "x": "In March, the provider goes down at 7:40. Just then, the cloud service runs out of space. With the login from the safe, Ruth gets in and adds more. At 8:00, four hundred people start work. They sign in elsewhere and notice nothing.",
+      "tag": ["Dependency", "The provider was down for a morning. The company was not."],
+      "alt": "Ruth with a laptop, the cloud service in the middle, three happy colleagues on the right. A dial on the cloud shows that there is space again. The clock above the colleagues says 8:00.",
+      "keep": ["floor", "ruth"], "change": { "ruth": { "mood": "happy" } },
+      "items": [
+        { "id": "cloud", "draw": "cloud", "wash": "blue", "at": [396, 262], "size": 1.75, "label": "critical service" },
+        { "id": "full", "draw": "gauge", "level": 40, "on": "cloud", "at": [0, 6], "size": 0.95 },
+        { "id": "sp", "draw": "text", "text": "space used", "on": "cloud", "at": [0, 64], "size": 0.85 },
+        { "id": "all", "draw": "crowd", "who": ["Dana", "Lee", "Kai"], "mood": "happy", "at": [664, 468], "size": 1.1 },
+        { "id": "time", "draw": "clock", "time": "8:00", "wash": "gold", "at": [664, 140], "size": 1.4 },
+        { "id": "login", "draw": "password", "at": [272, 292], "size": 0.8, "temp": true }
+      ],
+      "was": { "ruth": { "mood": "worry" }, "full": { "level": 98 }, "time": { "time": "7:40" } },
+      "play": [
+        { "in": ["full", "time"] },
+        { "shake": "cloud" },
+        { "go": "login", "from": "ruth", "ms": 800 },
+        { "wait": 250 },
+        { "out": "login" },
+        { "now": ["full", "ruth"] },
+        { "now": "time" },
+        { "in": "all", "by": "right" }
+      ]
     }
   ],
   "end": {

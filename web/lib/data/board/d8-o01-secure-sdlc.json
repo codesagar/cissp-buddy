@@ -3,7 +3,7 @@
   "idea": "Software is planned, built, tested, released, used and one day switched off. Each of these stages can open a security hole or close one. Many teams change their software in small, quick rounds. So security cannot wait at the end. It has to go round with every change.",
   "why": "A team adds a new button and releases it on Friday. Nobody has asked how a stranger could misuse it. On Saturday, a stranger does.",
   "map": {
-    "alt": "A railway track runs in a ring. Six signs stand on it: needs, design, build, test, release, daily use. Above needs lies a slab with a short sentence, above design a thought: what would I try? Inside the ring are two round arrows, called Agile, and three people, called DevSecOps. At the bottom left, a side track leaves the ring and ends at a switch that is off.",
+    "alt": "A railway track runs in a ring. Six signs stand on it: needs, design, build, test, release, daily use. Above needs lies a slab with a short sentence, above design a thought: what would I try? Inside the ring are three people, called DevSecOps. At the bottom left, a side track leaves the ring and ends at a switch that is off.",
     "items": [
       {
         "id": "ring", "draw": "line", "from": [265, 217], "to": [265, 217],
@@ -315,7 +315,7 @@
       {
         "id": "all", "t": "Round and round, until the last day",
         "x": "Start at “needs” and follow the track to the right. Each lap brings one change. On the last day, the side track at the bottom left leads out.",
-        "change": { "req": { "note": "" }, "crew": { "note": "" } },
+        "hide": ["agile"], "change": { "req": { "note": "" }, "crew": { "note": "" } },
         "add": [{ "id": "load", "draw": "packet", "at": [265, 217], "text": "change", "wash": "gold", "temp": true }],
         "play": [{ "go": "load", "along": ["ring"], "ms": 3200 }, { "out": "load" }]
       },
@@ -357,16 +357,21 @@
       },
       {
         "id": "agile", "t": "Small pieces, short rounds",
-        "x": "*Agile* means building in short rounds, called sprints. Each round delivers one small piece, an *increment*, and the team learns from it. A clinic, for example, has an app for its patients. This round adds a button to cancel a visit. The next one adds reminders.",
+        "x": "*Agile* means building in short rounds, called sprints. Each one delivers a small piece, an *increment*, and the team learns from it. A clinic’s app gets a button to cancel visits. The older way, *waterfall*, goes through the stages once, with an approval after each.",
         "terms": ["agile"],
-        "alt": "Two round arrows, called Agile, are in the middle of the ring. The piece called cancel has gone round and is now a button on the phone at the bottom left. The next piece, remind, waits above needs.",
+        "alt": "Two round arrows, called Agile, are in the middle of the ring. The piece called cancel has gone round and is now a button on the phone at the bottom left. At the top right, stairs called waterfall lead down in four steps. Three check marks stand between them.",
         "focus": ["agile", "ring", "ties", "needs", "design", "build", "test", "release", "daily"], "hide": ["exit", "ties2", "name", "end", "req", "threat", "crew"],
         "change": { "agile": { "at": [390, 330], "size": 1.1, "side": "right" } },
         "add": [
           { "id": "phone", "draw": "phone", "at": [80, 384], "shows": "lines", "wash": "blue", "size": 1.5, "label": "the app" },
           { "id": "inc", "draw": "packet", "on": "phone", "at": [-2, 42], "text": "cancel", "wash": "gold", "size": 0.86 },
-          { "id": "next", "draw": "packet", "at": [265, 140], "text": "remind", "wash": "gold", "label": "next increment", "side": "above" },
-          { "id": "news", "draw": "packet", "at": [265, 217], "text": "feedback", "temp": true, "size": 0.9 }
+          { "id": "news", "draw": "packet", "at": [265, 217], "text": "feedback", "temp": true, "size": 0.9 },
+          { "id": "fall", "draw": "line", "from": [420, 50], "to": [752, 158], "via": [[500, 50], [500, 86], [584, 86], [584, 122], [668, 122], [668, 158]], "w": 5 },
+          { "id": "a1", "draw": "yes", "at": [500, 50], "size": 0.6 },
+          { "id": "a2", "draw": "yes", "at": [584, 86], "size": 0.6 },
+          { "id": "a3", "draw": "yes", "at": [668, 122], "size": 0.6 },
+          { "id": "fallname", "draw": "text", "at": [680, 54], "text": "Waterfall", "size": 1.1 },
+          { "id": "whole", "draw": "packet", "at": [716, 136], "text": "app", "wash": "gold", "size": 0.75 }
         ],
         "play": [
           { "in": "phone" },
@@ -392,11 +397,18 @@
               [368, 450],
               [200, 500]
             ],
-            "ms": 2600
+            "ms": 1900
           },
-          { "go": "news", "from": [84, 290], "via": [[110, 215]], "ms": 800 },
+          { "go": "news", "from": [84, 290], "via": [[110, 215]], "ms": 500 },
           { "out": "news" },
-          { "in": "next" }
+          { "in": ["fall", "fallname"], "by": "fade", "ms": 250 },
+          { "go": "whole", "from": [450, 28], "to": [500, 28], "ms": 250 },
+          { "in": "a1", "ms": 100 },
+          { "go": "whole", "to": [584, 64], "via": [[540, 28], [540, 64]], "ms": 300 },
+          { "in": "a2", "ms": 100 },
+          { "go": "whole", "to": [668, 100], "via": [[624, 64], [624, 100]], "ms": 300 },
+          { "in": "a3", "ms": 100 },
+          { "go": "whole", "via": [[716, 100]], "ms": 250 }
         ]
       },
       {
@@ -584,8 +596,8 @@
     },
     {
       "id": "mistake", "t": "The tempting mistake: October will find it",
-      "x": "Suppose the team had waited. The API goes live in March. Somebody steals Jo’s password and pays out 500 dollars. Then 500 more, and again. The rule is about one payment, so nothing stops them. The experts come seven months later.",
-      "tag": ["Too late", "The yearly test comes long after the change went live."],
+      "x": "Suppose the team waits. The API goes live in March. Somebody steals Jo’s password and pays out 500 dollars. Then 500 more, and again. The rule is about one payment, so nothing stops them. The experts come seven months later.",
+      "tag": ["Too late", "The yearly test comes long after the change goes live."],
       "alt": "A line in time from March, live, to October, experts. The stretch between is colored. An unknown person stands on it and takes $500 three times.",
       "items": [
         { "id": "time", "draw": "timeline", "at": [400, 440], "marks": ["March: live", "October: experts"], "w": 560, "stretch": [1, 2], "wash": "clay" },
@@ -598,7 +610,7 @@
     },
     {
       "id": "dana", "t": "Dana thinks like a thief",
-      "x": "Dana looks after security. What would a thief with Jo’s password try? Pay 500 dollars, four times in a row. So the requirement becomes: up to 500 a day. Today, that takes an hour. Looking this early is called *shift left*.",
+      "x": "Dana looks after security. What would a thief with Jo’s password try? Pay 500 dollars, four times in a row. So the requirement becomes: up to 500 a day. Changing the rule today takes the team one hour. Looking this early is called *shift left*.",
       "tag": ["Threat modeling", "Think like an attacker while the change is still easy to correct."],
       "alt": "Dana thinks: what would I try? Four payments of $500 appear. Below lies a slab that says up to $500 a day.",
       "items": [
@@ -704,6 +716,33 @@
           { "all": [{ "in": "r2" }, { "in": "y2" }] }
         ]
       }
+    },
+    {
+      "id": "twice", "t": "One zero too many",
+      "x": "Sprint 3 brings a button that gives a customer the money back. Alex thinks like a thief: can I give back more than the customer paid? The team blocks that and tests it. Later, Jo types 800 in place of 80. The button says no.",
+      "tag": ["Threat modeling", "A trick that is found early harms nobody later."],
+      "alt": "Jo holds a hand to a large phone with a button called money back. A payment of $800 has been stopped beside the phone. One of $80 has reached a happy customer.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "jo", "draw": "person", "at": [120, 468], "who": "Jo", "pose": "point", "size": 1.35, "label": "Jo, assistant" },
+        { "id": "phone", "draw": "phone", "at": [330, 320], "shows": "lines", "size": 2.3, "wash": "blue" },
+        { "id": "button", "draw": "packet", "on": "phone", "at": [0, 60], "text": "money back", "wash": "teal", "size": 0.95 },
+        { "id": "lee", "draw": "person", "at": [690, 468], "who": "Lee", "mood": "happy", "size": 1.35, "label": "customer" },
+        { "id": "m1", "draw": "money", "at": [560, 400], "text": "$80", "size": 0.9, "wash": "gold" },
+        { "id": "ok", "draw": "yes", "at": [0, -66], "on": "m1" },
+        { "id": "m2", "draw": "money", "at": [486, 190], "text": "$800", "size": 0.9, "wash": "gold" },
+        { "id": "no", "draw": "no", "at": [0, -66], "on": "m2" }
+      ],
+      "play": [
+        { "pulse": "button" },
+        { "go": "m2", "from": "button", "to": [486, 300] },
+        { "shake": "m2" },
+        { "go": "m2" },
+        { "in": "no" },
+        { "pulse": "button" },
+        { "go": "m1", "from": "button" },
+        { "in": "ok" }
+      ]
     }
   ],
   "end": {
