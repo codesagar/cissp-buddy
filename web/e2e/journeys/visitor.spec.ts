@@ -85,8 +85,7 @@ test('a learner who is signed in is not asked to sign in while the account opens
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(0);
 });
 
-test('the invitation to sign in is small, closes and stays closed', async ({ page }) => {
-  await page.goto('./');
+test('the invitation to sign in is small, closes and stays closed', async ({ visitor: page }) => {
   const invitation = page.getByRole('region', { name: card });
   await expect(invitation).toBeVisible();
   const [bar, box, size] = [

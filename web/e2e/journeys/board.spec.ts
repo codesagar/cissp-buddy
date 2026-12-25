@@ -255,41 +255,44 @@ test('a finger turns the pages with a swipe, and scrolling stays scrolling', asy
   await lesson.expectPage(first.id);
 });
 
-for (const id of three)
-  test(`on a small phone ${id} fits, page by page`, async ({ visitor: page }) => {
-    const height = 740;
-    await page.setViewportSize({ width: 360, height });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const lesson = new Whiteboard(page, id);
-    const { map, story } = lesson.lesson;
-    const inspect = async () => {
-      const { id: name, broken } = await page.evaluate(boardPage);
-      expect(broken).toEqual([]);
-      expect(await page.evaluate(overflowing), `${name} reaches past the edge`).toEqual([]);
-      // Back and Next stay under the thumb: at the lower edge, on every page.
-      const bar = (await lesson.area.locator('.board-bar').boundingBox())!;
-      expect(Math.abs(bar.y + bar.height - height), `${name}: the controls moved`).toBeLessThanOrEqual(2);
-      for (const control of await lesson.area.locator('.board-bar :is(.board-back, .board-next, .board-again)').all())
-        expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
-    };
-    await lesson.open();
-    for (const step of map.steps) {
-      await lesson.expectPage(step.id);
-      await inspect();
-      await press(lesson.next);
-    }
-    for (const step of story) {
-      await lesson.expectPage(step.id);
-      await inspect();
-      if ('ask' in step) {
-        await lesson.answer(step.ask, false);
+test.describe(() => {
+  // A phone has its size before the page opens. A phone that Chrome only plays can mix up a change of size.
+  const small = { width: 360, height: 740 };
+  test.use({ viewport: small, screen: small });
+  for (const id of three)
+    test(`on a small phone ${id} fits, page by page`, async ({ visitor: page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const lesson = new Whiteboard(page, id);
+      const { map, story } = lesson.lesson;
+      const inspect = async () => {
+        const { id: name, broken } = await page.evaluate(boardPage);
+        expect(broken).toEqual([]);
+        expect(await page.evaluate(overflowing), `${name} reaches past the edge`).toEqual([]);
+        // Back and Next stay under the thumb: at the lower edge, on every page.
+        const bar = (await lesson.area.locator('.board-bar').boundingBox())!;
+        expect(Math.abs(bar.y + bar.height - small.height), `${name}: the controls moved`).toBeLessThanOrEqual(2);
+        for (const control of await lesson.area.locator('.board-bar :is(.board-back, .board-next, .board-again)').all())
+          expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+      };
+      await lesson.open();
+      for (const step of map.steps) {
+        await lesson.expectPage(step.id);
         await inspect();
+        await press(lesson.next);
       }
-      await press(lesson.next);
-    }
-    await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeVisible();
-    await inspect();
-  });
+      for (const step of story) {
+        await lesson.expectPage(step.id);
+        await inspect();
+        if ('ask' in step) {
+          await lesson.answer(step.ask, false);
+          await inspect();
+        }
+        await press(lesson.next);
+      }
+      await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeVisible();
+      await inspect();
+    });
+});
 
 test('the map can be reached from the end of the story and from the review', async ({ course: page }) => {
   const lesson = new Whiteboard(page, LESSON);
