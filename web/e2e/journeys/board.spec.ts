@@ -258,7 +258,7 @@ test('a finger turns the pages with a swipe, and scrolling stays scrolling', asy
 test.describe(() => {
   // A phone has its size before the page opens. A phone that Chrome only plays can mix up a change of size.
   const small = { width: 360, height: 740 };
-  test.use({ viewport: small, screen: small });
+  test.use({ viewport: small });
   for (const id of three)
     test(`on a small phone ${id} fits, page by page`, async ({ visitor: page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
