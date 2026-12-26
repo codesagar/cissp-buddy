@@ -1,9 +1,75 @@
 {
-  "id": "d8-o05-secure-coding-foundations", "name": "Secure coding: five safeguards",
-  "idea": "A passport proves who you are. It does not open every room in the hotel. Software must keep such questions apart, too. Who is calling? What may they do? Is their text safe to use, and safe to show? Secure coding means writing and checking programs so that they always ask.",
+  "id": "d8-o05-secure-coding-foundations", "name": "Secure coding: eight safeguards",
+  "idea": "Secure coding means writing programs that resist wrong or hostile input. The server asks separate questions about every request: who is calling, what may they do, is the text safe? One yes never answers the next.",
   "why": "Somebody types a sentence into the field for a room number. The program takes it for a command and deletes all bookings.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Authentication", "terms": ["authentication"],
+        "x": "Proves who is calling: a person, a device or a program, for example with a password. Then the server gives out a *token*, a pass to show with every request.",
+        "on": ["desk", "passp"], "sign": ["desk", "passp"]
+      },
+      {
+        "t": "Authorization", "terms": ["authorization"],
+        "x": "Decides whether this caller may do this action on this record. A clerk may view an order but not cancel it. The server checks every request and refuses what no rule allows: *deny by default*.",
+        "on": ["door", "key"], "sign": ["door", "key"]
+      },
+      {
+        "t": "Input validation", "terms": ["input-validation"],
+        "x": "The server lets only allowed values pass (*allowlist*): right type, length, range, format, and a value that makes sense. A check on the caller’s device is not enough: the caller can switch it off.",
+        "on": "frame"
+      },
+      {
+        "t": "Database security", "terms": ["database-data-warehouse-security"],
+        "x": "Protects stored data. A *parameterized query* keeps typed text apart from the command. That prevents *injection*: text that becomes part of a command. The program’s own account gets few rights. Access is logged.",
+        "on": "db"
+      },
+      {
+        "t": "Output encoding", "terms": ["output-encoding"],
+        "x": "Rewrites text for the exact place where it appears, so that a browser shows it and never runs it. A page and a script need different encodings. Otherwise a stranger’s text runs in other people’s browsers: *cross-site scripting* (XSS).",
+        "on": ["page", "said"]
+      },
+      {
+        "t": "Error handling",
+        "x": "What the program does when something fails. The caller sees only a short message. The details go into a protected log, without passwords or tokens. The program returns to a safe state.",
+        "on": ["sorry", "log"], "sign": ["sorry", "log"]
+      },
+      {
+        "t": "Secrets",
+        "x": "Passwords, keys and tokens that open other systems. Keep them in a managed store, never in code. Change them regularly (*rotate*), and cancel them at once after a leak (*revoke*).",
+        "on": "keys"
+      },
+      {
+        "t": "API security",
+        "x": "An *API* is the entrance for other programs. Every route to a record needs the same checks: page, app, export, stored copy. Limit requests (*rate limiting*) and return only needed data. Hiding the address protects nothing.",
+        "on": ["side", "plug", "same"], "sign": ["plug"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "Authentication or authorization?",
+        "x": "Who are you? A passport answers that: authentication. What may you do here? The room key answers that: authorization. A real guest still does not get every key."
+      },
+      {
+        "t": "Parameterized query or authorization?",
+        "x": "The query stops typed text from becoming a command. It still fetches every record that it is asked for. Only authorization decides who may have it."
+      },
+      {
+        "t": "Validation or encoding?",
+        "x": "Validation looks at what comes in and can refuse it. Encoding refuses nothing. It changes how the text is written before it is shown. You need both."
+      }
+    ],
+    "also": [
+      { "t": "IDOR", "x": "*Insecure direct object reference*: the program opens any record that a request names and never checks the rights." },
+      { "t": "Privilege escalation", "x": "*Horizontal*: reaching the data of a user with equal rights. *Vertical*: getting the rights of a higher role." },
+      { "t": "Data warehouse", "x": "A large database for analysis. Collect only what you need, and delete it when its time is over." },
+      { "t": "Web application environment", "x": "Browser, server and session together. A *session* is the time from signing in to signing out." },
+      { "t": "Coding standard", "x": "Written rules for the team, used with reviews and tests for every change. One course is not enough." },
+      { "t": "Negative test", "x": "You send something that must be refused, such as a text that is too long." }
+    ]
+  },
   "map": {
-    "alt": "The lobby of a hotel, with the words the server above it. Lee comes in from the left with a laptop. Alex sits at the reception, and a passport lies there. Next to it is a door with the number 212 and a key. On the right stand a frame that says 3 digits and a database. A web page hangs above.",
+    "alt": "A hotel cut open from the front, with the words the server on its roof. Lee comes in from the left. On the floor stand the reception with a passport, the door 212 with a key, a frame that says 3 digits and a database. On the wall hang a web page, a window that says Sorry beside a log, and a safe with keys. On the right a plug is at a side door, and above it stands same checks.",
     "items": [
       { "id": "ground", "draw": "line", "from": [12, 402], "to": [788, 402] },
       { "id": "wall", "draw": "line", "from": [128, 76], "via": [[128, 22], [786, 22]], "to": [786, 402] },
@@ -32,12 +98,36 @@
     "steps": [
       {
         "id": "all", "t": "The server is like a hotel",
-        "x": "A server is the computer behind a website or an app. Here, the reception and the door check the guest. The other three handle what the guest sends.",
-        "play": [{ "in": "lee", "by": "left" }, { "in": ["desk", "passp"] }, { "in": ["door", "key"] }, { "in": "frame" }, { "in": "db" }, { "in": "page" }]
+        "x": "The server is like a hotel. The large outline is the building. A guest passes the checks from left to right. The side entrance leads to the same rooms, so it needs the same checks.",
+        "play": [
+          { "in": ["lee", "desk", "passp"], "ms": 290 },
+          { "in": ["door", "key"], "ms": 290 },
+          { "in": "frame", "ms": 290 },
+          { "in": "db", "ms": 290 },
+          { "in": ["page", "said"], "ms": 290 },
+          { "in": ["sorry", "log"], "ms": 290 },
+          { "in": "keys", "ms": 290 },
+          { "in": ["side", "plug", "same"], "ms": 290 }
+        ],
+        "add": [
+          { "id": "said", "draw": "text", "text": "<run me>", "on": "page", "at": [0, 16], "size": 0.82 },
+          { "id": "sorry", "draw": "window", "text": "Sorry", "wash": "clay", "at": [374, 130], "size": 0.78, "label": "Error handling", "wide": 150 },
+          { "id": "log", "draw": "records", "title": "log", "wash": "olive", "at": [472, 126], "size": 0.7 },
+          { "id": "keys", "draw": "keysafe", "wash": "violet", "at": [606, 176], "size": 0.86, "label": "Secrets" },
+          { "id": "side", "draw": "door", "wash": "teal", "at": [692, 486], "size": 0.62, "label": "API security", "wide": 130 },
+          { "id": "plug", "draw": "plug", "at": [760, 432], "size": 0.68, "wash": "blue", "turn": 180 },
+          { "id": "same", "draw": "text", "text": "same checks", "at": [750, 340], "size": 0.8, "width": 80 }
+        ],
+        "change": {
+          "ground": { "from": [10, 488], "to": [790, 488] }, "wall": { "from": [104, 280], "via": [[104, 52], [692, 52]], "to": [692, 486] },
+          "sign": { "at": [398, 28], "size": 1 }, "lee": { "at": [54, 486], "size": 0.76 }, "desk": { "at": [190, 486], "size": 0.82 }, "passp": { "size": 0.6 },
+          "door": { "at": [336, 486], "size": 0.86 }, "key": { "size": 0.6, "at": [-60, -10] }, "frame": { "at": [458, 486], "w": 110 },
+          "db": { "at": [598, 486], "size": 0.92, "side": "above" }, "page": { "at": [194, 124], "size": 0.84, "shows": "empty", "side": "below", "wide": 150 }
+        }
       },
       {
         "id": "who", "t": "Who are you?",
-        "x": "Lee shows a passport at the reception. In software, Lee signs in, for example with a password. Then the server gives out a *token*, a pass to show each time Lee asks for something. Proving who is calling is *authentication*.",
+        "x": "Lee shows a passport at the reception. In software, Lee signs in, for example with a password. Then the server gives out a *token*, a pass to show with each request. Proving who is calling is *authentication*.",
         "terms": ["authentication"],
         "alt": "Lee stands at the reception. The passport there has a check mark. Lee gets a pass with a face and the words signed in. It is called token.",
         "focus": ["lee", "desk", "passp", "ground"], "hide": ["door", "key", "frame", "db", "page", "wall", "sign"],
@@ -53,7 +143,7 @@
       },
       {
         "id": "may", "t": "What may you do here?",
-        "x": "Lee’s key opens room 212 and not the office. *Authorization* decides whether this caller may do this action on this record. In a shop, for example, a clerk may view an order but not cancel it.",
+        "x": "Lee’s key opens room 212 and not the office. *Authorization* decides whether this caller may do this action on this record. A real guest is still not allowed into every room.",
         "terms": ["authorization"],
         "alt": "Lee’s key has opened the door of room 212, and it has a check mark. A bar lies across the door of the office, and it has a cross.",
         "focus": ["lee", "door", "key", "ground"], "hide": ["desk", "passp", "frame", "db", "page"], "change": { "door": { "open": true, "side": "below" } },
@@ -66,27 +156,8 @@
         "play": [{ "go": "key", "from": "lee" }, { "now": "door" }, { "in": "ok" }, { "shake": "office" }, { "in": "no" }]
       },
       {
-        "id": "form", "t": "Does it have the right form?",
-        "x": "A room number has three digits here. “212” fits through the frame. “212 and all” does not. *Input validation* means that the server checks type, length and format of everything that arrives. A check on the caller’s own device is not enough, because the caller can switch it off.",
-        "terms": ["input-validation"], "alt": "A frame says 3 digits. Behind it, the text 212 has a check mark. Before it, the text 212 and all has a cross.",
-        "focus": ["lee", "frame", "ground"], "hide": ["desk", "passp", "door", "key", "db", "page"], "change": { "frame": { "at": [530, 400] } },
-        "add": [
-          { "id": "good", "draw": "packet", "text": "212", "wash": "blue", "at": [684, 350], "size": 1.1 },
-          { "id": "yes", "draw": "yes", "at": [684, 280] },
-          { "id": "bad", "draw": "packet", "text": "212 and all", "wash": "blue", "at": [348, 350], "size": 1 },
-          { "id": "no", "draw": "no", "at": [348, 280] }
-        ],
-        "play": [
-          { "go": "good", "from": "lee", "via": [[440, 350]], "ms": 1100 },
-          { "in": "yes" },
-          { "go": "bad", "from": "lee", "ms": 800 },
-          { "shake": "bad" },
-          { "in": "no" }
-        ]
-      },
-      {
         "id": "store", "t": "Typed words stay words",
-        "x": "A database obeys commands. If typed text slips into one, a guest can give orders: an *injection*. A *parameterized query* is like a printed form: the text goes into a blank and stays text. It is one tool of *database security*, which protects stored data.",
+        "x": "A *parameterized query* is like a printed form. What Lee types goes into a blank and stays text. So the database looks for a guest with that name. It does not obey “delete all”.",
         "terms": ["database-data-warehouse-security"],
         "alt": "A printed form says: find the guest. Lee’s text, Lee, delete all, lies in the blank. An arrow leads to the database, which has a check mark.",
         "focus": ["lee", "db", "ground"], "hide": ["desk", "passp", "door", "key", "frame", "page"], "change": { "db": { "size": 1.1, "at": [704, 400] } },
@@ -101,7 +172,7 @@
       },
       {
         "id": "show", "t": "Shown, not run",
-        "x": "Lee writes “<run me>” into the guest book, a page that others open. There, < starts code. If that code runs in other people’s browsers, it is *cross-site scripting*, XSS. *Output encoding* rewrites it for the exact place: < becomes “&lt;” and is only shown.",
+        "x": "Lee writes “<run me>” into the guest book, a page that others open. On a web page, < starts code. *Output encoding* rewrites it: < becomes “&lt;”. Now every browser shows the words and runs nothing.",
         "terms": ["output-encoding"],
         "alt": "Lee’s text, run me in angle brackets, passes an arrow called output encoding. Each bracket becomes a short code. On the web page called guest book, the text stands as Lee wrote it, with a check mark.",
         "focus": ["lee", "page", "ground"], "hide": ["door", "key", "frame", "db", "desk", "passp", "wall", "sign"],
@@ -127,7 +198,7 @@
       },
       {
         "id": "each", "t": "Each safeguard has one job",
-        "x": "This really is Lee, and Lee has the right key. But Lee sends “all” instead of a room number, so it stops at the frame. A yes in one place never counts for the next.",
+        "x": "This really is Lee, and Lee has the right key. But Lee sends “all” instead of a room number, so *input validation* stops the request. A yes in one place never counts for the next.",
         "alt": "The passport and the door of room 212 have check marks. Lee’s text, all, has stopped before the frame that says 3 digits, with a cross.",
         "focus": ["lee", "desk", "passp", "door", "key", "frame", "ground"], "hide": ["db", "page"], "change": { "frame": { "at": [680, 400] } },
         "add": [

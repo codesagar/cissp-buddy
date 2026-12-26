@@ -1,9 +1,67 @@
 {
   "id": "d8-o03-effectiveness", "name": "Software security effectiveness: proof, not promises",
-  "idea": "A security tool shows a green tick. What did it look at? One check reads the code, one tries the running software, one watches it in daily use. To judge the protection, say what you claim, what each result shows, and what nobody has checked yet.",
+  "idea": "A security tool shows a green tick. What did it look at? Each check sees only one side of the software. Say what you claim, collect proof from several sides, and name what is still unchecked.",
   "why": "A tool says “no problems found”, and everybody is relieved. On the first day, a customer opens a stranger’s bill. Nobody had ever tried that.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Software assessment", "on": ["claim", "proof1", "up"], "sign": ["claim"], "terms": ["software-assessment"],
+        "x": "Answers one question: do the protections really do what we say? Write that as a claim, such as “only managers can delete an account”. Then choose checks that fit the claim, and report what they did not cover."
+      },
+      {
+        "t": "Application security (AppSec) testing", "on": ["title", "zone", "test"], "sign": ["test"], "terms": ["appsec-testing"],
+        "x": "Tries the protections in several ways. Choose the methods by the threats you expect. No single method finds everything, so a passed scan never proves that software is secure."
+      },
+      {
+        "t": "Static testing (SAST)", "on": ["st", "code", "scan"], "sign": ["code", "scan"],
+        "x": "Reads the code while nothing runs. It finds known bad patterns early, such as a password in the code. It does not see how the running program behaves."
+      },
+      {
+        "t": "Dynamic testing (DAST)", "on": ["dy", "jo", "test"], "sign": ["jo", "test"],
+        "x": "Tries the running program from outside, without looking at the code. Send it what it must refuse, and see whether it does. The result counts only for the paths and kinds of users that were tried."
+      },
+      {
+        "t": "Runtime monitoring", "on": ["cam", "live"], "sign": ["cam"], "terms": ["runtime-monitoring"],
+        "x": "Watches the live software for failures, changes and strange behavior. A new setting can break a protection long after the tests. Somebody must react to the alarms."
+      },
+      {
+        "t": "Logging and audit", "on": ["log"],
+        "x": "*Logging* records who did what, to what, when and with which result. Keep passwords out of the records, and protect the records from changes. An *audit* of changes checks that each one was requested, approved and tested."
+      },
+      {
+        "t": "Vulnerability management", "on": ["fix", "back", "back2"], "sign": ["fix"], "terms": ["vulnerability-management"],
+        "x": "Follows each weakness until it is fixed and tested again, or marked *risk accepted*. The most dangerous come first. Accepting means: somebody with the right to decide agrees to live with it, gives a reason and sets a date."
+      },
+      {
+        "t": "Security metrics", "on": ["num"], "terms": ["security-metrics"],
+        "x": "Numbers that help to judge progress: how many weaknesses are open, how much harm they could do and how old they are. One number can mislead: a low one may only mean that nobody looked well."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Static or dynamic?",
+        "x": "Static testing reads the code and can point to the line. Dynamic testing sees the behavior but not the line. Each can find what the other misses."
+      },
+      {
+        "t": "Fixed or accepted?",
+        "x": "Fixed: the weakness is gone, and a new test shows it. Accepted: it stays, and somebody with the right to decide answers for it until a set date."
+      },
+      {
+        "t": "False positive or false negative?",
+        "x": "A false positive is an alarm without a real weakness. A false negative is a real weakness without an alarm. The second is more dangerous, because nobody knows about it."
+      }
+    ],
+    "also": [
+      { "t": "IAST", "x": "Interactive testing: a sensor inside the running program watches what happens during the tests." },
+      { "t": "Dependency check", "x": "Finds known weaknesses in parts that others wrote. Also called *software composition analysis* (SCA)." },
+      { "t": "Fuzzing", "x": "Sends masses of random or broken input and watches whether the program fails." },
+      { "t": "Abuse case", "x": "A described misuse, such as ordering a negative number of goods. Testers try whether the software refuses it." },
+      { "t": "Code review", "x": "People read the code and find mistakes in its logic that a tool misses." },
+      { "t": "Risk analysis", "x": "Weighs how likely and harmful a finding is. Then you avoid, reduce (*mitigate*), transfer or accept the risk." }
+    ]
+  },
   "map": {
-    "alt": "In a dashed area for testing are a sheet of code with a magnifying glass and a door called app that Jo tries. An arrow leads to the same door in daily use, with a camera beside it. A paper called claim lies above. Dashed lines lead from the testing area and from the door in daily use to a wrench for repairs. A gauge stands for numbers.",
+    "alt": "A sheet called claim stands above two doors called app. Around the left door runs a dashed frame, application security testing: a magnifying glass lies on a sheet of code, and Jo tries the closed door. An arrow leads to the same door in daily use, with a camera and a log beside it. Arrows called proof lead from both up to the claim. Arrows called weaknesses lead from both down to a wrench, vulnerability management. A dial beside it stands for security metrics.",
     "items": [
       { "id": "zone", "draw": "zone", "at": [236, 276], "w": 440, "h": 252, "text": "Application security testing" },
       { "id": "proof1", "draw": "line", "from": "claim.left", "to": [260, 142], "look": "dots" },
@@ -33,25 +91,36 @@
     "steps": [
       {
         "id": "all", "t": "One door, checked three times",
-        "x": "The door stands for the software, here an app. It must let some people in and refuse others. Begin at the top, with what you claim about it.",
-        "play": [{ "in": ["proof1", "proof2"], "by": "draw" }, { "in": "go", "by": "draw" }, { "in": "back", "by": "draw" }, { "in": "back2", "by": "draw" }]
-      },
-      {
-        "id": "claim", "t": "First say what must be true", "terms": ["software-assessment"],
-        "x": "*Software assessment* answers one question: do the protections really do what we say? So write that down as a sentence you can test. Then collect proof for it, and name what nobody has checked yet.",
-        "alt": "A large paper called claim. Beside it stands the sentence: each person sees only their own file. A list below has a check mark at in the code and at in a test. The box in daily use is still open.",
-        "focus": ["claim"], "hide": ["zone", "proof1", "proof2", "go", "back", "back2", "code", "scan", "jo", "test", "live", "cam", "fix", "num"],
-        "change": { "claim": { "at": [160, 250], "size": 1.9, "label": "", "note": "" } },
+        "x": "The door is the software: tested in the dashed frame, then in daily use. Both sides send proof up to the claim. Every weakness goes down to the wrench, and the dial counts them.",
+        "change": {
+          "zone": { "at": [237, 282], "w": 458, "h": 248, "text": "" }, "claim": { "at": [262, 57], "size": 0.76, "side": "left", "wide": 190 },
+          "proof1": { "from": [262, 156], "to": "claim.bottom", "look": "solid", "arrow": true }, "code": { "at": [106, 278], "size": 1 },
+          "scan": { "at": [32, 34], "size": 0.85 }, "jo": { "at": [278, 356], "size": 0.8 }, "test": { "at": [390, 356], "size": 0.8 },
+          "go": { "from": [468, 280], "to": [500, 280] }, "live": { "at": [551, 356], "size": 0.8, "label": "daily use" },
+          "cam": { "at": [692, 128], "size": 1.1, "side": "above", "wide": 160 }, "back": { "from": [60, 408], "to": [60, 462], "look": "solid" },
+          "back2": { "from": [551, 402], "via": [[551, 434]], "to": [60, 434], "look": "solid", "label": "weaknesses", "side": "below" },
+          "fix": { "at": [62, 508], "size": 0.88, "wide": 230 }, "num": { "at": [452, 508], "size": 0.95, "wide": 260 }
+        },
+        "hide": ["proof2"],
         "add": [
-          { "id": "say", "draw": "text", "text": "“Each person sees only their own file.”", "at": [540, 110], "width": 400, "size": 1.25 },
-          { "id": "list", "draw": "checklist", "rows": ["in the code", "in a test", "in daily use"], "done": ["yes", "yes", ""], "at": [530, 270], "size": 1.2 },
-          { "id": "q", "draw": "ask", "at": [430, 430], "size": 1.1, "label": "not checked yet", "side": "right" }
+          { "id": "title", "draw": "text", "text": "Application security testing", "at": [230, 180], "size": 0.85 },
+          { "id": "st", "draw": "text", "text": "Static testing", "at": [132, 381], "size": 0.8 },
+          { "id": "dy", "draw": "text", "text": "Dynamic testing", "at": [353, 381], "size": 0.8 },
+          { "id": "up", "draw": "line", "from": [551, 192], "via": [[551, 57]], "to": "claim.right", "arrow": true, "label": "proof", "side": "above" },
+          { "id": "log", "draw": "records", "title": "log", "wash": "olive", "at": [706, 276], "size": 0.85, "label": "Logging and audit", "wide": 150 }
         ],
-        "was": { "list": { "done": [] } }, "play": [{ "in": "say" }, { "in": "list" }, { "now": "list" }, { "in": "q", "by": "pop" }]
+        "play": [
+          { "all": [{ "in": "claim" }, { "in": "zone" }, { "in": "title" }] },
+          { "in": ["code", "scan", "st"] },
+          { "in": ["jo", "test", "dy"] },
+          { "all": [{ "in": "go" }, { "in": "live" }, { "in": "cam" }, { "in": "log" }] },
+          { "all": [{ "in": "proof1" }, { "in": "up" }] },
+          { "all": [{ "in": "back" }, { "in": "back2" }, { "in": "fix" }, { "in": "num" }] }
+        ]
       },
       {
         "id": "read", "t": "One way: read the code", "terms": ["appsec-testing"],
-        "x": "*Application security testing* tries the protections in several ways. One way is a scan: the tool reads the code while nothing is running. This is *static* testing. It looks for patterns that are known to be bad. Here it finds a password in the code.",
+        "x": "In *static testing*, a tool reads the code while nothing is running. It looks for patterns that are known to be bad. Here it finds a password in the code, “cat123”, and marks it as a weakness.",
         "alt": "A magnifying glass lies on a sheet of code. It has found the password cat123, and a flag marks it as a weakness.", "focus": ["code", "scan"],
         "hide": ["zone", "proof1", "proof2", "go", "back", "back2", "jo", "test", "live", "cam", "claim", "fix", "num"],
         "change": { "code": { "at": [250, 280], "size": 2.6 }, "scan": { "at": [70, 76], "size": 1.5, "label": "", "note": "" } },
@@ -63,7 +132,7 @@
       },
       {
         "id": "try", "t": "Another way: try it while it runs",
-        "x": "In *dynamic* testing, the software runs. Here Jo, a tester, sends it a request that it ought to refuse: Kai’s file. The door stays shut, as it should. That speaks for this request, not for every other one.",
+        "x": "In *dynamic testing*, the software runs. Jo, a tester, asks for something that must be refused: Kai’s file. The door stays shut, as it should. That speaks for this one request, not for every other one.",
         "alt": "Jo asks a closed door called app for Kai’s file. The request has a cross, and the door stays shut.", "focus": ["jo", "test"],
         "hide": ["zone", "proof1", "proof2", "go", "back", "back2", "code", "scan", "live", "cam", "claim", "fix", "num"],
         "change": { "jo": { "at": [130, 460], "size": 1.35, "label": "Jo" }, "test": { "at": [610, 460], "size": 1.4, "label": "", "note": "" } },
@@ -72,7 +141,7 @@
       },
       {
         "id": "live", "t": "After the tests, life goes on", "terms": ["runtime-monitoring"],
-        "x": "*Runtime monitoring* watches the live software for failures, changes and strange behavior. Months later, somebody changes a setting by mistake. Now Max, another user, gets Kai’s file. The tests are long over, but the camera sees it.",
+        "x": "Months later, somebody changes a setting by mistake. Now Max, another user, gets Kai’s file. The tests are long over, but *runtime monitoring* watches the live software. The camera sees it, and the bell rings.",
         "alt": "A new setting has opened the door of the app. Kai’s file comes out to Max. A camera looks at the door, and a bell rings.", "focus": ["live", "cam"],
         "hide": ["zone", "proof1", "proof2", "go", "back", "back2", "code", "scan", "jo", "test", "claim", "fix", "num"],
         "change": { "live": { "at": [400, 460], "size": 1.4, "open": true }, "cam": { "at": [640, 150], "size": 1.4 } },
@@ -87,7 +156,7 @@
       },
       {
         "id": "repair", "t": "No weakness gets lost", "terms": ["vulnerability-management"],
-        "x": "*Vulnerability management* follows each weakness until it is fixed and tested again. The other way out is called *risk accepted*. A person with the right to decide chooses to live with the weakness, writes down why, and looks at it again later.",
+        "x": "*Vulnerability management* follows each weakness. One way leads to a repair and a new test. The other way is *risk accepted*: Lee has the right to decide this, and writes down why and until when.",
         "alt": "Two arrows leave a flag, the mark for a weakness. One leads to a wrench and on to a magnifying glass with a check mark: fixed and tested again. The other leads to a tag, risk accepted, with the signature of whoever decided.",
         "focus": ["fix"], "hide": ["zone", "proof1", "proof2", "go", "back", "back2", "code", "scan", "jo", "test", "live", "cam", "claim", "num"],
         "change": { "fix": { "at": [380, 150], "size": 1.3, "label": "fixed", "note": "", "side": "below" } },
@@ -113,7 +182,7 @@
       },
       {
         "id": "numbers", "t": "One number can fool you", "terms": ["security-metrics"],
-        "x": "*Security metrics* are numbers that help you judge progress. How many weaknesses are open? How much harm could they do? How old are they? Here only three are open. That sounds good. But one could do great harm, and it is 200 days old.",
+        "x": "*Security metrics* are numbers that help you judge progress. Here only three weaknesses are open, which sounds good. But one of them could do great harm, and it has been open for 200 days.",
         "alt": "Two small flags and one large flag. Beside the large one, a gauge shows great possible harm, and a calendar says 200 days.", "focus": ["num"],
         "hide": ["zone", "proof1", "proof2", "go", "back", "back2", "code", "scan", "jo", "test", "live", "cam", "claim", "fix"],
         "change": { "num": { "at": [630, 170], "size": 1.5, "level": 90, "label": "possible harm", "note": "", "side": "below" } },

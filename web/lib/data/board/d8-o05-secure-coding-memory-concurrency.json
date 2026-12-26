@@ -1,9 +1,78 @@
 {
   "id": "d8-o05-secure-coding-memory-concurrency", "name": "Safe code when requests overlap",
-  "idea": "A busy program works on many requests at once. They share the same numbers, the same memory, the same limited supplies and the same rules. Each request can be correct and allowed, and together they can still spoil the result. Secure code is written for that overlap.",
+  "idea": "A busy program serves many requests at once. They share numbers, memory, space and rules. Each request can be allowed and correct. Together they can still cause harm. Secure code is written for this overlap.",
   "why": "Two patients take a number at a clinic in the same second, and both get number 8. Each request was fine on its own. A test with one patient at a time would never have shown it.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Concurrency", "terms": ["concurrency"],
+        "x": "Several tasks run at the same time and use the same data, such as two visitors with one notebook. This is normal, but the program must control their order.",
+        "on": ["clock", "mina", "kai", "desk", "book"], "sign": ["mina", "book"]
+      },
+      {
+        "t": "Race condition", "terms": ["race-condition"],
+        "x": "A fault that appears only when tasks overlap in an unlucky order. Example: two tasks both read the last number, 7, and both give out number 8. Each task alone was correct.",
+        "on": ["t1", "t2", "bad"], "sign": ["t1", "t2"]
+      },
+      {
+        "t": "Atomic step",
+        "x": "Prevents race conditions. *Atomic* means that reading and saving are one step, and nothing can come in between. With a *lock*, the second task waits until the first is done.",
+        "on": ["door", "sam"], "sign": ["door"]
+      },
+      {
+        "t": "Buffer overflow",
+        "x": "A *buffer* is memory of a fixed size. If a program writes more than fits, the rest overwrites the memory next to it. Attackers use this to change what the program does.",
+        "on": ["shelf", "much"], "sign": ["shelf", "much"]
+      },
+      {
+        "t": "Memory safety", "terms": ["memory-safety"],
+        "x": "A program touches only the memory that it may use at that moment and checks the size before writing. A *managed runtime*, such as Java, does this by itself. It does not stop race conditions, overload or missing permission checks.",
+        "on": ["safe1", "fits", "sh"], "sign": ["sh"]
+      },
+      {
+        "t": "Resource exhaustion", "terms": ["resource-exhaustion"],
+        "x": "A service runs out of something limited, such as memory or connections, because nothing limits the use. Caused on purpose, it is a *denial of service* (DoS). Set limits on size, number and time.",
+        "on": ["room", "heads"]
+      },
+      {
+        "t": "Dependency risk",
+        "x": "A *dependency* is code from others that your program needs. An update can bring a flaw or change a setting, although your own code stays the same. List all dependencies, and test each new version.",
+        "on": "pack"
+      },
+      {
+        "t": "Software-defined security", "terms": ["software-defined-security"],
+        "x": "Security rules are code, sent to many machines from one central place, the *control plane*. One change, good or bad, can reach all of them. So test it, let somebody else approve it, and plan the way back.",
+        "on": ["rule", "w1", "w2", "w3", "s1", "s2", "s3"], "sign": ["rule"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "Concurrency or race condition?",
+        "x": "Concurrency is normal: tasks run at the same time. A race condition is the fault that can follow when nobody controls their order."
+      },
+      {
+        "t": "Atomic or idempotent?",
+        "x": "Atomic: two different requests cannot disturb each other. *Idempotent*: the same request may arrive twice and still counts only once. One does not replace the other."
+      },
+      {
+        "t": "Race condition or resource exhaustion?",
+        "x": "After a race condition the result is wrong, and two requests are enough. After resource exhaustion there is no result, because too much is in use."
+      }
+    ],
+    "also": [
+      { "t": "TOCTOU", "x": "*Time of check to time of use*: a race condition between checking something and using it." },
+      { "t": "Atomic in a database (ACID)", "x": "All of a transaction is saved, or nothing. Keeping overlapping transactions apart is called *isolation*." },
+      { "t": "Overlap test", "x": "Send requests at the same moment and in different orders. Tests one by one find no race condition." },
+      { "t": "Use after free", "x": "A memory fault: the program still uses memory that it has already given back." },
+      {
+        "t": "ASLR and DEP, extra layers",
+        "x": "*Address space layout randomization* moves memory areas to random addresses. *Data execution prevention* stops code in data areas."
+      },
+      { "t": "Staged rollout", "x": "A change spreads in steps, with a check after each one, and not everywhere at once." }
+    ]
+  },
   "map": {
-    "alt": "The counter of a clinic. Mina and Kai reach from both sides for one notebook with the number 7, with a clock between them. On the left wall are three boxes, 1, 2 and 3. On the right is a full waiting room. At the top, arrows lead from one rule to three servers.",
+    "alt": "A house cut open, with three floors and the word clinic under its roof. At the top Mina and Kai stand at one notebook with the number 7, under a clock. Beside them lie two tickets, both with the number 8, and a cross. Sam waits before a closed door with the sign in use. On the middle floor stand two rows of three boxes: in the first, the words too much data reach into the third box, in the second data fits into two boxes and a shield stands in the third. Beside them is a full waiting room. On the lowest floor stand a package with a cross and a rule with arrows to three servers.",
     "items": [
       { "id": "floor", "draw": "line", "from": [14, 480], "to": [786, 480] },
       {
@@ -42,45 +111,60 @@
     "steps": [
       {
         "id": "all", "t": "One clinic, four shared things",
-        "x": "A clinic hands out numbers. Many people come at once and share four things: the notebook, the boxes, the waiting room and the rule on the wall.",
-        "hide": ["door"],
+        "x": "The clinic is a program, and its visitors are requests. At the top they share a notebook, in the middle memory and a waiting room. At the bottom, code and rules come in from outside.",
+        "hide": ["stop"],
         "add": [
-          { "id": "t1", "draw": "ticket", "at": [292, 293], "text": "8", "wash": "plum", "size": 0.62, "temp": true },
-          { "id": "t2", "draw": "ticket", "at": [502, 293], "text": "8", "wash": "plum", "size": 0.62, "temp": true }
+          { "id": "house", "draw": "line", "from": [10, 545], "via": [[10, 50], [400, 8], [790, 50], [790, 545]], "to": [10, 545] },
+          { "id": "sign", "draw": "text", "text": "clinic", "at": [400, 42], "size": 1 },
+          { "id": "f2", "draw": "line", "from": [10, 394], "to": [790, 394] },
+          { "id": "t1", "draw": "ticket", "text": "8", "wash": "plum", "at": [398, 124], "size": 0.82, "label": "Race condition", "side": "above", "wide": 240 },
+          { "id": "t2", "draw": "ticket", "text": "8", "wash": "plum", "at": [398, 186], "size": 0.82 },
+          { "id": "bad", "draw": "no", "at": [478, 155], "size": 0.7 },
+          { "id": "sam", "draw": "person", "who": "Sam", "at": [596, 222], "size": 0.62 },
+          {
+            "id": "safe1", "draw": "cells", "rows": ["", "", ""], "cell": 74, "mark": 3, "wash": "olive", "at": [402, 350], "size": 1, "label": "Memory safety",
+            "side": "above", "wide": 240
+          },
+          { "id": "much", "draw": "packet", "text": "too much data", "wash": "clay", "on": "shelf", "at": [-2, 0], "size": 0.86 },
+          { "id": "fits", "draw": "packet", "text": "data fits", "wash": "blue", "on": "safe1", "at": [-37, 0], "size": 0.86 },
+          { "id": "sh", "draw": "shield", "mark": "yes", "wash": "green", "on": "safe1", "at": [74, 0], "size": 0.62 },
+          { "id": "pack", "draw": "package", "bad": true, "wash": "gold", "at": [142, 494], "size": 0.9, "label": "Dependency risk", "side": "above", "wide": 260 }
         ],
-        "was": { "mina": { "pose": "still" }, "kai": { "pose": "still" } },
         "play": [
-          { "all": [{ "in": "mina", "by": "left" }, { "in": "kai", "by": "right" }] },
-          { "now": ["mina", "kai"] },
-          { "in": ["t1", "t2"], "by": "pop" },
-          { "wait": 600 }
-        ]
-      },
-      {
-        "id": "same", "t": "Two requests at the same moment", "terms": ["concurrency"],
-        "x": "At 9:00, Mina and Kai both ask for a number. The program works on both tasks at once. Both look into the same notebook. The last number there is 7. That is *concurrency*: several tasks run at the same time and use the same data.",
-        "focus": ["floor", "mina", "kai", "clock", "desk", "book"], "hide": ["rule", "s1", "s2", "s3", "w1", "w2", "w3", "shelf", "room", "heads", "stop", "door"],
+          { "all": [{ "in": "clock", "ms": 300 }, { "in": "mina", "ms": 300 }, { "in": "kai", "ms": 300 }, { "in": "desk", "ms": 300 }, { "in": "book", "ms": 300 }] },
+          { "all": [{ "in": "t1", "ms": 300 }, { "in": "t2", "ms": 300 }, { "in": "bad", "ms": 300 }] },
+          { "all": [{ "in": "door", "ms": 300 }, { "in": "sam", "ms": 300 }] },
+          { "all": [{ "in": "shelf", "ms": 300 }, { "in": "much", "ms": 300 }] },
+          { "all": [{ "in": "safe1", "ms": 300 }, { "in": "fits", "ms": 300 }, { "in": "sh", "ms": 300 }] },
+          { "all": [{ "in": "room", "ms": 300 }, { "in": "heads", "ms": 300 }] },
+          { "all": [{ "in": "pack", "ms": 300 }] },
+          {
+            "all": [
+              { "in": "rule", "ms": 300 },
+              { "in": "w1", "ms": 300 },
+              { "in": "w2", "ms": 300 },
+              { "in": "w3", "ms": 300 },
+              { "in": "s1", "ms": 300 },
+              { "in": "s2", "ms": 300 },
+              { "in": "s3", "ms": 300 }
+            ]
+          }
+        ],
         "change": {
-          "mina": { "at": [176, 478], "size": 1.3 }, "kai": { "at": [624, 478], "size": 1.3 }, "clock": { "at": [400, 170], "size": 1.15 },
-          "desk": { "at": [400, 478], "size": 1.05, "label": "last number", "note": "" }, "book": { "at": [400, 334], "size": 1.25 }
-        },
-        "add": [
-          { "id": "am", "draw": "bubble", "at": [176, 146], "text": "number?", "tail": "down", "size": 1.15 },
-          { "id": "ak", "draw": "bubble", "at": [624, 146], "text": "number?", "tail": "down", "size": 1.15 }
-        ],
-        "was": { "mina": { "pose": "still" }, "kai": { "pose": "still" } },
-        "play": [
-          { "pulse": "clock" },
-          { "all": [{ "in": "am", "by": "pop" }, { "in": "ak", "by": "pop" }] },
-          { "wait": 200 },
-          { "now": ["mina", "kai"] },
-          { "pulse": "book" }
-        ],
-        "alt": "Mina and Kai stand on both sides of a counter and reach for the same notebook. The last number in it is 7. Both ask for a number, and the clock between them shows nine."
+          "floor": { "from": [10, 224], "to": [790, 224] }, "clock": { "at": [150, 104], "size": 0.52, "side": "above" }, "mina": { "at": [62, 222], "size": 0.62 },
+          "kai": { "at": [238, 222], "size": 0.62 }, "desk": { "at": [150, 222], "size": 0.62, "label": "" }, "book": { "at": [150, 153], "size": 0.6 },
+          "door": { "at": [678, 222], "size": 0.64, "open": false, "label": "Atomic step", "side": "above" },
+          "shelf": { "at": [136, 350], "size": 1, "cell": 74, "rows": ["", "", ""], "mark": 3, "label": "Buffer overflow", "side": "above", "wide": 260 },
+          "room": { "at": [670, 343], "w": 204, "h": 92, "gap": "none", "label": "Resource exhaustion", "side": "above", "wide": 180 },
+          "heads": { "at": [670, 343], "size": 0.88, "n": 21, "per": 7 },
+          "rule": { "at": [523, 488], "size": 0.82, "label": "Software-defined security", "side": "left", "wide": 200 }, "s1": { "at": [630, 543], "size": 0.5 },
+          "s2": { "at": [694, 543], "size": 0.5 }, "s3": { "at": [758, 543], "size": 0.5 }, "w1": { "from": [577, 432], "via": [[630, 432]], "to": [630, 459] },
+          "w2": { "from": [577, 432], "via": [[694, 432]], "to": [694, 459] }, "w3": { "from": [577, 432], "via": [[758, 432]], "to": [758, 459] }
+        }
       },
       {
         "id": "race", "t": "Both get number 8", "terms": ["race-condition"],
-        "x": "Mina’s task reads 7. Before it can save 8, Kai’s task reads 7 too. Now both hand out number 8. A fault that appears only when tasks overlap in an unlucky order is a *race condition*.",
+        "x": "Mina and Kai ask for a number at the same moment. Mina’s task reads the last number, 7. Before it can save 8, Kai’s task reads 7 too. Now both get number 8. That is a *race condition*.",
         "focus": ["floor", "mina", "kai", "desk", "book"], "hide": ["rule", "s1", "s2", "s3", "w1", "w2", "w3", "shelf", "room", "heads", "stop", "door", "clock"],
         "change": {
           "mina": { "at": [176, 478], "size": 1.3, "pose": "still" }, "kai": { "at": [624, 478], "size": 1.3, "pose": "still" },
@@ -111,7 +195,7 @@
       },
       {
         "id": "atomic", "t": "One goes in, the other waits",
-        "x": "Now a door stands before the notebook. Mina’s task goes in, reads 7 and saves 8. Kai’s task waits, then goes in and gets 9. Work done as one step that nothing can interrupt is called *atomic*.",
+        "x": "Now a door protects the notebook. Mina’s task goes in, reads 7 and saves 8. Kai’s task waits, then goes in and saves 9. One step that nothing can interrupt is called *atomic*.",
         "focus": ["floor", "mina", "kai", "desk", "book", "door"], "hide": ["rule", "s1", "s2", "s3", "w1", "w2", "w3", "shelf", "room", "heads", "stop", "clock"],
         "change": {
           "desk": { "at": [104, 478], "size": 0.86, "label": "last number", "note": "" }, "book": { "at": [104, 362], "size": 1, "text": "9", "old": "8" },
@@ -142,14 +226,14 @@
       },
       {
         "id": "over", "t": "Too much for two boxes", "terms": ["memory-safety"],
-        "x": "Memory is like a row of boxes. Mina’s task gets boxes 1 and 2 as its buffer. It writes too much, and the rest spills into box 3, which is Kai’s. That is a *buffer overflow*. Attackers use it to change what a program does.",
+        "x": "Memory is like a row of boxes. Mina’s task may use boxes 1 and 2: that is its *buffer*. It writes too much, and the rest lands in box 3, which is Kai’s. That is a *buffer overflow*.",
         "focus": ["shelf"], "hide": ["floor", "rule", "s1", "s2", "s3", "w1", "w2", "w3", "room", "heads", "stop", "door", "clock", "mina", "kai", "desk", "book"],
         "change": {
           "shelf": { "at": [400, 360], "size": 2, "cell": 84, "label": "Buffer overflow", "note": "more than the boxes can hold", "side": "below", "wide": 420 }
         },
         "add": [
-          { "id": "fm", "draw": "face", "at": [232, 180], "who": "Mina", "size": 1.3, "label": "boxes 1 and 2" },
-          { "id": "fk", "draw": "face", "at": [568, 180], "who": "Kai", "mood": "shock", "size": 1.3, "label": "box 3" },
+          { "id": "fm", "draw": "face", "at": [232, 180], "who": "Mina", "size": 1.3, "label": "boxes 1 and 2", "side": "above" },
+          { "id": "fk", "draw": "face", "at": [568, 180], "who": "Kai", "mood": "shock", "size": 1.3, "label": "box 3", "side": "above" },
           { "id": "d1", "draw": "packet", "on": "shelf", "at": [-168, 54], "text": "data", "wash": "plum", "size": 1.15 },
           { "id": "d2", "draw": "packet", "on": "shelf", "at": [0, 54], "text": "data", "wash": "plum", "size": 1.15 },
           { "id": "d3", "draw": "packet", "on": "shelf", "at": [168, 54], "text": "data", "wash": "plum", "size": 1.15 }
@@ -165,33 +249,8 @@
         "alt": "Three boxes in a row. Boxes 1 and 2 belong to Mina, box 3 to Kai. Mina’s data lies in all three boxes, and Kai looks shocked."
       },
       {
-        "id": "memory", "t": "Stopped before box 3", "terms": ["memory-safety"],
-        "x": "*Memory safety* means that a task touches only the memory it was given. A check of the size before writing helps. So does a *managed runtime*, which looks after memory for the program. Here, that is Lee, the caretaker.",
-        "focus": ["shelf"], "hide": ["floor", "rule", "s1", "s2", "s3", "w1", "w2", "w3", "room", "heads", "stop", "door", "clock", "mina", "kai", "desk", "book"],
-        "change": { "shelf": { "at": [270, 372], "size": 1.75, "cell": 84, "side": "below" } },
-        "add": [
-          { "id": "task", "draw": "packet", "at": [190, 216], "text": "Mina’s task", "wash": "plum", "size": 1.3 },
-          { "id": "ok", "draw": "yes", "at": [190, 140], "size": 1.2 },
-          { "id": "bad", "draw": "no", "at": [417, 236], "size": 1.5 },
-          {
-            "id": "lee", "draw": "person", "at": [664, 478], "who": "Lee", "hat": "cap", "wear": "vest", "pose": "stop", "flip": true, "size": 1.4,
-            "label": "managed runtime", "wide": 240
-          }
-        ],
-        "play": [
-          { "in": "lee", "by": "right" },
-          { "go": "task", "from": [60, 216], "ms": 500 },
-          { "in": "ok" },
-          { "go": "task", "to": [417, 216], "ms": 600 },
-          { "all": [{ "pulse": "lee" }, { "shake": "task" }] },
-          { "go": "task", "ms": 500 },
-          { "in": "bad" }
-        ],
-        "alt": "Mina’s task has a check mark at the boxes 1 and 2 and a cross at box 3. Lee, called managed runtime, holds up a hand."
-      },
-      {
         "id": "limit", "t": "Too many for the space", "terms": ["resource-exhaustion"],
-        "x": "Without a limit, the waiting room fills up. A service, too, can run out of memory or connections: *resource exhaustion*. Nobody else is served. If an attacker causes it on purpose, that is a *denial of service*, DoS. A limit at the entrance helps.",
+        "x": "An attacker sends request after request to fill the room. The limit at the entrance stops them. Without it, no place would be left: *resource exhaustion*. Done on purpose, that is a *denial of service*, DoS.",
         "focus": ["room", "heads", "stop"], "hide": ["floor", "rule", "s1", "s2", "s3", "w1", "w2", "w3", "shelf", "door", "clock", "mina", "kai", "desk", "book"],
         "change": {
           "room": { "at": [600, 300], "w": 330, "h": 320, "gap": "left", "note": "", "side": "below", "wide": 300 }, "heads": { "at": [600, 300], "size": 2, "n": 10 },
@@ -218,7 +277,7 @@
       },
       {
         "id": "rules", "t": "One rule reaches every machine", "terms": ["software-defined-security"],
-        "x": "Rules such as “who gets in” can be kept as code and sent to many machines. That is *software-defined security*. One wrong rule can lock everybody out everywhere. So plan how far a new rule may go first, and how to undo it.",
+        "x": "In *software-defined security*, a rule such as “who gets in” is code that many machines receive. Here the rule has a mistake. It reaches all three servers, and now nobody gets in anywhere.",
         "focus": ["rule", "s1", "s2", "s3", "w1", "w2", "w3"], "hide": ["floor", "shelf", "room", "heads", "stop", "door", "clock", "mina", "kai", "desk", "book"],
         "change": {
           "rule": { "at": [400, 116], "size": 1.45, "side": "right", "wide": 220, "wash": "clay", "shows": "bug" },

@@ -1,9 +1,71 @@
 {
   "id": "d8-o02-build-release-supply-chain", "name": "Release files you can trace",
-  "idea": "A machine turns the developers’ code into one file, and that file goes to the customers. Somebody who reaches any step on this way can slip in something harmful. So a team collects different kinds of proof about each file. Each kind answers a different question.",
+  "idea": "Several systems stand between the code and the customers: they fetch, build, test and release. An attacker in any of them can add something harmful. So each release file needs several kinds of proof.",
   "why": "A team checks its code line by line. At night, somebody changes the machine that builds the program. The next morning, customers get a file with a hidden extra, and nobody can say where it came from.",
+  "page": {
+    "ideas": [
+      {
+        "t": "CI/CD pipeline", "on": ["ci", "round"], "sign": ["round"],
+        "x": "*Continuous integration* joins, builds and tests every change. *Continuous delivery* keeps a tested file ready, and somebody decides on its release. No single account may change code, build and live system."
+      },
+      {
+        "t": "SAST: reads the code", "on": ["sast", "code"], "sign": ["sast", "code"], "terms": ["sast"],
+        "x": "*Static application security testing* looks for risky patterns without running the code, so it can start early. It cannot see the settings of the live system."
+      },
+      {
+        "t": "SCA: checks parts from others", "on": ["sca", "p1", "p2"], "terms": ["sca"],
+        "x": "*Software composition analysis* lists the outside components, their licenses and their known flaws. A flaw that nobody has reported yet stays hidden."
+      },
+      {
+        "t": "Build integrity", "on": ["guard", "machine"], "sign": ["machine", "guard"], "terms": ["build-integrity"],
+        "x": "Nobody has tampered with the build system or its input. The system is isolated, and few people may change it. Harm added here never shows in code review."
+      },
+      {
+        "t": "Artifact provenance", "on": ["origin", "tie", "home"], "sign": ["origin"], "terms": ["artifact-provenance"],
+        "x": "The *artifact* is the finished file. Its provenance is the record of its code, parts, build system, tests and approval. The *digest* (hash), a fingerprint, ties the record to exactly this file. A file name does not."
+      },
+      {
+        "t": "DAST: attacks from outside", "on": "dast", "terms": ["dast"],
+        "x": "*Dynamic application security testing* tries the running application, often a test copy, without seeing its code. What it never tries stays untested, such as pages behind a login it lacks."
+      },
+      {
+        "t": "IAST: watches from inside", "on": ["copy", "tc", "eye"], "sign": ["copy", "tc", "eye"],
+        "x": "*Interactive application security testing* sits inside the running application while tests use it. It sees the code at work, but only the parts that the tests reach."
+      },
+      {
+        "t": "Promotion", "on": "gate",
+        "x": "The step to the next stage, up to the live system. A gate checks signature, provenance, tests and approval. People judge each test finding: can attackers use it, and what harm would it do? A report alone stops nothing."
+      },
+      {
+        "t": "Configuration management", "on": ["config", "baseline", "live"], "sign": ["baseline"],
+        "x": "Lists every file, version and setting in use, and controls each change. The approved state is the *baseline*. So you notice a silent change (*drift*) and can go back (*rollback*)."
+      }
+    ],
+    "mix": [
+      {
+        "t": "SAST or DAST?",
+        "x": "SAST knows the code and needs no running program (*white box*). DAST knows only the running program (*black box*). Each finds mistakes that the other misses."
+      },
+      {
+        "t": "Signature or provenance?",
+        "x": "A signature shows which key signed a file and that it has not changed since. Provenance shows how the file was made. With a stolen key, attackers can sign too."
+      },
+      {
+        "t": "Continuous delivery or deployment?",
+        "x": "With delivery, a tested file waits for a decision. With *continuous deployment*, every file that passes the tests goes live by itself."
+      }
+    ],
+    "also": [
+      { "t": "Software supply chain", "x": "All people, code, tools, systems and handovers that contribute to the delivered software." },
+      { "t": "Software provenance", "x": "The history of all parts: where each comes from and how it was changed on the way." },
+      { "t": "Dependency management", "x": "You choose outside parts, stay with tested versions, name an owner, and test each update." },
+      { "t": "SBOM", "x": "*Software bill of materials*: the list of all components. It does not prove that they are safe." },
+      { "t": "NIST SSDF", "x": "*Secure Software Development Framework*: practices to protect software and to produce it with few flaws." },
+      { "t": "OWASP Top 10", "x": "Well-known risks of web applications. The list raises awareness, but it is no complete test standard." }
+    ]
+  },
   "map": {
-    "alt": "Code and two packages from outside go into a machine. A release file comes out and runs as an app. A magnifying glass lies on the code, a tag for a list of parts hangs on the packages, and a robot arm reaches for the app. A shield is on the machine. Under the file is a record, and a dotted line leads from it back to the code.",
+    "alt": "Arrows lead from the code and two packages into a build machine and on to a finished file called app 12. From there they lead down to a test copy of the app, through a barrier and to the live app. A magnifying glass lies on the code, a tag that says parts hangs at the packages, and a shield is on the machine. A robot arm reaches for the test copy from outside, and an eye is inside its window. A dotted line goes from the file to a record called origin and from there back to the code. A list called approved hangs beside the live app.",
     "items": [
       { "id": "codein", "draw": "line", "from": "code.right", "via": [[256, 105]], "to": [256, 184], "arrow": true },
       { "id": "partsin", "draw": "line", "from": [384, 80], "via": [[286, 80]], "to": [286, 184], "arrow": true },
@@ -32,25 +94,48 @@
     "steps": [
       {
         "id": "all", "t": "The file goes forward, the record leads back",
-        "x": "A team makes an app for bus times. Begin with the code at the top left and follow the arrows. The dots lead from a record back to the code.",
-        "change": { "guard": { "note": "" } }, "play": [{ "in": ["codein", "partsin"] }, { "in": "runs" }, { "in": "tied" }, { "in": "back" }]
-      },
-      {
-        "id": "sast", "t": "SAST reads the code",
-        "x": "*SAST* means static application security testing. A tool reads the code without running it. It looks for risky patterns, such as a visitor’s text that goes into a command unchecked. It cannot see how the running app will be set up.",
-        "terms": ["sast"], "focus": ["code", "sast"],
-        "hide": ["codein", "partsin", "runs", "back", "p1", "p2", "sca", "machine", "guard", "file", "app", "dast", "origin", "tied", "string"],
-        "change": { "code": { "at": [270, 270], "size": 2.3 }, "sast": { "at": [84, 66], "size": 1.6, "label": "", "note": "" } },
-        "add": [
-          { "id": "found", "draw": "warn", "at": [426, 130], "size": 1.1, "label": "risky pattern", "side": "right" },
-          { "id": "power", "draw": "powerswitch", "is": "off", "at": [640, 330], "size": 1.4, "label": "the app is off" }
+        "x": "The arrows are the pipeline, from the code through the gate to the live app. The dotted line leads from the finished file back to its code. The robot tests from outside, the eye from inside.",
+        "play": [
+          { "all": [{ "in": "ci", "ms": 340 }, { "in": "round", "ms": 340 }, { "in": "code", "ms": 340 }] },
+          { "all": [{ "in": "sast", "ms": 340 }] },
+          { "all": [{ "in": "p1", "ms": 340 }, { "in": "p2", "ms": 340 }, { "in": "sca", "ms": 340 }] },
+          { "all": [{ "in": "flow1", "ms": 340 }, { "in": "flow2", "ms": 340 }, { "in": "machine", "ms": 340 }, { "in": "guard", "ms": 340 }] },
+          { "all": [{ "in": "file", "ms": 340 }, { "in": "tie", "ms": 340 }, { "in": "origin", "ms": 340 }, { "in": "home", "ms": 340 }] },
+          { "all": [{ "in": "flow3", "ms": 340 }, { "in": "copy", "ms": 340 }, { "in": "tc", "ms": 340 }, { "in": "dast", "ms": 340 }] },
+          { "all": [{ "in": "eye", "ms": 340 }] },
+          { "all": [{ "in": "flow4", "ms": 340 }, { "in": "gate", "ms": 340 }] },
+          { "all": [{ "in": "flow5", "ms": 340 }, { "in": "live", "ms": 340 }, { "in": "baseline", "ms": 340 }, { "in": "config", "ms": 340 }] }
         ],
-        "play": [{ "in": "power" }, { "go": "sast", "from": [190, 190], "to": [340, 200], "ms": 900 }, { "go": "sast", "ms": 700 }, { "in": "found" }],
-        "alt": "A magnifying glass lies on a large sheet of code, with a warning sign called risky pattern beside it. A switch shows that the app is off."
+        "hide": ["codein", "partsin", "runs", "tied", "back", "app", "string"],
+        "change": {
+          "code": { "at": [66, 92], "size": 0.72 }, "sast": { "on": "code", "at": [40, 38], "size": 0.6, "label": "SAST", "side": "right" },
+          "p1": { "at": [44, 218], "size": 0.66 }, "p2": { "at": [112, 218], "size": 0.66 }, "sca": { "at": [70, 282], "size": 0.8, "label": "SCA", "side": "right" },
+          "machine": { "at": [380, 256], "size": 1 }, "guard": { "on": "machine", "at": [-6, 56], "size": 0.6, "label": "Build integrity", "wide": 240 },
+          "file": { "at": [552, 212], "size": 0.86 }, "origin": { "at": [692, 130], "size": 0.8, "label": "Artifact provenance", "side": "below", "wide": 170 },
+          "dast": { "at": [68, 504], "size": 0.9, "label": "DAST" }
+        },
+        "add": [
+          { "id": "round", "draw": "arrows", "at": [342, 66], "size": 0.7 },
+          { "id": "ci", "draw": "text", "text": "CI/CD pipeline", "at": [514, 66], "size": 1 },
+          { "id": "flow1", "draw": "line", "from": [118, 82], "via": [[284, 82]], "to": [284, 126], "arrow": true },
+          { "id": "flow2", "draw": "line", "from": [146, 218], "to": [270, 218], "arrow": true },
+          { "id": "flow3", "draw": "line", "from": [552, 262], "via": [[552, 338], [226, 338]], "to": [226, 362], "arrow": true },
+          { "id": "tie", "draw": "line", "from": [604, 190], "to": [640, 160], "look": "dots" },
+          { "id": "home", "draw": "line", "from": [692, 60], "via": [[692, 18], [66, 18]], "to": [66, 36], "look": "dots", "arrow": true },
+          { "id": "copy", "draw": "window", "shows": "empty", "wash": "blue", "at": [226, 438], "size": 1.22, "label": "IAST" },
+          { "id": "tc", "draw": "text", "text": "test copy", "on": "copy", "at": [0, -12], "size": 0.8 },
+          { "id": "eye", "draw": "eye", "on": "copy", "at": [0, 34], "size": 0.68 },
+          { "id": "flow4", "draw": "line", "from": [320, 448], "to": [372, 448], "arrow": true },
+          { "id": "gate", "draw": "gate", "at": [444, 504], "size": 0.86, "label": "Promotion" },
+          { "id": "flow5", "draw": "line", "from": [516, 448], "to": [566, 448], "arrow": true },
+          { "id": "live", "draw": "program", "text": "live app", "wash": "blue", "at": [628, 434], "size": 0.9 },
+          { "id": "baseline", "draw": "records", "title": "approved", "wash": "gold", "at": [736, 426], "size": 0.8 },
+          { "id": "config", "draw": "text", "text": "Configuration\nmanagement", "at": [692, 522], "size": 0.9, "number": [-110, -15] }
+        ]
       },
       {
         "id": "sca", "t": "SCA lists the parts from others",
-        "x": "The app also uses code from other people: a map and a login. *SCA*, software composition analysis, lists these outside components with their versions. Then it compares them with a list of known flaws. A flaw that nobody has reported yet is not on that list.",
+        "x": "The app uses two parts from other people: a map and a login. *SCA* lists both with their versions and compares them with the known flaws. It warns about login 1. An unreported flaw would give no warning.",
         "terms": ["sca"], "focus": ["p1", "p2", "sca"],
         "hide": ["codein", "partsin", "runs", "back", "code", "sast", "machine", "guard", "file", "app", "dast", "origin", "tied", "string"],
         "change": {
@@ -69,7 +154,7 @@
       },
       {
         "id": "build", "t": "The build turns code into a file",
-        "x": "A build system takes the code and the parts and makes one file, called an *artifact*. *Build integrity* means that nobody tampered with this system, or with what went in, while the file was made. An intruder here could add something that the code never shows.",
+        "x": "The build system takes the code and the two parts and makes one file, the *artifact* “app 12”. *Build integrity* keeps intruders out of this step. What they add here would never show in the code.",
         "terms": ["build-integrity"], "focus": ["code", "codein", "p1", "p2", "partsin", "machine", "guard", "file"],
         "hide": ["sast", "sca", "runs", "app", "dast", "back", "origin", "tied", "string"],
         "add": [
@@ -94,7 +179,7 @@
       },
       {
         "id": "dast", "t": "DAST tries the running app",
-        "x": "*DAST*, dynamic application security testing, tries a running copy of the app from outside, as a visitor could. It does not see the code. A page that it never tries stays untested. *IAST*, interactive application security testing, watches from inside while such tests run.",
+        "x": "Now the app is on. *DAST* tries page after page from outside, as a visitor could. Page 1 is fine, and page 2 has a problem. DAST does not see the code. A page that it never tries stays untested.",
         "terms": ["dast"], "focus": ["app", "dast"],
         "hide": ["codein", "partsin", "runs", "back", "code", "sast", "p1", "p2", "sca", "machine", "guard", "file", "origin", "tied", "string"],
         "change": { "app": { "at": [560, 250], "size": 2 }, "dast": { "at": [150, 420], "size": 1.7, "label": "", "note": "" } },
@@ -121,7 +206,7 @@
       },
       {
         "id": "origin", "t": "The record leads back",
-        "x": "*Artifact provenance* is the record of where a file came from: code, build system, tests and who approved it. Any file can be called “app 12”. So the record holds the file’s *digest*, also called its *hash*: a fingerprint of this one file.",
+        "x": "Any file can be called “app 12”. So the record of its origin holds a fingerprint of this one file, the *digest*. The record names the code, the build system, the tests and who approved it: *artifact provenance*.",
         "terms": ["artifact-provenance"], "focus": ["code", "machine", "file", "back"],
         "hide": ["codein", "partsin", "runs", "sast", "p1", "p2", "sca", "app", "dast", "origin", "guard", "tied", "string"],
         "change": {
@@ -400,8 +485,8 @@
   "end": {
     "x": "A signature tells you which key signed a file. A scan tells you what one tool saw. Release only what you can trace to reviewed code and a trusted build.",
     "ask": [
-      "What does this proof show, and what does it leave open?", "Can you follow the file back to its code, its build and its approval?",
-      "If one source turns bad, do your records show where its parts went?"
+      "What does this proof show, and what does it leave open?", "Where could somebody add something to this file without being noticed?",
+      "Who decides whether the file goes on, and what does this person see?"
     ]
   }
 }

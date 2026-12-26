@@ -1,12 +1,12 @@
 {
   "id": "d7-o11-disaster-recovery-restoration-validation", "name": "Recovery: rebuild, prove, then open",
-  "idea": "After a disaster, a page that loads feels like success. But a service can run and still be wrong or unsafe. So people rebuild it, prove that it works, and only then open it.",
+  "idea": "After a disaster, a page that loads feels like success. But a rebuilt service can run and still be wrong or unsafe. So people prove that it works and is safe, and only then open it.",
   "why": "An online shop is back after two hours, and everybody cheers. The next morning, customers see the orders of strangers, and hundreds of payments are missing. Nobody can say what was tested, or who let people in.",
   "page": {
     "ideas": [
       {
         "t": "DR assessment", "on": ["oldbridge", "glass"], "sign": ["glass"],
-        "x": "DR is disaster recovery. This check, also called *damage assessment*, comes before the disaster is declared and before any repair. What has been hit? What does it rely on? Is the planned way of recovery still possible?"
+        "x": "The first check in disaster recovery (DR), also called *damage assessment*. It starts before the disaster is declared, and repairs wait for it. What has been hit? What does it rely on? Is the planned way of recovery still possible?"
       },
       {
         "t": "Restoration", "on": ["built", "p1", "p2", "deck"], "sign": ["p1"], "terms": ["restoration"],
@@ -14,11 +14,7 @@
       },
       {
         "t": "Controlled recovery", "on": ["gate", "folk"],
-        "x": "The service runs, but customers may not use it yet. It opens to them only after the checks. Three things are checked: the data, the daily tasks and the protection."
-      },
-      {
-        "t": "Data integrity", "on": "db", "terms": ["data-integrity"],
-        "x": "Data that is complete, consistent and changed only by people allowed to change it. For example, account balances match the payments made."
+        "x": "The service runs, but customers may not use it yet. It opens to them only after the checks. Three things are checked: the daily tasks, the protection and the data."
       },
       {
         "t": "Service validation", "on": "tester", "terms": ["service-validation"],
@@ -27,6 +23,10 @@
       {
         "t": "Security validation", "on": "guard",
         "x": "Tests that the protection works again: sign-in, permissions, encryption keys, logs, alarms, patches. A copy from last month also brings back the weaknesses of last month."
+      },
+      {
+        "t": "Data integrity", "on": "db", "terms": ["data-integrity"],
+        "x": "Data that is complete, consistent and changed only by people allowed to change it. For example, account balances match the payments made."
       },
       {
         "t": "Recovery evidence", "on": "log", "terms": ["recovery-evidence"],
@@ -87,7 +87,7 @@
     "steps": [
       {
         "id": "all", "t": "It stands. May people cross?",
-        "x": "The new bridge is the restored service. Its pillars were built first. The closed gate means: it runs, but nobody may cross yet. The dashed line leads back to the old bridge, once that is repaired.",
+        "x": "The new bridge is the restored service. Its pillars were built first. The closed gate means: it runs, but nobody may cross yet. The dashed line comes last: back to the old bridge, once repaired.",
         "change": {
           "west": { "from": [8, 372], "to": [258, 554], "via": [[258, 372]] }, "east": { "from": [792, 372], "to": [662, 554], "via": [[662, 372]] },
           "river": { "at": [460, 512], "w": 394, "h": 34 }, "p1": { "at": [336, 548], "h": 158, "label": "", "note": "" }, "p2": { "at": [584, 548], "h": 158 },
@@ -107,16 +107,16 @@
             "id": "guard", "draw": "shield", "mark": "lock", "wash": "blue", "at": [590, 322], "size": 0.94, "label": "Security validation", "side": "above", "wide": 130
           },
           { "id": "home", "draw": "line", "from": [36, 262], "to": [36, 140], "look": "dash", "arrow": true },
-          { "id": "later", "draw": "text", "text": "Return to\nnormal", "at": [146, 204], "size": 0.9 },
-          { "id": "built", "draw": "text", "text": "Restoration", "at": [476, 446], "size": 0.9 }
+          { "id": "later", "draw": "text", "text": "Return to\nnormal", "at": [150, 204], "size": 0.9, "number": [-86, -14] },
+          { "id": "built", "draw": "text", "text": "Restoration", "at": [477, 446], "size": 0.84 }
         ],
         "play": [
           { "all": [{ "in": "oldbridge" }, { "in": "glass" }] },
           { "all": [{ "in": "p1", "by": "up" }, { "in": "p2", "by": "up" }, { "in": "built" }] },
           { "in": "deck" },
           { "all": [{ "in": "folk" }, { "in": "gate" }] },
-          { "all": [{ "in": "db" }, { "in": "tester" }] },
-          { "in": "guard", "ms": 300 },
+          { "in": "tester" },
+          { "all": [{ "in": "guard" }, { "in": "db" }] },
           { "in": "log", "ms": 300 },
           { "in": "ruth", "ms": 300 },
           { "all": [{ "in": "home" }, { "in": "later" }] }
@@ -144,7 +144,7 @@
       },
       {
         "id": "test", "t": "Somebody tries a real task",
-        "x": "*Service validation* tests whether the service does its job. Mina signs in and pays in a dollar. The dollar arrives, and fast enough. Then Mina tries a wrong password. The service refuses, as it should.",
+        "x": "*Service validation* tests whether the service does its job. Mina signs in and pays in a dollar. The dollar arrives, and fast enough. Then Mina tries a wrong password. It is refused. That test is *security validation*.",
         "alt": "Mina walks over the bridge with a banknote, on the way to the database. A login with a wrong password stays on the left and has a cross. Three rows are ticked: pay, fast enough, strangers out.",
         "terms": ["service-validation"], "focus": ["tester", "db", "river", "west", "east", "p1", "p2", "deck"], "hide": ["folk", "gate", "log"],
         "change": { "tester": { "at": [450, 287], "size": 1, "side": "left", "wide": 190 }, "db": { "label": "", "note": "" }, "p1": { "label": "", "note": "" } },
@@ -305,7 +305,7 @@
     {
       "id": "trust", "t": "A false login is refused again",
       "x": "Max sets up the portal so that it trusts the new key. A genuine login gets in, a false one is refused. Then Max connects monitoring and tries a harmless attack as a test. The alarm rings.",
-      "tag": ["Service validation", "The parts that the service relies on are tested too."],
+      "tag": ["Security validation", "Tests that the protection works again, here sign-in and the alarm."],
       "alt": "A signed login beside the portal has a check mark. A login without a seal has turned round and has a cross. The bell rings.",
       "items": [
         { "id": "site", "draw": "website", "at": [600, 320], "address": "my bills", "shows": "lock", "size": 1.65, "wash": "blue", "label": "customer portal" },
@@ -381,7 +381,7 @@
     {
       "id": "rights", "t": "Two checks find trouble",
       "x": "Jo checks the stand-in. Sam changed to another team in spring, but may still read client files there. Then an administrator changes such a permission as a test. An alert should appear, but nothing happens.",
-      "tag": ["Service validation", "Checks what the service does, and also who may do what."],
+      "tag": ["Security validation", "Tests who may do what, and whether an alarm comes."],
       "alt": "Jo holds a magnifying glass below a card with Sam’s face that says: may read files. A bell on the right is silent.",
       "items": [
         { "id": "floor", "draw": "line", "from": [40, 480], "to": [300, 480] },

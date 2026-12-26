@@ -6,7 +6,7 @@
     "ideas": [
       {
         "t": "Log architecture", "on": ["frame", "p1", "p2", "p3"],
-        "x": "The planned path of a record: source, transport, *normalization* (one common format), protected storage, search. If any part of the path fails, that must raise an alert too.",
+        "x": "The planned path of a record: source, transport, *normalization* (one common format), protected storage, search. A failure on this path must raise an alert too.",
         "sign": ["door", "p1", "rec"]
       },
       {
@@ -20,7 +20,7 @@
       },
       {
         "t": "Log integrity", "on": "bag", "terms": ["log-integrity"],
-        "x": "Protection that shows whether a record was altered after it was written. One way is a *hash*, a number calculated from the content. It does not show whether every event was recorded."
+        "x": "Protection that shows whether a record was altered after it was written, such as a *hash*, a number calculated from the content. *Append-only* storage accepts new records and never changes old ones. Neither shows whether every event was recorded."
       },
       {
         "t": "Log management", "on": ["cab", "until"],
@@ -32,7 +32,7 @@
         "x": "Keeping clocks in agreement, or knowing how far each one is off: its *offset*. If a clock ran ahead, take that difference off its times. If it ran behind, add the difference. Always keep the original time too."
       },
       {
-        "t": "A time is a range", "on": ["t7", "s_server", "s_door", "v1", "v2", "time"],
+        "t": "A time is a range", "on": ["t7", "s_server", "s_door", "v1", "v2", "time", "n_server", "n_door"],
         "x": "“8:12, plus or minus 1 minute” means 8:11 to 8:13. Two ranges that do not touch have a clear order. If they overlap, either event could be first. A time whose offset is unknown cannot be compared with the others.",
         "sign": ["s_door", "v2"]
       },
@@ -57,11 +57,11 @@
       { "t": "NTP", "x": "The *Network Time Protocol* sets clocks by a trusted time source. Check that it keeps working." },
       { "t": "Egress monitoring", "x": "Watches what leaves the network: destination, amount, protocol and identity. Unusual does not yet mean stolen." },
       { "t": "Telemetry", "x": "All signals that systems send about themselves. Large amounts without clear fields help nobody." },
-      { "t": "Limits of a SIEM", "x": "This tool links records from many systems. It cannot repair a missing name or a wrong time." }
+      { "t": "SIEM", "x": "*Security information and event management* links records from many systems. It cannot repair missing names or wrong times." }
     ]
   },
   "map": {
-    "alt": "Above, a dashed frame. In it, a server and a door, each with its own small clock: 9:00 and 8:50. An arrow leads to a note with the rows who, what, when, result, the next one to a sealed bag marked 8:02, the last one to a filing cabinet with an hourglass beside it. Below, a large clock shows the correct time, 9:00. Beside it, a line of time carries two blocks: 8:05 reaches from 8:04 to 8:06, and 8:12 from 8:11 to 8:13. A dashed arrow with a question mark leads from the first block to the second.",
+    "alt": "Above, a dashed frame. In it, a server and a door, each with its own small clock: 9:00 and 8:50. An arrow leads to a note with the rows who, what, when, result, the next one to a sealed bag marked 8:02, the last one to a filing cabinet with an hourglass beside it. Below, a large clock shows the correct time, 9:00. Beside it, a line of time carries two blocks: 8:05 from the server reaches from 8:04 to 8:06, and 8:12 from the door reaches from 8:11 to 8:13. A dashed arrow with a question mark leads from the first block to the second.",
     "items": [
       { "id": "g1", "draw": "line", "from": "server.bottom", "to": [225, 416], "look": "dots" },
       { "id": "g2", "draw": "line", "from": "door.bottom", "to": [470, 416], "look": "dots" },
@@ -87,7 +87,7 @@
     "steps": [
       {
         "id": "all", "t": "Two witnesses, two clocks",
-        "x": "In the dashed frame, a record travels from source to cabinet. The door’s clock runs 10 minutes behind, so its 8:02 becomes 8:12. Each block covers every possible time. The dashed arrow is only a guess.",
+        "x": "A record travels through the dashed frame. The door’s clock is 10 minutes behind the large clock, so its 8:02 becomes 8:12. Each block covers every possible time. The dashed arrow is only a guess.",
         "play": [
           { "all": [{ "in": "frame" }] },
           { "all": [{ "in": "server" }, { "in": "door" }, { "in": "c_server" }, { "in": "c_door" }, { "in": "t2" }] },
@@ -95,35 +95,39 @@
           { "all": [{ "in": "p2" }, { "in": "bag" }] },
           { "all": [{ "in": "p3" }, { "in": "cab" }, { "in": "until" }] },
           { "all": [{ "in": "trusted" }] },
-          { "all": [{ "in": "time" }, { "in": "s_server" }, { "in": "s_door" }, { "in": "v1" }, { "in": "v2" }, { "in": "t7" }] },
+          {
+            "all": [{ "in": "time" }, { "in": "s_server" }, { "in": "s_door" }, { "in": "v1" }, { "in": "v2" }, { "in": "t7" }, { "in": "n_server" }, { "in": "n_door" }]
+          },
           { "all": [{ "in": "why" }, { "in": "q" }, { "in": "t8" }] }
         ],
         "change": {
-          "time": { "at": [508, 486], "w": 534, "marks": ["8:04", "8:06", "8:11", "8:13"], "spots": [9.1, 27.3, 72.7, 90.9] },
+          "time": { "at": [508, 472], "w": 534, "marks": ["8:04", "8:06", "8:11", "8:13"], "spots": [9.1, 27.3, 72.7, 90.9] },
           "server": { "at": [72, 240], "size": 1.05, "label": "", "note": "" }, "door": { "at": [186, 240], "size": 0.86 }, "c_server": { "at": [34, -62], "size": 0.68 },
           "c_door": { "at": [46, -58], "size": 0.7 }, "trusted": { "at": [102, 406], "size": 1.4, "wide": 200 },
-          "bag": { "at": [516, 170], "size": 1, "wide": 130, "label": "Log integrity", "note": "" }, "s_server": { "at": [338, 451], "w": 98, "h": 56, "text": "" },
-          "s_door": { "at": [678, 451], "w": 98, "h": 56, "text": "", "label": "", "note": "" }
+          "bag": { "at": [516, 170], "size": 1, "wide": 130, "label": "Log integrity", "note": "" }, "s_server": { "at": [338, 437], "w": 98, "h": 56, "text": "" },
+          "s_door": { "at": [678, 437], "w": 98, "h": 56, "text": "", "label": "", "note": "" }
         },
         "hide": ["g1", "g2", "keep"],
         "add": [
           { "id": "frame", "draw": "zone", "at": [400, 183], "w": 784, "h": 274, "label": "Log architecture", "side": "above", "wide": 300 },
           { "id": "t2", "draw": "text", "text": "Event source", "at": [140, 268], "size": 0.9 },
-          { "id": "p1", "draw": "line", "from": [252, 172], "to": [304, 172], "arrow": true },
+          { "id": "p1", "draw": "line", "from": [252, 172], "to": [296, 172], "arrow": true },
           {
-            "id": "rec", "draw": "tag", "text": "who", "lines": ["what", "when", "result"], "wash": "olive", "at": [361, 168], "size": 0.9, "label": "Event context",
+            "id": "rec", "draw": "tag", "text": "who", "lines": ["what", "when", "result"], "wash": "olive", "at": [358, 168], "size": 1.04, "label": "Event context",
             "wide": 120
           },
-          { "id": "p2", "draw": "line", "from": [418, 172], "to": [464, 172], "arrow": true },
+          { "id": "p2", "draw": "line", "from": [421, 172], "to": [463, 172], "arrow": true },
           { "id": "p3", "draw": "line", "from": [572, 172], "to": [632, 172], "arrow": true },
-          { "id": "cab", "draw": "cabinet", "wash": "olive", "at": [680, 240], "size": 0.92, "label": "Log management", "wide": 150 },
-          { "id": "until", "draw": "hourglass", "wash": "gold", "at": [754, 200], "size": 0.8 },
-          { "id": "why", "draw": "line", "from": [393, 451], "to": [624, 451], "arrow": true, "look": "dash" },
-          { "id": "v1", "draw": "text", "text": "8:05", "at": [338, 451], "size": 0.9 },
-          { "id": "v2", "draw": "text", "text": "8:12", "at": [678, 451], "size": 0.9 },
-          { "id": "q", "draw": "ask", "at": [508, 451], "size": 0.9 },
-          { "id": "t7", "draw": "text", "text": "Time ranges", "at": [322, 398], "size": 0.9 },
-          { "id": "t8", "draw": "text", "text": "Cause?", "at": [516, 398], "size": 0.9 }
+          { "id": "cab", "draw": "cabinet", "wash": "olive", "at": [679, 240], "size": 0.92, "label": "Log management", "wide": 150 },
+          { "id": "until", "draw": "hourglass", "wash": "gold", "at": [753, 200], "size": 0.8 },
+          { "id": "why", "draw": "line", "from": [393, 437], "to": [624, 437], "arrow": true, "look": "dash" },
+          { "id": "v1", "draw": "text", "text": "8:05", "at": [338, 437], "size": 0.9 },
+          { "id": "v2", "draw": "text", "text": "8:12", "at": [678, 437], "size": 0.9 },
+          { "id": "q", "draw": "ask", "at": [508, 437], "size": 0.9 },
+          { "id": "t7", "draw": "text", "text": "Time ranges", "at": [322, 384], "size": 0.9 },
+          { "id": "t8", "draw": "text", "text": "Cause?", "at": [516, 384], "size": 0.9 },
+          { "id": "n_server", "draw": "text", "text": "server", "at": [338, 532], "size": 0.8 },
+          { "id": "n_door", "draw": "text", "text": "door", "at": [678, 532], "size": 0.8 }
         ]
       },
       {

@@ -1,9 +1,83 @@
 {
   "id": "d8-o05-secure-coding", "name": "Secure coding: who reads the text next?",
-  "idea": "Programs pass text from place to place, and each place reads it in its own way. A database may take it for a command. A browser may run it as code. Secure coding means asking, at every handover, how the next reader could misunderstand the text.",
+  "idea": "Programs pass text on, and each reader treats it in its own way: a database may obey it, a browser may run it. Secure coding means asking at every handover what could go wrong.",
   "why": "Somebody types a whole sentence into the search box of a website with recipes. The database takes it for an order and deletes every recipe. No password was stolen, and no lock was broken.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Secure coding",
+        "x": "Rules, reviews and tests for all code of a team. The protections built into ready-made code (a *framework*) help, but your own logic still needs review.",
+        "on": "code"
+      },
+      {
+        "t": "API security",
+        "x": "An *API* (application programming interface) lets other programs use yours. Know each caller, limit requests (*rate limiting*), refuse copies of earlier requests (*replay*), return only needed fields.",
+        "on": "api"
+      },
+      {
+        "t": "Input validation", "terms": ["input-validation"],
+        "x": "The server checks text before using it: type, length, range, form, and whether the value makes sense. An *allowlist* names what is accepted. Everything else is refused. A check in the browser can be skipped.",
+        "on": "sieve"
+      },
+      {
+        "t": "Authorization", "terms": ["authorization"],
+        "x": "*Authentication* proves who the caller is. *Authorization* decides whether this caller may do this action on this record. The server checks it each time. What is not allowed is refused: *deny by default*.",
+        "on": "gate"
+      },
+      {
+        "t": "Injection", "terms": ["injection"],
+        "x": "Text from outside is read as part of a command, so a stranger changes what the program does. *SQL injection* does this to a database command.",
+        "on": ["inj", "find", "bad"], "sign": ["find", "inj"]
+      },
+      {
+        "t": "Parameterized query",
+        "x": "The main defense against SQL injection. The database gets the command first, with a gap. The text comes separately, as a value, and is never obeyed: *binding*.",
+        "on": ["jar", "cmd", "good"], "sign": ["jar"]
+      },
+      {
+        "t": "Output encoding", "terms": ["output-encoding"],
+        "x": "Rewrites text just before it is shown, so that it appears and never runs. A page and a link need different encodings. Otherwise a stranger’s text runs in other people’s browsers: *cross-site scripting* (XSS).",
+        "on": ["enc", "raw"], "sign": ["enc"]
+      },
+      {
+        "t": "Error handling", "terms": ["error-handling"],
+        "x": "What happens when something fails. The caller gets only a short message. The details go into a protected *log*, without passwords. If a check itself breaks, access is refused: *fail closed*.",
+        "on": "log"
+      },
+      {
+        "t": "Secrets",
+        "x": "Passwords, keys and tokens that open other systems. Keep them in a protected store, not in code. One that was ever in the code counts as leaked: revoke and replace it.",
+        "on": "keys"
+      }
+    ],
+    "mix": [
+      {
+        "t": "SQL injection or XSS?",
+        "x": "Both are injection. SQL injection: a database obeys the text, so use a parameterized query. XSS: a browser runs the text, so use output encoding."
+      },
+      {
+        "t": "Validation or encoding?",
+        "x": "Input validation checks text when it comes in. Output encoding rewrites it when it goes out. A comment may contain a < sign, so correct text still needs encoding."
+      },
+      {
+        "t": "One protection or all four?",
+        "x": "Each guards something else: input validation the form of the text, a parameterized query the command, authorization the record, output encoding the page. None replaces another."
+      }
+    ],
+    "also": [
+      {
+        "t": "Database and data warehouse security",
+        "x": "A *data warehouse* collects data for analysis. Both need parameterized queries, rights per record and an audit log."
+      },
+      { "t": "Web application environment", "x": "Browser, server and session together. The browser belongs to the caller, so only checks on the server count." },
+      { "t": "Least privilege", "x": "Every account, also that of a program, gets only the rights it needs." },
+      { "t": "Exception to a rule", "x": "Needs an owner, a *compensating control* (a substitute protection), an end date and a new test." },
+      { "t": "Abuse-case tests", "x": "They act like an attacker: wrong form, missing rights, the same request twice." },
+      { "t": "SAST and DAST", "x": "SAST reads the code without running it. DAST tests the running program from outside." }
+    ]
+  },
   "map": {
-    "alt": "In the middle stands a large jar with the label value. Above it, the words delete all are stuck to the word Find and are called injection. On the left are a frame that says a number and a barrier for the way in. On the right are a book called HTML and a log for the way out.",
+    "alt": "A dashed frame called the server, with a rule book above it. A stranger outside on the left sends a request through a plug, a frame that says a number, and a barrier. Then the words Find and delete all, stuck together, stand before the database with a cross. Below them a jar called value stands before it with a check mark. A line leads back along the bottom, where the sign < becomes a short code, and out to Mina’s browser. A log and a safe with keys stand below the line.",
     "items": [
       { "id": "find", "draw": "packet", "at": [310, 104], "text": "Find", "wash": "blue", "size": 1 },
       {
@@ -28,23 +102,50 @@
     ],
     "steps": [
       {
-        "id": "all", "t": "A stranger’s text belongs in a jar",
-        "x": "In the middle, a stranger’s text sits in a jar, so the database cannot obey it. Around it: two guards for the way in, two for the way out.",
+        "id": "all", "t": "In along the top, out along the bottom",
+        "x": "A stranger’s request passes the server’s checks along the top. Its text reaches the database glued to the command (wrong), or safe in a jar. On the way out, < becomes “&lt;” for the browser.",
         "add": [
-          { "id": "what", "draw": "text", "on": "jar", "at": [0, 96], "text": "delete all", "size": 1.1 },
-          { "id": "trip", "draw": "packet", "at": [400, 392], "text": "delete all", "wash": "clay", "size": 0.95, "temp": true },
-          { "id": "res", "draw": "packet", "at": [554, 360], "text": "0 found", "size": 0.9, "temp": true }
+          { "id": "server", "draw": "zone", "w": 674, "h": 482, "at": [451, 308], "text": "" },
+          { "id": "code", "draw": "book", "text": "rules", "wash": "teal", "at": [146, 33], "size": 0.55, "label": "Secure coding", "side": "right", "wide": 240 },
+          { "id": "name", "draw": "text", "text": "the server", "at": [704, 48], "size": 0.9 },
+          { "id": "way", "draw": "line", "from": [92, 188], "to": [364, 188] },
+          { "id": "on1", "draw": "line", "from": [480, 188], "to": [546, 188], "arrow": true },
+          { "id": "cmd", "draw": "packet", "text": "Find ?", "wash": "blue", "at": [492, 312], "size": 0.84 },
+          { "id": "who", "draw": "person", "unknown": true, "hold": "laptop", "at": [52, 250], "size": 0.76 },
+          { "id": "api", "draw": "plug", "wash": "blue", "at": [171, 188], "size": 0.93, "label": "API security", "side": "below", "wide": 130 },
+          { "id": "db", "draw": "database", "text": "recipes", "wash": "olive", "at": [724, 322], "size": 1.08 },
+          { "id": "bad", "draw": "no", "at": [696, 136], "size": 0.7 },
+          { "id": "good", "draw": "yes", "at": [644, 302], "size": 0.62 },
+          { "id": "raw", "draw": "packet", "text": "<", "wash": "clay", "at": [289, 430], "size": 0.8 },
+          { "id": "enc", "draw": "packet", "text": "&lt;", "wash": "violet", "at": [186, 430], "size": 0.8, "label": "Output encoding", "wide": 160 },
+          { "id": "turn", "draw": "line", "from": "raw.left", "to": "enc.right", "arrow": true },
+          { "id": "back", "draw": "line", "from": [724, 332], "via": [[724, 430]], "to": "raw.right", "arrow": true },
+          { "id": "out", "draw": "line", "from": "enc.left", "to": "web.right", "arrow": true },
+          { "id": "web", "draw": "website", "shows": "lines", "wash": "blue", "at": [58, 430], "size": 0.56 },
+          { "id": "mina", "draw": "face", "who": "Mina", "at": [58, 352], "size": 0.68 },
+          { "id": "keys", "draw": "keysafe", "wash": "violet", "at": [590, 542], "size": 0.7, "label": "Secrets", "side": "right" }
         ],
         "play": [
-          { "go": "trip", "from": [90, 312], "to": [230, 312], "ms": 600 },
-          { "go": "trip", "via": [[290, 190], [400, 190]], "ms": 900 },
-          { "all": [{ "out": "trip" }, { "in": "what", "by": "fade" }, { "shake": "jar" }] },
-          { "go": "res", "from": "jar", "ms": 600 }
-        ]
+          { "in": "code", "ms": 200 },
+          { "in": ["who", "api"], "ms": 200 },
+          { "in": "sieve", "ms": 200 },
+          { "in": "gate", "ms": 200 },
+          { "in": ["find", "inj", "bad"], "ms": 200 },
+          { "in": ["cmd", "jar", "good"], "ms": 200 },
+          { "in": ["raw", "turn", "enc", "web", "mina"], "ms": 200 },
+          { "in": "log", "ms": 200 },
+          { "in": "keys", "ms": 200 }
+        ],
+        "change": {
+          "sieve": { "at": [291, 240], "size": 0.86, "side": "above", "wide": 260 }, "gate": { "at": [411, 240], "size": 0.82, "side": "below", "wide": 230 },
+          "find": { "at": [500, 136], "size": 0.84 }, "inj": { "at": [600, 136], "size": 0.84, "wide": 200 },
+          "jar": { "at": [584, 298], "size": 0.92, "label": "Parameterized query", "wide": 200 }, "log": { "at": [338, 498], "size": 0.64, "side": "right", "wide": 140 }
+        },
+        "hide": ["wayin", "wayout", "book"]
       },
       {
         "id": "inject", "t": "The database obeys a stranger",
-        "x": "A careless program pastes the search word into its command: “Find soup.” Then a stranger types “soup, then delete all.” The database reads one long command and obeys. When text from outside is read as part of a command, that is an *injection*.",
+        "x": "A careless program pastes the search word into its command: “Find soup”. Now a stranger types “soup, then delete all”. The database reads one long command and obeys. This is an *injection*, and the database is empty.",
         "terms": ["injection"], "focus": ["find", "inj"], "hide": ["jar", "wayin", "wayout", "sieve", "gate", "book", "log"],
         "change": { "find": { "at": [118, 150], "size": 1.4 }, "inj": { "text": "soup, then delete all", "at": [404, 150], "note": "", "size": 1.4 } },
         "add": [
@@ -68,7 +169,7 @@
       },
       {
         "id": "bind", "t": "Command and text travel apart",
-        "x": "The cure is *binding*. The database gets the command with a gap in it: “Find ?”. The text comes separately, as a value: like words in a jar, to look up and never to obey. Such a command is a *parameterized query*.",
+        "x": "The database gets the command with a gap in it: “Find ?”. The text comes separately, as a value. The database only looks for it, finds 0 recipes and deletes nothing. Such a command is a *parameterized query*.",
         "terms": ["injection"], "focus": ["jar"], "hide": ["find", "inj", "wayin", "wayout", "sieve", "gate", "book", "log"],
         "change": { "jar": { "at": [642, 300], "size": 2.5, "label": "soup, then delete all", "note": "", "wide": 300 } },
         "add": [
@@ -91,30 +192,8 @@
         "alt": "The command says Find, with a gap. A jar called value holds the words soup, then delete all. Both go to the database separately. It answers: 0 found."
       },
       {
-        "id": "check", "t": "Does it have the right form?",
-        "x": "Lee opens recipe 12. The *server*, the computer behind the website, expects a number. “12” fits, “abc!!” is refused. Checking type, length and form before using the text is *input validation*. The server does it, because a check in the browser can be skipped.",
-        "terms": ["input-validation"], "focus": ["sieve"], "hide": ["find", "inj", "jar", "wayin", "wayout", "gate", "book", "log"],
-        "change": { "sieve": { "at": [490, 490], "size": 1.55, "side": "below" } },
-        "add": [
-          { "id": "lee", "draw": "person", "at": [120, 490], "who": "Lee", "hold": "phone", "size": 1.35 },
-          { "id": "good", "draw": "packet", "at": [690, 440], "text": "12", "wash": "plum", "size": 1.4 },
-          { "id": "y", "draw": "yes", "at": [690, 368], "size": 1.2 },
-          { "id": "bad", "draw": "packet", "at": [288, 440], "text": "abc!!", "wash": "plum", "size": 1.4 },
-          { "id": "n", "draw": "no", "at": [288, 368], "size": 1.2 }
-        ],
-        "play": [
-          { "go": "good", "from": "lee", "via": [[288, 440]], "ms": 1300 },
-          { "in": "y" },
-          { "go": "bad", "from": "lee", "to": [310, 440] },
-          { "shake": "bad" },
-          { "go": "bad" },
-          { "in": "n" }
-        ],
-        "alt": "Lee sends two texts. The number 12 has passed through a frame that says a number, and has a check mark. The text abc!! has stopped in front of the frame, with a cross."
-      },
-      {
         "id": "may", "t": "May Lee do this?",
-        "x": "Lee has signed in. That is *authentication*: it proves that this is Lee, and no more. *Authorization* is the next decision. May this user take this action on this recipe? Lee may read recipe 12, but not delete it.",
+        "x": "Lee has signed in. That is *authentication*: it proves that this is Lee, and no more. *Authorization* is the next decision: Lee may read recipe 12, but not delete it.",
         "terms": ["authorization"], "focus": ["gate"], "hide": ["find", "inj", "jar", "wayin", "wayout", "sieve", "book", "log"],
         "change": { "gate": { "at": [504, 478], "size": 1.25 } },
         "add": [
@@ -131,7 +210,7 @@
       },
       {
         "id": "script", "t": "The browser is a reader too",
-        "x": "A stranger writes a comment on a web page. In HTML, the language of web pages, < starts code. So Mina’s browser does not show the comment. It runs it. This injection into a page is called *cross-site scripting*, XSS.",
+        "x": "A stranger writes a comment on a web page. In HTML, the language of web pages, < starts code. So Mina’s browser does not show the comment. It runs it: *cross-site scripting*, XSS.",
         "terms": ["injection"], "focus": ["book"], "hide": ["find", "inj", "jar", "wayin", "wayout", "sieve", "gate", "book", "log"],
         "add": [
           { "id": "who", "draw": "person", "at": [100, 490], "unknown": true, "hold": "laptop", "size": 1.25 },
@@ -155,28 +234,11 @@
           { "id": "web", "draw": "website", "at": [688, 250], "address": "comments", "shows": "empty", "wash": "blue", "size": 1.15 },
           { "id": "on", "draw": "text", "on": "web", "at": [0, 16], "text": "<run me>", "size": 1.15 },
           { "id": "y3", "draw": "yes", "at": [688, 140], "size": 1.2 },
-          { "id": "face", "draw": "face", "at": [688, 410], "who": "Mina", "size": 1.25, "label": "Mina" }
+          { "id": "face", "draw": "face", "at": [688, 410], "who": "Mina", "size": 1.25, "label": "Mina", "side": "left" }
         ],
         "was": { "com": { "text": "<run me>" } },
         "play": [{ "go": "com", "to": "book" }, { "now": "com" }, { "go": "com" }, { "all": [{ "in": "g1" }, { "in": "g2" }] }, { "in": "on" }, { "in": "y3" }],
         "alt": "The comment run me passes a book called HTML, and each of its brackets becomes a short code. On the web page it stands as plain text, with a check mark, and Mina smiles."
-      },
-      {
-        "id": "error", "t": "Say little, keep the details",
-        "x": "A search fails. The full error shows how the database is built inside, and that would help an attacker. Good *error handling* sends out only a short message. The details go into the *log*, a record inside that few people may read.",
-        "terms": ["error-handling"], "focus": ["log"], "hide": ["find", "inj", "jar", "wayin", "wayout", "sieve", "gate", "book"],
-        "change": { "log": { "at": [600, 392], "size": 1.2 } },
-        "add": [
-          { "id": "db", "draw": "database", "at": [200, 500], "text": "recipes", "wash": "olive", "size": 1.3 },
-          { "id": "page", "draw": "website", "at": [600, 116], "address": "", "shows": "empty", "wash": "blue", "size": 1.25 },
-          { "id": "zap", "draw": "zap", "at": [88, 330], "size": 1.4 },
-          { "id": "back", "draw": "line", "from": "db.top", "to": "page.left", "via": [[200, 116]], "arrow": true },
-          { "id": "fail", "draw": "line", "from": [288, 410], "to": [520, 410], "arrow": true },
-          { "id": "full", "draw": "paper", "at": [-2, 22], "on": "log", "title": "error", "shows": "code", "wash": "clay", "size": 0.8 },
-          { "id": "sorry", "draw": "text", "at": [0, 12], "on": "page", "text": "Sorry, error 7", "width": 150 }
-        ],
-        "play": [{ "in": "zap" }, { "in": "fail" }, { "go": "full", "from": "db" }, { "pulse": "log" }, { "in": "back" }, { "in": "sorry" }],
-        "alt": "Lightning strikes the database. The full error goes into a log. The web page only says: Sorry, error 7."
       }
     ]
   },
