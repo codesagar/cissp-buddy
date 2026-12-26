@@ -204,38 +204,35 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
   };
   if (board) {
     const { map: { steps }, page: whole } = board.lesson;
-    const explained: { terms?: string[] }[] = whole?.ideas || steps;
     for (const conceptId of model.prediction.conceptIds)
-      if (!explained.some(({ terms }) => terms?.includes(conceptId)))
-        add('tested term', `the question tests "${conceptId}" but no part of the map explains it`);
-    const words = await readPage(board.home);
+      if (!whole.ideas.some(({ terms }) => terms?.includes(conceptId)))
+        add('tested term', `the question tests "${conceptId}" but no key idea on the memory map explains it`);
+    const words = await readPage('map');
     // Somebody with five minutes reads only the memory map, so everything stands on it.
     const both = (list: { t: string; x: string }[] = []) => list.flatMap(({ t, x }) => [t, x]);
-    const parts: Record<string, string[]> = whole
-      ? {
-          idea: [board.lesson.idea],
-          picture: [steps[0].x],
-          'key ideas': both(whole.ideas),
-          'easily mixed up': both(whole.mix),
-          'further terms': both(whole.also),
-          questions: board.lesson.end.ask,
-        }
-      : { idea: [board.lesson.idea], why: [board.lesson.why] };
+    const parts: Record<string, string[]> = {
+      idea: [board.lesson.idea],
+      picture: [steps[0].x],
+      'key ideas': both(whole.ideas),
+      'easily mixed up': both(whole.mix),
+      'further terms': both(whole.also),
+      questions: board.lesson.end.ask,
+    };
     for (const [part, texts] of Object.entries(parts))
       for (const text of texts)
         if (!words.includes(plain(text))) add(part, `the first page does not show “${plain(text)}”`);
-    if (whole) {
-      const size = page.viewportSize()!;
-      await checkWidths('the memory map', size.width === wide.width ? narrow : wide, size);
-      await visit('understand/key-ideas');
-    } else await page.evaluate(() => document.querySelector<HTMLButtonElement>('.board-next')!.click());
+    const size = page.viewportSize()!;
+    await checkWidths('the memory map', size.width === wide.width ? narrow : wide, size);
+    await visit('understand/key-ideas');
     for (const [i, step] of steps.entries())
       if (i) {
         await turned(step.id);
         const text = await readPage(step.id, i < steps.length - 1);
         if (!text.includes(step.t) || !text.includes(plain(step.x))) add('map', `the page "${step.id}" lacks its words`);
+        if (i === 1 && !text.includes(plain(board.lesson.why)))
+          add('why', 'the first key idea does not say why the lesson matters');
       }
-    if (whole) await visit('understand');
+    await visit('understand');
     await showDetail(true);
   }
   const first = await page.evaluate(openingProblems, model.prediction.conceptIds);
@@ -302,7 +299,7 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
   }
   if (board) {
     // Now everything is open: how the second case ends, the last page, and then every page again at the other width.
-    const { map, page: whole, story, end } = board.lesson;
+    const { map, story, end } = board.lesson;
     await page.evaluate(() => document.querySelector<HTMLButtonElement>('.board-next')!.click());
     await readStory(board.asks('transfer').at + 1, story.length);
     await turned('~end');
@@ -321,12 +318,10 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
     await visit('understand');
     await showDetail(false);
     await resize(narrow);
-    if (whole) {
-      await readPage(board.home);
-      await visit('understand/key-ideas');
-    }
-    await back(map.steps.slice(whole ? 1 : 0).map((step) => step.id));
-    if (whole) await visit('understand');
+    await readPage('map');
+    await visit('understand/key-ideas');
+    await back(map.steps.slice(1).map((step) => step.id));
+    await visit('understand');
     await showDetail(true);
   } else await visit('understand');
   for (const { screen, text } of await page.evaluate(walkSteps, true)) checkText(screen, text);

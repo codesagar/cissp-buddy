@@ -19,12 +19,12 @@ test('the arrow keys lead through the whole map and the whole story', async ({ c
   await lesson.open();
   await lesson.expectHome();
   await page.keyboard.press('ArrowRight');
-  await lesson.expectStage(lesson.ideasStage);
+  await lesson.expectStage('Key ideas');
   for (const [i, step] of lesson.ideas.entries()) {
     await lesson.expectPage(step.id);
     await expect(lesson.words).toContainText(plain(step.x));
     await expect(lesson.words.getByRole('heading', { level: 2 })).toHaveText(step.t);
-    await expect(lesson.dots.nth(lesson.onePage ? i : i + 1)).toHaveAttribute('aria-current', 'step');
+    await expect(lesson.dots.nth(i)).toHaveAttribute('aria-current', 'step');
     await page.keyboard.press('ArrowRight');
   }
   await lesson.expectStage('Story');
@@ -62,7 +62,7 @@ test('the arrow keys lead through the whole map and the whole story', async ({ c
 test('keys belong to a field, a dialog or the menu while one of them is in use', async ({ course: page }) => {
   const lesson = new Whiteboard(page, LESSON);
   await lesson.open();
-  await lesson.expectPage(lesson.home);
+  await lesson.expectPage('map');
   await press(page.getByRole('button', { name: 'Find a concept' }));
   await page.getByRole('combobox', { name: 'Search units and concepts' }).fill('risk');
   await page.keyboard.press('ArrowRight');
@@ -70,7 +70,7 @@ test('keys belong to a field, a dialog or the menu while one of them is in use',
   await page.keyboard.press('1');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
-  await lesson.expectPage(lesson.home);
+  await lesson.expectPage('map');
   await page.locator('#course-main').focus();
   await page.keyboard.press('ArrowRight');
   await lesson.expectPage(lesson.ideas[0].id);
@@ -175,7 +175,7 @@ test('the place in the map and in the story is kept, and a link to the second ha
   await lesson.expectPage(story[0].id);
   await expect(page).toHaveURL(new RegExp(`#/unit/${LESSON}/predict$`));
   await lesson.readTo(story[2].id);
-  await lesson.openTab(lesson.ideasStage);
+  await lesson.openTab('Key ideas');
   await lesson.readTo(lesson.ideas[2].id);
   await expectSaved(page);
   await page.reload();
@@ -280,7 +280,7 @@ test.describe(() => {
           expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
       };
       await lesson.open();
-      await lesson.expectPage(lesson.home);
+      await lesson.expectPage('map');
       await inspect();
       await lesson.openIdeas();
       for (const step of lesson.ideas) {
@@ -349,7 +349,7 @@ test('the map can be reached from the end of the story and from the review', asy
   await lesson.readToEnd();
   await press(small);
   await lesson.expectStage('Memory map');
-  await lesson.expectPage(lesson.home);
+  await lesson.expectPage('map');
   await lesson.open('review');
   await press(small);
   await lesson.expectStage('Memory map');
@@ -382,7 +382,7 @@ test('three lessons in pictures', async ({ visitor: page }, info) => {
     // The words on the board are measured for this font, so it has to be the one on the page.
     const fonts = await page.evaluate(async () => (await document.fonts.load("700 25px 'Shantell Sans'", 'Next')).length);
     expect(fonts, 'The hand font is there').toBeGreaterThan(0);
-    await take('1-map', lesson.onePage);
+    await take('1-map', true);
     await lesson.openIdeas();
     await lesson.readTo(lesson.ideas[1].id);
     await take('2-map-part');

@@ -38,7 +38,7 @@ const lessons = readdirSync(new URL('../lib/data/board/', import.meta.url))
 const pictures = lessons.flatMap((lesson) => {
   const line = (list) => list.map((one, i) => ({ ...one, before: list[i - 1]?.picture.items || null }));
   return [
-    ...line(lesson.map.steps.map((step, i) => ({ name: `${lesson.id}, map ${step.id}`, whole: !i, picture: !i && lesson.page ? pagePicture(lesson) : mapPicture(lesson.map, step) }))),
+    ...line(lesson.map.steps.map((step, i) => ({ name: `${lesson.id}, map ${step.id}`, whole: !i, picture: !i ? pagePicture(lesson) : mapPicture(lesson.map, step) }))),
     ...line(storyPictures(lesson).map(({ key, picture }) => ({ name: `${lesson.id}, story ${key}`, picture }))),
   ];
 });
@@ -170,7 +170,7 @@ test('a close-up keeps everything in focus, and nothing in it is cut in two', ()
 
 test('the picture of a memory map carries the number of every key idea, and each idea has a small drawing of its own', () => {
   const faults = [];
-  for (const lesson of lessons.filter(({ page }) => page)) {
+  for (const lesson of lessons) {
     const { items } = pagePicture(lesson),
       numbers = items.map(({ idea }) => idea).filter(Boolean);
     assert.deepEqual(numbers.toSorted((a, b) => a - b), lesson.page.ideas.map((_, i) => i + 1), lesson.id);

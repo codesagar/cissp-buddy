@@ -128,7 +128,7 @@ export type BoardLesson = {
   idea: string;
   why: string;
   /** The memory map, the page that a lesson opens with. */
-  page?: MemoryMap;
+  page: MemoryMap;
   /** The whole map with its first step, "all", is the picture of the memory map. The other steps are the key ideas, one by one. */
   map: { alt: string; items: Item[]; steps: MapStep[] };
   story: (StoryStep | QuestionStep)[];

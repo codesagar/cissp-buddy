@@ -679,7 +679,7 @@ function UnitView({
   // A lesson opens with its memory map. The other views keep the place where somebody left them.
   const stage = stages.includes(requestedStage as Stage)
     ? (requestedStage as Stage)
-    : board?.page
+    : board
       ? 'understand'
       : position.stage;
   const update = useCallback(
@@ -853,7 +853,7 @@ function UnitView({
     navigate(unitLink(id, next).slice(1));
   };
   const view: BoardView =
-    stage === 'understand' ? (byIdea && board?.page ? 'ideas' : 'map') : stage === 'review' ? 'review' : 'story';
+    stage === 'understand' ? (byIdea ? 'ideas' : 'map') : stage === 'review' ? 'review' : 'story';
   // A link to a concept or to one step of the explanation opens the detailed view, which takes the place of the map.
   const inDetail = !board || (view !== 'ideas' && (detailed || !!requestedConcept));
   const openView = (next: BoardView) => {

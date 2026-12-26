@@ -147,35 +147,34 @@ export function checkLesson(lesson: BoardLesson, guide: LessonGuide, model: Teac
 function check(lesson: BoardLesson, guide: LessonGuide, model: TeachingModel, f: Findings) {
   if (lesson.id !== guide.id) f.errors.push(`id must be ${guide.id}.`);
   wording('name', lesson.name, 7, f, 1);
-  wording('idea', lesson.idea, lesson.page ? 36 : 55, f, 20);
+  wording('idea', lesson.idea, 36, f, 20);
   wording('why', lesson.why, 45, f, 10);
 
   const { map, story, page } = lesson;
-  if (page) checkPage(lesson, page, guide, f);
+  if (!page) { f.errors.push('page is missing. It holds the memory map.'); return; }
+  checkPage(lesson, page, guide, f);
   /* The map, step by step */
   if (!map.alt || words(map.alt) < 8) f.errors.push('map.alt must say what the whole map shows.');
   if (map.steps[0]?.id !== 'all') f.errors.push('The first map step must be "all", the whole map.');
-  // With a memory map, the steps after the first are the key ideas one by one, and those are kept short.
-  const [few, many] = page ? [4, 6] : [5, 8];
-  if (map.steps.length < few || map.steps.length > many) f.errors.push(`The map has ${map.steps.length} steps; use ${few} to ${many}${page ? ', the whole map included' : ''}.`);
+  // The steps after the first are the key ideas one by one, and those are kept short.
+  if (map.steps.length < 4 || map.steps.length > 6) f.errors.push(`The map has ${map.steps.length} steps; use 4 to 6, the whole map included.`);
   const parts = map.items.filter((i) => i.label && i.draw !== 'line');
   if (parts.length < 3 || parts.length > 8) f.errors.push(`The map names ${parts.length} parts; use 3 to 8.`);
   for (const p of parts) { if (!p.note && !holders.has(p.draw)) f.errors.push(`map: ${p.id} needs a note of 2 to 6 words, so that the whole map works as a refresher.`); if (p.note && words(p.note) > 7) f.errors.push(`map: the note of ${p.id} is too long.`); }
   const taught = new Set(map.steps.flatMap((s) => s.terms || [])), terms = new Set(guide.terms.map((t) => t.concept));
-  if (!page) for (const t of guide.terms) if (!taught.has(t.concept)) f.errors.push(`No map step teaches the term ${t.name} (${t.concept}). Name it in "terms" of the step that explains it.`);
   for (const t of taught) if (!terms.has(t)) f.errors.push(`map: "${t}" is not a term of the guide. Terms are ${[...terms].join(', ')}.`);
   if (new Set(map.steps.map((s) => s.id)).size !== map.steps.length) f.errors.push('Two map steps have the same id.');
   let before: Item[] | null = null;
   map.steps.forEach((s, n) => {
     const where = `map ${s.id}`;
-    wording(`${where} t`, s.t, 9, f, 2); wording(`${where} x`, s.x, page && n ? 40 : 52, f, 10);
+    wording(`${where} t`, s.t, 9, f, 2); wording(`${where} x`, s.x, n ? 40 : 52, f, 10);
     for (const t of s.terms || []) if (!s.x.includes('*')) f.errors.push(`${where} teaches ${t} but marks no *term* in its text.`);
     for (const id of [...(s.focus || []), ...Object.keys(s.change || {}), ...(s.hide || [])]) if (!map.items.some((i) => i.id === id)) f.errors.push(`${where}: "${id}" is not on the map.`);
     if (!n && s.alt) f.errors.push('map all: what the whole map shows stands in map.alt, not in the step.');
     if (n && !s.focus?.length) f.errors.push(`${where} needs a focus: the parts its text speaks of.`);
     if (n && !s.alt) f.errors.push(`${where} needs an alt of its own. Without it, the text for the whole map is read out again.`);
     if (!n && words(s.x) > 36) f.errors.push(`${where} x has ${words(s.x)} words; use at most 36, because the idea stands above it.`);
-    const p = page && !n ? pagePicture(lesson) : mapPicture(map, s);
+    const p = !n ? pagePicture(lesson) : mapPicture(map, s);
     checkItems(where, p.items, f);
     const main = checkPlaces(where, p.items, layOut(p.items), f);
     if (n && main > 6) f.look.push(`${where}: ${main} things are in focus at once.`);
@@ -218,13 +217,12 @@ function check(lesson: BoardLesson, guide: LessonGuide, model: TeachingModel, f:
   lesson.end?.ask?.forEach((q, i) => wording(`end.ask ${i + 1}`, q, 22, f, 4));
 
   /* Nothing is given away before it is asked */
-  const ideas = page?.ideas || [];
   const names = guide.terms.map((t) => t.name).join(' ');
   const said = (s: { t?: string; x?: string; tag?: string[]; lead?: string; items?: Item[]; add?: Item[] }) => [s.t, s.x, s.lead, ...(s.tag || []), ...[...(s.items || []), ...(s.add || [])].flatMap((i) => [i.label, i.note, i.text, i.title, ...(Array.isArray(i.rows) ? i.rows.flat() : [])])].filter((x) => typeof x === 'string').join(' ');
   for (const [kind, limit] of [['prediction', i1], ['transfer', i2]] as const) {
     const q = model[kind], tells = tellTale(q.options, `${q.prompt} ${names}`);
     // The memory map is read before both questions.
-    const early = [...ideas.map((i, n) => [`page idea ${n + 1}`, `${i.t} ${i.x}`]), ...(page ? [['page mix', [...page.mix, ...(page.also || [])].map((m) => `${m.t} ${m.x}`).join(' ')], ...lesson.end.ask.map((q, n) => [`end.ask ${n + 1}, which stands on the memory map,`, q])] : []), ...map.steps.map((s) => [`map ${s.id}`, said(s)]), ...story.slice(0, limit + 1).map((s) => [`story ${s.id}`, said(s)])];
+    const early = [...page.ideas.map((i, n) => [`page idea ${n + 1}`, `${i.t} ${i.x}`]), ['page mix', [...page.mix, ...(page.also || [])].map((m) => `${m.t} ${m.x}`).join(' ')], ...lesson.end.ask.map((q, n) => [`end.ask ${n + 1}, which stands on the memory map,`, q]), ...map.steps.map((s) => [`map ${s.id}`, said(s)]), ...story.slice(0, limit + 1).map((s) => [`story ${s.id}`, said(s)])];
     for (const [where, text] of early) { const hit = [...reveals(tells, text), ...quotes(q.options, q.prompt, text)]; if (hit.length) f.errors.push(`${where} gives away the answer to the ${kind} question (${hit.join(', ')}).`); }
   }
   // The review comes right after the last page, so the closing step must not say its answer.

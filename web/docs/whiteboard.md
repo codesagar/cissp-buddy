@@ -9,8 +9,6 @@ A lesson has four parts, from short to long:
 3. **Story.** One case, told step by step with Next. The two published questions interrupt it. The reason for the answer appears on the same page.
 4. **Review.** A new case and the learner's own evidence, as in every lesson.
 
-A lesson file without `page` still has the older form: its memory map has steps, the first of them the whole map, and there are no separate key ideas. Tests and checks know both.
-
 The four parts are tabs. They open in any order, and each shows how far it is with a color, a shape and a word:
 
 - Memory map, key ideas and story are yellow until everything in them was read, and green after that. The memory map counts as read once its end was on the screen, the key ideas once every screen was open, the story at its last page.
@@ -83,7 +81,7 @@ npm run dev                                                          # then open
 
 **A map step** is `{ "id", "t", "x", "terms", "focus", "add", "change", "hide", "was", "play", "alt" }`.
 
-- There are 4 to 6 steps. The first is `"all"`, the whole map. The others are the key ideas: each holds one thought, goes deeper than the page and has its own `alt`. `map.alt` says what the whole map shows. (Without `page`: 5 to 8 steps, and `why` stands beside the whole map.)
+- There are 4 to 6 steps. The first is `"all"`, the whole map. The others are the key ideas: each holds one thought, goes deeper than the page and has its own `alt`. `map.alt` says what the whole map shows.
 - `t` is a title of 2 to 9 words. `x` is 10 to 40 words. (Without `page`: up to 52.)
 - A step that teaches a term of the guide names the concept ID in `terms`, marks the term `*like this*` and explains it. A term marked in a step must stand on the memory map, too.
 - `items` of the map are 3 to 8 named parts, better 4 to 6. Each has a `label`, which is the term, and a `note` of 2 to 6 words, so that the map alone works as a refresher.

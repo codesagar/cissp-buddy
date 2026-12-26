@@ -361,12 +361,10 @@ test('the browser’s Back button retraces the lesson', async ({ course: page })
   // Pages of one view are not places to go back to: that is what the dots and Back are for.
   await lesson.readTo(story[2].id);
   await page.goBack();
-  await lesson.expectStage(lesson.ideasStage);
+  await lesson.expectStage('Key ideas');
   await lesson.expectPage(last);
-  if (lesson.onePage) {
-    await page.goBack();
-    await lesson.expectHome();
-  }
+  await page.goBack();
+  await lesson.expectHome();
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
 });

@@ -198,13 +198,8 @@ export const plain = (text: string) => text.replace(/\*/g, '');
 /** A unit on the whiteboard: its memory map, its key ideas, and its story, which asks the two published questions. */
 export class Whiteboard extends Lesson {
   readonly lesson: BoardLesson;
-  /** The memory map is one page, with the key ideas behind it. Without that page, the map itself has steps. */
-  readonly onePage: boolean;
-  /** The first page of the lesson. */
-  readonly home: string;
   /** The steps after the whole map: one idea each. */
   readonly ideas: MapStep[];
-  readonly ideasStage: Stage;
   /** From the memory map to the key ideas, the story and the next lesson. */
   readonly deeper: Locator;
   readonly area: Locator;
@@ -226,10 +221,7 @@ export class Whiteboard extends Lesson {
   constructor(page: Page, id: string) {
     super(page, id);
     this.lesson = boardOf(id);
-    this.onePage = !!this.lesson.page;
-    this.home = this.onePage ? 'map' : this.lesson.map.steps[0].id;
     this.ideas = this.lesson.map.steps.slice(1);
-    this.ideasStage = this.onePage ? 'Key ideas' : 'Memory map';
     this.area = page.locator('.board');
     this.picture = this.area.locator('.board-frame').getByRole('img');
     this.words = this.area.locator('.board-words');
@@ -255,17 +247,17 @@ export class Whiteboard extends Lesson {
   async expectHome() {
     const { name, idea, map } = this.lesson;
     await this.expectStage('Memory map');
-    await this.expectPage(this.home);
+    await this.expectPage('map');
     await expect(this.area.getByRole('heading', { level: 2 })).toHaveText(name);
     await expect(this.area).toContainText(plain(idea));
     await expect(this.picture).toHaveAccessibleName(map.alt);
   }
   /** From the memory map to its first idea. */
   async openIdeas() {
-    await this.expectPage(this.home);
-    await press(this.onePage ? this.deeper.getByRole('button', { name: /^Key ideas/ }) : this.next);
+    await this.expectPage('map');
+    await press(this.deeper.getByRole('button', { name: /^Key ideas/ }));
     await this.expectPage(this.ideas[0].id);
-    await this.expectStage(this.ideasStage);
+    await this.expectStage('Key ideas');
     // The memory map is long, and the button stands at its end. The next page starts at its own top.
     await expect(this.picture).toBeInViewport({ ratio: 0.5 });
   }

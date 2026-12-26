@@ -25,7 +25,7 @@ export function mapPicture(map: BoardLesson['map'], step: MapStep): Picture {
 }
 /** The whole map as the picture of the memory map: each thing that stands for a key idea carries its number. */
 export function pagePicture({ map, page }: Pick<BoardLesson, 'map' | 'page'>): Picture {
-  const picture = mapPicture(map, map.steps[0]), first = new Map((page?.ideas || []).map((idea, i) => [[idea.on].flat()[0], i + 1]));
+  const picture = mapPicture(map, map.steps[0]), first = new Map(page.ideas.map((idea, i) => [[idea.on].flat()[0], i + 1]));
   // The words stand beside this picture, so it needs only names.
   return { ...picture, items: picture.items.map((i) => ({ ...i, note: undefined, idea: first.get(i.id) })) };
 }

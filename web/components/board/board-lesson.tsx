@@ -58,7 +58,7 @@ export function LessonTabs({
   reviewed,
   onOpen,
 }: {
-  lesson: Pick<Board, 'page' | 'map'>;
+  lesson: Pick<Board, 'map'>;
   teaching: Pick<TeachingModel, Asked>;
   view: BoardView;
   position?: UnitPosition;
@@ -69,7 +69,7 @@ export function LessonTabs({
   const screens = lesson.map.steps.length - 1;
   return (
     <nav className="lesson-tabs" aria-label="Parts of the lesson">
-      {views.filter((name) => name !== 'ideas' || lesson.page).map((name) => {
+      {views.map((name) => {
         const { state, seen } =
           name === 'review'
             ? { state: reviewed ? ('done' as const) : ('due' as const), seen: 0 }
@@ -99,7 +99,6 @@ export function BoardPage({
   name,
   id,
   picture,
-  whole = false,
   instead,
   dots,
   at,
@@ -116,7 +115,6 @@ export function BoardPage({
   id: string;
   picture?: Picture;
   /** Shows all of the board on a narrow screen too. */
-  whole?: boolean;
   /** Stands in the place of the picture. */
   instead?: ReactNode;
   dots: Dot[];
@@ -281,16 +279,15 @@ export function BoardPage({
         <div className="board-view" ref={view}>
           {picture ? (
             <div className="board-frame">
-              <BoardPicture picture={picture} reduced={reduced} close={close && !whole} again={again} />
+              <BoardPicture picture={picture} reduced={reduced} close={close} again={again} />
             </div>
           ) : (
             instead
           )}
-          {!whole && noteList}
+          {noteList}
         </div>
         <div className="board-words" ref={words} aria-live={dots[at].asks ? undefined : 'polite'}>
           {children}
-          {whole && noteList}
         </div>
         {aside && <div className="board-aside">{aside}</div>}
         <div className="board-bar" ref={bar}>
@@ -553,7 +550,7 @@ export type BoardLessonProps = {
 /** A lesson on the whiteboard: one page with everything, its ideas one by one, and a case that asks the two published questions. */
 export function BoardLesson(props: BoardLessonProps) {
   const { lesson, view, position } = props;
-  if (view === 'map' && lesson.page)
+  if (view === 'map')
     return (
       <MemoryMap
         lesson={lesson}
@@ -573,21 +570,19 @@ export function BoardLesson(props: BoardLessonProps) {
 function IdeasView({ lesson, position, preferences, onMap, onRead, onOpen }: BoardLessonProps) {
   const { map } = lesson,
     // The whole map has a page of its own.
-    steps = useMemo(() => (lesson.page ? map.steps.slice(1) : map.steps), [lesson, map]);
+    steps = useMemo(() => map.steps.slice(1), [map]);
   const pictures = useMemo(() => steps.map((step) => mapPicture(map, step)), [map, steps]);
   const at = mapAt(steps, position.exploration?.boardMap),
     step = steps[at],
-    last = at === steps.length - 1,
-    whole = step.id === 'all';
+    last = at === steps.length - 1;
   useEffect(() => {
     onRead('ideas', { screen: step.id, of: steps.map(({ id }) => id) });
   }, [onRead, step.id, steps]);
   return (
     <BoardPage
-      name={lesson.page ? viewNames.ideas : viewNames.map}
+      name={viewNames.ideas}
       id={step.id}
       picture={pictures[at]}
-      whole={whole}
       dots={steps.map(({ id, t }) => ({ id, label: t }))}
       at={at}
       onGo={(i) => onMap(steps[i].id)}
@@ -605,12 +600,7 @@ function IdeasView({ lesson, position, preferences, onMap, onRead, onOpen }: Boa
         )
       }
     >
-      <h2 tabIndex={-1}>{whole ? lesson.name : step.t}</h2>
-      {whole && (
-        <p className="board-idea">
-          <Marked text={lesson.idea} />
-        </p>
-      )}
+      <h2 tabIndex={-1}>{step.t}</h2>
       <p>
         <Marked text={step.x} />
       </p>
