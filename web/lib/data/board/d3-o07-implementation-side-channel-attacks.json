@@ -1,0 +1,417 @@
+{
+  "id": "d3-o07-implementation-side-channel-attacks", "name": "Side channels and implementation attacks",
+  "idea": "The mathematics of an encryption method can be strong, and the product that runs it can still give secrets away. Attackers watch how the product behaves, or they disturb it until it makes a mistake.",
+  "why": "A safe has the best lock in town. But it clicks softly at every right number. A thief with good ears opens it in one evening, and the lock was never broken.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Implementation attack", "on": ["steps", "around"], "sign": ["steps"], "terms": ["implementation-attack"],
+        "x": "Goes around the mathematics of a method. The target is how the product was built and how it behaves. So an approved method alone does not prove that the product is safe."
+      },
+      {
+        "t": "Side channel", "on": ["ear", "waves"], "sign": ["ear", "waves"], "terms": ["side-channel"],
+        "x": "Information that slips out while a device works: through time, power use, *electromagnetic signals* (weak radio waves), shared memory or errors. It helps an attacker when it depends on a secret, such as a key."
+      },
+      {
+        "t": "Timing attack, constant time", "on": "watch", "terms": ["timing-attack"],
+        "x": "Works out a secret from how long something takes. A check that stops at the first mistake answers later when more of the guess is right. Defense: *constant time*, the work takes equally long, whatever the secret is."
+      },
+      {
+        "t": "Error handling", "on": "sheet", "terms": ["error-handling"],
+        "x": "Decides what a system says and does when something fails. A detailed error is a clue, so outsiders get one general message and details go to a protected log. The system must *fail securely*: refuse, not simply continue."
+      },
+      {
+        "t": "Fault injection", "on": "zap",
+        "x": "Somebody disturbs a device on purpose, for example with heat or a wrong clock signal, so that it makes a mistake. It may skip a check. Defenses: calculate twice and compare, and react to *tampering* (forbidden changes to the device)."
+      },
+      {
+        "t": "Physical security", "on": ["t7", "room", "gate7"], "sign": ["gate7"],
+        "x": "Locks, guards and seals keep strangers away from the device. Whoever can touch it can measure, open or disturb it. So a device with strong encryption still needs a protected place."
+      },
+      {
+        "t": "Secure coding", "on": ["t8", "code"], "sign": ["code"],
+        "x": "Programs check every input and use tested libraries instead of home-made encryption. People review the code, install updates and control every change."
+      },
+      {
+        "t": "Hardware security", "on": ["t6", "chip", "inkey"], "sign": ["chip", "inkey"],
+        "x": "The key stays inside a special chip or device, such as an *HSM* (hardware security module). It works with the key but never hands it out. An open test port can undo this protection."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Side channel or fault injection?",
+        "x": "With a side channel, somebody only watches what comes out of a device. With fault injection, somebody acts on the device from outside and makes it fail."
+      },
+      {
+        "t": "Far away, same machine, at the device?",
+        "x": "Callers far away see times and errors. A program on the same machine can watch the *shared cache*, a fast memory that both use. Somebody at the device can measure power or disturb it."
+      },
+      {
+        "t": "Possible leak or real leak?",
+        "x": "A device uses more power at some moments. That is a possible leak and a reason to test. It is a real leak only if the power use tells something about the secret."
+      }
+    ],
+    "also": [
+      { "t": "Power analysis", "x": "Works out a secret from the power use of a device, such as a smart card." },
+      { "t": "Debug interface", "x": "A port for testing and repair. Switch it off, or let only authorized people reach it." },
+      { "t": "Secure boot", "x": "At every start, the device checks that its software is genuine and unchanged." },
+      { "t": "Tamper response", "x": "The device notices that somebody opens it and reacts, for example by erasing its keys." },
+      { "t": "Retest after changes", "x": "A new version, setting or part can bring back a leak. Earlier test results do not cover it." }
+    ]
+  },
+  "map": {
+    "alt": "A server stands in a room with a barred door. On its front is a window with code, called secure coding, and a chip with a key in it, called hardware security. The room is called physical security. Left, outside, stands a closed lock, the mathematics, and footprints lead past it to the door: implementation attack. From above, a lightning bolt, fault injection, hits the server. Right, outside, waves reach an ear, called side channel, with dotted lines to a stopwatch, timing attack, and an error sheet, error handling.",
+    "items": [
+      { "id": "front", "draw": "line", "from": "lock.right", "to": "box.left" },
+      { "id": "around", "draw": "line", "from": [244, 424], "to": [308, 364], "look": "dash", "arrow": true },
+      { "id": "push", "draw": "line", "from": "zap", "to": "box", "arrow": true, "wash": "clay" },
+      { "id": "lt", "draw": "line", "from": "ear.top", "to": "watch.bottom", "look": "dots" },
+      { "id": "le", "draw": "line", "from": "ear.bottom", "to": "sheet.top", "look": "dots" },
+      { "id": "box", "draw": "server", "at": [390, 392], "size": 1.55, "wash": "blue" },
+      { "id": "key", "draw": "key", "at": [0, 28], "on": "box", "size": 0.95 },
+      { "id": "lock", "draw": "lock", "at": [140, 226], "size": 1.1, "label": "The mathematics", "note": "nobody breaks it", "wide": 250 },
+      { "id": "steps", "draw": "footprints", "at": [162, 440], "size": 0.85, "label": "Implementation attack", "note": "goes around the lock", "wide": 320 },
+      { "id": "zap", "draw": "zap", "at": [256, 76], "size": 1.15, "label": "Fault injection", "note": "a push from outside", "side": "left", "wide": 190 },
+      { "id": "waves", "draw": "waves", "at": [504, 266], "size": 1 },
+      { "id": "ear", "draw": "ear", "at": [576, 266], "size": 1, "wash": "plum", "label": "Side channel", "note": "what slips out", "side": "right", "wide": 170 },
+      { "id": "watch", "draw": "stopwatch", "at": [576, 88], "label": "Timing attack", "note": "how long it takes", "side": "right", "wide": 175 },
+      {
+        "id": "sheet", "draw": "paper", "at": [576, 456], "title": "error", "shows": "lines", "wash": "clay", "size": 0.95, "label": "Error handling",
+        "note": "what it says when it fails", "side": "right", "wide": 172
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "What comes in, what slips out",
+        "x": "The lock stands for the mathematics. Attackers walk around it and look for another way in. Clues slip out on the right, the lightning goes in. The barred door, code and chip protect the key.",
+        "play": [
+          { "all": [{ "in": "box" }, { "in": "code" }, { "in": "chip" }, { "in": "inkey" }, { "in": "lock" }] },
+          { "all": [{ "in": "steps" }, { "in": "around" }] },
+          { "all": [{ "in": "waves" }, { "in": "ear" }] },
+          { "all": [{ "in": "watch" }, { "in": "sheet" }, { "in": "lt", "by": "fade" }, { "in": "le", "by": "fade" }] },
+          { "in": "zap", "by": "down" },
+          { "all": [{ "in": "room" }, { "in": "gate7" }, { "in": "t7" }, { "in": "t8" }, { "in": "t6" }] }
+        ],
+        "change": {
+          "box": { "at": [474, 446], "size": 1.58 }, "lock": { "at": [94, 284], "size": 1.24, "side": "above", "wide": 170 },
+          "steps": { "at": [127, 418], "size": 0.92, "label": "Implementation\nattack", "wide": 250 },
+          "around": { "from": [154, 388], "to": [164, 326], "curve": -14, "look": "dash" }, "zap": { "at": [474, 152], "size": 1.5, "side": "above", "wide": 300 },
+          "waves": { "at": [591, 278], "size": 1.1 }, "ear": { "at": [677, 278], "size": 0.96, "side": "below", "wide": 250 },
+          "watch": { "at": [679, 104], "size": 0.88, "side": "below", "wide": 250 }, "sheet": { "at": [676, 458], "size": 0.74, "side": "below", "wide": 250 }
+        },
+        "hide": ["front", "push", "key"],
+        "add": [
+          { "id": "room", "draw": "room", "gap": "left", "w": 344, "h": 316, "at": [386, 296] },
+          { "id": "gate7", "draw": "door", "barred": true, "wash": "olive", "at": [213, 352], "size": 0.56 },
+          { "id": "code", "draw": "window", "shows": "code", "wash": "teal", "on": "box", "at": [-3, -44], "size": 0.86 },
+          { "id": "chip", "draw": "chip", "text": " ", "wash": "gold", "on": "box", "at": [-3, 60], "size": 1.1 },
+          { "id": "inkey", "draw": "key", "on": "chip", "at": [0, 0], "size": 0.6 },
+          { "id": "t7", "draw": "text", "text": "Physical\nsecurity", "at": [326, 178], "size": 0.96, "number": [-80, -14] },
+          { "id": "t8", "draw": "text", "text": "Secure\ncoding", "at": [338, 286], "size": 0.96, "number": [-68, -14] },
+          { "id": "t6", "draw": "text", "text": "Hardware\nsecurity", "at": [323, 390], "size": 0.96, "number": [-88, -14] }
+        ]
+      },
+      {
+        "id": "side", "t": "What slips out while it works",
+        "x": "A request goes in, and a signed paper comes out. That is the answer the server means to give. Time and errors also slip out. If they tell something about the key inside, they are a *side channel*.",
+        "alt": "A request goes into the server, and a signed paper comes out. On the other side, waves slip out to an ear, which is connected to time and errors.",
+        "terms": ["side-channel"], "focus": ["box", "key", "waves", "ear", "watch", "sheet", "lt", "le"], "hide": ["zap", "push", "steps", "around", "lock", "front"],
+        "change": { "watch": { "label": "time", "note": "" }, "sheet": { "label": "errors", "note": "" } },
+        "add": [
+          { "id": "req", "draw": "packet", "at": [150, 200], "text": "request", "size": 1.2 },
+          { "id": "in", "draw": "line", "from": "req.right", "to": [304, 200], "arrow": true },
+          { "id": "out", "draw": "paper", "at": [150, 368], "shows": "sign", "size": 0.95, "label": "signed paper" },
+          { "id": "back", "draw": "line", "from": [304, 368], "to": "out.right", "arrow": true }
+        ],
+        "play": [
+          { "in": "req", "by": "left" },
+          { "in": "in" },
+          { "shake": "box" },
+          { "in": "waves" },
+          { "pulse": "ear" },
+          { "in": ["lt", "le"] },
+          { "in": "back" },
+          { "go": "out", "from": "box" }
+        ]
+      },
+      {
+        "id": "time", "t": "The time gives the secret away",
+        "x": "The secret code is 742. The service stops at the first wrong number. 911 gets a quick no after 1 ms. 711 takes 2 ms, so the 7 must be right. With *constant time*, both waits are equal.",
+        "alt": "The guess 911 gets a cross under the 9 after 1 ms. The guess 711 gets a check mark under the 7 and then a cross, after 2 ms.", "terms": ["timing-attack"],
+        "focus": ["watch"], "hide": ["zap", "push", "steps", "around", "lock", "front", "waves", "ear", "sheet", "lt", "le", "box", "key"],
+        "change": { "watch": { "at": [640, 428], "text": "2 ms", "size": 1.25, "label": "a longer wait", "note": "", "wide": 240, "side": "below" } },
+        "add": [
+          { "id": "code", "draw": "cells", "at": [330, 84], "rows": ["7", "4", "2"], "size": 1.1, "wash": "violet", "label": "secret code", "side": "right" },
+          { "id": "g1", "draw": "cells", "at": [330, 238], "rows": ["9", "1", "1"], "size": 1.1 },
+          { "id": "n1", "draw": "no", "at": [249, 306], "size": 0.95 },
+          { "id": "w1", "draw": "stopwatch", "at": [640, 238], "text": "1 ms", "size": 1.25, "label": "a quick no" },
+          { "id": "g2", "draw": "cells", "at": [330, 420], "rows": ["7", "1", "1"], "size": 1.1 },
+          { "id": "y2", "draw": "yes", "at": [249, 488], "size": 0.95 },
+          { "id": "n2", "draw": "no", "at": [330, 488], "size": 0.95 }
+        ],
+        "play": [{ "in": "n1" }, { "in": "w1" }, { "wait": 300 }, { "in": "y2" }, { "wait": 250 }, { "in": "n2" }, { "wait": 200 }, { "in": "watch", "by": "pop" }]
+      },
+      {
+        "id": "error", "t": "An error that says too much",
+        "x": "“Wrong password” says too much: a stranger now knows that the name is right. “Not accepted” says enough. Good *error handling* keeps the details in a record that only your own staff can read.",
+        "alt": "Under the answer wrong password stands: says too much. A hooded person thinks: So the name is right! Under the answer not accepted stands: says enough. A sheet with details is for staff only.",
+        "terms": ["error-handling"], "focus": ["sheet", "box"], "hide": ["zap", "push", "steps", "around", "lock", "front", "waves", "ear", "watch", "lt", "le", "key"],
+        "change": {
+          "box": { "at": [110, 430], "size": 1.4 },
+          "sheet": { "at": [310, 430], "title": "", "label": "details, for staff only", "note": "", "side": "right", "wide": 300 }
+        },
+        "add": [
+          { "id": "who", "draw": "face", "at": [690, 232], "unknown": true, "size": 1.15 },
+          { "id": "a1", "draw": "packet", "at": [410, 96], "text": "wrong password", "size": 1.15, "label": "says too much", "wide": 260 },
+          { "id": "th", "draw": "bubble", "at": [686, 96], "text": "So the name is right!", "thought": true, "tail": "down", "width": 170 },
+          { "id": "a2", "draw": "packet", "at": [410, 236], "text": "not accepted", "size": 1.15, "label": "says enough", "wide": 260 }
+        ],
+        "play": [{ "go": "a1", "from": "box" }, { "in": "th", "by": "pop" }, { "go": "a2", "from": "box" }, { "go": "sheet", "from": "box" }]
+      },
+      {
+        "id": "fault", "t": "A push from outside",
+        "x": "*Fault injection* does not listen, it pushes. Somebody disturbs the server until it makes a mistake. Here it skipped the check and signed anyway. So the device itself needs locks, and important results need a second check.",
+        "alt": "A lightning bolt called fault injection hits the server. On a list under a warning sign, check first has a cross and then sign has a check mark.",
+        "focus": ["zap", "box", "key", "push"], "hide": ["steps", "around", "lock", "front", "waves", "ear", "watch", "sheet", "lt", "le"],
+        "change": { "box": { "at": [400, 460], "size": 1.7 }, "zap": { "at": [130, 300], "size": 1.7, "note": "", "side": "below" } },
+        "add": [
+          { "id": "tasks", "draw": "checklist", "at": [645, 350], "rows": ["check first", "then sign"], "done": ["no", "yes"] },
+          { "id": "w", "draw": "warn", "at": [645, 250], "size": 1.1 }
+        ],
+        "was": { "tasks": { "done": ["", ""] } },
+        "play": [{ "go": "zap", "from": [40, 200], "ms": 700 }, { "in": "push" }, { "shake": "box" }, { "now": "tasks" }, { "in": "w" }]
+      },
+      {
+        "id": "who", "t": "Who can get close enough?",
+        "x": "The laptop far away sees only times and errors. A program on the same machine can watch the memory that both use. Somebody at the device can measure its power use or disturb it. Each place needs its own protection.",
+        "alt": "A laptop far away is linked to the server with the key. A program runs inside the server, and a person with a toolbox stands at the device.",
+        "focus": ["box", "key"], "hide": ["steps", "around", "lock", "front", "waves", "ear", "watch", "sheet", "lt", "le", "zap", "push"],
+        "change": { "box": { "at": [420, 440], "size": 1.95 }, "key": { "at": [0, 64], "size": 1.1 } },
+        "add": [
+          { "id": "far", "draw": "laptop", "at": [112, 350], "label": "far away", "note": "times, errors", "wash": "plum" },
+          { "id": "net", "draw": "line", "from": "far.right", "to": [314, 290], "look": "dash" },
+          { "id": "near", "draw": "program", "at": [0, -58], "on": "box", "size": 0.95, "wash": "olive" },
+          { "id": "nt", "draw": "text", "at": [674, 84], "text": "same machine:" },
+          { "id": "nt2", "draw": "text", "at": [674, 118], "text": "shared memory" },
+          { "id": "mem", "draw": "line", "from": [560, 136], "to": [492, 184] },
+          {
+            "id": "tech", "draw": "person", "at": [655, 480], "who": "Max", "hold": "toolbox", "hat": "helmet", "size": 1.05, "label": "at the device",
+            "note": "power use, a push", "side": "below", "wide": 230
+          },
+          { "id": "hand", "draw": "line", "from": "tech.left", "to": [526, 400] }
+        ],
+        "play": [
+          { "in": "far", "by": "left" },
+          { "in": "net" },
+          { "in": "near", "by": "pop" },
+          { "in": "mem" },
+          { "in": ["nt", "nt2"] },
+          { "in": "tech", "by": "right" },
+          { "in": "hand" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "sign", "t": "A machine that signs, and its neighbors",
+      "x": "Dana’s service signs bills. It adds a digital signature, a seal that only its secret key can make. A program of Kai’s team runs on the same machine. And Max, a technician, can open its maintenance port, a socket for repairs.",
+      "tag": ["The method", "How the signature is worked out. Here it is approved and strong."],
+      "alt": "A signed bill has come out of a large server. In the server are a key and a second program, Kai’s team. Max stands on the right with a helmet and a toolbox.",
+      "items": [
+        { "id": "box", "draw": "server", "at": [420, 490], "size": 2.2, "wash": "blue" },
+        { "id": "key", "draw": "key", "at": [0, 64], "on": "box", "size": 1.05 },
+        { "id": "kai", "draw": "program", "at": [0, -72], "on": "box", "size": 1.15, "text": "Kai’s team", "wash": "olive" },
+        { "id": "go2", "draw": "line", "from": [300, 372], "to": [204, 372], "arrow": true },
+        { "id": "out", "draw": "paper", "at": [130, 372], "title": "bill", "shows": "sign", "size": 1.2, "label": "signed" },
+        { "id": "max", "draw": "person", "at": [670, 490], "who": "Max", "hold": "toolbox", "hat": "helmet", "size": 1.25 }
+      ],
+      "play": [{ "pulse": "key" }, { "in": "go2" }, { "go": "out", "from": "box" }, { "in": "kai", "by": "pop" }, { "in": "max", "by": "right" }]
+    },
+    {
+      "id": "reply", "t": "Two wrong requests, two answers",
+      "x": "Omar works for another company, far away. Omar’s program sends two faulty requests. One comes back at once with “error 4”. The other comes back later with “error 9”. The times are tiny: 1 ms is a thousandth of a second.",
+      "tag": ["What callers can see", "The words of an answer, and how long it took."],
+      "alt": "Omar holds a laptop. Two answers come from the server with the key: error 4 after 2 ms and error 9 after 7 ms.",
+      "items": [
+        { "id": "omar", "draw": "person", "at": [120, 480], "who": "Omar", "hold": "laptop", "size": 1.4 },
+        { "id": "box", "draw": "server", "at": [680, 480], "size": 1.75, "wash": "blue" },
+        { "id": "key", "draw": "key", "at": [0, 30], "on": "box", "size": 0.95 },
+        { "id": "e4", "draw": "packet", "at": [335, 190], "text": "error 4", "size": 1.3 },
+        { "id": "t4", "draw": "stopwatch", "at": [500, 186], "text": "2 ms", "size": 1.25 },
+        { "id": "e9", "draw": "packet", "at": [335, 350], "text": "error 9", "size": 1.3 },
+        { "id": "t9", "draw": "stopwatch", "at": [500, 346], "text": "7 ms", "size": 1.25 }
+      ],
+      "play": [{ "go": "e4", "from": "box", "ms": 700 }, { "in": "t4", "by": "pop" }, { "go": "e9", "from": "box", "ms": 1700 }, { "in": "t9", "by": "pop" }]
+    },
+    {
+      "id": "worry", "t": "Is somebody after the key?",
+      "x": "Omar reports it. Dana is alarmed: “Our key is out!” Lee, an engineer, looks at what they have. The answers differ, that is a fact. Nothing shows so far that a secret got out or that any attack worked.",
+      "tag": ["A fact and a fear", "That the answers differ was seen. That the key leaked is only feared."],
+      "alt": "Dana looks worried and says: Our key is out! Lee holds a laptop and says: So far, I see two answers.",
+      "items": [
+        { "id": "dana", "draw": "person", "at": [240, 490], "who": "Dana", "mood": "worry", "pose": "hips", "size": 1.45 },
+        { "id": "lee", "draw": "person", "at": [570, 490], "who": "Lee", "hold": "laptop", "size": 1.45 },
+        { "id": "b1", "draw": "bubble", "at": [230, 110], "text": "Our key is out!", "size": 1.15, "tail": "down" },
+        { "id": "b2", "draw": "bubble", "at": [570, 110], "text": "So far, I see two answers.", "size": 1.15, "tail": "down", "width": 200 }
+      ],
+      "play": [{ "in": "b1", "by": "pop" }, { "wait": 300 }, { "in": "b2", "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The signing service is Dana’s, and Omar is one of the remote callers.",
+      "alt": "The server with the key stands in the middle. To its left is the answer error 4 with 2 ms, to its right error 9 with 7 ms. Above it is a question mark.",
+      "items": [
+        { "id": "box", "draw": "server", "at": [400, 480], "size": 1.75, "wash": "blue" },
+        { "id": "key", "draw": "key", "at": [0, 30], "on": "box", "size": 0.95 },
+        { "id": "e4", "draw": "packet", "at": [150, 240], "text": "error 4", "size": 1.35 },
+        { "id": "t4", "draw": "stopwatch", "at": [150, 370], "text": "2 ms", "size": 1.25 },
+        { "id": "e9", "draw": "packet", "at": [650, 240], "text": "error 9", "size": 1.35 },
+        { "id": "t9", "draw": "stopwatch", "at": [650, 370], "text": "7 ms", "size": 1.25 },
+        { "id": "a", "draw": "ask", "at": [400, 130], "size": 1.5 }
+      ],
+      "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "Lee sends the same wrong request to two test copies of the service. Each copy has a test key of its own. A stopwatch runs next to each.",
+        "items": [
+          { "id": "lee", "draw": "person", "at": [105, 490], "who": "Lee", "hold": "laptop", "size": 1.3 },
+          { "id": "ka", "draw": "server", "at": [560, 246], "size": 1.3, "wash": "blue", "label": "test copy" },
+          { "id": "k1", "draw": "key", "at": [0, 24], "on": "ka", "size": 0.85, "shape": "star", "wash": "gold" },
+          { "id": "kb", "draw": "server", "at": [560, 514], "size": 1.3, "wash": "blue", "label": "test copy" },
+          { "id": "k2", "draw": "key", "at": [0, 24], "on": "kb", "size": 0.85, "shape": "round", "wash": "gold" },
+          { "id": "r1", "draw": "packet", "at": [320, 270], "text": "same request", "size": 1.1 },
+          { "id": "s1", "draw": "line", "from": [380, 236], "to": "ka.left", "arrow": true },
+          { "id": "s2", "draw": "line", "from": [380, 304], "to": "kb.left", "arrow": true },
+          { "id": "w1", "draw": "stopwatch", "at": [710, 146], "text": "", "size": 1.25 },
+          { "id": "w2", "draw": "stopwatch", "at": [710, 414], "text": "", "size": 1.25 }
+        ],
+        "play": [{ "in": ["ka", "k1", "kb", "k2"] }, { "go": "r1", "from": "lee" }, { "in": ["s1", "s2"] }, { "in": ["w1", "w2"], "by": "pop" }]
+      }
+    },
+    {
+      "id": "new", "t": "A new key leaks as well",
+      "x": "On the test copies, the same request takes 7 ms with key A and 3 ms with key B. The time follows the key: a leak. Suppose Dana replaces the real key. The new one has its own time too, and leaks as well.",
+      "tag": ["Side channel", "What slips out while a machine works. It stays until the machine works differently."],
+      "alt": "Three servers in a row, each with a different key and a stopwatch above. Key A takes 7 ms, key B takes 3 ms. The third stands in a dashed frame with the words what if. It has a new key and takes 5 ms.",
+      "keep": ["ka", "k1", "kb", "k2"], "change": { "ka": { "at": [130, 460], "label": "key A" }, "kb": { "at": [366, 460], "label": "key B" } },
+      "items": [
+        { "id": "if", "draw": "zone", "at": [650, 288], "w": 250, "h": 480, "text": "what if" },
+        { "id": "ibox", "draw": "server", "at": [650, 460], "size": 1.3, "wash": "blue", "label": "a new key" },
+        { "id": "ikey", "draw": "key", "at": [0, 24], "on": "ibox", "size": 0.85, "shape": "square" },
+        { "id": "w1", "draw": "stopwatch", "at": [130, 170], "text": "7 ms", "size": 1.25 },
+        { "id": "w2", "draw": "stopwatch", "at": [366, 170], "text": "3 ms", "size": 1.25 },
+        { "id": "w3", "draw": "stopwatch", "at": [0, -190], "on": "ibox", "text": "5 ms", "size": 1.25 }
+      ],
+      "was": { "w1": { "text": "" }, "w2": { "text": "" } },
+      "play": [{ "now": "w1" }, { "wait": 200 }, { "now": "w2" }, { "wait": 500 }, { "in": ["if", "ibox"] }, { "in": "ikey", "by": "down" }, { "in": "w3", "by": "pop" }]
+    },
+    {
+      "id": "fix", "t": "One plain answer, always the same time",
+      "x": "Now every wrong request gets “not accepted”, always after 8 ms. The time no longer depends on the key: *constant time*. The details go into a record for the team. Then Dana also replaces the key, in case somebody measured it.",
+      "tag": ["Error handling", "What a system says when something fails. Outsiders get little, the team gets the details."],
+      "alt": "Two answers leave the server. Both say not accepted, and both take 8 ms. A record with details stays beside the server. The server holds a new, square key.",
+      "items": [
+        { "id": "box", "draw": "server", "at": [690, 480], "size": 1.75, "wash": "blue" },
+        { "id": "key", "draw": "key", "at": [0, 30], "on": "box", "size": 0.95, "shape": "square" },
+        { "id": "log", "draw": "records", "at": [520, 440], "title": "details", "size": 1, "label": "for the team" },
+        { "id": "e4", "draw": "packet", "at": [170, 150], "text": "not accepted", "size": 1.25 },
+        { "id": "t4", "draw": "stopwatch", "at": [385, 146], "text": "8 ms", "size": 1.25 },
+        { "id": "e9", "draw": "packet", "at": [170, 320], "text": "not accepted", "size": 1.25 },
+        { "id": "t9", "draw": "stopwatch", "at": [385, 316], "text": "8 ms", "size": 1.25 }
+      ],
+      "play": [
+        { "all": [{ "go": "e4", "from": "box", "ms": 1400 }, { "go": "e9", "from": "box", "ms": 1400 }] },
+        { "in": ["t4", "t9"], "by": "pop" },
+        { "go": "log", "from": "box" },
+        { "now": "key" },
+        { "pulse": "key" }
+      ],
+      "was": { "key": { "shape": "round" } }
+    },
+    {
+      "id": "build", "t": "Months later: newer tools",
+      "x": "The service gets rebuilt. That means newer tools translate its program again into something the machine can run. Lee repeats the old tests from outside. One plain error, always after the same time: both are still fine.",
+      "tag": ["A rebuild is a change", "The method is the same, but the program that runs it is a new one."],
+      "alt": "Code goes into a building machine. Out comes the server with the key. Two tests have a tick: one error, same time.",
+      "items": [
+        { "id": "mach", "draw": "buildmachine", "at": [160, 460], "size": 1.2, "label": "newer tools" },
+        { "id": "code", "draw": "paper", "at": [84, 200], "shows": "code", "title": "code", "size": 0.95 },
+        { "id": "o", "draw": "line", "from": [300, 398], "to": [362, 398], "arrow": true },
+        { "id": "box", "draw": "server", "at": [450, 460], "size": 1.5, "wash": "blue" },
+        { "id": "key", "draw": "key", "at": [0, 26], "on": "box", "size": 0.9, "shape": "square" },
+        { "id": "t", "draw": "checklist", "at": [680, 340], "rows": ["one error", "same time"], "done": ["yes", "yes"], "title": "from outside" }
+      ],
+      "was": { "t": { "done": ["", ""] } },
+      "play": [
+        { "in": "code" },
+        { "shake": "mach" },
+        { "in": "o" },
+        { "all": [{ "in": "box", "by": "fade", "ms": 1 }, { "go": "box", "from": "mach" }] },
+        { "in": "key" },
+        { "now": "t" }
+      ]
+    },
+    {
+      "id": "next", "t": "Two programs, one small memory",
+      "x": "One thing is new. The service now makes different use of the *shared cache*. That is a small, fast memory that all programs on one machine use together. The program of Kai’s team uses it too.",
+      "tag": ["Shared cache", "Small, fast memory for all programs on one machine."],
+      "alt": "A look inside one machine. The signing program, with the key above it, and the program of Kai’s team both use the same row of memory boxes.",
+      "items": [
+        { "id": "zone", "draw": "zone", "at": [400, 284], "w": 740, "h": 500, "text": "inside the machine", "solid": true },
+        { "id": "sig", "draw": "program", "at": [200, 210], "size": 1.55, "text": "signing" },
+        { "id": "key", "draw": "key", "at": [0, -114], "on": "sig", "size": 0.9, "shape": "square" },
+        { "id": "kai", "draw": "program", "at": [600, 210], "size": 1.55, "text": "Kai’s team", "wash": "olive" },
+        { "id": "cache", "draw": "cells", "at": [400, 430], "rows": ["", "", "", ""], "size": 1.05, "mark": 2, "label": "shared cache" },
+        { "id": "m1", "draw": "line", "from": "sig.bottom", "to": [330, 384] },
+        { "id": "m2", "draw": "line", "from": "kai.bottom", "to": [470, 384] }
+      ],
+      "play": [{ "in": "m1" }, { "in": "m2" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The program from another team is the one of Kai’s team.", "keep": true,
+      "alt": "The inside of the machine again: the signing program, the program of Kai’s team and the shared cache, with a question mark.",
+      "items": [{ "id": "a", "draw": "ask", "at": [400, 210], "size": 1.5 }], "play": [{ "in": "a" }],
+      "answered": {
+        "keep": ["zone", "sig", "key", "kai", "cache", "m1", "m2"],
+        "alt": "A magnifier from the side of Kai’s program lies on the shared cache. Next to it stands: What can it learn here?", "change": { "cache": { "mark": 3 } },
+        "items": [
+          { "id": "look", "draw": "magnifier", "at": [88, -26], "on": "cache", "size": 1 },
+          { "id": "say", "draw": "text", "at": [660, 440], "text": "What can it learn here?", "width": 180 }
+        ],
+        "play": [{ "go": "look", "from": "kai" }, { "pulse": "key" }, { "now": "cache" }, { "in": "say", "by": "fade" }]
+      }
+    },
+    {
+      "id": "boxes", "t": "All four boxes, every time",
+      "x": "On a test copy, Lee’s own program watches the cache. With one key it sees the second box in use, with another key the third: a leak. After the repair, the service uses all four boxes, every time. Kai’s team can stay where it is.",
+      "tag": ["Side channel", "It closes when the traces look the same for every key."],
+      "alt": "The inside of the machine again: the signing program with its key and the program of Kai’s team. In the shared cache below, all four boxes are colored now.",
+      "keep": ["zone", "sig", "key", "kai", "m1", "m2"],
+      "items": [
+        { "id": "c1", "draw": "cells", "at": [278, 430], "rows": [""], "size": 1.05, "mark": 1 },
+        { "id": "c2", "draw": "cells", "at": [80, 0], "on": "c1", "rows": [""], "size": 1.05, "mark": 1 },
+        { "id": "c3", "draw": "cells", "at": [160, 0], "on": "c1", "rows": [""], "size": 1.05, "mark": 1 },
+        { "id": "c4", "draw": "cells", "at": [240, 0], "on": "c1", "rows": [""], "size": 1.05, "mark": 1 },
+        { "id": "name", "draw": "text", "text": "shared cache", "at": [400, 492], "size": 0.9 }
+      ],
+      "was": { "key": { "shape": "star", "wash": "gold" }, "c1": { "mark": 0 }, "c3": { "mark": 0 }, "c4": { "mark": 0 } },
+      "play": [
+        { "pulse": "key" },
+        { "pulse": "c2" },
+        { "wait": 300 },
+        { "now": "key", "props": { "shape": "round", "wash": "gold" } },
+        { "all": [{ "now": "c2", "props": { "mark": 0 } }, { "now": "c3", "props": { "mark": 1 } }] },
+        { "pulse": "c3" },
+        { "wait": 300 },
+        { "now": "key" },
+        { "all": [{ "now": "c1" }, { "now": "c2" }, { "now": "c3" }, { "now": "c4" }] }
+      ]
+    }
+  ],
+  "end": {
+    "x": "A strong method can still give things away through how it runs. Ask who can watch it or disturb it. Measure before you call it a leak.",
+    "ask": [
+      "What can somebody notice from outside, and what can they disturb?", "How close must they be: far away, on the same machine, or at the device?",
+      "What have we measured, and what do we only assume?"
+    ]
+  }
+}

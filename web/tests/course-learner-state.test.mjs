@@ -598,3 +598,22 @@ test('rewriting a question does not send the learner back to a lesson they answe
   assert.equal(recommendCourseUnit(answeredBefore(), manifest).unit.id, 'unit-2');
   assert.equal(recommendCourseUnit(emptyLearnerState(), manifest).unit.id, 'unit-1');
 });
+
+test('a lesson whose review is answered hands over to the next one, although its story is unread', () => {
+  const unit = (id) => ({
+    id,
+    title: id,
+    conceptIds: [id],
+    prerequisites: [],
+    checks: ['predict', 'transfer', 'retry'].map((kind) => ({ id: `${id}-${kind}`, conceptIds: [] })),
+  });
+  const manifest = { units: [unit('unit-1'), unit('unit-2')] };
+  const state = emptyLearnerState();
+  const answer = (kind, name) => state.attempts.push({ unitId: 'unit-1', kind, questionId: `unit-1-${name}` });
+  answer('prediction', 'predict');
+  answer('transfer', 'transfer');
+  assert.equal(recommendCourseUnit(state, manifest).unit.id, 'unit-1', 'the review is still open');
+  state.attempts = [];
+  answer('retry', 'retry');
+  assert.equal(recommendCourseUnit(state, manifest).unit.id, 'unit-2');
+});

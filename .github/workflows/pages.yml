@@ -59,6 +59,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001 --ipc=host
+      # The runner already has Java 21, but its tool folder only links to this one. With it, nothing has to be downloaded.
+      volumes:
+        - /usr/lib/jvm:/usr/lib/jvm:ro
     timeout-minutes: 15
     defaults:
       run:
@@ -79,6 +82,14 @@ jobs:
         env:
           E2E_WORKERS: '4'
         run: npm run e2e
+      - name: Keep the pictures of three lessons
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: lesson-pictures
+          path: web/outputs/e2e/pictures
+          if-no-files-found: warn
+          retention-days: 14
       - name: Keep the report of a failed run
         if: failure()
         uses: actions/upload-artifact@v7.0.2
@@ -93,6 +104,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001 --ipc=host
+      # The runner already has Java 21, but its tool folder only links to this one. With it, nothing has to be downloaded.
+      volumes:
+        - /usr/lib/jvm:/usr/lib/jvm:ro
     timeout-minutes: 15
     defaults:
       run:
@@ -113,6 +127,14 @@ jobs:
         env:
           E2E_WORKERS: '4'
         run: npm run e2e:browsers
+      - name: Keep the pictures of three lessons
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: lesson-pictures-browsers
+          path: web/outputs/e2e/pictures
+          if-no-files-found: warn
+          retention-days: 14
       - name: Keep the report of a failed run
         if: failure()
         uses: actions/upload-artifact@v7.0.2
@@ -143,6 +165,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001 --ipc=host
+      # The runner already has Java 21, but its tool folder only links to this one. With it, nothing has to be downloaded.
+      volumes:
+        - /usr/lib/jvm:/usr/lib/jvm:ro
     needs: [build, deploy]
     timeout-minutes: 15
     defaults:

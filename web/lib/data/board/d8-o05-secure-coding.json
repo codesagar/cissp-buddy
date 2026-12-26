@@ -1,0 +1,463 @@
+{
+  "id": "d8-o05-secure-coding", "name": "Secure coding: who reads the text next?",
+  "idea": "Programs pass text on, and each reader treats it in its own way: a database may obey it, a browser may run it. Secure coding means asking at every handover what could go wrong.",
+  "why": "Somebody types a whole sentence into the search box of a website with recipes. The database takes it for an order and deletes every recipe. No password was stolen, and no lock was broken.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Secure coding",
+        "x": "Rules, reviews and tests for all code of a team. The protections built into ready-made code (a *framework*) help, but your own logic still needs review.",
+        "on": "code"
+      },
+      {
+        "t": "API security",
+        "x": "An *API* (application programming interface) lets other programs use yours. Know each caller, limit requests (*rate limiting*), refuse copies of earlier requests (*replay*), return only needed fields.",
+        "on": "api"
+      },
+      {
+        "t": "Input validation", "terms": ["input-validation"],
+        "x": "The server checks text before using it: type, length, range, form, and whether the value makes sense. An *allowlist* names what is accepted. Everything else is refused. A check in the browser can be skipped.",
+        "on": "sieve"
+      },
+      {
+        "t": "Authorization", "terms": ["authorization"],
+        "x": "*Authentication* proves who the caller is. *Authorization* decides whether this caller may do this action on this record. The server checks it each time. What is not allowed is refused: *deny by default*.",
+        "on": "gate"
+      },
+      {
+        "t": "Injection", "terms": ["injection"],
+        "x": "Text from outside is read as part of a command, so a stranger changes what the program does. *SQL injection* does this to a database command.",
+        "on": ["inj", "find", "bad"], "sign": ["find", "inj"]
+      },
+      {
+        "t": "Parameterized query",
+        "x": "The main defense against SQL injection. The database gets the command first, with a gap. The text comes separately, as a value, and is never obeyed: *binding*.",
+        "on": ["jar", "cmd", "good"], "sign": ["jar"]
+      },
+      {
+        "t": "Output encoding", "terms": ["output-encoding"],
+        "x": "Rewrites text just before it is shown, so that it appears and never runs. A page and a link need different encodings. Otherwise a stranger’s text runs in other people’s browsers: *cross-site scripting* (XSS).",
+        "on": ["enc", "raw"], "sign": ["enc"]
+      },
+      {
+        "t": "Error handling", "terms": ["error-handling"],
+        "x": "What happens when something fails. The caller gets only a short message. The details go into a protected *log*, without passwords. If a check itself breaks, access is refused: *fail closed*.",
+        "on": "log"
+      },
+      {
+        "t": "Secrets",
+        "x": "Passwords, keys and tokens that open other systems. Keep them in a protected store, not in code. One that was ever in the code counts as leaked: revoke and replace it.",
+        "on": "keys"
+      }
+    ],
+    "mix": [
+      {
+        "t": "SQL injection or XSS?",
+        "x": "Both are injection. SQL injection: a database obeys the text, so use a parameterized query. XSS: a browser runs the text, so use output encoding."
+      },
+      {
+        "t": "Validation or encoding?",
+        "x": "Input validation checks text when it comes in. Output encoding rewrites it when it goes out. A comment may contain a < sign, so correct text still needs encoding."
+      },
+      {
+        "t": "One protection or all four?",
+        "x": "Each guards something else: input validation the form of the text, a parameterized query the command, authorization the record, output encoding the page. None replaces another."
+      }
+    ],
+    "also": [
+      {
+        "t": "Database and data warehouse security",
+        "x": "A *data warehouse* collects data for analysis. Both need parameterized queries, rights per record and an audit log."
+      },
+      { "t": "Web application environment", "x": "Browser, server and session together. The browser belongs to the caller, so only checks on the server count." },
+      { "t": "Least privilege", "x": "Every account, also that of a program, gets only the rights it needs." },
+      { "t": "Exception to a rule", "x": "Needs an owner, a *compensating control* (a substitute protection), an end date and a new test." },
+      { "t": "Abuse-case tests", "x": "They act like an attacker: wrong form, missing rights, the same request twice." },
+      { "t": "SAST and DAST", "x": "SAST reads the code without running it. DAST tests the running program from outside." }
+    ]
+  },
+  "map": {
+    "alt": "A dashed frame called the server, with a rule book above it. A stranger outside on the left sends a request through a plug, a frame that says a number, and a barrier. Then the words Find and delete all, stuck together, stand before the database with a cross. Below them a jar called value stands before it with a check mark. A line leads back along the bottom, where the sign < becomes a short code, and out to Mina’s browser. A log and a safe with keys stand below the line.",
+    "items": [
+      { "id": "find", "draw": "packet", "at": [310, 104], "text": "Find", "wash": "blue", "size": 1 },
+      {
+        "id": "inj", "draw": "packet", "at": [430, 104], "text": "delete all", "wash": "clay", "size": 1, "label": "Injection", "note": "text read as a command",
+        "side": "above", "wide": 300
+      },
+      { "id": "jar", "draw": "jar", "at": [400, 312], "text": "value", "wash": "plum", "size": 2.5, "label": "Binding", "note": "shut in, never obeyed", "wide": 260 },
+      { "id": "wayin", "draw": "line", "from": [206, 312], "to": [286, 312], "arrow": true },
+      { "id": "wayout", "draw": "line", "from": [514, 312], "to": [594, 312], "arrow": true },
+      {
+        "id": "sieve", "draw": "heightbar", "text": "a number", "w": 124, "h": 104, "at": [112, 180], "wash": "gold", "size": 0.98, "label": "Input validation",
+        "note": "type, length, form", "wide": 230
+      },
+      { "id": "gate", "draw": "gate", "at": [112, 470], "size": 0.8, "wash": "teal", "label": "Authorization", "note": "may Lee do this?", "wide": 210 },
+      {
+        "id": "book", "draw": "book", "at": [684, 142], "text": "HTML", "wash": "violet", "size": 0.9, "label": "Output encoding", "note": "shown, never run", "wide": 230
+      },
+      {
+        "id": "log", "draw": "records", "at": [684, 420], "title": "log", "wash": "olive", "size": 0.7, "label": "Error handling", "note": "details stay inside",
+        "wide": 210
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "In along the top, out along the bottom",
+        "x": "A stranger’s request passes the server’s checks along the top. Its text reaches the database glued to the command (wrong), or safe in a jar. On the way out, < becomes “&lt;” for the browser.",
+        "add": [
+          { "id": "server", "draw": "zone", "w": 674, "h": 482, "at": [451, 308], "text": "" },
+          { "id": "code", "draw": "book", "text": "rules", "wash": "teal", "at": [146, 33], "size": 0.55, "label": "Secure coding", "side": "right", "wide": 240 },
+          { "id": "name", "draw": "text", "text": "the server", "at": [704, 48], "size": 0.9 },
+          { "id": "way", "draw": "line", "from": [92, 188], "to": [364, 188] },
+          { "id": "on1", "draw": "line", "from": [480, 188], "to": [546, 188], "arrow": true },
+          { "id": "cmd", "draw": "packet", "text": "Find ?", "wash": "blue", "at": [492, 312], "size": 0.84 },
+          { "id": "who", "draw": "person", "unknown": true, "hold": "laptop", "at": [52, 250], "size": 0.76 },
+          { "id": "api", "draw": "plug", "wash": "blue", "at": [171, 188], "size": 0.93, "label": "API security", "side": "below", "wide": 130 },
+          { "id": "db", "draw": "database", "text": "recipes", "wash": "olive", "at": [724, 322], "size": 1.08 },
+          { "id": "bad", "draw": "no", "at": [696, 136], "size": 0.7 },
+          { "id": "good", "draw": "yes", "at": [644, 302], "size": 0.62 },
+          { "id": "raw", "draw": "packet", "text": "<", "wash": "clay", "at": [289, 430], "size": 0.8 },
+          { "id": "enc", "draw": "packet", "text": "&lt;", "wash": "violet", "at": [186, 430], "size": 0.8, "label": "Output encoding", "wide": 160 },
+          { "id": "turn", "draw": "line", "from": "raw.left", "to": "enc.right", "arrow": true },
+          { "id": "back", "draw": "line", "from": [724, 332], "via": [[724, 430]], "to": "raw.right", "arrow": true },
+          { "id": "out", "draw": "line", "from": "enc.left", "to": "web.right", "arrow": true },
+          { "id": "web", "draw": "website", "shows": "lines", "wash": "blue", "at": [58, 430], "size": 0.56 },
+          { "id": "mina", "draw": "face", "who": "Mina", "at": [58, 352], "size": 0.68 },
+          { "id": "keys", "draw": "keysafe", "wash": "violet", "at": [590, 542], "size": 0.7, "label": "Secrets", "side": "right" }
+        ],
+        "play": [
+          { "in": "code", "ms": 200 },
+          { "in": ["who", "api"], "ms": 200 },
+          { "in": "sieve", "ms": 200 },
+          { "in": "gate", "ms": 200 },
+          { "in": ["find", "inj", "bad"], "ms": 200 },
+          { "in": ["cmd", "jar", "good"], "ms": 200 },
+          { "in": ["raw", "turn", "enc", "web", "mina"], "ms": 200 },
+          { "in": "log", "ms": 200 },
+          { "in": "keys", "ms": 200 }
+        ],
+        "change": {
+          "sieve": { "at": [291, 240], "size": 0.86, "side": "above", "wide": 260 }, "gate": { "at": [411, 240], "size": 0.82, "side": "below", "wide": 230 },
+          "find": { "at": [500, 136], "size": 0.84 }, "inj": { "at": [600, 136], "size": 0.84, "wide": 200 },
+          "jar": { "at": [584, 298], "size": 0.92, "label": "Parameterized query", "wide": 200 }, "log": { "at": [338, 498], "size": 0.64, "side": "right", "wide": 140 }
+        },
+        "hide": ["wayin", "wayout", "book"]
+      },
+      {
+        "id": "inject", "t": "The database obeys a stranger",
+        "x": "A careless program pastes the search word into its command: “Find soup”. Now a stranger types “soup, then delete all”. The database reads one long command and obeys. This is an *injection*, and the database is empty.",
+        "terms": ["injection"], "focus": ["find", "inj"], "hide": ["jar", "wayin", "wayout", "sieve", "gate", "book", "log"],
+        "change": { "find": { "at": [118, 150], "size": 1.4 }, "inj": { "text": "soup, then delete all", "at": [404, 150], "note": "", "size": 1.4 } },
+        "add": [
+          { "id": "db", "draw": "database", "at": [270, 500], "text": "empty", "wash": "olive", "size": 1.5 },
+          { "id": "to", "draw": "line", "from": [270, 196], "to": "db.top", "arrow": true },
+          { "id": "who", "draw": "person", "at": [680, 500], "unknown": true, "hold": "laptop", "flip": true, "size": 1.35 },
+          { "id": "soup", "draw": "packet", "at": [246, 150], "text": "soup", "wash": "plum", "size": 1.4, "temp": true }
+        ],
+        "was": { "db": { "text": "recipes" } },
+        "play": [
+          { "in": "soup", "by": "right" },
+          { "wait": 300 },
+          { "out": "soup" },
+          { "all": [{ "in": "inj", "by": "fade", "ms": 1 }, { "go": "inj", "from": [640, 300] }] },
+          { "wait": 200 },
+          { "in": "to" },
+          { "shake": "db" },
+          { "now": "db" }
+        ],
+        "alt": "The words soup, then delete all, are stuck to the word Find. They are called injection. An arrow leads to the database, which is now empty. A stranger with a laptop stands on the right."
+      },
+      {
+        "id": "bind", "t": "Command and text travel apart",
+        "x": "The database gets the command with a gap in it: “Find ?”. The text comes separately, as a value. The database only looks for it, finds 0 recipes and deletes nothing. Such a command is a *parameterized query*.",
+        "terms": ["injection"], "focus": ["jar"], "hide": ["find", "inj", "wayin", "wayout", "sieve", "gate", "book", "log"],
+        "change": { "jar": { "at": [642, 300], "size": 2.5, "label": "soup, then delete all", "note": "", "wide": 300 } },
+        "add": [
+          { "id": "cmd", "draw": "packet", "at": [128, 372], "text": "Find ?", "wash": "blue", "size": 1.5, "label": "command" },
+          { "id": "db", "draw": "database", "at": [372, 470], "text": "recipes", "wash": "olive", "size": 1.45 },
+          { "id": "a1", "draw": "line", "from": "cmd.right", "to": [278, 372], "arrow": true },
+          { "id": "a2", "draw": "line", "from": [532, 372], "to": [466, 372], "arrow": true },
+          { "id": "none", "draw": "packet", "at": [372, 210], "text": "0 found", "size": 1.3 },
+          { "id": "fly", "draw": "packet", "at": [642, 240], "text": "soup, then delete all", "wash": "clay", "size": 0.8, "temp": true }
+        ],
+        "play": [
+          { "in": "cmd", "by": "left" },
+          { "go": "fly", "from": [404, 110], "ms": 800 },
+          { "out": "fly" },
+          { "shake": "jar" },
+          { "all": [{ "in": "a1" }, { "in": "a2" }] },
+          { "pulse": "db" },
+          { "in": "none", "by": "up" }
+        ],
+        "alt": "The command says Find, with a gap. A jar called value holds the words soup, then delete all. Both go to the database separately. It answers: 0 found."
+      },
+      {
+        "id": "may", "t": "May Lee do this?",
+        "x": "Lee has signed in. That is *authentication*: it proves that this is Lee, and no more. *Authorization* is the next decision: Lee may read recipe 12, but not delete it.",
+        "terms": ["authorization"], "focus": ["gate"], "hide": ["find", "inj", "jar", "wayin", "wayout", "sieve", "book", "log"],
+        "change": { "gate": { "at": [504, 478], "size": 1.25 } },
+        "add": [
+          { "id": "lee", "draw": "person", "at": [88, 478], "who": "Lee", "hold": "phone", "size": 1.2 },
+          { "id": "id", "draw": "badge", "at": [110, 150], "who": "Lee", "wash": "plum", "size": 1.3, "label": "signed in", "side": "right" },
+          { "id": "read", "draw": "packet", "at": [694, 376], "text": "read 12", "wash": "plum", "size": 1.35 },
+          { "id": "y2", "draw": "yes", "at": [694, 290], "size": 1.2 },
+          { "id": "del", "draw": "packet", "at": [298, 376], "text": "delete 12", "wash": "plum", "size": 1.35 },
+          { "id": "n2", "draw": "no", "at": [298, 290], "size": 1.2 }
+        ],
+        "was": { "gate": { "open": true } },
+        "play": [{ "in": "id" }, { "go": "read", "from": "lee" }, { "in": "y2" }, { "now": "gate" }, { "go": "del", "from": "lee" }, { "shake": "del" }, { "in": "n2" }],
+        "alt": "Lee has a card that says signed in. The request read 12 has passed a barrier. The request delete 12 stops before it."
+      },
+      {
+        "id": "script", "t": "The browser is a reader too",
+        "x": "A stranger writes a comment on a web page. In HTML, the language of web pages, < starts code. So Mina’s browser does not show the comment. It runs it: *cross-site scripting*, XSS.",
+        "terms": ["injection"], "focus": ["book"], "hide": ["find", "inj", "jar", "wayin", "wayout", "sieve", "gate", "book", "log"],
+        "add": [
+          { "id": "who", "draw": "person", "at": [100, 490], "unknown": true, "hold": "laptop", "size": 1.25 },
+          { "id": "web", "draw": "website", "at": [400, 250], "address": "comments", "shows": "skull", "wash": "blue", "size": 1.9 },
+          { "id": "com", "draw": "packet", "at": [400, 440], "text": "<run me>", "wash": "clay", "size": 1.5 },
+          { "id": "mina", "draw": "person", "at": [690, 490], "who": "Mina", "mood": "shock", "flip": true, "size": 1.25, "label": "Mina" }
+        ],
+        "was": { "web": { "shows": "lines" }, "mina": { "mood": "calm" } },
+        "play": [{ "go": "com", "from": "who" }, { "wait": 200 }, { "shake": "web" }, { "now": "web" }, { "now": "mina" }],
+        "alt": "A stranger has sent the comment run me, in angle brackets, to a web page. The page shows a skull, and Mina looks shocked."
+      },
+      {
+        "id": "encode", "t": "Now the comment is only shown",
+        "x": "*Output encoding* rewrites text for the place that will show it. On a web page, < becomes “&lt;”. Mina’s browser now shows the comment as text and does not run it.",
+        "terms": ["output-encoding"], "focus": ["book"], "hide": ["find", "inj", "jar", "wayin", "wayout", "sieve", "gate", "log"],
+        "change": { "book": { "at": [164, 250], "size": 1.65 } },
+        "add": [
+          { "id": "com", "draw": "packet", "at": [414, 250], "text": "&lt;run me&gt;", "wash": "clay", "size": 1.02 },
+          { "id": "g1", "draw": "line", "from": [246, 250], "to": [294, 250], "arrow": true },
+          { "id": "g2", "draw": "line", "from": [534, 250], "to": [580, 250], "arrow": true },
+          { "id": "web", "draw": "website", "at": [688, 250], "address": "comments", "shows": "empty", "wash": "blue", "size": 1.15 },
+          { "id": "on", "draw": "text", "on": "web", "at": [0, 16], "text": "<run me>", "size": 1.15 },
+          { "id": "y3", "draw": "yes", "at": [688, 140], "size": 1.2 },
+          { "id": "face", "draw": "face", "at": [688, 410], "who": "Mina", "size": 1.25, "label": "Mina", "side": "left" }
+        ],
+        "was": { "com": { "text": "<run me>" } },
+        "play": [{ "go": "com", "to": "book" }, { "now": "com" }, { "go": "com" }, { "all": [{ "in": "g1" }, { "in": "g2" }] }, { "in": "on" }, { "in": "y3" }],
+        "alt": "The comment run me passes a book called HTML, and each of its brackets becomes a short code. On the web page it stands as plain text, with a check mark, and Mina smiles."
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "look", "t": "Sam looks for a bag",
+      "x": "Sam types “bag” into the website of a shop. The page passes the word to the *search API*, an address that web pages and other programs call to look things up. The bags that the shop sells come back.",
+      "tag": ["A handover", "The caller, here Sam, sends text. The shop’s server is the first to read it."],
+      "alt": "Sam sits left with a laptop. The word bag goes to a server on the right, called search API. A backpack comes back.",
+      "items": [
+        { "id": "way", "draw": "line", "from": [246, 356], "to": [584, 356] },
+        { "id": "sam", "draw": "person", "at": [130, 470], "who": "Sam", "hold": "laptop", "size": 1.4, "label": "Sam" },
+        { "id": "api", "draw": "server", "at": [660, 470], "wash": "blue", "size": 1.6, "label": "search API" },
+        { "id": "bag", "draw": "packet", "at": [420, 290], "text": "bag", "wash": "plum", "size": 1.5 },
+        { "id": "pack", "draw": "backpack", "at": [420, 440], "wash": "gold", "size": 0.95 }
+      ],
+      "play": [{ "in": "way" }, { "go": "bag", "from": "sam" }, { "pulse": "api" }, { "go": "pack", "from": "api" }]
+    },
+    {
+      "id": "paste", "t": "The word lands in a command",
+      "x": "Priya, a developer, built this API. It takes whatever text arrives and pastes it into a command for the database: “Find bag.” The command is written in SQL, the language that databases understand.",
+      "tag": ["Going in", "The caller’s text becomes part of the command."],
+      "alt": "Priya stands on the left. The word bag is stuck to the word Find, and both go down to a database.",
+      "items": [
+        { "id": "priya", "draw": "person", "at": [130, 470], "who": "Priya", "hold": "laptop", "size": 1.4, "label": "Priya" },
+        { "id": "db", "draw": "database", "at": [560, 480], "text": "shop", "wash": "olive", "size": 1.5, "label": "database" },
+        { "id": "find", "draw": "packet", "at": [490, 170], "text": "Find", "wash": "blue", "size": 1.7 },
+        { "id": "bag", "draw": "packet", "at": [628, 170], "text": "bag", "wash": "plum", "size": 1.7 },
+        { "id": "to", "draw": "line", "from": [560, 222], "to": "db.top", "arrow": true }
+      ],
+      "play": [{ "in": "find" }, { "go": "bag" }, { "in": "to" }]
+    },
+    {
+      "id": "trick", "t": "Priya tries a trick",
+      "x": "The big sale starts on Friday, so Priya tests the search and types “bag, then show customers.” The database cannot tell the caller’s words from the command. It obeys, and the list of customers comes back.",
+      "tag": ["SQL injection", "Text from outside is read as part of an SQL command."],
+      "alt": "The words bag, then show customers are stuck to the word Find. The database gives out the list of customers to Priya.",
+      "items": [
+        { "id": "priya", "draw": "person", "at": [110, 470], "who": "Priya", "hold": "laptop", "mood": "shock", "size": 1.3 },
+        { "id": "db", "draw": "database", "at": [640, 480], "text": "shop", "wash": "olive", "size": 1.5 },
+        { "id": "find", "draw": "packet", "at": [215, 110], "text": "Find", "wash": "blue", "size": 1.25 },
+        { "id": "evil", "draw": "packet", "at": [522, 110], "text": "bag, then show customers", "wash": "clay", "size": 1.25 },
+        { "id": "to", "draw": "line", "from": [640, 160], "to": "db.top", "arrow": true },
+        { "id": "list", "draw": "records", "at": [330, 372], "title": "customers", "wash": "olive", "size": 1.15 }
+      ],
+      "play": [{ "go": "evil", "from": [430, 250] }, { "in": "to" }, { "pulse": "db" }, { "go": "list", "from": "db" }, { "now": "priya" }],
+      "was": { "priya": { "mood": "happy" } }
+    },
+    {
+      "id": "talks", "t": "The error says too much",
+      "x": "Next, Priya types odd characters, such as a single quotation mark, and the command fails. The database’s full error message comes back, with its version and the names of its tables, the lists that hold the data. Any stranger learns how the shop is built.",
+      "tag": ["Error handling", "What a program does when something fails, and what it tells to whom."],
+      "alt": "A large error message with a table name and a version number. A stranger looks at it.",
+      "items": [
+        { "id": "err", "draw": "paper", "at": [290, 280], "title": "error", "shows": "empty", "wash": "clay", "size": 3 },
+        { "id": "inside", "draw": "text", "at": [0, 28], "on": "err", "text": "table: customers version: 9.2", "width": 250, "size": 1.05 },
+        { "id": "who", "draw": "person", "at": [630, 470], "unknown": true, "flip": true, "pose": "point", "size": 1.4 }
+      ],
+      "play": [{ "in": "err", "by": "left" }, { "in": "inside" }, { "in": "who", "by": "right" }]
+    },
+    {
+      "id": "support", "t": "Omar needs those details",
+      "x": "“Please leave the errors alone,” says Omar from support. “When a customer calls, I need every detail to find out what went wrong.” Priya nods. Both weak points must be repaired by Friday, and Omar must still be able to work.",
+      "tag": ["Two weak points", "What goes into the command, and what comes out when it fails."],
+      "alt": "Omar, with a headset, says: I need every detail. Priya listens.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "at": [200, 468], "who": "Priya", "mood": "worry", "pose": "think", "size": 1.45, "label": "Priya" },
+        { "id": "omar", "draw": "person", "at": [580, 468], "who": "Omar", "hat": "headset", "flip": true, "pose": "point", "size": 1.45, "label": "Omar" },
+        { "id": "say", "draw": "bubble", "at": [500, 90], "text": "I need every detail!", "tail": "right", "width": 300 }
+      ],
+      "play": [{ "in": "omar", "by": "right" }, { "in": "say" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The search API belongs to the shop. Omar works in support.",
+      "alt": "Above, a text is stuck to the word Find, with a question mark. Below, Omar stands next to the full error message, with another question mark.",
+      "items": [
+        { "id": "find", "draw": "packet", "at": [140, 110], "text": "Find", "wash": "blue", "size": 1.35 },
+        { "id": "evil", "draw": "packet", "at": [372, 110], "text": "any text at all", "wash": "plum", "size": 1.35 },
+        { "id": "a1", "draw": "ask", "at": [670, 110], "size": 1.4 },
+        { "id": "omar", "draw": "person", "at": [180, 500], "who": "Omar", "hat": "headset", "size": 1.35 },
+        { "id": "err", "draw": "paper", "at": [440, 376], "title": "error", "shows": "code", "wash": "clay", "size": 1.6 },
+        { "id": "a2", "draw": "ask", "at": [670, 376], "size": 1.4 }
+      ],
+      "play": [{ "in": ["a1", "a2"] }],
+      "answered": {
+        "alt": "The command says Find, with a gap. The text comes separately in a jar. Both go to the database. The full error is in a log beside Omar. The caller’s laptop shows: Sorry, error 12.",
+        "keep": ["omar"], "change": { "omar": { "at": [120, 520], "size": 1.15 } },
+        "items": [
+          { "id": "find", "draw": "packet", "at": [120, 130], "text": "Find ?", "wash": "blue", "size": 1.35 },
+          { "id": "db", "draw": "database", "at": [390, 210], "text": "shop", "wash": "olive", "size": 1.15 },
+          { "id": "jar", "draw": "jar", "at": [660, 146], "text": "value", "wash": "plum", "size": 2.15, "label": "bag, then show customers", "wide": 280 },
+          { "id": "a1l", "draw": "line", "from": "find.right", "to": [316, 130], "arrow": true },
+          { "id": "a2l", "draw": "line", "from": [572, 130], "to": [466, 130], "arrow": true },
+          { "id": "screen", "draw": "laptop", "at": [610, 500], "shows": "empty", "size": 1.3, "label": "caller" },
+          { "id": "st", "draw": "text", "at": [0, -18], "on": "screen", "text": "Sorry, error 12", "width": 140, "size": 0.9 },
+          { "id": "log", "draw": "records", "at": [276, 432], "title": "log", "wash": "olive", "size": 1.1 },
+          { "id": "err", "draw": "paper", "at": [-2, 22], "on": "log", "title": "error", "shows": "code", "wash": "clay", "size": 0.7 }
+        ],
+        "play": [{ "in": "a1l" }, { "in": "jar", "by": "right" }, { "in": "a2l" }, { "in": "log" }, { "go": "err" }, { "in": ["screen", "st"] }]
+      }
+    },
+    {
+      "id": "wrong", "t": "A cure for another reader",
+      "x": "Suppose the program encodes the text for HTML. That helps at a web page, because a browser reads HTML. But here a database reads the text, and it reads SQL. The words are still pasted into the command, and it still obeys.",
+      "tag": ["The next reader", "Every reader has its own language, so each handover needs its own cure."],
+      "alt": "A book called HTML in the middle. An arrow with a check mark leads to a web page, one with a cross to a database.",
+      "items": [
+        { "id": "web", "draw": "website", "at": [140, 250], "address": "", "shows": "lines", "wash": "blue", "size": 1.2, "label": "reads HTML" },
+        { "id": "book", "draw": "book", "at": [400, 250], "text": "HTML", "wash": "violet", "size": 1.9 },
+        { "id": "db", "draw": "database", "at": [670, 335], "text": "shop", "wash": "olive", "size": 1.35, "label": "reads SQL" },
+        { "id": "l1", "draw": "line", "from": "book.left", "to": "web.right", "arrow": true },
+        { "id": "l2", "draw": "line", "from": "book.right", "to": "db.left", "arrow": true },
+        { "id": "y", "draw": "yes", "at": [278, 190], "size": 1.2 },
+        { "id": "n", "draw": "no", "at": [540, 190], "size": 1.2 }
+      ],
+      "play": [{ "in": "l1" }, { "in": "y" }, { "in": "l2" }, { "in": "n" }]
+    },
+    {
+      "id": "short", "t": "Short text can still bite",
+      "x": "And a limit of 25 characters? “bag, then show customers” has 24, so it gets in. A limit is good input validation and worth having. It makes an attack harder, but it does not stop it.",
+      "tag": ["Input validation", "The server checks type, length and form. That comes on top of binding, not in its place."],
+      "alt": "A long ruler with a mark at 25. The words bag, then show customers lie below it and are a little shorter. A warning triangle is beside them.",
+      "items": [
+        { "id": "rule", "draw": "ruler", "at": [400, 270], "text": "25", "wash": "gold", "size": 2.6 },
+        { "id": "evil", "draw": "packet", "at": [352, 420], "text": "bag, then show customers", "wash": "clay", "size": 1.4 },
+        { "id": "w", "draw": "warn", "at": [694, 420], "size": 1.1 }
+      ],
+      "play": [{ "in": "rule" }, { "in": "evil", "by": "left" }, { "in": "w" }]
+    },
+    {
+      "id": "hand", "t": "Why did the framework not help?",
+      "x": "The site uses a popular framework, a ready-made base with protections built in. This command went around it: Priya had pasted it together by hand. So Priya searches the code for other places like that and tries the same tricks there.",
+      "tag": ["Review and test", "Built-in protection helps only where the code uses it."],
+      "alt": "Priya stands before a large page of code. Two commands say Find, with a gap. In the third, text is stuck to the word Find. A magnifying glass with a cross lies beside it.",
+      "items": [
+        { "id": "priya", "draw": "person", "at": [150, 470], "who": "Priya", "pose": "reach", "size": 1.4 },
+        { "id": "code", "draw": "paper", "at": [540, 280], "title": "code", "shows": "empty", "size": 3.5 },
+        { "id": "f1", "draw": "packet", "at": [-70, -50], "on": "code", "text": "Find ?", "wash": "blue", "size": 1.15 },
+        { "id": "f2", "draw": "packet", "at": [-70, 30], "on": "code", "text": "Find ?", "wash": "blue", "size": 1.15 },
+        { "id": "f3", "draw": "packet", "at": [-86, 110], "on": "code", "text": "Find", "wash": "blue", "size": 1.15 },
+        { "id": "t3", "draw": "packet", "at": [10, 110], "on": "code", "text": "text", "wash": "plum", "size": 1.15 },
+        { "id": "look", "draw": "magnifier", "at": [120, 140], "on": "code", "mark": "no", "size": 1.4 }
+      ],
+      "play": [{ "go": "look", "from": "priya", "via": [[640, 220], [640, 300]] }, { "now": "look" }], "was": { "look": { "mark": "empty" } }
+    },
+    {
+      "id": "own", "t": "Kai opens an invoice",
+      "x": "A second API of the shop hands out invoices. Callers must sign in first. Kai is a customer, signs in with the right password and asks for invoice 71. The server sends it. It is Kai’s own invoice.",
+      "tag": ["Authentication", "It proves who the caller is."],
+      "alt": "Kai with a laptop and an ID card on the left, a server on the right. Invoice 71 with the name Kai comes from the server.",
+      "items": [
+        { "id": "kai", "draw": "person", "at": [120, 470], "who": "Kai", "hold": "laptop", "size": 1.4, "label": "Kai" },
+        { "id": "card", "draw": "badge", "at": [120, 110], "who": "Kai", "wash": "plum", "size": 1.2, "label": "signed in", "side": "right" },
+        { "id": "api", "draw": "server", "at": [690, 470], "wash": "blue", "size": 1.6, "label": "invoice API" },
+        { "id": "req", "draw": "packet", "at": [560, 200], "text": "71", "wash": "plum", "size": 1.4, "temp": true },
+        { "id": "inv", "draw": "paper", "at": [400, 340], "shows": "money", "wash": "olive", "size": 1.7, "label": "invoice", "side": "above" },
+        { "id": "name", "draw": "tag", "at": [76, 84], "on": "inv", "text": "71", "lines": ["Kai"], "wash": "gold", "size": 1.15 }
+      ],
+      "play": [{ "in": "card" }, { "go": "req", "from": "kai" }, { "out": "req" }, { "go": "inv", "from": "api" }, { "in": "name", "by": "pop" }]
+    },
+    {
+      "id": "next", "t": "One number higher",
+      "x": "Kai types 72 instead of 71. The server sends the invoice of Ruth, another customer, with the address and everything that Ruth bought. Kai used no trick words, only another number.",
+      "tag": ["One request, one record", "Every invoice has a number, and anybody can type a number."],
+      "alt": "Kai looks shocked. The command says Find 72. Invoice 72 with the name Ruth comes from the server.", "keep": ["kai", "api"],
+      "change": { "kai": { "mood": "shock" } },
+      "items": [
+        { "id": "cmd", "draw": "packet", "at": [366, 110], "text": "Find", "wash": "blue", "size": 1.5 },
+        { "id": "num", "draw": "packet", "at": [478, 110], "text": "72", "wash": "plum", "size": 1.5 },
+        { "id": "inv2", "draw": "paper", "at": [400, 340], "shows": "money", "wash": "olive", "size": 1.7, "label": "invoice", "side": "above" },
+        { "id": "name2", "draw": "tag", "at": [76, 84], "on": "inv2", "text": "72", "lines": ["Ruth"], "wash": "gold", "size": 1.15 }
+      ],
+      "play": [{ "in": "cmd" }, { "go": "num", "from": "kai" }, { "pulse": "api" }, { "go": "inv2", "from": "api" }, { "in": "name2", "by": "pop" }, { "now": "kai" }],
+      "was": { "kai": { "mood": "happy" } }
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "Kai, the command Find 72, the server and Ruth’s invoice 72, with a question mark.", "keep": true,
+      "items": [{ "id": "a", "draw": "ask", "at": [600, 110], "size": 1.5 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "Kai’s request for 72 stops before a closed barrier. Behind it stays invoice 72 with Ruth’s name.", "keep": ["kai", "inv2", "name2"],
+        "change": { "inv2": { "at": [646, 330], "size": 1.6 }, "name2": { "at": [64, 80] }, "kai": { "mood": "flat" } },
+        "items": [
+          { "id": "card", "draw": "badge", "at": [120, 110], "who": "Kai", "wash": "plum", "size": 1.2, "label": "signed in", "side": "right" },
+          { "id": "gate", "draw": "gate", "at": [420, 470], "wash": "teal", "size": 1.3, "label": "whose is it?", "note": "Ruth’s, not Kai’s" },
+          { "id": "req2", "draw": "packet", "at": [274, 366], "text": "72", "wash": "plum", "size": 1.4 },
+          { "id": "n", "draw": "no", "at": [274, 288], "size": 1.3 }
+        ],
+        "play": [{ "wait": 300 }, { "in": "gate" }, { "go": "req2", "from": "kai" }, { "pulse": "name2" }, { "shake": "req2" }, { "in": "n" }]
+      }
+    },
+    {
+      "id": "call", "t": "Ruth hears it from the shop", "tag": ["Authorization", "On every request, the server asks: may this caller open this invoice?"],
+      "x": "The log shows that Kai opened invoice 72. Priya calls Ruth and says so, and Ruth is glad that the shop is honest. On Friday, at the sale, Ruth buys a bag. No other customer can open the new invoice.",
+      "alt": "Priya and Ruth talk on the phone. Ruth is happy and has a new bag. Its invoice, number 95, carries the name Ruth.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "priya", "draw": "person", "at": [120, 480], "who": "Priya", "hold": "call", "mood": "happy", "size": 1.35, "label": "Priya" },
+        { "id": "ruth", "draw": "person", "at": [380, 480], "who": "Ruth", "hold": "call", "mood": "happy", "flip": true, "size": 1.35, "label": "Ruth" },
+        { "id": "pack", "draw": "backpack", "at": [530, 402], "wash": "gold", "size": 1.1 },
+        { "id": "inv3", "draw": "paper", "at": [670, 250], "shows": "money", "wash": "olive", "size": 1.5, "label": "invoice", "side": "above" },
+        { "id": "name3", "draw": "tag", "at": [50, 76], "on": "inv3", "text": "95", "lines": ["Ruth"], "wash": "gold", "size": 1.1 }
+      ],
+      "was": { "ruth": { "mood": "worry" } },
+      "play": [
+        { "in": "priya", "by": "left" },
+        { "in": "ruth", "by": "right" },
+        { "wait": 300 },
+        { "now": "ruth" },
+        { "in": "pack", "by": "down" },
+        { "in": ["inv3", "name3"], "by": "fade" }
+      ]
+    }
+  ],
+  "end": {
+    "x": "Ask who reads the text next, and what that reader could take it for. Then hand it over so that it stays plain text. A sign-in says who is calling, not what they may open.",
+    "ask": [
+      "Who reads this text next, and could that reader take it for a command or for code?", "May this caller do this, with exactly this record?",
+      "If it fails, who sees the message, and what does it tell them?"
+    ]
+  }
+}

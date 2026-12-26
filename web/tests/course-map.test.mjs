@@ -87,17 +87,11 @@ test('an objective number finds its lesson', () => {
   assert.ok(searchCourse(manifest, '8.').every((r) => r.domainId === 8));
 });
 
-test('a lesson is finished only when all three kinds of question were answered', () => {
-  const attempt = (kind, unitId = 'd1-o06-policy-framework') => ({ kind, unitId });
-  const state = (...attempts) => ({ attempts });
+test('the review finishes a lesson, whichever other parts were read', () => {
   const id = 'd1-o06-policy-framework';
+  const attempt = (kind, unitId = id) => ({ kind, unitId });
+  const state = (...attempts) => ({ attempts });
   assert.equal(lessonFinished(state(), id), false);
-  assert.equal(
-    lessonFinished(state(attempt('prediction'), attempt('transfer'), attempt('retry', 'other')), id),
-    false,
-  );
-  assert.equal(
-    lessonFinished(state(attempt('prediction'), attempt('transfer'), attempt('retry')), id),
-    true,
-  );
+  assert.equal(lessonFinished(state(attempt('prediction'), attempt('transfer'), attempt('retry', 'other')), id), false);
+  assert.equal(lessonFinished(state(attempt('retry')), id), true);
 });

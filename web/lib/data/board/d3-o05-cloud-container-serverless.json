@@ -1,0 +1,470 @@
+{
+  "id": "d3-o05-cloud-container-serverless", "name": "Cloud services: who does what",
+  "idea": "When you rent computing from a cloud provider, the provider runs one part and you run the rest. What you rent decides where the line lies. Gaps appear where each side waits for the other.",
+  "why": "A company rents storage in a very safe data center. Nobody notices that the storage is set to “open to everyone”. The provider did its job well, and strangers still read every contract.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Cloud service model", "on": ["mt", "tag", "t2", "t3"], "sign": ["t2"], "terms": ["cloud-service-model", "saas"],
+        "x": "How much you run yourself. *IaaS*, rented servers: everything from the operating system up. *PaaS*, an app platform: from the application up. *SaaS*, a finished app: only your data, accounts and settings."
+      },
+      {
+        "t": "Shared responsibility", "on": ["shake", "cut", "up", "down"], "sign": ["shake"],
+        "x": "Each layer has one side that secures it. Write down who does each task, such as logs and backups. The duty to protect your data always stays with you."
+      },
+      {
+        "t": "Cloud security", "on": "guard", "terms": ["cloud-security"],
+        "x": "Protecting your side: data, accounts, settings, the links between services, and what the contract promises. A provider’s protection helps only if it is switched on and set correctly."
+      },
+      {
+        "t": "API security", "on": ["api", "a1"], "sign": ["api"], "terms": ["api-security"],
+        "x": "An *API* is how one program asks another to do something. Check each request: who asks, for which action, on which item? Check the input too, and limit the number of requests."
+      },
+      {
+        "t": "Event validation", "on": ["gate", "a2"], "sign": ["gate"], "terms": ["event-validation"],
+        "x": "An *event* is a signal that starts some work, such as a new order. Before anything runs, check its content, source and age, even for internal events."
+      },
+      {
+        "t": "Serverless", "on": "fn",
+        "x": "Your code runs as a small *function*, only when an event starts it. The provider runs the servers. You update the code and its software packages, and control its rights and settings."
+      },
+      {
+        "t": "Containerization", "on": ["ct", "c1", "c2"], "sign": ["c1"],
+        "x": "An *image* packs a program with all it needs, and runs as a *container*. Images come from a protected store, the *registry*. *Orchestration* starts and controls many containers: whoever controls it reaches them all."
+      },
+      {
+        "t": "Workload identity", "on": ["wt", "b1", "b2", "b3"], "sign": ["b2"],
+        "x": "The account of a running program. Each gets its own, with few rights. *Microservices* are many small services that call each other: check each call, even internal ones."
+      },
+      {
+        "t": "Configuration management", "on": ["rec", "omar", "a3"], "sign": ["rec"],
+        "x": "Keeps settings in a known, approved state, the *baseline*. Every change needs approval and is recorded. Unplanned changes (*drift*) are noticed, and there is a way back."
+      }
+    ],
+    "mix": [
+      {
+        "t": "IaaS, PaaS or SaaS?",
+        "x": "Ask who installs the updates. IaaS: you update the operating system and the application. PaaS: you update only your application. SaaS: the provider updates both."
+      },
+      {
+        "t": "Authentication or authorization?",
+        "x": "*Authentication* asks who you are. *Authorization* asks whether you may do this with this item. An API needs both, for each request."
+      }
+    ],
+    "also": [
+      { "t": "The full names", "x": "Infrastructure as a service, platform as a service, software as a service." },
+      { "t": "Deployment authority", "x": "The power to put new code, images or secrets, such as passwords, into use." },
+      { "t": "Container isolation", "x": "Containers on one server share its *kernel*, the core of the operating system. A weak kernel endangers all." },
+      { "t": "Idempotent action", "x": "Done twice, it has the same result as done once. So a repeated event (*replay*) does no harm." }
+    ]
+  },
+  "map": {
+    "alt": "A house cut open, with four floors. From the top: data, accounts and settings, the application, the operating system, the servers. A dashed line runs under the application floor, with the word you above it and provider below it. On the line, two hands shake: shared responsibility. On the right, three tags called service model hang at different heights: SaaS under the top floor, PaaS at the dashed line, IaaS above the servers. A shield, cloud security, stands on the top floor. On the application floor are a small program called serverless and two containers, each with its own badge: workload identity. From the left, three arrows lead into the house: from a counter called API security, from a barrier called event validation, and from Omar with a toolbox and a clipboard of changes, called configuration management.",
+    "items": [
+      {
+        "id": "house", "draw": "floors", "at": [512, 486], "rows": ["data, accounts, settings", "application", "operating system", "servers"], "w": 260, "h": 88,
+        "label": "Cloud service model", "note": "how much the provider runs", "wide": 300
+      },
+      { "id": "border", "draw": "line", "from": [366, 310], "to": [664, 310], "wash": "clay", "w": 8, "look": "dash" },
+      { "id": "you", "draw": "text", "text": "you", "at": [592, 282] },
+      { "id": "prov", "draw": "text", "text": "provider", "at": [562, 374] },
+      { "id": "inapi", "draw": "line", "from": [222, 78], "to": [372, 172], "arrow": true },
+      { "id": "inev", "draw": "line", "from": [252, 230], "to": [372, 246], "arrow": true },
+      { "id": "indep", "draw": "line", "from": [296, 420], "to": [372, 292], "arrow": true, "via": [[334, 420], [334, 292]] },
+      { "id": "api", "draw": "desk", "at": [134, 100], "size": 0.8, "text": "API", "wash": "teal", "label": "API security", "note": "checks every request", "wide": 260 },
+      { "id": "upload", "draw": "packet", "at": [56, 238], "text": "upload", "wash": "gold", "size": 0.8 },
+      { "id": "gate", "draw": "gate", "at": [172, 294], "size": 0.88, "label": "Event validation", "note": "before work starts", "wide": 230 },
+      {
+        "id": "omar", "draw": "person", "at": [70, 520], "who": "Omar", "hold": "toolbox", "wash": "plum", "size": 0.66, "label": "Deployment authority",
+        "note": "may change programs", "side": "right", "wide": 200
+      },
+      { "id": "shield", "draw": "shield", "at": [407, 193], "size": 0.5, "wash": "blue", "label": "Cloud security", "note": "your side", "side": "right", "wide": 220 },
+      { "id": "tag", "draw": "tag", "at": [714, 222], "text": "SaaS", "wash": "violet", "note": "finished app", "wide": 160 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "A rented house with a line in it",
+        "x": "The house is your cloud service. You work above the dashed line, the provider below. The tags show the line for each model; here it is at PaaS. Requests, events and changes come from the left.",
+        "hide": ["house", "inapi", "inev", "indep", "upload", "prov", "you", "border", "shield"],
+        "change": {
+          "api": { "at": [118, 96], "size": 0.75 }, "gate": { "at": [122, 262], "size": 0.8, "wide": 150 },
+          "omar": { "at": [50, 474], "size": 0.62, "label": "", "note": "" }, "tag": { "at": [736, 142], "size": 0.86 }
+        },
+        "add": [
+          { "id": "roof", "draw": "line", "from": [238, 52], "to": [692, 52], "via": [[464, 4]] },
+          { "id": "f1", "draw": "room", "gap": "none", "w": 422, "h": 90, "at": [465, 97] },
+          { "id": "f2", "draw": "room", "gap": "none", "w": 422, "h": 230, "at": [465, 257] },
+          { "id": "f3", "draw": "room", "gap": "none", "w": 422, "h": 102, "at": [465, 423], "wash": "olive" },
+          { "id": "f4", "draw": "room", "gap": "none", "w": 422, "h": 58, "at": [465, 503], "wash": "olive" },
+          { "id": "n1", "draw": "text", "text": "data, accounts, settings", "at": [400, 71], "size": 0.72 },
+          { "id": "n2", "draw": "text", "text": "application", "at": [327, 161], "size": 0.72 },
+          { "id": "n3", "draw": "text", "text": "operating system", "at": [361, 457], "size": 0.72 },
+          { "id": "n4", "draw": "text", "text": "servers", "at": [307, 503], "size": 0.72 },
+          { "id": "cut", "draw": "line", "from": [236, 372], "to": [686, 372], "wash": "clay", "w": 8, "look": "dash" },
+          { "id": "guard", "draw": "shield", "mark": "empty", "wash": "blue", "at": [296, 112], "size": 0.56, "label": "Cloud security", "side": "right", "wide": 300 },
+          { "id": "up", "draw": "text", "text": "you", "at": [300, 349], "size": 0.86 },
+          { "id": "down", "draw": "text", "text": "provider", "at": [330, 398], "size": 0.86 },
+          { "id": "mt", "draw": "text", "text": "Service\nmodel", "at": [742, 262], "size": 0.8333333333333334, "number": [0, -48] },
+          { "id": "t2", "draw": "tag", "at": [736, 372], "text": "PaaS", "wash": "blue", "size": 0.86 },
+          { "id": "t3", "draw": "tag", "at": [736, 474], "text": "IaaS", "wash": "teal", "size": 0.86 },
+          { "id": "shake", "draw": "handshake", "at": [500, 372], "size": 0.9, "label": "Shared responsibility", "wide": 330 },
+          { "id": "a1", "draw": "line", "from": [196, 72], "to": [248, 72], "arrow": true },
+          { "id": "a2", "draw": "line", "from": [196, 232], "to": [294, 232], "arrow": true },
+          { "id": "a3", "draw": "line", "from": [192, 398], "to": [250, 346], "arrow": true },
+          { "id": "fn", "draw": "program", "at": [352, 248], "size": 0.76, "label": "Serverless" },
+          { "id": "c1", "draw": "container", "at": [500, 254], "size": 0.72, "wash": "teal" },
+          { "id": "c2", "draw": "container", "at": [606, 254], "size": 0.72, "wash": "teal" },
+          { "id": "ct", "draw": "text", "text": "Containers", "at": [567, 307], "size": 0.8333333333333334 },
+          { "id": "wt", "draw": "text", "text": "Workload identity", "at": [551, 166], "size": 0.8333333333333334 },
+          { "id": "b1", "draw": "badge", "gear": true, "on": "fn", "at": [30, -40], "size": 0.62 },
+          { "id": "b2", "draw": "badge", "gear": true, "on": "c1", "at": [0, -32], "size": 0.62 },
+          { "id": "b3", "draw": "badge", "gear": true, "on": "c2", "at": [0, -32], "size": 0.62 },
+          { "id": "rec", "draw": "records", "title": "changes", "wash": "gold", "at": [134, 416], "size": 0.74, "label": "Configuration management", "wide": 200 }
+        ],
+        "play": [
+          { "all": [{ "in": ["mt", "tag", "t2", "t3"], "ms": 300 }, { "in": "cut", "ms": 300 }] },
+          { "in": ["up", "down", "shake"], "ms": 250 },
+          { "in": "guard", "ms": 250 },
+          { "all": [{ "in": ["api", "gate"], "ms": 250 }, { "in": "a1", "ms": 300 }, { "in": "a2", "ms": 300 }] },
+          { "all": [{ "in": "fn", "ms": 250 }, { "in": ["c1", "c2", "ct"], "ms": 250 }] },
+          { "in": ["wt", "b1", "b2", "b3"], "ms": 250 },
+          { "all": [{ "in": ["omar", "rec"], "ms": 250 }, { "in": "a3", "ms": 300 }] }
+        ]
+      },
+      {
+        "id": "model",
+        "alt": "The house with four floors. Three tags hang at three heights: IaaS above the servers, PaaS above the operating system, SaaS above the application. The dashed line with the words you and provider has climbed to the tag SaaS. Fainter dashed lines still mark the two lower places.",
+        "t": "How high is the line?", "terms": ["cloud-service-model"],
+        "x": "The *cloud service model* decides how high the line lies. *IaaS*, rented servers: the operating system and all above are yours. *PaaS*, an app platform: the application and the data are yours. *SaaS*, a finished app: only the top floor.",
+        "focus": ["house", "border", "you", "prov", "tag"], "hide": ["inapi", "inev", "indep", "api", "upload", "gate", "shield", "omar"],
+        "change": {
+          "house": { "at": [370, 486], "note": "", "label": "" }, "border": { "from": [216, 222], "to": [540, 222] }, "you": { "at": [168, 196], "size": 1.2 },
+          "prov": { "at": [140, 250], "size": 1.2 }, "tag": { "at": [602, 222], "note": "", "label": "finished app", "side": "right", "wide": 120 }
+        },
+        "add": [
+          { "id": "b1", "draw": "line", "from": [200, 398], "to": [554, 398], "wash": "clay", "w": 5, "look": "dash", "faint": true },
+          { "id": "b2", "draw": "line", "from": [200, 310], "to": [554, 310], "wash": "clay", "w": 5, "look": "dash", "faint": true },
+          { "id": "t1", "draw": "tag", "at": [602, 398], "text": "IaaS", "wash": "teal", "label": "rented servers", "side": "right", "wide": 120 },
+          { "id": "t2", "draw": "tag", "at": [602, 310], "text": "PaaS", "wash": "blue", "label": "app platform", "side": "right", "wide": 120 }
+        ],
+        "play": [
+          {
+            "all": [
+              { "go": "border", "from": [378, 398], "to": [378, 398], "ms": 60 },
+              { "go": "you", "to": [168, 372], "ms": 400 },
+              { "go": "prov", "to": [140, 426], "ms": 400 }
+            ]
+          },
+          { "in": "t1", "by": "pop" },
+          { "in": "b1", "by": "fade" },
+          { "wait": 300 },
+          { "all": [{ "go": "border", "to": [378, 310], "ms": 700 }, { "go": "you", "to": [168, 284], "ms": 700 }, { "go": "prov", "to": [140, 338], "ms": 700 }] },
+          { "in": "t2", "by": "pop" },
+          { "in": "b2", "by": "fade" },
+          { "wait": 300 },
+          { "all": [{ "go": "border", "ms": 700 }, { "go": "you", "ms": 700 }, { "go": "prov", "ms": 700 }] },
+          { "in": "tag", "by": "pop" }
+        ]
+      },
+      {
+        "id": "saas",
+        "alt": "The house with the tag SaaS. The dashed line is right under the top floor, which holds documents, accounts and sharing. The setting staff only is off, and a paper has reached an unknown person.",
+        "t": "SaaS: the provider runs the app, too", "terms": ["saas"],
+        "x": "With *SaaS*, you use a finished application, such as a shared workspace for documents. Only the top floor is yours: documents, accounts and sharing. Here, nobody has switched on “staff only”. So anybody can get a document.",
+        "focus": ["house", "border", "you", "prov", "tag"], "hide": ["inapi", "inev", "indep", "api", "upload", "gate", "shield", "omar"],
+        "change": {
+          "house": { "at": [190, 486], "rows": ["documents, accounts, sharing", "application", "operating system", "servers"], "label": "", "note": "" },
+          "border": { "from": [34, 222], "to": [370, 222] }, "you": { "at": [420, 196], "size": 1.2 }, "prov": { "at": [446, 250], "size": 1.2 },
+          "tag": { "at": [420, 96], "size": 1.1, "note": "", "label": "" }
+        },
+        "add": [
+          { "id": "set", "draw": "lever", "at": [272, 194], "is": "off", "label": "staff only", "side": "left", "size": 0.85 },
+          { "id": "who", "draw": "person", "at": [690, 486], "unknown": true, "size": 1.2, "label": "anybody" },
+          { "id": "doc", "draw": "paper", "at": [556, 396], "shows": "lines", "size": 0.9, "wash": "olive" }
+        ],
+        "play": [{ "pulse": "tag" }, { "in": "set", "by": "pop" }, { "in": "who", "by": "right" }, { "go": "doc", "from": [120, 196], "via": [[380, 130], [540, 200]] }]
+      },
+      {
+        "id": "api",
+        "alt": "A partner’s program sends two requests to a counter called API. Read 17 gets a tick, read 18 gets a cross. Folder 17 is the partner’s, folder 18 is somebody else’s.",
+        "t": "Check every request, not only the name", "terms": ["api-security"],
+        "x": "A partner’s program asks to read two files. *API security* checks each request: who is asking, for which action, on which item? File 17 is the partner’s own, so yes. File 18 belongs to somebody else, so no.",
+        "focus": ["api"], "hide": ["house", "border", "you", "prov", "inapi", "inev", "indep", "upload", "gate", "shield", "omar", "tag"],
+        "change": { "api": { "at": [440, 334], "size": 1.2, "note": "" } },
+        "add": [
+          { "id": "clerk", "draw": "program", "at": [440, 190], "size": 1.2 },
+          { "id": "asker", "draw": "window", "at": [90, 240], "text": "partner", "size": 1.05, "label": "a partner’s program", "wide": 150 },
+          { "id": "f17", "draw": "folder", "at": [686, 130], "text": "17", "wash": "olive", "size": 1.1, "label": "the partner’s" },
+          { "id": "f18", "draw": "folder", "at": [686, 330], "text": "18", "wash": "olive", "size": 1.1, "label": "somebody else’s", "wide": 200 },
+          { "id": "r17", "draw": "packet", "at": [252, 180], "text": "read 17", "wash": "gold" },
+          { "id": "ok", "draw": "yes", "at": [252, 128] },
+          { "id": "r18", "draw": "packet", "at": [252, 310], "text": "read 18", "wash": "gold" },
+          { "id": "no", "draw": "no", "at": [252, 366] }
+        ],
+        "play": [{ "go": "r17", "from": "asker" }, { "in": "ok" }, { "pulse": "f17" }, { "go": "r18", "from": "asker" }, { "shake": "r18" }, { "in": "no" }]
+      },
+      {
+        "id": "event",
+        "alt": "An upload has passed the open barrier and reaches a program. A list has three ticks: known sender, sent just now, right content. A packet named last month stays outside with a cross.",
+        "t": "Check it before it starts any work", "terms": ["event-validation"],
+        "x": "An *event* is a signal that starts some work. This upload has a known sender, was sent just now and has the right content, so the program starts. The event from last month is refused. That is *event validation*.",
+        "focus": ["gate", "upload"], "hide": ["house", "border", "you", "prov", "inapi", "inev", "indep", "api", "shield", "omar", "tag"],
+        "change": { "gate": { "at": [380, 226], "size": 1.25, "open": true, "note": "" }, "upload": { "at": [544, 146], "size": 1.15 } },
+        "add": [
+          { "id": "list", "draw": "checklist", "at": [380, 420], "rows": ["known sender", "sent just now", "right content"], "done": ["yes", "yes", "yes"] },
+          { "id": "fn", "draw": "program", "at": [708, 146], "size": 1.2 },
+          { "id": "old", "draw": "packet", "at": [130, 146], "text": "last month", "wash": "clay", "size": 1.1 },
+          { "id": "oldno", "draw": "no", "at": [130, 212], "size": 1.1 }
+        ],
+        "was": { "gate": { "open": false }, "list": { "done": [] } },
+        "play": [
+          { "go": "old", "from": [80, 40], "to": [190, 146], "ms": 600 },
+          { "shake": "old" },
+          { "go": "old", "ms": 300 },
+          { "in": "oldno" },
+          { "go": "upload", "from": [80, 330], "to": [210, 300], "ms": 500 },
+          { "now": "list" },
+          { "now": "gate" },
+          { "go": "upload", "via": [[330, 160]], "ms": 900 },
+          { "pulse": "fn" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "upload", "t": "Ruth sends a contract",
+      "x": "Dana’s company collects contracts from its partners through the cloud. Ruth works for one of the partners and uploads a new contract. So far, nothing has been accepted.",
+      "tag": ["Event", "A signal that starts some work. Here it is a new upload."],
+      "alt": "Ruth holds a laptop. A contract travels from Ruth to a closed barrier in front of a cloud.",
+      "items": [
+        { "id": "cloud", "draw": "cloud", "at": [630, 180], "size": 1.55, "text": "Dana’s company" },
+        { "id": "ruth", "draw": "person", "at": [140, 480], "who": "Ruth", "hold": "laptop", "size": 1.45, "label": "" },
+        { "id": "gate", "draw": "gate", "at": [600, 480], "size": 1.3, "label": "upload gate", "side": "below" },
+        { "id": "doc", "draw": "paper", "at": [380, 340], "title": "Contract", "shows": "sign", "size": 1.15, "wash": "gold" }
+      ],
+      "play": [{ "go": "doc", "from": "ruth" }]
+    },
+    {
+      "id": "gate", "t": "The gate looks at it first",
+      "x": "Does it come from a real partner? Is the upload fresh? Is it a contract at all? The gate checks all three before any program starts. Everything fits, so the gate lets it in.",
+      "tag": ["Event validation", "Checking the source, the age and the content of an event before acting on it."],
+      "alt": "The barrier is open. A list has three ticks: from a partner, sent today, right size and type. The contract is behind the barrier.",
+      "items": [
+        { "id": "gate", "draw": "gate", "at": [250, 470], "size": 1.9, "open": true },
+        {
+          "id": "list", "draw": "checklist", "at": [580, 160], "rows": ["from a partner", "sent today", "right size and type"], "done": ["yes", "yes", "yes"], "size": 1.1
+        },
+        { "id": "doc", "draw": "paper", "at": [580, 390], "title": "Contract", "shows": "sign", "size": 1.15, "wash": "gold" }
+      ],
+      "was": { "gate": { "open": false }, "list": { "done": [] } },
+      "play": [{ "go": "doc", "from": [70, 330], "to": [90, 330], "ms": 300 }, { "now": "list" }, { "now": "gate" }, { "go": "doc" }]
+    },
+    {
+      "id": "function", "t": "A small program wakes up",
+      "x": "The upload starts a *serverless function*: a small program that runs only when it is needed. It stores the contract. The provider looks after the servers underneath. The code and the stored files are Dana’s side.",
+      "tag": ["Cloud service model", "It sets the line: the provider works below it, your company above it."],
+      "alt": "A dashed line crosses the board. Above it a program called function puts the contract into a store. Below it stand servers.",
+      "items": [
+        { "id": "fn", "draw": "program", "at": [230, 200], "text": "function", "size": 1.7 },
+        { "id": "store", "draw": "database", "at": [620, 320], "size": 1.6 },
+        { "id": "border", "draw": "line", "from": [40, 372], "to": [760, 372], "wash": "clay", "w": 8, "look": "dash" },
+        { "id": "s1", "draw": "server", "at": [260, 540], "size": 0.85, "faint": true },
+        { "id": "s2", "draw": "server", "at": [370, 540], "size": 0.85, "faint": true },
+        { "id": "s3", "draw": "server", "at": [480, 540], "size": 0.85, "faint": true },
+        { "id": "tyou", "draw": "text", "text": "Dana’s company", "at": [130, 348] },
+        { "id": "tprov", "draw": "text", "text": "the provider", "at": [120, 404] },
+        { "id": "doc", "draw": "paper", "at": [446, 210], "title": "Contract", "shows": "sign", "size": 0.95, "wash": "gold" }
+      ],
+      "play": [{ "go": "doc", "from": [40, 200], "to": [100, 200], "ms": 400 }, { "pulse": "fn" }, { "go": "doc" }, { "pulse": "store" }]
+    },
+    {
+      "id": "classifier", "t": "One program asks another",
+      "x": "The function asks a second program, the classifier, to sort the contract. The classifier checks who asks, and for what. The function has an account of its own. It may store files and ask the classifier, nothing else.",
+      "tag": ["API security", "Checking each request: who asks, for what action, on which item."],
+      "alt": "The function has a badge of its own. It sends the request sort this to a counter called API. Behind the counter is the classifier. The request has a tick. A request from an unknown sender has a cross.",
+      "items": [
+        { "id": "fn", "draw": "program", "at": [128, 230], "text": "function", "size": 1.5 },
+        { "id": "acc", "draw": "badge", "at": [0, 140], "on": "fn", "gear": true, "size": 1.2, "label": "its own account", "wash": "plum", "wide": 220 },
+        { "id": "cls", "draw": "container", "at": [610, 250], "text": "classifier", "size": 1.7 },
+        { "id": "desk", "draw": "desk", "at": [610, 440], "text": "API", "size": 1.55, "wash": "teal" },
+        { "id": "ask1", "draw": "packet", "at": [370, 230], "text": "sort this", "wash": "gold", "size": 1.2 },
+        { "id": "ok", "draw": "yes", "at": [370, 160], "size": 1.2 },
+        { "id": "stranger", "draw": "packet", "at": [360, 420], "text": "unknown", "wash": "clay", "size": 1.2 },
+        { "id": "no", "draw": "no", "at": [360, 490], "size": 1.2 }
+      ],
+      "play": [
+        { "in": "acc" },
+        { "go": "ask1", "from": "fn" },
+        { "in": "ok" },
+        { "go": "stranger", "from": [300, 540], "to": [400, 420] },
+        { "shake": "stranger" },
+        { "go": "stranger", "ms": 400 },
+        { "in": "no" }
+      ]
+    },
+    {
+      "id": "workspace", "t": "The company also rents a finished app",
+      "x": "The staff open the sorted contracts in a workspace, a finished app that the company rents. The provider runs it and all the servers under it. Dana decides who gets an account, and limits the sharing to the company’s own staff.",
+      "tag": ["SaaS", "A finished app: the provider runs it, you set up the accounts and the sharing."],
+      "alt": "Dana points at a web page called workspace. The setting staff only is switched on.",
+      "items": [
+        { "id": "dana", "draw": "person", "at": [150, 480], "who": "Dana", "pose": "point", "size": 1.45, "wash": "plum" },
+        { "id": "ws", "draw": "website", "at": [520, 200], "address": "workspace", "shows": "lines", "size": 2 },
+        { "id": "set", "draw": "lever", "at": [470, 420], "is": "on", "size": 1.5, "label": "staff only", "side": "right" }
+      ],
+      "was": { "set": { "is": "off" } }, "play": [{ "in": "ws" }, { "now": "set" }]
+    },
+    {
+      "id": "team", "t": "Omar’s team looks after the function",
+      "x": "Programs need care. Omar and Dev can change the function’s code, and they can change its secrets, such as the password for the store. They need this power for their work.",
+      "tag": ["Deployment authority", "The power to change the code, the images and the secrets of the programs."],
+      "alt": "Omar with a toolbox and Dev with a laptop stand on both sides of the program called function. Under the program is a password.",
+      "items": [
+        { "id": "omar", "draw": "person", "at": [130, 480], "who": "Omar", "hold": "toolbox", "size": 1.45, "wash": "plum", "label": "" },
+        { "id": "dev", "draw": "person", "at": [670, 480], "who": "Dev", "hold": "laptop", "size": 1.45, "wash": "plum" },
+        { "id": "fn", "draw": "program", "at": [400, 200], "text": "function", "size": 1.8 },
+        { "id": "sec", "draw": "password", "at": [400, 390], "wash": "violet", "size": 1.3, "label": "secret" }
+      ],
+      "play": [{ "in": "omar", "by": "left" }, { "in": "dev", "by": "right" }, { "in": "sec" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Your company is Dana’s company. The group with deployment authority is Omar’s team.",
+      "alt": "Dana thinks. Beside Dana are the upload gate, the workspace and Omar.",
+      "items": [
+        { "id": "dana", "draw": "person", "at": [110, 480], "who": "Dana", "pose": "think", "size": 1.35, "wash": "plum" },
+        { "id": "q", "draw": "ask", "at": [206, 130], "size": 1.4 },
+        { "id": "gate", "draw": "gate", "at": [330, 440], "size": 1.05, "label": "upload gate" },
+        { "id": "ws", "draw": "website", "at": [520, 200], "address": "workspace", "shows": "lines", "size": 1.25, "label": "workspace" },
+        { "id": "omar", "draw": "person", "at": [690, 440], "who": "Omar", "hold": "toolbox", "size": 1.15, "wash": "plum", "label": "Omar’s team" }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "Omar’s new code goes straight into the function. The upload gate with a tick is on the other side of the function. The function has a warning sign.",
+        "keep": ["gate", "omar"], "change": { "gate": { "at": [120, 440], "size": 1.15 }, "omar": { "at": [680, 460], "size": 1.4, "label": "Omar’s team" } },
+        "items": [
+          { "id": "gateok", "draw": "yes", "at": [120, 244], "size": 1.2 },
+          { "id": "fn", "draw": "program", "at": [370, 300], "text": "function", "size": 1.7 },
+          { "id": "code", "draw": "paper", "at": [544, 250], "shows": "code", "size": 0.95, "label": "new code" },
+          { "id": "w", "draw": "warn", "at": [370, 160], "size": 1.1 }
+        ],
+        "play": [{ "in": "fn" }, { "go": "code", "from": "omar" }, { "shake": "fn" }, { "in": "w" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "Suppose the gate is the only check",
+      "x": "One wrong line in the new code is enough. The function sends every contract to a stranger. The gate says yes to each upload, because the uploads are fine. The program behind it is not.",
+      "tag": ["What the gate cannot do", "It checks what comes in. It does not check the program that handles it."],
+      "alt": "The gate has a tick. Behind it, contracts fly out of the function to an unknown person.", "keep": ["gate", "gateok", "fn"],
+      "change": { "fn": { "at": [340, 300], "size": 1.6 } },
+      "items": [
+        { "id": "bug", "draw": "bug", "at": [70, -66], "on": "fn", "size": 0.8 },
+        { "id": "out", "draw": "spill", "at": [528, 330], "size": 1.15 },
+        { "id": "thief", "draw": "person", "at": [700, 460], "unknown": true, "size": 1.4, "label": "stranger" }
+      ],
+      "play": [{ "in": "bug", "by": "pop" }, { "go": "out", "from": "fn" }]
+    },
+    {
+      "id": "limits", "t": "Fewer hands on the code",
+      "x": "The workspace is in order. But who needs the power to change the code? Max changed teams long ago and still has it. So Max loses it today. Omar and Dev keep it, each with their own account, only for the function and the classifier.",
+      "tag": ["Least privilege", "Deployment authority goes only to people who need it, and only as far as they need it."],
+      "alt": "Omar and Dev each have a toolbox and a tick. Max stands apart without one, under a cross.",
+      "items": [
+        { "id": "omar", "draw": "person", "at": [120, 480], "who": "Omar", "hold": "toolbox", "size": 1.35, "wash": "plum", "label": "" },
+        { "id": "dev", "draw": "person", "at": [310, 480], "who": "Dev", "hold": "toolbox", "size": 1.35, "wash": "plum" },
+        { "id": "max", "draw": "person", "at": [650, 480], "who": "Max", "size": 1.35, "mood": "flat" },
+        { "id": "mno", "draw": "no", "at": [650, 150], "size": 1.3 },
+        { "id": "ook", "draw": "yes", "at": [120, 150], "size": 1.3 },
+        { "id": "dok", "draw": "yes", "at": [310, 150], "size": 1.3 }
+      ],
+      "was": { "max": { "hold": "toolbox", "wash": "plum" } }, "play": [{ "in": ["ook", "dok"] }, { "in": "mno" }, { "now": "max" }]
+    },
+    {
+      "id": "image", "t": "The classifier passes its scan",
+      "x": "The classifier runs in a *container*: a package with the program and everything it needs. The container starts from a file, the *image*. The company scans this image for known flaws. It is clean, and it is approved.",
+      "tag": ["Container image", "The file that a container starts from. Whoever swaps it changes the program."],
+      "alt": "A package called image with a magnifier and the stamp approved. An arrow leads from it to the container called classifier.",
+      "items": [
+        { "id": "cls", "draw": "container", "at": [600, 250], "text": "classifier", "size": 1.9 },
+        { "id": "img", "draw": "package", "at": [210, 250], "size": 1.7, "label": "image" },
+        { "id": "starts", "draw": "line", "from": [310, 250], "to": [450, 250], "arrow": true },
+        { "id": "look", "draw": "magnifier", "at": [330, 400], "size": 1.3 },
+        { "id": "app", "draw": "approval", "at": [210, 130], "size": 1.1 }
+      ],
+      "play": [{ "go": "look", "from": [420, 480], "to": [200, 260] }, { "wait": 300 }, { "go": "look" }, { "in": "app", "by": "pop" }, { "in": "starts" }]
+    },
+    {
+      "id": "swap", "t": "But Omar’s team can still swap it",
+      "x": "Nothing holds the approved image in place. Omar’s team can put in another one tomorrow, or give the function a new secret. The stamp stays with the old image, and the classifier starts from the new one.",
+      "tag": ["An approval is a moment", "It covers the file that was checked, not the one that comes after it."],
+      "alt": "Omar has pushed another image to the start of the arrow that leads to the classifier. The approved image stands aside above it.",
+      "items": [
+        { "id": "cls", "draw": "container", "at": [640, 300], "text": "classifier", "size": 1.6 },
+        { "id": "omar", "draw": "person", "at": [110, 480], "who": "Omar", "hold": "toolbox", "size": 1.4, "wash": "plum" },
+        { "id": "img", "draw": "package", "at": [360, 90], "size": 1.1 },
+        { "id": "app", "draw": "approval", "at": [360, 172], "size": 0.8 },
+        { "id": "new", "draw": "package", "at": [360, 304], "size": 1.4, "wash": "blue", "label": "another image" },
+        { "id": "starts", "draw": "line", "from": [444, 304], "to": [516, 304], "arrow": true }
+      ],
+      "play": [
+        { "all": [{ "go": "img", "to": [360, 304], "ms": 500 }, { "go": "app", "to": [360, 390], "ms": 500 }] },
+        { "go": "new", "from": "omar", "to": [250, 304], "ms": 500 },
+        { "all": [{ "go": "new", "ms": 700 }, { "go": "img", "ms": 700 }, { "go": "app", "ms": 700 }] },
+        { "pulse": "starts" },
+        { "pulse": "cls" }
+      ]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "Omar, the approved image, the other image with an arrow to the classifier, and a question mark.", "keep": true,
+      "items": [{ "id": "q", "draw": "ask", "at": [640, 440], "size": 1.6 }], "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "Priya stands between Omar’s package and the classifier and holds up a hand. The other package gets a no. The arrow to the classifier starts from the approved image again.",
+        "keep": ["cls", "omar"], "change": { "cls": { "at": [660, 150], "size": 1.3 }, "omar": { "at": [110, 480] } },
+        "items": [
+          {
+            "id": "priya", "draw": "person", "at": [470, 480], "who": "Priya", "pose": "stop", "flip": true, "size": 1.4, "wash": "teal",
+            "label": "Priya, not on the team", "wide": 170
+          },
+          { "id": "new", "draw": "package", "at": [290, 330], "size": 1.2, "wash": "blue" },
+          { "id": "no", "draw": "no", "at": [290, 240], "size": 1.3 },
+          { "id": "img", "draw": "package", "at": [660, 344], "size": 1.1 },
+          { "id": "app", "draw": "approval", "at": [660, 426], "size": 0.85 },
+          { "id": "starts", "draw": "line", "from": [660, 282], "to": [660, 214], "arrow": true }
+        ],
+        "play": [{ "in": "priya", "by": "right" }, { "go": "new", "from": "omar", "to": [350, 330] }, { "shake": "new" }, { "go": "new", "ms": 400 }, { "in": "no" }]
+      }
+    },
+    {
+      "id": "fourteen", "t": "Fourteen changes, two names each",
+      "x": "In June, Ruth’s company asks how safe its contracts are here. Dana shows the list of all changes: fourteen so far, each with two names, Omar’s and Priya’s. That afternoon, Ruth uploads the next contract.",
+      "tag": ["Deployment authority", "Omar’s team can still change the programs, but nobody does it alone."],
+      "alt": "A list called changes, with the number 14 below it. Beside it are the faces of Omar and Priya, each with a tick. On the right, Ruth smiles with a laptop and sends a new contract.",
+      "items": [
+        { "id": "list", "draw": "records", "at": [130, 270], "title": "Changes", "size": 1.75, "label": "14 changes" },
+        { "id": "f1", "draw": "face", "at": [312, 200], "who": "Omar", "size": 1.05 },
+        { "id": "y1", "draw": "yes", "at": [382, 200] },
+        { "id": "f2", "draw": "face", "at": [312, 322], "who": "Priya", "size": 1.05 },
+        { "id": "y2", "draw": "yes", "at": [382, 322] },
+        { "id": "ruth", "draw": "person", "at": [660, 480], "who": "Ruth", "hold": "laptop", "mood": "happy", "size": 1.45, "label": "Ruth" },
+        { "id": "doc", "draw": "paper", "at": [500, 150], "title": "Contract", "shows": "sign", "wash": "gold", "size": 1.05 }
+      ],
+      "was": { "ruth": { "mood": "calm" } },
+      "play": [
+        { "in": "list", "by": "left" },
+        { "in": "f1", "by": "pop" },
+        { "in": "y1" },
+        { "in": "f2", "by": "pop" },
+        { "in": "y2" },
+        { "now": "ruth" },
+        { "go": "doc", "from": "ruth", "ms": 900 }
+      ]
+    }
+  ],
+  "end": {
+    "x": "The provider runs the part below the line. You still check every request, limit every program’s account and control who can change the code.",
+    "ask": [
+      "Where is the line here: what does the provider run, and what is left for us?", "What can send something in, and what is checked before any work starts?",
+      "Which program or person has more rights than the task needs?"
+    ]
+  }
+}

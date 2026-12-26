@@ -1,0 +1,397 @@
+{
+  "id": "d7-o02-logging-monitoring", "name": "Logging and monitoring",
+  "idea": "Computers write down what happens on them. Monitoring reads these notes and raises an alert when something looks unusual. The cause may be an attack or only normal work, so somebody must look.",
+  "why": "At 2 a.m., a server sends out 40 GB of data. Nobody reads the records, so nobody notices. Three months later, the data is for sale. By then, the records are gone too.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Security logging", "on": ["name", "log", "server"], "sign": ["log"], "terms": ["security-logging"],
+        "x": "Recording the events that matter: who did what, to what, where, when, and whether it worked. The risk decides which events you need. A new permission matters, a mouse click does not."
+      },
+      {
+        "t": "Telemetry", "on": ["sig", "up"], "sign": ["sig"], "terms": ["telemetry"],
+        "x": "The stream of data that systems send about themselves, such as sign-ins, device health, network routes and open sessions. *Normalization* gives all of it one format, so that you can compare different systems."
+      },
+      {
+        "t": "Time synchronization", "on": ["clock", "tick", "same"], "sign": ["clock"], "terms": ["time-synchronization"],
+        "x": "Keeping all clocks in agreement, usually with *NTP* (Network Time Protocol). If one clock is wrong, events from different systems can appear in the wrong order."
+      },
+      {
+        "t": "Log integrity", "on": ["cab", "keep"], "sign": ["cab"],
+        "x": "Protecting records, so that nobody can change or erase them unnoticed. An attacker with administrator rights on a server could erase the traces there. So its records go at once to a separate log server, where these rights do not count."
+      },
+      {
+        "t": "Log retention", "on": "cal", "sign": ["cal"],
+        "x": "How long records are kept. Investigations and laws set the time, but privacy and cost limit it. A deleted record answers nothing, so know how soon each system deletes its own."
+      },
+      {
+        "t": "Monitoring", "on": ["tower", "eye"], "sign": ["eye"], "terms": ["monitoring"],
+        "x": "Comparing the stream with rules and with the *baseline*, the normal behavior. Anything suspicious raises an *alert*. A *SIEM* (security information and event management) collects logs from many systems and links records that belong together: *correlation*."
+      },
+      {
+        "t": "Egress monitoring", "on": ["gate", "data", "road", "look"], "sign": ["gate"],
+        "x": "Watching what leaves the network: where it goes, how much, and when. It can show stolen data on its way out. Checks of incoming traffic cannot."
+      },
+      {
+        "t": "Alert triage", "on": ["jo", "glass", "bell"], "sign": ["jo", "glass"], "terms": ["alert-triage"],
+        "x": "The first look at an alert: check it, add details from other records, and judge how serious it is. Then pass it on or close it. This final decision is the *disposition*. Write down the reason."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Logging or monitoring?",
+        "x": "Logging writes down what happens. Monitoring reads it and looks for the unusual. Logs that nobody reads raise no alarm, and monitoring sees only what was recorded."
+      },
+      {
+        "t": "Log integrity or log retention?",
+        "x": "Integrity asks: did somebody change this record? Retention asks: does the record still exist? One does not give you the other."
+      }
+    ],
+    "also": [
+      { "t": "Alert owner", "x": "Every alert needs an owner, a *threshold* (the limit that triggers it) and a *playbook* (written steps)." },
+      { "t": "Alert tuning", "x": "Do not silence a noisy alert. Make a narrow exception for the harmless case, with an end date." },
+      { "t": "More logs", "x": "More data is not better detection. Data without a purpose adds noise and cost." },
+      { "t": "Limits of a SIEM", "x": "It cannot repair records that are missing, changed or have the wrong time." },
+      { "t": "Log access", "x": "Logs contain personal and secret details. Only people who need them may read them." }
+    ]
+  },
+  "map": {
+    "alt": "A watch tower with a large eye stands in the middle. On the left, a server sends a signal to it, and the server’s log goes down into a locked cabinet with a calendar beside it. A clock at the foot of the tower sets a small clock on the server. On the right, 40 GB of data leaves through an open gate, and the eye looks at it. A bell rings, and Jo comes with a magnifying glass.",
+    "items": [
+      { "id": "up", "draw": "line", "from": [72, 258], "to": [330, 214], "via": [[72, 214]], "arrow": true },
+      { "id": "up2", "draw": "line", "from": [144, 288], "to": [144, 214] },
+      { "id": "call", "draw": "line", "from": [600, 176], "to": [690, 262], "look": "dash", "arrow": true },
+      { "id": "server", "draw": "server", "at": [72, 418], "size": 0.98, "wash": "blue" },
+      {
+        "id": "log", "draw": "records", "at": [170, 356], "size": 0.85, "title": "log", "wash": "olive", "label": "Security logging", "note": "who did what, when",
+        "wide": 230
+      },
+      { "id": "sig", "draw": "signal", "at": [205, 214], "size": 0.9, "wash": "blue", "label": "Telemetry", "note": "what systems report", "side": "above", "wide": 230 },
+      {
+        "id": "tower", "draw": "lookout", "at": [424, 482], "size": 1.85, "wash": "teal", "label": "Monitoring", "note": "looks for what is odd", "side": "above",
+        "wide": 320
+      },
+      { "id": "eye", "draw": "eye", "at": [0, -60], "size": 0.95, "on": "tower" },
+      {
+        "id": "clock", "draw": "clock", "at": [0, 142], "size": 0.95, "on": "tower", "time": "2:00", "wash": "gold", "label": "Time synchronization",
+        "note": "one time for all", "side": "below", "wide": 300
+      },
+      { "id": "bell", "draw": "bell", "at": [566, 146], "size": 0.85 },
+      {
+        "id": "jo", "draw": "person", "at": [716, 452], "size": 0.95, "who": "Jo", "pose": "up", "flip": true, "wash": "plum", "label": "Alert triage",
+        "note": "the first look", "wide": 160
+      },
+      { "id": "glass", "draw": "magnifier", "at": [640, 286], "size": 0.65 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "A tower that watches your systems",
+        "x": "Start at the server: its log goes into a locked cabinet, its reports to the tower. One clock sets the time. The tower also watches the gate, where data leaves. The bell calls Jo, the analyst.",
+        "play": [
+          { "in": ["name", "log"], "by": "pop", "ms": 300 },
+          { "all": [{ "in": "up" }, { "go": "sig", "from": "server", "ms": 600 }] },
+          { "in": ["same", "tick"] },
+          { "in": ["keep", "cab", "cal"], "ms": 300 },
+          { "go": "data", "from": [600, 166], "ms": 500 },
+          { "in": "bell", "by": "pop" },
+          { "all": [{ "go": "jo", "from": [760, 396], "ms": 500 }, { "go": "glass", "from": [688, 324], "ms": 500 }] }
+        ],
+        "hide": ["up2", "call"],
+        "change": {
+          "up": { "from": [210, 206], "to": [358, 206], "via": [] }, "log": { "at": [62, 140], "size": 0.9, "label": "", "note": "" },
+          "server": { "at": [162, 226], "size": 0.97 }, "sig": { "at": [266, 206], "size": 0.68, "wide": 200, "side": "below" },
+          "tower": { "at": [441, 472], "size": 1.7, "wide": 200, "side": "above" }, "clock": { "at": [0, 128], "size": 0.95, "side": "below", "wide": 170 },
+          "bell": { "at": [576, 300], "size": 0.8, "label": "Alert" }, "jo": { "at": [718, 486], "size": 0.92, "wide": 110 }, "glass": { "at": [644, 324], "size": 0.62 }
+        },
+        "add": [
+          { "id": "name", "draw": "text", "text": "Security logging", "at": [156, 32], "size": 0.95 },
+          { "id": "cab", "draw": "cabinet", "locked": true, "at": [62, 474], "size": 1.02, "wash": "olive", "label": "Log integrity", "wide": 120 },
+          { "id": "cal", "draw": "calendar", "at": [214, 424], "size": 1, "text": "1 year", "wash": "gold", "label": "Log retention", "wide": 120 },
+          { "id": "keep", "draw": "line", "from": "log.bottom", "to": "cab.top", "arrow": true },
+          { "id": "road", "draw": "line", "from": [556, 204], "to": [786, 204], "arrow": true },
+          { "id": "gate", "draw": "gate", "open": true, "at": [636, 202], "size": 0.88, "wash": "clay", "label": "Egress monitoring", "wide": 150, "side": "above" },
+          { "id": "data", "draw": "packet", "text": "40 GB", "at": [738, 166], "size": 0.92, "wash": "olive" },
+          { "id": "look", "draw": "line", "from": [526, 226], "to": [578, 170], "look": "dots", "arrow": true },
+          { "id": "tick", "draw": "clock", "at": [0, 34], "size": 0.52, "on": "server", "time": "2:00", "wash": "gold" },
+          { "id": "same", "draw": "line", "from": [400, 392], "to": [162, 234], "via": [[162, 322]], "look": "dash", "arrow": true }
+        ]
+      },
+      {
+        "id": "clock", "t": "One clock for everybody",
+        "x": "*Time synchronization* gives the server and the laptop the same time. Suppose the laptop’s clock is an hour off and nobody knows. Then its sign-in seems to come an hour too early or too late.",
+        "alt": "The large clock on the tower shows two o’clock. Dashed lines lead to a server and a laptop, whose clocks show the same time.",
+        "terms": ["time-synchronization"], "focus": ["clock", "tower", "eye", "server"], "hide": ["up", "up2", "call", "log", "sig", "bell", "jo", "glass"],
+        "change": {
+          "server": { "at": [120, 490], "size": 1.35 }, "tower": { "at": [400, 530], "size": 2.45, "label": "", "note": "" }, "eye": { "at": [0, -83], "size": 1.25 },
+          "clock": { "size": 1.75, "label": "", "note": "" }
+        },
+        "add": [
+          { "id": "lap", "draw": "laptop", "at": [670, 490], "size": 1.15, "shows": "chart", "wash": "blue" },
+          { "id": "c1", "draw": "clock", "at": [120, 222], "size": 1.15, "time": "2:00" },
+          { "id": "c2", "draw": "clock", "at": [670, 288], "size": 1.15, "time": "2:00" },
+          { "id": "d1", "draw": "line", "from": [318, 412], "to": [176, 250], "look": "dash", "arrow": true },
+          { "id": "d2", "draw": "line", "from": [482, 412], "to": [612, 312], "look": "dash", "arrow": true }
+        ],
+        "was": { "c1": { "time": "1:35" }, "c2": { "time": "3:05" } },
+        "play": [{ "in": ["c1", "c2"] }, { "pulse": "clock" }, { "in": "d1" }, { "now": "c1" }, { "in": "d2" }, { "now": "c2" }]
+      },
+      {
+        "id": "watch", "t": "Compare with what is normal",
+        "x": "Most nights, this server sends out 2 GB. Tonight it is 40 GB. *Monitoring* knows what is normal, so it notices the difference. The tower is a *SIEM*: it compares many logs. The bell rings: an *alert*.",
+        "alt": "A bar chart with three low bars and one very high bar, marked 40 GB. Next to it stand the watch tower, now called SIEM, and a ringing bell.",
+        "terms": ["monitoring"], "focus": ["tower", "eye", "bell"], "hide": ["up", "up2", "call", "server", "log", "sig", "clock", "jo", "glass"],
+        "change": {
+          "tower": { "at": [528, 470], "size": 1.75, "label": "SIEM", "note": "compares many logs", "side": "below", "wide": 220 },
+          "bell": { "at": [704, 150], "size": 1.4, "label": "Alert", "note": "odd, but why?" }
+        },
+        "add": [
+          {
+            "id": "bars", "draw": "bars", "at": [220, 330], "size": 1.6, "values": [2, 2, 2, 40], "rows": ["Mon", "Tue", "Wed", "Thu"], "mark": 4, "wash": "clay",
+            "label": "data sent out", "note": "each night"
+          },
+          { "id": "gb", "draw": "text", "at": [330, 196], "size": 1, "text": "40 GB", "wash": "gold" }
+        ],
+        "play": [{ "in": "bars" }, { "in": "gb" }, { "pulse": "eye" }, { "in": "bell", "by": "pop" }, { "shake": "bell" }]
+      },
+      {
+        "id": "triage", "t": "Somebody goes to look",
+        "x": "Jo does the *alert triage*. So far, Jo knows only one number: 40 GB. Which data was it? Where did it go? Had somebody planned it? The alert cannot say that. Other records can.",
+        "alt": "Jo holds a magnifying glass to a server that is marked 40 GB, and asks: Planned, or an attack?", "terms": ["alert-triage"],
+        "focus": ["jo", "glass", "server"], "hide": ["up", "up2", "call", "log", "sig", "tower", "eye", "clock", "bell"],
+        "change": {
+          "server": { "at": [170, 480], "size": 1.9 }, "jo": { "at": [490, 478], "size": 1.5, "label": "", "note": "" }, "glass": { "at": [330, 250], "size": 1.5 }
+        },
+        "add": [
+          { "id": "gb", "draw": "text", "at": [172, 146], "size": 1.15, "text": "40 GB", "wash": "gold" },
+          { "id": "say", "draw": "bubble", "at": [600, 110], "text": "Planned, or an attack?", "tail": "left", "width": 190 }
+        ],
+        "play": [
+          { "all": [{ "go": "jo", "from": [760, 330], "ms": 900 }, { "go": "glass", "from": [600, 110], "ms": 900 }] },
+          { "in": "gb" },
+          { "in": "say", "by": "pop" }
+        ]
+      },
+      {
+        "id": "decide", "t": "A decision with a reason",
+        "x": "Jo finds a backup, a second copy of the data, planned for tonight. So the *disposition* is: harmless. Jo writes down why. If the data had gone to a stranger, Jo would pass the case on.",
+        "alt": "Jo stands with a pen next to a sheet called why. A signpost shows two ways: harmless, with a check mark above it, and pass it on.", "focus": ["jo"],
+        "hide": ["up", "up2", "call", "server", "log", "sig", "tower", "eye", "clock", "bell", "glass"],
+        "change": { "jo": { "at": [130, 480], "size": 1.45, "pose": "still", "hold": "pen", "flip": false, "label": "", "note": "" } },
+        "add": [
+          { "id": "why", "draw": "records", "at": [300, 380], "size": 1.25, "title": "why", "wash": "olive" },
+          { "id": "sign", "draw": "signpost", "at": [580, 480], "size": 1.75 },
+          { "id": "way1", "draw": "text", "text": "harmless", "on": "sign", "at": [-92, 4], "size": 0.85 },
+          { "id": "way2", "draw": "text", "text": "pass it on", "on": "sign", "at": [88, -98], "size": 0.85 },
+          { "id": "ok", "draw": "yes", "at": [484, 248], "size": 1 }
+        ],
+        "play": [{ "in": ["sign", "way1", "way2"] }, { "in": "ok" }, { "go": "why", "from": "jo" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "far", "t": "Two sign-ins, four minutes apart",
+      "x": "Omar’s account signs in from Lisbon at 9:00 and, four minutes later, from Singapore. Nobody travels that fast. The company’s monitoring compares the two sign-ins and raises an alert. It is called *impossible travel*.",
+      "tag": ["Monitoring", "It compares events with rules and with normal behavior."],
+      "alt": "A globe with two pins far apart. One says Lisbon, 9:00, the other Singapore, 9:04. A dashed line joins them, and a bell rings above.",
+      "items": [
+        { "id": "globe", "draw": "globe", "at": [400, 330], "size": 3.6 },
+        { "id": "p1", "draw": "pin", "at": [-146, -92], "size": 1.3, "on": "globe", "label": "Lisbon, 9:00", "side": "left", "wide": 120 },
+        { "id": "p2", "draw": "pin", "at": [146, -44], "size": 1.3, "on": "globe", "label": "Singapore, 9:04", "side": "right", "wide": 130 },
+        { "id": "fly", "draw": "line", "from": [284, 226], "to": [516, 270], "curve": 60, "look": "dash" },
+        { "id": "bell", "draw": "bell", "at": [400, 76], "size": 1.3 }
+      ],
+      "play": [{ "in": "p1" }, { "in": "fly" }, { "in": "p2" }, { "in": "bell", "by": "pop" }, { "shake": "bell" }]
+    },
+    {
+      "id": "keys", "t": "A very powerful account",
+      "x": "Omar is a *global administrator*, whose account can open and change almost everything. Alex is the analyst on duty and looks at the alerts. If a thief has this account, every minute counts.",
+      "tag": ["Alert triage", "One part of it: how bad is it if this is an attack?"],
+      "alt": "Omar stands next to a very large ring with five keys. Alex sits at a laptop on the right.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "omar", "draw": "person", "at": [140, 478], "size": 1.45, "who": "Omar", "label": "Omar" },
+        { "id": "ring", "draw": "keyring", "at": [370, 270], "size": 2.3, "n": 5 },
+        { "id": "alex", "draw": "person", "at": [650, 478], "size": 1.45, "who": "Alex", "hold": "laptop", "mood": "worry", "label": "Alex" }
+      ],
+      "play": [{ "in": "ring", "by": "pop" }, { "in": "alex", "by": "right" }]
+    },
+    {
+      "id": "two", "t": "There are two possible stories",
+      "x": "Omar uses a *managed service*: another company that runs some systems and is allowed to sign in for Omar. Max works there, in Singapore. So the sign-in at 9:04 may be Max at work. Or it may be a thief.",
+      "tag": ["Alert", "It tells you that something is odd. It does not tell you which story is true."],
+      "alt": "On the left Max with a headset, called the service. On the right a stranger, called a thief. Between them the pin 9:04 with a question mark.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "max", "draw": "person", "at": [150, 478], "size": 1.45, "who": "Max", "hat": "headset", "label": "Max, the service", "wide": 240 },
+        { "id": "thief", "draw": "person", "at": [650, 478], "size": 1.45, "unknown": true, "label": "a thief" },
+        { "id": "p2", "draw": "pin", "at": [400, 300], "size": 1.9, "label": "9:04" },
+        { "id": "q", "draw": "ask", "at": [400, 160], "size": 1.5 }
+      ],
+      "play": [{ "in": "max", "by": "left" }, { "in": "thief", "by": "right" }, { "in": "q" }]
+    },
+    {
+      "id": "pass", "t": "Two passes are in use",
+      "x": "After each sign-in, the platform gives out a *token*, a digital pass that says: this one is signed in. Omar’s account now has two of them. At first sight, they look alike.",
+      "tag": ["Telemetry", "The stream that systems send about themselves. It also tells you who is signed in right now."],
+      "alt": "Two large passes with the name Omar. One says 9:00, the other 9:04.",
+      "items": [
+        { "id": "tok1", "draw": "pass", "at": [400, 160], "size": 2.1, "rows": ["Omar", "9:00"], "wash": "plum" },
+        { "id": "tok", "draw": "pass", "at": [400, 390], "size": 2.1, "rows": ["Omar", "9:04"], "wash": "plum" }
+      ],
+      "play": [{ "in": "tok1", "by": "left" }, { "in": "tok", "by": "right" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Alex handles the alert. Omar is the global administrator, and Max works for the managed service.",
+      "alt": "Alex thinks. On the right are three things, each with a question mark: a calendar with trips, a list of alerts and a pass for Omar.",
+      "items": [
+        { "id": "alex", "draw": "person", "at": [110, 480], "size": 1.4, "who": "Alex", "pose": "think" },
+        { "id": "cal", "draw": "calendar", "at": [300, 210], "size": 1.4, "text": "trips" },
+        { "id": "old", "draw": "records", "at": [480, 210], "size": 1.05, "title": "alerts" },
+        { "id": "tok", "draw": "pass", "at": [678, 210], "size": 1, "rows": ["Omar", "9:04"], "wash": "plum" },
+        { "id": "qa", "draw": "ask", "at": [300, 350], "size": 1.2 },
+        { "id": "qb", "draw": "ask", "at": [480, 350], "size": 1.2 },
+        { "id": "qc", "draw": "ask", "at": [678, 350], "size": 1.2 }
+      ],
+      "play": [{ "in": ["qa", "qb", "qc"] }],
+      "answered": {
+        "alt": "Alex holds a magnifying glass to two tokens. The token from 9:00 leads to Omar’s laptop, the token from 9:04 to a computer of the service.",
+        "items": [
+          { "id": "tok1", "draw": "pass", "at": [330, 150], "size": 1.15, "rows": ["Omar", "9:00"], "wash": "plum" },
+          { "id": "tok", "draw": "pass", "at": [330, 390], "size": 1.15, "rows": ["Omar", "9:04"], "wash": "plum" },
+          { "id": "l1", "draw": "laptop", "at": [650, 216], "size": 1.15, "text": "Omar", "wash": "blue", "label": "Omar’s laptop" },
+          { "id": "m1", "draw": "monitor", "at": [650, 462], "size": 1.15, "text": "service", "wash": "gold", "label": "the service’s computer", "wide": 250 },
+          { "id": "w1", "draw": "line", "from": [440, 150], "to": [532, 150], "arrow": true },
+          { "id": "w2", "draw": "line", "from": [440, 390], "to": [540, 390], "arrow": true },
+          { "id": "alex", "draw": "person", "at": [110, 480], "size": 1.35, "who": "Alex", "pose": "reach" },
+          { "id": "glass", "draw": "magnifier", "at": [44, 26], "size": 0.95, "on": "tok" }
+        ],
+        "play": [{ "in": "tok1" }, { "go": "tok" }, { "go": "glass", "from": "alex" }, { "in": "w1" }, { "in": "l1" }, { "in": "w2" }, { "in": "m1" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "Two quick ways to be wrong",
+      "x": "Suppose Alex locks the account at once. It is only Max, and important work stops for nothing. Or suppose Alex switches the alert off. This time a thief walks in, and no bell rings.",
+      "tag": ["The tempting mistake", "Judging an alert before you look at the records, in either direction."],
+      "alt": "On the left Max stands worried in front of a closed lock. On the right a silent bell hangs over a stranger who walks in.",
+      "items": [
+        { "id": "mid", "draw": "line", "from": [400, 60], "to": [400, 500], "look": "dots" },
+        { "id": "max", "draw": "person", "at": [120, 490], "size": 1.35, "who": "Max", "hat": "headset", "mood": "worry" },
+        { "id": "lock", "draw": "lock", "at": [280, 330], "size": 1.7, "label": "locked out" },
+        { "id": "bell", "draw": "bell", "at": [500, 130], "size": 1.35, "off": true, "label": "switched off" },
+        { "id": "thief", "draw": "person", "at": [670, 490], "size": 1.35, "unknown": true, "pose": "walk", "hold": "key", "flip": true }
+      ],
+      "play": [{ "in": "lock", "by": "pop" }, { "shake": "max" }, { "in": "bell", "by": "pop" }, { "go": "thief", "from": [790, 350] }]
+    },
+    {
+      "id": "fits", "t": "Three records tell one story",
+      "x": "The 9:04 token was given to the service. The device is Max’s computer, in the network of the service. A job was approved for Max at this hour. All clocks agree, so Alex can lay the records side by side.",
+      "tag": ["Time synchronization", "The clocks agree, so 9:04 is the same moment in every record."],
+      "alt": "A token, a computer and a ticket for an approved job lie side by side. Their times fit together, and each has a check mark.",
+      "items": [
+        { "id": "tok", "draw": "pass", "at": [140, 240], "size": 1.15, "rows": ["Omar, 9:04", "for the service"], "wash": "plum", "label": "token" },
+        { "id": "m1", "draw": "monitor", "at": [400, 320], "size": 1.25, "text": "9:04", "wash": "gold", "label": "Max’s computer", "wide": 230 },
+        { "id": "job", "draw": "ticket", "at": [660, 240], "size": 1.45, "text": "9 to 10", "wash": "teal", "label": "approved job", "wide": 230 },
+        { "id": "ok1", "draw": "yes", "at": [140, 430], "size": 1.3 },
+        { "id": "ok2", "draw": "yes", "at": [400, 430], "size": 1.3 },
+        { "id": "ok3", "draw": "yes", "at": [660, 430], "size": 1.3 }
+      ],
+      "play": [{ "in": "tok" }, { "in": "ok1" }, { "in": "m1" }, { "in": "ok2" }, { "in": "job" }, { "in": "ok3" }]
+    },
+    {
+      "id": "close", "t": "Alex decides and writes down why",
+      "x": "Alex also checks what Max did: only the approved job. So the alert was harmless, and Alex notes the reason. The service gets an exception with an end date. For everybody else, the bell stays on.",
+      "tag": ["Disposition", "The final decision on an alert, together with its reason."],
+      "alt": "Alex writes on a sheet called why. A tag says: service, until 30 June. The bell above still rings.",
+      "items": [
+        { "id": "alex", "draw": "person", "at": [140, 480], "size": 1.45, "who": "Alex", "hold": "pen", "mood": "happy" },
+        { "id": "why", "draw": "records", "at": [360, 330], "size": 1.7, "title": "why", "wash": "olive" },
+        { "id": "exc", "draw": "tag", "at": [620, 360], "size": 1.25, "text": "exception", "lines": ["the service", "until 30 June"], "wash": "clay" },
+        { "id": "bell", "draw": "bell", "at": [620, 150], "size": 1.35 }
+      ],
+      "play": [{ "go": "why", "from": "alex" }, { "in": "exc", "by": "right" }, { "pulse": "bell" }]
+    },
+    {
+      "id": "week", "t": "A new case: records that vanish",
+      "x": "Some of the company’s systems run in a cloud. The cloud provider records every change to the setup and who made it. After seven days, it deletes the record.",
+      "tag": ["Security logging", "Records help only while somebody can still read them."],
+      "alt": "A cloud with a log below it. An arrow with the words after 7 days leads from the log to a shredder.",
+      "items": [
+        { "id": "cloud", "draw": "cloud", "at": [180, 130], "size": 1.5, "text": "provider" },
+        { "id": "log", "draw": "records", "at": [180, 360], "size": 1.35, "title": "changes", "wash": "olive" },
+        { "id": "gone", "draw": "line", "from": [280, 370], "to": [490, 370], "arrow": true },
+        { "id": "seven", "draw": "text", "at": [385, 330], "size": 1, "text": "after 7 days", "wash": "gold" },
+        { "id": "shred", "draw": "shredder", "at": [610, 470], "size": 1.8 }
+      ],
+      "play": [{ "in": "log", "by": "down" }, { "in": "gone" }, { "in": "seven" }, { "in": "shred" }, { "shake": "shred" }]
+    },
+    {
+      "id": "late", "t": "The questions come much later",
+      "x": "Priya is an investigator and finds a strange change in the setup. It was made six weeks ago. Who did it? For questions like this, the company’s investigators may have to look back 90 days.",
+      "tag": ["Retention", "How long records are kept. It should fit how far back you may have to ask."],
+      "alt": "Priya asks: Who changed this? A line of time runs from 90 days ago to today. Only the last seven days are colored. A flag marks the change, long before them.",
+      "items": [
+        { "id": "time", "draw": "timeline", "at": [420, 470], "w": 600, "marks": ["90 days ago", " ", "today"], "spots": [0, 92.2, 100], "stretch": [2, 3] },
+        { "id": "priya", "draw": "person", "at": [160, 430], "size": 1.35, "who": "Priya", "pose": "point", "mood": "worry" },
+        { "id": "b", "draw": "bubble", "at": [260, 96], "text": "Who changed this?", "tail": "left" },
+        { "id": "flag", "draw": "flag", "at": [440, 456], "size": 1.1, "wash": "clay", "label": "the change", "side": "above" },
+        { "id": "kept", "draw": "text", "at": [690, 420], "size": 0.95, "text": "kept: 7 days", "wash": "gold" }
+      ],
+      "play": [{ "in": "flag", "by": "pop" }, { "in": "b", "by": "pop" }, { "in": "kept" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "Priya is one of the company’s investigators.",
+      "alt": "The cloud provider with its log, the shredder after seven days, and a calendar with 90 days that carries a question mark.",
+      "items": [
+        { "id": "cloud", "draw": "cloud", "at": [150, 110], "size": 1.2, "text": "provider" },
+        { "id": "log", "draw": "records", "at": [150, 320], "size": 1.2, "title": "changes", "wash": "olive" },
+        { "id": "gone", "draw": "line", "from": [240, 330], "to": [352, 330], "arrow": true },
+        { "id": "seven", "draw": "text", "at": [296, 290], "size": 0.9, "text": "7 days", "wash": "gold" },
+        { "id": "shred", "draw": "shredder", "at": [440, 410], "size": 1.4 },
+        { "id": "ninety", "draw": "calendar", "at": [670, 260], "size": 1.8, "text": "90 days" },
+        { "id": "q", "draw": "ask", "at": [670, 410], "size": 1.3 }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "Each day a copy of the log goes from the provider to a locked cabinet, the company’s own log store. It holds 90 days.", "keep": ["cloud", "log"],
+        "items": [
+          {
+            "id": "store", "draw": "cabinet", "at": [610, 440], "size": 2.1, "locked": true, "wash": "olive", "label": "own log store", "note": "90 days, few readers",
+            "wide": 260
+          },
+          { "id": "way", "draw": "line", "from": [240, 330], "to": [500, 330], "arrow": true },
+          { "id": "day", "draw": "text", "at": [366, 236], "size": 1.05, "text": "every day", "wash": "gold" },
+          { "id": "copy", "draw": "records", "at": [366, 330], "size": 0.85, "title": "copy", "wash": "olive" },
+          { "id": "ok", "draw": "yes", "at": [720, 120], "size": 1.4 }
+        ],
+        "play": [{ "in": "store" }, { "in": "way" }, { "in": "day" }, { "go": "copy", "from": "log" }, { "in": "ok" }]
+      }
+    },
+    {
+      "id": "found", "t": "The name is still there",
+      "x": "Three months later, Priya finds another strange change, 40 days old. The provider deleted its record long ago. The company’s own store still has it. The record names Max and an approved job. So the change is right, and it stays.",
+      "tag": ["Retention", "How long records are kept. Here, 90 days are long enough."],
+      "alt": "The company’s own log store is on the left. A large record of changes has come out of it, with Max’s ID card on one line and a ticket called job 12 on the next. Below it stands: 40 days ago. Beside it are a check mark and Priya, who smiles and points at the record.",
+      "keep": ["store"], "change": { "store": { "at": [140, 470], "size": 1.9, "note": "", "wide": 200 } },
+      "items": [
+        { "id": "line", "draw": "records", "at": [400, 280], "size": 2.2, "title": "changes", "wash": "olive", "label": "40 days ago" },
+        { "id": "who", "draw": "badge", "at": [14, 28], "on": "line", "who": "Max", "size": 1.25 },
+        { "id": "job", "draw": "ticket", "at": [14, 112], "on": "line", "text": "job 12", "wash": "teal", "size": 0.92 },
+        { "id": "ok", "draw": "yes", "at": [528, 122], "size": 1.4 },
+        { "id": "priya", "draw": "person", "at": [670, 480], "who": "Priya", "pose": "point", "mood": "happy", "flip": true, "size": 1.45 }
+      ],
+      "play": [
+        { "in": "store" },
+        { "go": "line", "from": "store" },
+        { "in": "priya", "by": "right" },
+        { "in": "who", "by": "pop" },
+        { "in": "job", "by": "pop" },
+        { "in": "ok" }
+      ]
+    }
+  ],
+  "end": {
+    "x": "An alert is a question. Compare records that agree on time, then decide and write down why. Keep the records for as long as you may need to ask.",
+    "ask": ["Which normal work could look just like this?", "Which records would look different if it were an attack?", "Did you write down what you decided, and why?"]
+  }
+}

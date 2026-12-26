@@ -1,0 +1,465 @@
+{
+  "id": "d1-o10-threat-modeling", "name": "Threat modeling",
+  "idea": "It is cheaper to fix a weak spot in a plan than in a running system. Threat modeling asks early: how could somebody attack this system, how could it fail, and what do we change?",
+  "why": "A web shop opens. Next day, a stranger orders in the name of somebody else, and it works. The builders had drawn every part. Nobody had looked at the drawing and asked: who could cheat here?",
+  "page": {
+    "ideas": [
+      {
+        "t": "Threat modeling", "on": "alex", "terms": ["threat-modeling"],
+        "x": "First draw the system, then find the threats, change the design, and look again. Not only developers take part. The result is a better design, not a document alone."
+      },
+      {
+        "t": "Actors and assets", "on": ["db", "shop", "jo"],
+        "x": "The *scope* says what belongs to the system. *Assets* are what you protect in it: data, services, admin accounts. *Actors* are all who touch the system: customers, admins, other programs, attackers.",
+        "sign": ["db"]
+      },
+      {
+        "t": "Data flow", "on": "order", "terms": ["data-flow"],
+        "x": "The path of data or commands from one part to another, such as from web form to database. Also draw paths that people forget, such as backups and admin access."
+      },
+      {
+        "t": "Trust boundary", "on": "zone", "terms": ["trust-boundary"],
+        "x": "A point where control or trust changes, such as where a visitor’s request enters your network. Check everything that crosses: who sends it, is it allowed?",
+        "sign": ["zone"]
+      },
+      {
+        "t": "Attack surface", "on": ["port2", "port1"],
+        "x": "All points that an attacker can reach or influence: inputs, interfaces, accounts, parts from outside. Each new point makes it larger. Remove what nobody needs."
+      },
+      {
+        "t": "Threat", "on": ["bad", "bmask", "seek"], "terms": ["threat"],
+        "x": "Something harmful that could plausibly happen here, such as a stranger pretending to be a customer. An attack name without a place in your system says little.",
+        "sign": ["bad", "bmask"]
+      },
+      {
+        "t": "STRIDE: six kinds of threats", "on": "stride",
+        "x": "*Spoofing*: a false identity. *Tampering*: changed data. *Repudiation*: somebody denies an action, and no proof exists. *Information disclosure*: a leak. *Denial of service*: nobody can use it. *Elevation of privilege*: more rights than allowed. A full list is no proof of security."
+      },
+      {
+        "t": "Prioritize, then mitigate", "on": "gate",
+        "x": "*Risk prioritization*: the most likely and most harmful threats first. A *mitigation* makes a threat less likely or less harmful. Give it an owner and a test. An authorized person accepts what is left: the *residual risk*."
+      },
+      {
+        "t": "Design review", "on": "eraser", "terms": ["design-review"],
+        "x": "Go over the design again when something important changes, such as a new sign-in system. New parts bring new paths, boundaries and threats."
+      }
+    ],
+    "mix": [
+      {
+        "t": "STRIDE or DREAD?",
+        "x": "STRIDE sorts threats into kinds: what can happen? DREAD scores each threat: damage, reproducibility, exploitability, affected users, discoverability. The scores help people to set the order, but they do not decide."
+      },
+      {
+        "t": "Trust boundary or attack surface?",
+        "x": "A trust boundary is a line where control changes hands. The attack surface is the sum of all points that an attacker can reach."
+      },
+      {
+        "t": "Threat modeling or penetration test?",
+        "x": "Threat modeling studies the design, best before anybody builds it. A *penetration test* attacks a system that is already built."
+      }
+    ],
+    "also": [
+      { "t": "Threat modeling methods", "x": "Choose by the question: STRIDE for software, LINDDUN for privacy, OCTAVE for the organization, DREAD for the order." },
+      { "t": "PASTA", "x": "Process for Attack Simulation and Threat Analysis: seven steps that start with business goals and simulate attacks." },
+      { "t": "LINDDUN", "x": "Finds threats to privacy, for example that data can be linked to one person." },
+      { "t": "OCTAVE", "x": "Looks at the IT risks of a whole organization. OCTAVE-S is for smaller ones." },
+      { "t": "ATASM", "x": "Architecture, Threats, Attack Surfaces, Mitigations: the name gives the order of the work." },
+      { "t": "Abuse case", "x": "A short story of how somebody misuses a normal function, such as asking twice for one refund." }
+    ]
+  },
+  "map": {
+    "alt": "A blue sheet, the plan of a web shop. On it, Jo stands on the left with a laptop. An order goes along a line, called data flow, to a barrier called mitigation. The barrier stands on a dashed border called trust boundary. Inside are the shop server and the database with the orders, called assets. Above Jo a masked stranger, called threat, looks toward an open door and a plug on the border, called attack surface. Below the plan: Alex with a pen, called threat modeling, six boxes with the letters S T R I D E, and an eraser called design review.",
+    "items": [
+      { "id": "sheet", "draw": "zone", "solid": true, "wash": "blue", "w": 772, "h": 362, "at": [400, 192], "text": "plan" },
+      {
+        "id": "zone", "draw": "zone", "w": 420, "h": 240, "at": [560, 236], "text": "your network", "label": "Trust boundary", "note": "control changes hands here",
+        "side": "above", "wide": 300
+      },
+      { "id": "l1", "draw": "line", "from": [150, 262], "to": [398, 262] },
+      { "id": "l2", "draw": "line", "from": [502, 262], "to": [600, 262], "arrow": true },
+      { "id": "jo", "draw": "person", "who": "Jo", "hold": "laptop", "at": [86, 344], "size": 0.72 },
+      { "id": "who", "draw": "person", "unknown": true, "at": [86, 344], "size": 0.72 },
+      { "id": "shop", "draw": "server", "text": "shop", "at": [450, 340], "size": 0.95 },
+      { "id": "db", "draw": "database", "text": "orders", "at": [670, 336], "size": 1 },
+      { "id": "mask", "draw": "mask", "at": [218, 96], "size": 1, "label": "Threat", "note": "a stranger acts as Jo", "wide": 240 },
+      { "id": "order", "draw": "packet", "text": "order", "wash": "olive", "at": [238, 262], "label": "Data flow", "note": "path of an order", "wide": 200 },
+      {
+        "id": "alex", "draw": "person", "who": "Alex", "hold": "pen", "wash": "plum", "at": [70, 542], "size": 0.72, "label": "Threat modeling",
+        "note": "attack the plan, not the system", "side": "right", "wide": 365
+      },
+      { "id": "eraser", "draw": "eraser", "at": [540, 462], "size": 1.05, "label": "Design review", "note": "something new? look again", "side": "right", "wide": 200 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Attack the plan, not the system",
+        "x": "The blue sheet is a web shop’s plan. Follow Jo’s order to the right. Inside the dashed line you decide. The stranger looks for openings. Alex studies the plan. When the eraser changes it, look again.",
+        "hide": ["who", "mask"],
+        "play": [
+          { "in": "alex" },
+          { "in": ["jo", "shop", "db"], "ms": 300 },
+          { "in": ["l1", "l2"], "ms": 320 },
+          { "in": "order", "ms": 250 },
+          { "in": ["zone", "port1", "port2"], "ms": 300 },
+          { "all": [{ "in": ["bad", "bmask"] }, { "in": "seek" }] },
+          { "all": [{ "in": ["stride", "gate"], "ms": 300 }, { "in": "eraser" }] }
+        ],
+        "change": {
+          "sheet": { "h": 386, "at": [400, 201] }, "zone": { "w": 376, "h": 294, "at": [590, 206] }, "l1": { "from": [118, 320], "to": [488, 320] },
+          "l2": { "from": [610, 320], "to": [641, 320] }, "jo": { "at": [72, 386], "size": 0.76 }, "shop": { "at": [549, 342], "size": 1.12 },
+          "db": { "at": [708, 340], "size": 1.08, "label": "Assets", "side": "above" }, "order": { "at": [212, 320], "size": 0.95, "wide": 200 },
+          "alex": { "at": [56, 550], "size": 0.68, "flip": true, "wide": 130 }, "eraser": { "at": [734, 430], "size": 0.88, "side": "left", "wide": 110 }
+        },
+        "add": [
+          { "id": "bad", "draw": "person", "unknown": true, "at": [104, 192], "size": 0.72, "label": "Threat", "side": "right", "wide": 110 },
+          { "id": "bmask", "draw": "mask", "on": "bad", "at": [0, -38], "size": 0.55 },
+          { "id": "seek", "draw": "line", "from": [158, 152], "to": [348, 152], "look": "dots", "arrow": true },
+          { "id": "port1", "draw": "door", "open": true, "wash": "gold", "at": [398, 184], "size": 0.46 },
+          { "id": "port2", "draw": "plug", "wash": "gold", "at": [402, 211], "size": 0.74, "label": "Attack surface", "side": "left", "wide": 120 },
+          { "id": "gate", "draw": "gate", "at": [416, 352], "size": 0.8, "label": "Mitigation" },
+          { "id": "stride", "draw": "cells", "rows": ["S", "T", "R", "I", "D", "E"], "cell": 44, "at": [398, 448], "size": 1, "label": "Six threat kinds", "wide": 260 }
+        ]
+      },
+      {
+        "id": "flow", "t": "First, follow one order",
+        "x": "Jo orders something in a web shop. The order goes from Jo’s form to the shop program, and from there into the database. This path is a *data flow*. Draw every stop on the way.",
+        "terms": ["data-flow"], "focus": ["sheet", "jo", "l1", "shop", "l2", "db", "order"], "hide": ["who", "mask", "alex", "eraser", "zone"],
+        "change": {
+          "sheet": { "h": 528, "at": [400, 280] }, "zone": { "h": 350, "at": [560, 316] }, "l1": { "from": [168, 350], "to": [386, 350] },
+          "l2": { "from": [526, 350], "to": [596, 350] }, "jo": { "at": [98, 462], "size": 1.08 }, "who": { "at": [98, 462], "size": 1.08 },
+          "shop": { "at": [456, 452], "size": 1.25 }, "db": { "at": [678, 440], "size": 1.15 }, "order": { "at": [272, 350], "size": 1.1 }
+        },
+        "alt": "On the blue plan, a line leads from Jo to the shop server and on to the database. A parcel called order lies on the line and is labeled data flow.",
+        "add": [{ "id": "run", "draw": "packet", "text": "order", "wash": "olive", "at": [678, 350], "size": 1.1, "temp": true }],
+        "play": [
+          { "go": "run", "from": [150, 350], "to": [456, 350], "ms": 1300 },
+          { "pulse": "shop" },
+          { "go": "run", "ms": 900 },
+          { "pulse": "db" },
+          { "out": "run" },
+          { "in": "order" }
+        ]
+      },
+      {
+        "id": "border", "t": "Then find where control changes hands",
+        "x": "Jo decides what Jo types. You decide what happens in your network. The dashed line between the two is a *trust boundary*: a point where control changes hands. Whatever comes across it needs a check.",
+        "terms": ["trust-boundary"], "focus": ["sheet", "jo", "zone", "l1"], "hide": ["who", "l2", "mask", "alex", "eraser", "order"],
+        "alt": "Jo stands outside the dashed border, under the words Jo decides. The order has stopped at the border, with a question mark. Inside the border are the words you decide.",
+        "change": {
+          "sheet": { "h": 528, "at": [400, 280] }, "zone": { "h": 350, "at": [560, 316] }, "l1": { "from": [168, 350], "to": [386, 350] },
+          "l2": { "from": [526, 350], "to": [596, 350] }, "jo": { "at": [98, 462], "size": 1.08 }, "who": { "at": [98, 462], "size": 1.08 },
+          "shop": { "at": [456, 452], "size": 1.25 }, "db": { "at": [678, 440], "size": 1.15 }, "order": { "at": [272, 350], "size": 1.1 }
+        },
+        "add": [
+          { "id": "one", "draw": "packet", "text": "order", "wash": "olive", "at": [276, 350], "size": 1.1 },
+          { "id": "jd", "draw": "text", "text": "Jo decides", "at": [150, 150], "size": 1.15 },
+          { "id": "yd", "draw": "text", "text": "you decide", "at": [660, 216], "size": 1.15 },
+          { "id": "q", "draw": "ask", "at": [350, 270], "size": 1.4 }
+        ],
+        "play": [{ "in": ["jd", "yd"] }, { "go": "one", "from": [150, 350], "ms": 1000 }, { "shake": "one" }, { "in": "q" }]
+      },
+      {
+        "id": "threat", "t": "Now ask: what could go wrong here?",
+        "x": "A *threat*: a stranger could order in Jo’s name, and the shop could not tell the difference. This is *spoofing*. Orders could also be changed, be read by strangers, or come in thousands.",
+        "terms": ["threat"], "alt": "A stranger with a mask stands in Jo’s place. An order with Jo’s name has crossed the dashed border and lies beside the shop server.",
+        "focus": ["sheet", "zone", "l1", "shop", "who", "mask"], "hide": ["jo", "l2", "alex", "eraser", "order"],
+        "change": {
+          "sheet": { "h": 528, "at": [400, 280] }, "zone": { "h": 350, "at": [560, 316] }, "l1": { "from": [168, 350], "to": [386, 350] },
+          "l2": { "from": [526, 350], "to": [596, 350] }, "jo": { "at": [98, 462], "size": 1.08 },
+          "who": { "at": [98, 462], "size": 1.08, "label": "Threat", "note": "stranger as Jo", "wide": 172 }, "shop": { "at": [456, 452], "size": 1.25 },
+          "db": { "at": [678, 440], "size": 1.15 }, "order": { "at": [272, 350], "size": 1.1 },
+          "mask": { "on": "who", "at": [0, -56], "size": 0.82, "label": "", "note": "" }
+        },
+        "add": [
+          { "id": "fake", "draw": "packet", "text": "from Jo", "wash": "olive", "at": [586, 226], "size": 1.1 },
+          { "id": "w", "draw": "warn", "at": [704, 222], "size": 1 }
+        ],
+        "play": [
+          { "in": "who" },
+          { "in": "mask", "by": "down" },
+          { "go": "fake", "from": [150, 350], "to": [456, 350], "ms": 1200 },
+          { "go": "fake", "ms": 600 },
+          { "in": "w" }
+        ]
+      },
+      {
+        "id": "fix", "t": "Change the plan at this spot",
+        "x": "The plan gets a gate: first sign in, then order. The stranger is stopped before the shop. This is a *mitigation*: a safeguard against this one threat. Give it an owner and a test.",
+        "alt": "A barrier now stands on the dashed border. The stranger with the mask and the order stay outside.",
+        "focus": ["sheet", "zone", "l1", "shop", "who", "mask"], "hide": ["jo", "l2", "alex", "eraser", "order"],
+        "change": {
+          "sheet": { "h": 528, "at": [400, 280] }, "zone": { "h": 350, "at": [560, 316] }, "l1": { "from": [168, 350], "to": [262, 350] },
+          "l2": { "from": [526, 350], "to": [596, 350] }, "jo": { "at": [98, 462], "size": 1.08 },
+          "who": { "at": [98, 462], "size": 1.08, "label": "Threat", "note": "stranger as Jo", "wide": 172 }, "shop": { "at": [548, 452], "size": 1.2 },
+          "db": { "at": [694, 440], "size": 1 }, "order": { "at": [272, 350], "size": 1.1 },
+          "mask": { "on": "who", "at": [0, -56], "size": 0.82, "label": "", "note": "" }
+        },
+        "add": [
+          { "id": "again", "draw": "packet", "text": "from Jo", "wash": "olive", "at": [226, 276], "size": 1.1 },
+          { "id": "gate", "draw": "gate", "at": [352, 452], "size": 1.05, "label": "sign in", "side": "left" },
+          { "id": "n", "draw": "no", "at": [350, 240], "size": 1.3 }
+        ],
+        "play": [
+          { "in": "gate", "by": "down" },
+          { "go": "again", "from": [150, 350], "to": [222, 330], "ms": 700 },
+          { "shake": "again" },
+          { "in": "n" },
+          { "go": "again", "ms": 500 }
+        ]
+      },
+      {
+        "id": "review", "t": "A new part arrives: look again",
+        "x": "Later, another company checks the sign-ins for the shop. The old plan does not show this company. A *design review* goes over the plan again after such a change. The questions stay the same, but the answers may be new.",
+        "terms": ["design-review"], "alt": "A cloud called sign-in has come to the plan, with a line to the shop and a question mark. The eraser is lit.",
+        "focus": ["sheet", "eraser", "shop", "zone"], "hide": ["who", "mask", "order", "l2", "alex"],
+        "add": [
+          { "id": "cloud", "draw": "cloud", "text": "sign-in", "wash": "gold", "at": [206, 86], "size": 0.85, "label": "another company", "wide": 230 },
+          { "id": "nl", "draw": "line", "from": [276, 126], "to": [402, 232] },
+          { "id": "q", "draw": "ask", "at": [336, 80], "size": 1.1 }
+        ],
+        "play": [{ "in": "cloud", "by": "left" }, { "in": "nl" }, { "in": "q" }, { "pulse": "eraser" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "partner", "t": "Ruth has documents for you",
+      "x": "Ruth works for a partner company. Soon it will send you documents every day. They are *regulated*: special rules say how to protect them. If they leak, both companies are in trouble.",
+      "tag": ["What must be protected", "Start with what is valuable. Here: the documents."],
+      "alt": "Ruth holds a box on the left. A document with a law sign travels toward your office on the right.",
+      "items": [
+        { "id": "ground", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "hold": "box", "mood": "happy", "at": [150, 468], "size": 1.45, "label": "Ruth" },
+        { "id": "you", "draw": "office", "text": "you", "at": [650, 468], "size": 1.5 },
+        { "id": "doc", "draw": "paper", "shows": "law", "wash": "olive", "at": [430, 260], "size": 1.1 }
+      ],
+      "play": [{ "go": "doc", "from": "ruth", "ms": 1300 }]
+    },
+    {
+      "id": "plan", "t": "So far, it is only a plan",
+      "x": "Kai has drawn it. An *API gateway* is the front door for other computers. Behind it, a program reads each document. Then it goes into a store. Nothing is built yet, so everything can still change.",
+      "tag": ["Design", "The plan of a system. Here: gateway, reader and store."],
+      "alt": "A blue plan with a barrier called gateway, a program called reader and a database called store. Kai stands beside it with a pen.",
+      "items": [
+        { "id": "sheet", "draw": "zone", "solid": true, "wash": "blue", "w": 560, "h": 270, "at": [300, 270], "text": "plan" },
+        { "id": "f1", "draw": "line", "from": [178, 290], "to": [232, 290], "arrow": true },
+        { "id": "f2", "draw": "line", "from": [374, 290], "to": [428, 290], "arrow": true },
+        { "id": "gate", "draw": "gate", "at": [112, 340], "size": 0.85, "label": "gateway" },
+        { "id": "reader", "draw": "program", "text": "reader", "at": [302, 290], "size": 1 },
+        { "id": "store", "draw": "database", "text": "store", "at": [492, 346], "size": 0.95 },
+        { "id": "kai", "draw": "person", "who": "Kai", "hold": "pen", "flip": true, "at": [690, 478], "size": 1.35, "label": "Kai" }
+      ],
+      "play": [{ "in": "gate" }, { "in": "f1" }, { "in": "reader" }, { "in": "f2" }, { "in": "store" }]
+    },
+    {
+      "id": "worries", "t": "What are we afraid of?",
+      "x": "The team has three worries. Somebody could pretend to be Ruth’s company. A document could carry malware, harmful software. And documents could leak to strangers.",
+      "tag": ["Threat", "Something harmful that could plausibly happen."], "alt": "Three things side by side: a mask, a document with a bug, and papers that fly out.",
+      "items": [
+        { "id": "mask", "draw": "mask", "at": [150, 260], "size": 1.7, "label": "impostor" },
+        { "id": "bad", "draw": "paper", "shows": "bug", "at": [400, 250], "size": 1.35, "label": "harmful file" },
+        { "id": "leak", "draw": "spill", "at": [650, 260], "size": 1.4, "label": "leak" }
+      ],
+      "play": [{ "in": "mask" }, { "in": "bad" }, { "in": "leak" }]
+    },
+    {
+      "id": "list", "t": "Priya has a list, Kai has a plan", "x": "Priya found a standard list with forty kinds of attacks. Kai has the plan. Where do they start?",
+      "tag": ["Attack list", "Names of dangers that many systems have met."], "alt": "Priya points at a long list called attacks. Kai holds a pen at the plan.",
+      "items": [
+        { "id": "ground", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "priya", "draw": "person", "who": "Priya", "mood": "happy", "pose": "point", "at": [130, 468], "size": 1.4, "label": "Priya" },
+        { "id": "names", "draw": "records", "title": "attacks", "wash": "clay", "at": [290, 250], "size": 1.05 },
+        { "id": "draft", "draw": "paper", "title": "plan", "shows": "goal", "wash": "blue", "at": [510, 250], "size": 1.15 },
+        { "id": "kai", "draw": "person", "who": "Kai", "hold": "pen", "flip": true, "at": [670, 468], "size": 1.4, "label": "Kai" }
+      ],
+      "play": [{ "in": "names", "by": "up" }, { "in": "draft", "by": "up" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Ruth works for the partner. The processing service is the reader in Kai’s plan.",
+      "alt": "The list of attacks lies on the left. On the right is the plan with gateway, reader and store. A question mark stands above both.",
+      "items": [
+        { "id": "names", "draw": "records", "title": "attacks", "wash": "clay", "at": [96, 270], "size": 1 },
+        { "id": "sheet", "draw": "zone", "solid": true, "wash": "blue", "w": 590, "h": 370, "at": [490, 280], "text": "plan" },
+        { "id": "f1", "draw": "line", "from": [366, 340], "to": [430, 340], "arrow": true },
+        { "id": "f2", "draw": "line", "from": [570, 340], "to": [624, 340], "arrow": true },
+        { "id": "gate", "draw": "gate", "at": [290, 392], "size": 0.85, "label": "gateway" },
+        { "id": "reader", "draw": "program", "text": "reader", "at": [500, 340], "size": 1 },
+        { "id": "store", "draw": "database", "text": "store", "at": [690, 396], "size": 0.95 },
+        { "id": "a1", "draw": "ask", "at": [196, 54], "size": 1.4 }
+      ],
+      "play": [{ "in": "a1" }],
+      "answered": {
+        "alt": "A document has gone through the plan. The mask stands at the gateway, the harmful file before the reader, and the leak at the store.",
+        "keep": ["names", "sheet", "f1", "f2", "gate", "reader", "store"], "change": { "names": { "faint": true } },
+        "items": [
+          { "id": "doc", "draw": "paper", "shows": "law", "wash": "olive", "at": [690, 340], "size": 0.5, "temp": true },
+          { "id": "mask", "draw": "mask", "at": [290, 240], "size": 0.95, "label": "impostor", "side": "above" },
+          { "id": "bad", "draw": "paper", "shows": "bug", "at": [430, 226], "size": 0.6, "label": "harmful file", "side": "above", "wide": 190 },
+          { "id": "leak", "draw": "spill", "at": [690, 238], "size": 0.75, "label": "leak", "side": "above" }
+        ],
+        "play": [
+          { "go": "doc", "from": [220, 340], "to": [290, 340], "ms": 700 },
+          { "in": "mask" },
+          { "go": "doc", "to": [400, 340], "ms": 700 },
+          { "in": "bad" },
+          { "go": "doc", "ms": 1000 },
+          { "in": "leak" },
+          { "out": "doc" }
+        ]
+      }
+    },
+    {
+      "id": "score", "t": "Nine out of ten. And now?",
+      "x": "Suppose Priya gives each name on the list a number for the damage. Harmful files get nine out of ten. But the number does not say where such a file would get in, or what to change in the plan.",
+      "tag": [
+        "Risk prioritization", "Deciding what comes first. *DREAD* gives each threat five scores, and damage is only one. It helps only when you know your own system."
+      ],
+      "alt": "A dial for harmful file points to nine out of ten. Priya shrugs beside it.",
+      "items": [
+        { "id": "ground", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "dial", "draw": "gauge", "level": 88, "wash": "clay", "at": [270, 300], "size": 2.6, "label": "harmful file: 9 of 10", "wide": 300 },
+        { "id": "priya", "draw": "person", "who": "Priya", "pose": "shrug", "mood": "worry", "at": [610, 468], "size": 1.45, "label": "Priya" }
+      ],
+      "was": { "dial": { "level": 10 } }, "play": [{ "now": "dial" }, { "shake": "priya" }]
+    },
+    {
+      "id": "door", "t": "The impostor would stand at the gateway",
+      "x": "Here a document leaves Ruth’s company and enters your network. So the plan gets a boundary at this point, and a new rule: every sender must prove who they are. A mask is not enough.",
+      "tag": ["Trust boundary", "The point where control changes hands."],
+      "alt": "A stranger with a mask and a document stands left of a closed barrier. Behind the barrier begins a dashed area called your network.",
+      "items": [
+        { "id": "net", "draw": "zone", "w": 280, "h": 430, "at": [646, 290], "text": "your network" },
+        { "id": "ground", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "gate", "draw": "gate", "at": [424, 468], "size": 1.35, "label": "gateway" },
+        { "id": "who", "draw": "person", "unknown": true, "at": [130, 468], "size": 1.4 },
+        { "id": "mask", "draw": "mask", "on": "who", "at": [0, -72], "size": 1.02 },
+        { "id": "doc", "draw": "paper", "shows": "law", "wash": "olive", "at": [250, 260], "size": 0.85 },
+        { "id": "no", "draw": "no", "at": [330, 180], "size": 1.4 },
+        { "id": "reader", "draw": "program", "text": "reader", "at": [650, 400], "size": 1.2 }
+      ],
+      "play": [{ "go": "doc", "from": [190, 340], "to": [300, 260], "ms": 900 }, { "shake": "doc" }, { "in": "no" }, { "go": "doc", "ms": 500 }]
+    },
+    {
+      "id": "stride", "t": "Now a list is useful",
+      "x": "*STRIDE* is a list of six kinds of threats. Spoofing: a false name. Tampering: changed data. Repudiation: “It was not me.” Information disclosure: a leak. Denial of service: nobody can use it. Elevation of privilege: more rights than allowed.",
+      "tag": ["STRIDE", "Ask at every part of the plan which of the six could happen there. It does not prove that a plan is safe."],
+      "alt": "Six boxes with the letters S, T, R, I, D, E. Under each letter a small drawing: mask, a number that was changed, shrugging person, flying papers, a screen with a cross, ladder.",
+      "items": [
+        { "id": "six", "draw": "cells", "rows": ["S", "T", "R", "I", "D", "E"], "cell": 87, "size": 1.4, "at": [398, 180] },
+        { "id": "i1", "draw": "mask", "on": "six", "at": [-305, 120], "size": 0.95, "label": "false name", "wide": 112 },
+        { "id": "i2", "draw": "notebook", "on": "six", "at": [-183, 120], "size": 0.62, "label": "changed data", "wide": 112, "text": "90", "old": "10" },
+        { "id": "i3", "draw": "person", "who": "Dev", "pose": "shrug", "on": "six", "at": [-61, 120], "size": 0.5, "label": "“It was not me”", "wide": 112 },
+        { "id": "i4", "draw": "spill", "on": "six", "at": [61, 120], "size": 0.75, "label": "leak", "wide": 112 },
+        { "id": "i5", "draw": "monitor", "shows": "no", "on": "six", "at": [183, 120], "size": 0.52, "label": "out of order", "wide": 112 },
+        { "id": "i6", "draw": "ladder", "on": "six", "at": [305, 120], "size": 0.5, "label": "too many rights", "wide": 112 }
+      ],
+      "play": [{ "in": ["i1", "i2", "i3", "i4", "i5", "i6"] }]
+    },
+    {
+      "id": "scan", "t": "The plan gets a scanner",
+      "x": "A harmful file must not reach the reader. So a scanner checks each document first. Whatever fails goes to *quarantine*, a locked place for suspicious files. Omar is responsible for the scanner and tests it.",
+      "tag": ["Mitigation", "A safeguard that reduces one threat, with an owner and a test."],
+      "alt": "A scanner has two ways out. A document with a check mark has arrived at the reader. A document with a bug lies on a safe called quarantine. Omar stands on the left.",
+      "items": [
+        { "id": "s1", "draw": "line", "from": [60, 200], "to": [236, 200] },
+        { "id": "s2", "draw": "line", "from": [404, 200], "to": [500, 200], "arrow": true },
+        { "id": "s3", "draw": "line", "from": [320, 274], "to": [320, 334], "arrow": true },
+        { "id": "scanner", "draw": "program", "text": "scanner", "wash": "gold", "at": [320, 200], "size": 1.2 },
+        { "id": "reader", "draw": "program", "text": "reader", "at": [680, 200], "size": 1.2 },
+        { "id": "safe", "draw": "safe", "wash": "violet", "at": [320, 506], "size": 1.35, "label": "quarantine", "side": "right" },
+        { "id": "bad", "draw": "paper", "shows": "bug", "on": "safe", "at": [0, -2], "size": 0.72 },
+        { "id": "good", "draw": "paper", "shows": "law", "wash": "olive", "at": [552, 200], "size": 0.75 },
+        { "id": "ok", "draw": "yes", "on": "good", "at": [30, -56], "size": 0.9 },
+        { "id": "omar", "draw": "person", "who": "Omar", "at": [110, 506], "size": 1.1, "label": "Omar" }
+      ],
+      "play": [
+        { "go": "bad", "from": [90, 200], "to": [206, 200], "ms": 700 },
+        { "shake": "bad" },
+        { "go": "bad", "via": [[320, 310]], "ms": 900 },
+        { "go": "good", "from": [90, 200], "via": [[320, 200]], "ms": 1200 },
+        { "in": "ok" },
+        { "pulse": "omar" }
+      ]
+    },
+    {
+      "id": "supplier", "t": "A supplier takes over the scanning",
+      "x": "Months later, the system is running. Now a supplier scans each document for you, on its own computers. The supplier also sends the updates that teach the scanner what to look for.",
+      "tag": ["Design review", "Something important has changed. So go over the plan again."],
+      "alt": "The scanner has left your office and stands beside the building of the supplier. Above it is a small parcel called updates that comes from the supplier.",
+      "items": [
+        { "id": "ground", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "you", "draw": "office", "text": "you", "at": [150, 468], "size": 1.45 },
+        { "id": "sup", "draw": "office", "text": "supplier", "wash": "teal", "at": [660, 468], "size": 1.45 },
+        { "id": "scanner", "draw": "program", "text": "scanner", "wash": "gold", "at": [466, 400], "size": 1.2 },
+        { "id": "upd", "draw": "packet", "text": "updates", "wash": "teal", "at": [466, 270], "size": 1.15 },
+        { "id": "doc", "draw": "paper", "shows": "law", "wash": "olive", "at": [300, 390], "size": 0.7 }
+      ],
+      "play": [{ "go": "scanner", "from": [290, 400], "ms": 1000 }, { "go": "doc", "from": "you", "ms": 800 }, { "go": "upd", "from": [660, 270], "ms": 800 }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The threat model is Kai’s plan with everything that the team marked on it.",
+      "alt": "The old plan: gateway, scanner, reader and store in one row. A question mark stands above.",
+      "items": [
+        { "id": "sheet", "draw": "zone", "solid": true, "wash": "blue", "w": 772, "h": 528, "at": [400, 280], "text": "plan" },
+        { "id": "f1", "draw": "line", "from": [182, 410], "to": [222, 410], "arrow": true },
+        { "id": "f2", "draw": "line", "from": [362, 410], "to": [410, 410], "arrow": true },
+        { "id": "f3", "draw": "line", "from": [552, 410], "to": [604, 410], "arrow": true },
+        { "id": "gate", "draw": "gate", "at": [112, 460], "size": 0.82, "label": "gateway" },
+        { "id": "scanner", "draw": "program", "text": "scanner", "wash": "gold", "at": [290, 410], "size": 1 },
+        { "id": "reader", "draw": "program", "text": "reader", "at": [480, 410], "size": 1 },
+        { "id": "store", "draw": "database", "text": "store", "at": [676, 466], "size": 0.98 },
+        { "id": "a1", "draw": "ask", "at": [400, 170], "size": 1.8 }
+      ],
+      "play": [{ "in": "a1" }],
+      "answered": {
+        "alt": "The scanner has moved up into a new dashed area called supplier, together with its updates. Documents go up from the gateway to the scanner. They come back down to a gate called check, which stands before the reader. A harmful file is marked at the way of the documents, a mask at the updates.",
+        "keep": ["sheet", "gate", "scanner", "reader", "f2"], "change": { "scanner": { "at": [290, 176] } },
+        "items": [
+          { "id": "szone", "draw": "zone", "w": 560, "h": 216, "at": [488, 146], "text": "supplier", "label": "new boundary" },
+          { "id": "g1", "draw": "line", "from": [136, 350], "to": [214, 222], "arrow": true },
+          { "id": "g2", "draw": "line", "from": [290, 246], "to": [290, 346], "arrow": true },
+          { "id": "g3", "draw": "line", "from": [582, 186], "to": [368, 186], "arrow": true },
+          { "id": "upd", "draw": "packet", "text": "updates", "wash": "teal", "at": [660, 186] },
+          { "id": "bad", "draw": "paper", "shows": "bug", "at": [102, 232], "size": 0.7, "label": "harmful file", "side": "above", "wide": 180 },
+          { "id": "mask", "draw": "mask", "on": "upd", "at": [0, -50], "size": 0.8, "label": "false update", "side": "above", "wide": 180 },
+          { "id": "check", "draw": "gate", "at": [290, 460], "size": 0.82, "label": "check" }
+        ],
+        "play": [{ "in": "szone" }, { "in": ["g1", "g2"] }, { "in": "bad" }, { "in": "upd" }, { "in": "g3" }, { "in": "mask" }, { "in": "check", "by": "down" }]
+      }
+    },
+    {
+      "id": "blind", "t": "One bad update, and nothing harmful gets in",
+      "x": "One day in May, the scanner does not catch Omar’s test file: a new update is bad. So the check stays closed, and Ruth’s documents wait. By evening, the scanner catches the file again, and the gate opens.",
+      "tag": ["Design review", "The team looked again when the supplier came. So the check was there before the bad day."],
+      "alt": "The gate called check is open. Behind it, a document has reached the reader and has a check mark. Above it, the test file has a cross: caught. Omar stands on the right and smiles. The clock shows six.",
+      "keep": ["check", "reader"], "change": { "check": { "at": [226, 468], "size": 1.4, "open": true }, "reader": { "at": [534, 396], "size": 1.3 } },
+      "items": [
+        { "id": "ground", "draw": "line", "from": [50, 470], "to": [750, 470] },
+        { "id": "clock", "draw": "clock", "time": "6:00", "at": [226, 116], "size": 1.35 },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "happy", "at": [708, 468], "size": 1.3, "label": "Omar" },
+        { "id": "test", "draw": "paper", "shows": "bug", "at": [560, 168], "size": 0.95, "label": "test file", "side": "left", "wide": 160 },
+        { "id": "no", "draw": "no", "on": "test", "at": [34, -62] },
+        { "id": "doc", "draw": "paper", "shows": "law", "wash": "olive", "at": [398, 398], "size": 0.85 },
+        { "id": "ok", "draw": "yes", "on": "doc", "at": [32, -60] }
+      ],
+      "was": { "check": { "open": false }, "clock": { "time": "9:00" }, "omar": { "mood": "worry" } },
+      "play": [
+        { "in": "test", "by": "down" },
+        { "shake": "test" },
+        { "go": "doc", "from": [40, 260], "to": [72, 330], "ms": 800 },
+        { "shake": "doc" },
+        { "now": "clock", "ms": 700 },
+        { "in": "no" },
+        { "all": [{ "now": "check" }, { "now": "omar" }] },
+        { "go": "doc", "ms": 800 },
+        { "in": "ok" }
+      ]
+    }
+  ],
+  "end": {
+    "x": "Look for weak spots while the system is still a plan. A danger needs a place: where could it get in, and what would it reach? Change the plan there, and look again when something new arrives.",
+    "ask": [
+      "Where does control change hands, and who could cheat there?", "What would they reach, and what would stop them?",
+      "Who is responsible for the change, and has anything new arrived?"
+    ]
+  }
+}

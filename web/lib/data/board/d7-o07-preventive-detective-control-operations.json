@@ -1,0 +1,538 @@
+{
+  "id": "d7-o07-preventive-detective-control-operations", "name": "Firewalls and detection systems",
+  "idea": "Every control stands at one place. It judges only the traffic that comes past it, and only by what it can see there. So choose the place first, and name who is in charge.",
+  "why": "A shop pays for the best guard at the front door. A thief writes a normal address on a parcel, and the guard waves it through. Another thief comes in at the back, where nobody stands.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Firewall", "on": "fw", "terms": ["firewall"],
+        "x": "Allows or blocks connections between networks. It reads the addresses, the *port* (which service) and the *protocol* (type of connection). What no rule allows should be refused: *default deny*."
+      },
+      {
+        "t": "Next-generation firewall (NGFW)", "on": ["ng", "lens"], "terms": ["next-generation-firewall"],
+        "x": "Can also look at the application, the user and the content. It sees little inside *encrypted* (scrambled) traffic unless it may decrypt it. The application still needs secure code."
+      },
+      {
+        "t": "Web application firewall (WAF)", "on": "waf", "terms": ["web-application-firewall"],
+        "x": "Stands in front of a web application, reads each web request and blocks what looks like an attack. It compares patterns, so it can block good requests and miss new attacks."
+      },
+      {
+        "t": "Allowlist and denylist", "on": ["deny", "not", "allow", "ok"], "sign": ["allow", "deny"],
+        "x": "An *allowlist* names what may pass. All else is refused, so keep the list up to date. A *denylist* names what is blocked. All else passes, even an unknown attack."
+      },
+      {
+        "t": "IDS and IPS", "on": ["ids", "ips"], "sign": ["ids"], "terms": ["ids"],
+        "x": "An *intrusion detection system* (IDS) watches traffic and raises alerts. It blocks nothing, so somebody must respond. An *intrusion prevention system* (IPS) stands in the traffic and can block it."
+      },
+      {
+        "t": "Anti-malware", "on": "lap",
+        "x": "Finds harmful programs on computers and in mail, and locks them away (*quarantine*). It knows many by a typical pattern, the *signature*. Without updates it misses new ones."
+      },
+      {
+        "t": "Sandbox", "on": ["box", "file", "bug"], "sign": ["file", "bug"],
+        "x": "A closed test room, away from real systems. There you open an unknown file and watch it. Some harmful files notice the room and stay quiet, so a clean result proves little."
+      },
+      {
+        "t": "Honeypot and honeynet", "on": ["net2", "pot", "jar"], "sign": ["pot", "jar"],
+        "x": "A *honeypot* is a false target that nobody needs for work, so every touch is suspicious. A *honeynet* is a whole network of them. Isolate both, or attackers move on to real systems."
+      },
+      {
+        "t": "Outside (third-party) security service", "on": ["svc", "a1", "a2", "me"], "sign": ["svc"], "terms": ["third-party-security-service"],
+        "x": "Another company watches your alerts. You still decide and answer for the risk. The contract says what data it sees, how fast it reacts and how you leave."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Firewall, NGFW or WAF?",
+        "x": "Ask what it reads. Firewall: addresses and ports. NGFW: also application, user and content. WAF: only web requests to a web application."
+      },
+      {
+        "t": "IDS or IPS?",
+        "x": "The IDS only tells you, so an ignored alert helps nobody. The IPS stands in the path of traffic (*inline*) and acts by itself, so a wrong guess stops good work."
+      },
+      { "t": "Sandbox or honeypot?", "x": "Into the sandbox you bring a file that you want to study. At the honeypot you wait for an attacker to come." }
+    ],
+    "also": [
+      { "t": "Bypass", "x": "A way that no control watches, such as a forgotten test access or an entrance for administrators." },
+      { "t": "Fail-open or fail-closed", "x": "If the control breaks, fail-open lets all traffic pass, and fail-closed stops all of it." },
+      { "t": "Exception and rollback", "x": "An exception lets as little through as possible, until a set date. Know how to undo each rule." },
+      { "t": "Traffic that hides", "x": "*Tunneled* traffic travels inside other traffic, *fragmented* traffic in small pieces. Test whether the control sees both." },
+      {
+        "t": "Enticement and entrapment",
+        "x": "*Enticement* attracts somebody who already wants to attack: allowed. *Entrapment* pushes somebody into a crime: not allowed."
+      },
+      { "t": "IDPS", "x": "The common name for IDS and IPS together." }
+    ]
+  },
+  "map": {
+    "alt": "A road leads from a globe, the internet, to a web application. On it stand a brick wall called firewall, a second wall with a magnifying glass called next-generation firewall, a barrier called IPS and a barrier called WAF. Two sheets hang under the first wall, an allowlist with a tick and a denylist with a cross. A camera called IDS stands beside the road, and arrows lead from it to an office, the outside security service, and on to you. Behind the web application is a laptop with a shield, called anti-malware. In two closed frames lie the sandbox, with a parcel and a bug, and the honeypot, a server with a jar of honey. A dotted way called bypass leads from the internet over everything into the web application.",
+    "items": [
+      { "id": "globe", "draw": "globe", "at": [62, 458], "size": 0.85 },
+      { "id": "fw", "draw": "firewall", "at": [170, 256], "size": 1, "gap": true, "label": "Firewall", "side": "above", "wide": 190, "note": "reads the address" },
+      {
+        "id": "ng", "draw": "firewall", "at": [368, 256], "size": 1, "gap": true, "label": "Next-generation firewall", "side": "above", "wide": 200,
+        "note": "looks inside"
+      },
+      { "id": "road", "draw": "line", "from": "globe.top", "to": "app.top", "via": [[62, 178], [470, 178]], "w": 6 },
+      { "id": "lens", "draw": "magnifier", "at": [0, 4], "size": 0.62, "on": "ng" },
+      { "id": "app", "draw": "website", "at": [470, 458], "size": 0.95, "address": "web app", "shows": "lines", "wash": "blue" },
+      { "id": "waf", "draw": "gate", "at": [470, 384], "size": 0.85, "label": "WAF", "side": "right", "wide": 150, "wash": "teal", "note": "reads requests" },
+      { "id": "ids", "draw": "camera", "at": [568, 110], "size": 1, "label": "IDS", "wash": "gold", "wide": 160, "note": "only watches" },
+      { "id": "svc", "draw": "office", "at": [734, 166], "size": 0.75, "label": "Outside security service", "wide": 130, "wash": "plum", "note": "reads alerts" },
+      { "id": "l1", "draw": "line", "from": "ids.right", "to": "svc.left", "look": "dots", "arrow": true },
+      { "id": "you", "draw": "person", "at": [732, 532], "size": 0.78, "who": "Priya", "hold": "phone", "label": "You", "side": "left", "wide": 70, "note": "decide" },
+      { "id": "l2", "draw": "line", "from": "svc.bottom", "to": "you.top", "look": "dots", "arrow": true },
+      { "id": "side", "draw": "line", "from": "globe.right", "to": "app.left", "look": "dots", "arrow": true, "label": "another way in", "side": "below", "wide": 220 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Many guards, one road",
+        "x": "Follow the road from the internet to the web application. Guards stand on it, the IDS beside it. Lists tell the guards what may pass. Sandbox and honeypot lie apart. The dotted way passes no guard.",
+        "play": [
+          { "in": "fw", "ms": 260 },
+          { "in": ["ng", "lens"], "ms": 260 },
+          { "in": "waf", "ms": 260 },
+          { "in": ["deny", "not", "allow", "ok"], "ms": 260 },
+          { "in": ["ids", "ips"], "ms": 260 },
+          { "in": ["in", "lap"], "ms": 260 },
+          { "all": [{ "in": "box" }, { "in": "file" }, { "in": "bug" }, { "in": "net2" }, { "in": "pot" }, { "in": "jar" }] },
+          { "in": ["a1", "svc", "a2", "me"], "ms": 260 }
+        ],
+        "change": {
+          "globe": { "at": [40, 170], "size": 0.74 }, "fw": { "at": [136, 239], "size": 0.88, "wide": 190 }, "ng": { "at": [336, 239], "size": 0.88, "wide": 200 },
+          "lens": { "size": 0.62 }, "road": { "from": "globe.right", "to": [648, 170], "via": [] }, "app": { "at": [724, 146], "size": 0.8 },
+          "waf": { "at": [606, 170], "size": 0.6, "side": "above", "wide": 120 },
+          "ids": { "at": [480, 262], "size": 0.86, "label": "IDS", "side": "right", "wide": 200, "turn": 30 },
+          "svc": { "at": [484, 484], "size": 0.66, "side": "below", "wide": 220 }
+        },
+        "hide": ["l1", "l2", "side", "you"],
+        "add": [
+          { "id": "ips", "draw": "gate", "at": [512, 170], "size": 0.6, "wash": "clay", "label": "IPS", "side": "above" },
+          { "id": "way", "draw": "line", "from": "globe.top", "to": "app.top", "via": [[40, 18], [724, 18]], "look": "dots", "arrow": true, "label": "bypass" },
+          { "id": "allow", "draw": "paper", "shows": "lines", "at": [90, 304], "size": 0.64, "wash": "teal" },
+          { "id": "ok", "draw": "yes", "on": "allow", "at": [16, 24], "size": 0.62 },
+          { "id": "deny", "draw": "paper", "shows": "bug", "at": [174, 304], "size": 0.64, "wash": "teal", "label": "Allowlist, denylist", "side": "right", "wide": 110 },
+          { "id": "not", "draw": "no", "on": "deny", "at": [16, 24], "size": 0.62 },
+          { "id": "lap", "draw": "laptop", "shows": "shield", "at": [686, 336], "size": 0.64, "wash": "blue", "label": "Anti-malware", "wide": 200 },
+          { "id": "in", "draw": "line", "from": [698, 202], "to": [698, 254] },
+          { "id": "box", "draw": "room", "gap": "none", "w": 150, "h": 112, "at": [90, 432], "label": "Sandbox", "wide": 200 },
+          { "id": "file", "draw": "parcel", "on": "box", "at": [-36, 2], "size": 0.62 },
+          { "id": "bug", "draw": "bug", "on": "box", "at": [36, 2], "size": 0.68, "wash": "clay" },
+          { "id": "net2", "draw": "room", "gap": "none", "w": 150, "h": 112, "at": [264, 432], "label": "Honeypot", "wide": 200 },
+          { "id": "pot", "draw": "server", "on": "net2", "at": [-32, 0], "size": 0.62, "wash": "gold" },
+          { "id": "jar", "draw": "trap", "on": "net2", "at": [32, 8], "size": 0.74, "wash": "gold" },
+          { "id": "a1", "draw": "line", "from": [484, 306], "to": [484, 356], "arrow": true },
+          { "id": "me", "draw": "face", "who": "Priya", "at": [672, 436], "size": 1, "label": "You" },
+          { "id": "a2", "draw": "line", "from": [538, 434], "to": [612, 434], "arrow": true }
+        ]
+      },
+      {
+        "id": "nextgen", "t": "A newer one also looks inside",
+        "x": "Two letters reach a *next-generation firewall*. It looks into the first one and sees the application, the user and the content. The second one is *encrypted*. Of this locked letter it sees little more than the address.",
+        "terms": ["next-generation-firewall"], "focus": ["ng", "lens"],
+        "hide": ["globe", "road", "fw", "ng", "lens", "waf", "app", "ids", "l1", "svc", "l2", "you", "side"],
+        "alt": "A long brick wall, the next-generation firewall, with two openings and a magnifying glass in each. Above, an open letter: the sheet behind the wall says app: mail, user: Priya, content: prices, with a check mark. Below, a locked letter: the sheet behind the wall says only to: web app, with a question mark.",
+        "add": [
+          {
+            "id": "m2w", "draw": "brickwall", "at": [330, 540], "size": 1.7, "h": 240, "gaps": [66, 174], "label": "Next-generation firewall", "side": "above",
+            "wide": 330, "wash": "clay"
+          },
+          { "id": "m2r1", "draw": "line", "from": [40, 244], "to": [278, 244] },
+          { "id": "m2r2", "draw": "line", "from": [40, 428], "to": [278, 428] },
+          { "id": "m2glass", "draw": "magnifier", "at": [0, -94], "size": 0.95, "on": "m2w" },
+          { "id": "m2lens", "draw": "magnifier", "at": [0, 90], "size": 0.95, "on": "m2w" },
+          { "id": "m2e1", "draw": "envelope", "at": [160, 244], "size": 1.1, "wash": "gold" },
+          { "id": "m2e2", "draw": "envelope", "at": [160, 428], "size": 1.1, "wash": "gold" },
+          { "id": "m2lk", "draw": "lock", "at": [0, 8], "size": 0.62, "on": "m2e2", "wash": "violet" },
+          { "id": "m2in", "draw": "paper", "at": [540, 220], "size": 1.6, "shows": "empty" },
+          { "id": "m2t1", "draw": "text", "at": [-4, -40], "size": 0.68, "on": "m2in", "text": "app: mail" },
+          { "id": "m2t2", "draw": "text", "at": [-4, 2], "size": 0.68, "on": "m2in", "text": "user: Priya" },
+          { "id": "m2t3", "draw": "text", "at": [-4, 44], "size": 0.68, "on": "m2in", "text": "content: prices" },
+          { "id": "m2ok", "draw": "yes", "at": [690, 220], "size": 1.3 },
+          { "id": "m2out", "draw": "paper", "at": [540, 446], "size": 1.35, "shows": "empty" },
+          { "id": "m2t4", "draw": "text", "at": [-3, 6], "size": 0.68, "on": "m2out", "text": "to: web app" },
+          { "id": "m2q", "draw": "ask", "at": [690, 446], "size": 1.3 }
+        ],
+        "play": [
+          { "go": "m2e1", "from": [60, 244], "ms": 600 },
+          { "pulse": "m2glass" },
+          { "in": "m2in", "by": "left" },
+          { "in": ["m2t1", "m2t2", "m2t3"], "by": "fade" },
+          { "in": "m2ok" },
+          { "in": ["m2e2", "m2lk"], "by": "left" },
+          { "pulse": "m2lens" },
+          { "in": "m2out", "by": "left" },
+          { "in": "m2t4", "by": "fade" },
+          { "in": "m2q" }
+        ]
+      },
+      {
+        "id": "waf", "t": "One guard reads web requests",
+        "x": "The *WAF* reads each web request. Its *denylist* names known attacks. “shoes; delete all” looks like one and stays outside. “red shoes” may pass. A new kind of attack may pass too, because it is not on the list.",
+        "terms": ["web-application-firewall"], "focus": ["waf", "app"], "hide": ["globe", "road", "fw", "ng", "lens", "ids", "l1", "svc", "l2", "you", "side"],
+        "alt": "A closed barrier in front of a web application. A request for red shoes has passed it. A request that says shoes, delete all, waits outside with a cross. A sheet called denylist hangs above the barrier. It shows a bug, for known attacks.",
+        "change": { "waf": { "at": [366, 470], "size": 1.35, "side": "below", "label": "WAF", "wide": 230 }, "app": { "at": [668, 370], "size": 1.15 } },
+        "add": [
+          {
+            "id": "m3pat", "draw": "paper", "at": [366, 136], "size": 1.1, "shows": "bug", "label": "denylist", "note": "known attacks", "side": "right", "wide": 160,
+            "wash": "teal"
+          },
+          { "id": "m3e1", "draw": "envelope", "at": [512, 372], "size": 0.72, "wash": "gold", "label": "red shoes", "wide": 80 },
+          { "id": "m3e2", "draw": "envelope", "at": [140, 372], "size": 0.95, "wash": "clay", "label": "shoes; delete all", "wide": 230 },
+          { "id": "m3no", "draw": "no", "at": [140, 300], "size": 1.2 }
+        ],
+        "was": { "waf": { "open": false } },
+        "play": [
+          { "now": "waf", "props": { "open": true } },
+          { "go": "m3e1", "from": [60, 372] },
+          { "now": "waf" },
+          { "go": "m3e2", "from": [60, 372], "to": [216, 372] },
+          { "shake": "m3e2" },
+          { "pulse": "m3pat" },
+          { "go": "m3e2" },
+          { "in": "m3no" }
+        ]
+      },
+      {
+        "id": "ids", "t": "One only watches, the other blocks",
+        "x": "Above, the *IDS* sees a bad message and raises an alert. The message goes on. Below, the *IPS* stops it at the barrier. That is faster, but a wrong guess stops good messages, too.",
+        "terms": ["ids"], "focus": ["ids"], "hide": ["globe", "road", "fw", "ng", "lens", "waf", "app", "l1", "svc", "l2", "you", "side"],
+        "alt": "Above, a camera called IDS and a ringing bell, and a harmful letter goes on along the road. Below, a camera called IPS with a closed barrier, and the letter is stopped in front of it.",
+        "change": { "ids": { "at": [110, 84], "size": 1.15, "flip": true, "side": "below" } },
+        "add": [
+          { "id": "m4g1", "draw": "line", "from": [40, 222], "to": [765, 222], "arrow": true },
+          { "id": "m4g2", "draw": "line", "from": [40, 500], "to": [760, 500] },
+          { "id": "m4bell", "draw": "bell", "at": [420, 84], "size": 1.1, "wash": "gold", "label": "alert", "side": "right" },
+          { "id": "m4e1", "draw": "envelope", "at": [670, 176], "size": 1, "wash": "clay" },
+          { "id": "m4ips", "draw": "camera", "at": [110, 362], "size": 1.15, "flip": true, "label": "IPS", "wash": "gold" },
+          { "id": "m4bar", "draw": "gate", "at": [470, 500], "size": 1.15, "wash": "clay" },
+          { "id": "m4e2", "draw": "envelope", "at": [300, 454], "size": 1, "wash": "clay" },
+          { "id": "m4no", "draw": "no", "at": [300, 384], "size": 1.1 }
+        ],
+        "play": [
+          { "go": "m4e1", "from": [230, 176], "ms": 1300 },
+          { "in": "m4bell", "by": "pop" },
+          { "go": "m4e2", "from": [60, 454], "to": [340, 454] },
+          { "shake": "m4e2" },
+          { "go": "m4e2" },
+          { "in": "m4no" }
+        ]
+      },
+      {
+        "id": "decoy", "t": "A test room and a trap",
+        "x": "In the *sandbox*, a closed room, you open an unknown file and watch what it does. The *honeypot* looks like a real server, but nothing real is in it. The attacker touches it and sets off an alarm.",
+        "focus": ["ids"], "hide": ["globe", "road", "fw", "ng", "lens", "waf", "app", "ids", "l1", "svc", "l2", "you", "side"],
+        "alt": "On the left, a closed room called sandbox. A parcel in it is open to view, and a bug has come out, but it cannot leave the room. On the right, an unknown person reaches for a server with a jar of honey on it, the honeypot. A bell rings above it.",
+        "add": [
+          { "id": "m7r", "draw": "room", "at": [200, 300], "w": 320, "h": 230, "gap": "none", "label": "Sandbox", "note": "open it, watch it", "wide": 260 },
+          { "id": "m7p", "draw": "parcel", "at": [120, 292], "size": 0.95, "label": "file" },
+          { "id": "m7b", "draw": "bug", "at": [266, 292], "size": 1.05, "wash": "clay" },
+          { "id": "m7h", "draw": "server", "at": [668, 430], "size": 1.45, "wash": "gold", "label": "Honeypot", "note": "nothing real in it", "wide": 200 },
+          { "id": "m7j", "draw": "trap", "at": [0, 34], "size": 0.85, "on": "m7h" },
+          { "id": "m7x", "draw": "person", "at": [492, 430], "size": 1.05, "unknown": true, "pose": "reach" },
+          { "id": "m7l", "draw": "bell", "at": [668, 122], "size": 1.15, "wash": "gold" }
+        ],
+        "play": [
+          { "in": "m7r" },
+          { "go": "m7p", "from": [40, 100], "ms": 700 },
+          { "go": "m7b", "from": "m7p", "to": [312, 292], "ms": 600 },
+          { "shake": "m7b" },
+          { "go": "m7b", "ms": 300 },
+          { "in": ["m7h", "m7j"] },
+          { "go": "m7x", "from": [420, 330], "ms": 600 },
+          { "in": "m7l", "by": "pop" }
+        ]
+      },
+      {
+        "id": "around", "t": "What goes around, nobody sees",
+        "x": "Somebody once opened a second way in for a test and forgot it. A message on this *bypass* meets no guard at all. The best firewall cannot say anything about it. So first list all ways in.",
+        "focus": ["side", "app", "globe", "road", "fw", "ng", "lens", "waf"], "hide": ["you", "l2", "svc", "l1", "ids"],
+        "alt": "The road runs through both walls and the barrier. Below it, a harmful letter takes the other way straight to the web application, with a warning sign.",
+        "change": { "side": { "look": "dash", "wash": "clay", "label": "" }, "fw": { "note": "" }, "ng": { "note": "" }, "waf": { "note": "" } },
+        "add": [{ "id": "m6e1", "draw": "envelope", "at": [318, 458], "size": 0.8, "wash": "clay" }, { "id": "m6w", "draw": "warn", "at": [318, 386], "size": 0.9 }],
+        "play": [{ "pulse": ["fw", "ng", "waf"] }, { "go": "m6e1", "from": "globe", "ms": 1500 }, { "in": "m6w" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "storm", "t": "Programs flood the ticket shop",
+      "x": "A shop sells concert tickets through its web application. Tonight, unknown programs ask it for free seats, thousands of times a minute. Real customers wait, and then they give up.",
+      "tag": ["Automated abuse", "Programs use a site in a way that harms it. No person types that fast."],
+      "alt": "An unknown person with a laptop. Many letters fly from there to the website of a ticket shop, which only shows a warning.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "x", "draw": "person", "at": [120, 478], "size": 1.35, "unknown": true, "hold": "laptop" },
+        { "id": "app", "draw": "website", "at": [640, 300], "size": 1.5, "address": "tickets", "shows": "warn", "wash": "blue", "label": "web application" },
+        { "id": "e1", "draw": "envelope", "at": [330, 300], "size": 0.9, "wash": "gold" },
+        { "id": "e2", "draw": "envelope", "at": [100, -96], "size": 0.9, "on": "e1", "wash": "gold" },
+        { "id": "e3", "draw": "envelope", "at": [86, 86], "size": 0.9, "on": "e1", "wash": "gold" },
+        { "id": "e4", "draw": "envelope", "at": [-16, -190], "size": 0.9, "on": "e1", "wash": "gold" }
+      ],
+      "was": { "app": { "shows": "lines" } },
+      "play": [
+        { "go": "e1", "from": "x.right" },
+        { "all": [{ "go": "e2", "from": "x.right" }, { "go": "e3", "from": "x.right" }, { "go": "e4", "from": "x.right" }] },
+        { "now": "app" }
+      ]
+    },
+    {
+      "id": "outside", "t": "The firewall finds nothing wrong",
+      "x": "The firewall at the edge of the network reads the outside of each request. The shop is open to everybody, and this is a normal web connection. So the firewall lets all of them in.",
+      "tag": ["Firewall", "It judges by the address and the type of connection. It does not see what a request asks for."],
+      "alt": "A brick wall with an opening. Three letters have passed it and go on to the right. A check mark is above them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "fw", "draw": "firewall", "at": [330, 480], "size": 2, "gap": true, "label": "firewall" },
+        { "id": "r", "draw": "line", "from": [50, 324], "to": [760, 324] },
+        { "id": "o1", "draw": "envelope", "at": [480, 324], "size": 0.8, "wash": "gold" },
+        { "id": "o2", "draw": "envelope", "at": [108, 0], "size": 0.8, "on": "o1", "wash": "gold" },
+        { "id": "o3", "draw": "envelope", "at": [216, 0], "size": 0.8, "on": "o1", "wash": "gold" },
+        { "id": "ok", "draw": "yes", "at": [588, 224], "size": 1.5 }
+      ],
+      "play": [{ "go": "o3", "from": [70, 324] }, { "go": "o2", "from": [70, 324], "ms": 1200 }, { "go": "o1", "from": [70, 324], "ms": 1000 }, { "in": "ok" }]
+    },
+    {
+      "id": "rule", "t": "Lee writes a rule in a hurry",
+      "x": "The web application firewall, the WAF, can read the requests themselves. Lee, who looks after the web application, adds an emergency rule: whoever asks for seats again and again, very fast, is refused. A minute later, the shop works again.",
+      "tag": ["Web application firewall (WAF)", "It compares each request with a pattern. This one says: the same question, very fast."],
+      "alt": "Lee stands beside a closed barrier called WAF and holds a laptop. A paper with the title rule hangs over it. Letters lie in front of the barrier with a cross. The website behind it works.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "e1", "draw": "envelope", "at": [90, 380], "size": 0.8, "wash": "gold" },
+        { "id": "e2", "draw": "envelope", "at": [24, -64], "size": 0.8, "on": "e1", "wash": "gold" },
+        { "id": "no", "draw": "no", "at": [104, 240], "size": 1.3 },
+        { "id": "waf", "draw": "gate", "at": [290, 480], "size": 1.3, "wash": "teal", "label": "WAF" },
+        { "id": "rule", "draw": "paper", "at": [290, 150], "size": 1.35, "title": "rule", "shows": "empty", "wash": "teal" },
+        { "id": "sw", "draw": "stopwatch", "at": [0, 20], "size": 0.85, "on": "rule", "wash": "gold" },
+        { "id": "lee", "draw": "person", "at": [480, 478], "size": 1.3, "who": "Lee", "hold": "laptop", "label": "Lee" },
+        { "id": "app", "draw": "website", "at": [682, 330], "size": 1.05, "address": "tickets", "shows": "ok", "wash": "blue" }
+      ],
+      "was": { "waf": { "open": true }, "app": { "shows": "warn" } },
+      "play": [
+        { "all": [{ "go": "rule", "from": "lee.left" }, { "go": "sw", "from": "lee.left" }] },
+        { "now": "waf" },
+        { "in": "e1", "by": "left" },
+        { "in": "e2", "by": "left" },
+        { "shake": "e1" },
+        { "in": "no" },
+        { "now": "app" }
+      ]
+    },
+    {
+      "id": "partner", "t": "A partner gets no answer",
+      "x": "Sam works for a travel agency that sells these tickets too. The shop has approved it as a partner. Its software comes in through the API, an entry point for programs. Since tonight, every request is refused.",
+      "tag": ["A block that hits the wrong one", "The control does what the rule says. The people you serve still cannot get in."],
+      "alt": "Sam stands with a laptop that shows a cross and looks worried. Sam’s letter lies in front of the closed barrier.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "sam", "draw": "person", "at": [150, 478], "size": 1.45, "who": "Sam", "hold": "laptop", "screen": "no", "mood": "worry", "label": "Sam" },
+        { "id": "e5", "draw": "envelope", "at": [380, 392], "size": 0.95, "wash": "gold" },
+        { "id": "no", "draw": "no", "at": [380, 308], "size": 1.4 },
+        { "id": "waf", "draw": "gate", "at": [600, 480], "size": 1.6, "wash": "teal", "label": "WAF" }
+      ],
+      "was": { "sam": { "screen": "ok", "mood": "calm" } },
+      "play": [{ "go": "e5", "from": "sam.right", "to": [430, 392] }, { "shake": "e5" }, { "go": "e5" }, { "in": "no" }, { "now": "sam" }]
+    },
+    {
+      "id": "alike", "t": "The letters look the same",
+      "x": "Kai works for the outside security service that watches the shop’s alerts. Kai calls: “Your rule stops the travel agency too.” Some refused requests name the agency as sender. Nobody has checked yet whether that is true, or what this night costs.",
+      "tag": ["Outside security service", "Another company watches your alerts and tells you. You decide what to do."],
+      "alt": "Kai wears a headset and holds a magnifying glass over two letters that look exactly the same.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "kai", "draw": "person", "at": [150, 478], "size": 1.45, "who": "Kai", "hat": "headset", "label": "Kai" },
+        { "id": "e1", "draw": "envelope", "at": [430, 350], "size": 1.7, "wash": "gold" },
+        { "id": "e2", "draw": "envelope", "at": [650, 350], "size": 1.7, "wash": "gold" },
+        { "id": "look", "draw": "magnifier", "at": [540, 190], "size": 1.4 },
+        { "id": "say", "draw": "bubble", "at": [270, 90], "size": 1, "text": "They look alike.", "tail": "left" }
+      ],
+      "play": [{ "in": ["e1", "e2"], "by": "up" }, { "go": "look", "from": "kai.right", "via": ["e1", "e2"], "ms": 2000 }, { "in": "say" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Lee wrote the rule. The partner is Sam’s travel agency.",
+      "alt": "Sam with a laptop on the left, the barrier with its rule in the middle, the website on the right. A dotted way leads around the barrier. Sam, the rule and the dotted way each have a question mark.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "sam", "draw": "person", "at": [96, 478], "size": 1.15, "who": "Sam", "hold": "laptop", "screen": "no", "mood": "worry" },
+        { "id": "waf", "draw": "gate", "at": [390, 480], "size": 1.3, "wash": "teal", "label": "WAF" },
+        { "id": "rule", "draw": "paper", "at": [390, 190], "size": 1.1, "title": "rule", "shows": "empty", "wash": "teal" },
+        { "id": "sw", "draw": "stopwatch", "at": [0, 18], "size": 0.7, "on": "rule", "wash": "gold" },
+        { "id": "app", "draw": "website", "at": [688, 378], "size": 1.05, "address": "tickets", "shows": "lines", "wash": "blue" },
+        { "id": "e5", "draw": "envelope", "at": [232, 392], "size": 0.8, "wash": "gold" },
+        { "id": "by", "draw": "line", "from": "e5.top", "to": "app.top", "via": [[232, 64], [688, 64]], "look": "dots", "arrow": true },
+        { "id": "a1", "draw": "ask", "at": [96, 206], "size": 1.15 },
+        { "id": "a2", "draw": "ask", "at": [486, 190], "size": 1.15 },
+        { "id": "a3", "draw": "ask", "at": [590, 64], "size": 1.15 }
+      ],
+      "play": [{ "in": "by" }, { "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "Sam’s letter carries a badge. It has passed the barrier and reached the website, with a check mark. A letter without a badge is still in front of the barrier and has a cross.",
+        "keep": ["floor", "sam", "waf", "app", "rule", "sw"], "change": { "sam": { "screen": "ok", "mood": "happy" }, "app": { "shows": "ok" } },
+        "items": [
+          { "id": "e6", "draw": "envelope", "at": [234, 392], "size": 0.8, "wash": "gold" },
+          { "id": "no", "draw": "no", "at": [234, 316], "size": 1.2 },
+          { "id": "e5", "draw": "envelope", "at": [542, 392], "size": 0.76, "wash": "gold" },
+          { "id": "bd", "draw": "badge", "at": [0, -8], "size": 0.6, "on": "e5", "gear": true, "wash": "plum" },
+          { "id": "ok", "draw": "yes", "at": [542, 316], "size": 1.2 },
+          { "id": "bd2", "draw": "badge", "at": [62, 40], "size": 0.8, "on": "rule", "gear": true, "wash": "plum" }
+        ],
+        "play": [
+          { "go": "bd", "from": [232, 320], "to": [232, 386], "ms": 420 },
+          { "in": "bd2", "by": "pop" },
+          { "now": "waf", "props": { "open": true } },
+          { "all": [{ "go": "e5", "from": [232, 392], "ms": 1100 }, { "go": "bd", "from": [232, 384], "ms": 1100 }] },
+          { "now": "waf" },
+          { "in": "ok" },
+          { "now": ["sam", "app"] },
+          { "go": "e6", "from": [234, 120], "ms": 700 },
+          { "shake": "e6" },
+          { "in": "no" }
+        ]
+      }
+    },
+    {
+      "id": "approve", "t": "Ruth says yes, until Friday",
+      "x": "The agency’s real requests are known now: they match its addresses and its login. Ruth, who runs the shop and answers for the risk, approves the change. The whole emergency rule ends on Friday, unless Ruth extends it.",
+      "tag": ["Who is in charge of a rule", "It has an owner, narrow limits, an end date and a way back to how it was."],
+      "alt": "A large paper with the title rule. A tag hangs on it: agency may pass, owner Lee, rule ends Friday. Ruth stands beside it with a pen.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "rule", "draw": "paper", "at": [190, 300], "size": 2.3, "title": "rule", "shows": "empty", "wash": "teal" },
+        { "id": "sw", "draw": "stopwatch", "at": [-10, 36], "size": 1.5, "on": "rule", "wash": "gold" },
+        { "id": "gap", "draw": "tag", "at": [450, 210], "size": 1.25, "text": "changed", "lines": ["agency may pass", "owner: Lee", "rule ends Friday"], "wash": "gold" },
+        { "id": "ruth", "draw": "person", "at": [694, 478], "size": 1.4, "who": "Ruth", "hold": "pen", "flip": true, "label": "Ruth" },
+        { "id": "sg", "draw": "signature", "at": [430, 390], "size": 1.1, "text": "Ruth" }
+      ],
+      "play": [{ "in": "gap", "by": "left" }, { "in": "sg", "by": "right" }]
+    },
+    {
+      "id": "watch", "t": "Kai watches what gets through",
+      "x": "A few requests only pretended to come from the agency. They stay outside. Now Kai’s team watches what passes the barrier, and also the other ways to the shop. If something looks odd, Kai calls the shop.",
+      "tag": ["Blocking and watching", "The WAF stops what fits its pattern. Somebody watches for what it lets through."],
+      "alt": "Kai looks through binoculars at two things: a barrier that a letter with a badge has passed, and a side door.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "kai", "draw": "person", "at": [110, 478], "size": 1.35, "who": "Kai", "hat": "headset", "label": "Kai" },
+        { "id": "bin", "draw": "binoculars", "at": [262, 250], "size": 1.5, "wash": "gold" },
+        { "id": "waf", "draw": "gate", "at": [380, 480], "size": 1.15, "wash": "teal", "label": "WAF" },
+        { "id": "e5", "draw": "envelope", "at": [520, 400], "size": 0.8, "wash": "gold" },
+        { "id": "bd", "draw": "badge", "at": [0, -8], "size": 0.62, "on": "e5", "gear": true, "wash": "plum" },
+        { "id": "dr", "draw": "door", "at": [690, 480], "size": 1.25, "label": "another way in", "wide": 130 },
+        { "id": "s1", "draw": "line", "from": [340, 250], "to": [500, 340], "look": "dots", "wash": "gold" },
+        { "id": "s2", "draw": "line", "from": [346, 226], "to": [600, 290], "look": "dots", "wash": "gold" }
+      ],
+      "play": [{ "in": "bin", "by": "pop" }, { "in": "s1" }, { "pulse": "e5" }, { "in": "s2" }, { "pulse": "dr" }]
+    },
+    {
+      "id": "mistake", "t": "One guard for everything?",
+      "x": "An ad for a next-generation firewall says that it looks inside every message. Is that enough? Suppose Max, a customer, asks for somebody else’s booking. The request looks perfect, so it passes. Only the application knows whose booking it is.",
+      "tag": ["Next-generation firewall", "It sees more than the older kind. But no guard in front corrects a mistake behind it."],
+      "alt": "Max stands on the left. Max’s letter, booking 12, has passed a brick wall with a magnifying glass at its opening. The website behind the wall shows a cross.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "max", "draw": "person", "at": [110, 478], "size": 1.3, "who": "Max", "hold": "phone", "label": "Max" },
+        { "id": "ng", "draw": "firewall", "at": [320, 480], "size": 1.9, "gap": true },
+        { "id": "bk", "draw": "envelope", "at": [478, 336], "size": 0.85, "wash": "gold", "label": "booking 12", "wide": 130 },
+        { "id": "lens", "draw": "magnifier", "at": [0, -24], "size": 0.9, "on": "ng" },
+        { "id": "app", "draw": "website", "at": [668, 336], "size": 1.2, "address": "tickets", "shows": "no", "wash": "blue" },
+        { "id": "ny", "draw": "text", "at": [668, 440], "size": 1, "text": "not yours" }
+      ],
+      "was": { "app": { "shows": "lines" } },
+      "play": [{ "go": "bk", "from": "max.right", "to": [320, 336] }, { "pulse": "lens" }, { "go": "bk" }, { "now": "app" }, { "in": "ny" }]
+    },
+    {
+      "id": "backup", "t": "A new case: the copy is missing",
+      "x": "At another company, a very large copy of all data goes to a safe in another building each night. This copy is called a backup. Mina looks after it, for the day when the data is lost. But since Monday, no new copy has arrived.",
+      "tag": ["Availability", "Data must be there when people need it. A control that stops the wrong thing can take that away."],
+      "alt": "Mina stands before an empty open safe and looks worried. A calendar page shows Monday.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "mina", "draw": "person", "at": [150, 478], "size": 1.45, "who": "Mina", "mood": "worry", "pose": "shrug", "label": "Mina" },
+        { "id": "safe", "draw": "safe", "at": [440, 478], "size": 1.9, "open": true, "label": "place for the copy" },
+        { "id": "cal", "draw": "calendar", "at": [680, 200], "size": 1.3, "text": "Mon", "label": "last copy" }
+      ],
+      "play": [{ "in": "cal" }, { "pulse": "safe" }]
+    },
+    {
+      "id": "ips", "t": "A guard on the road stops it",
+      "x": "On the way stands an *intrusion prevention system*, or IPS. At night it sees a huge amount of data leave the building. That looks like theft, so it blocks the transfer. It does the same every night.",
+      "tag": ["Intrusion prevention system (IPS)", "It watches like an IDS, and it can also block. So a wrong guess stops real work."],
+      "alt": "A backup tape lies in front of a closed barrier. A camera called IPS looks at it. A cross is above the tape.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "srv", "draw": "server", "at": [100, 480], "size": 1.4, "wash": "blue", "label": "the data" },
+        { "id": "tape", "draw": "tape", "at": [300, 424], "size": 1.3, "wash": "olive", "label": "" },
+        { "id": "no", "draw": "no", "at": [300, 330], "size": 1.4 },
+        { "id": "bar", "draw": "gate", "at": [520, 480], "size": 1.5, "wash": "clay" },
+        { "id": "cam", "draw": "camera", "at": [520, 130], "size": 1.4, "wash": "gold", "label": "IPS", "side": "above", "turn": -18 },
+        { "id": "moon", "draw": "clock", "at": [700, 420], "size": 1.1, "time": "2:00" }
+      ],
+      "play": [{ "go": "tape", "from": "srv", "to": [360, 424] }, { "shake": "tape" }, { "go": "tape" }, { "in": "no" }]
+    },
+    {
+      "id": "q2", "ask": "transfer",
+      "alt": "The backup tape in front of the closed barrier with the camera, a clock and the safe behind it. The tape, the camera and the clock each have a question mark.",
+      "keep": ["floor", "bar", "cam"], "change": { "bar": { "at": [410, 480] }, "cam": { "at": [410, 130] } },
+      "items": [
+        { "id": "tape", "draw": "tape", "at": [170, 424], "size": 1.3, "wash": "olive" },
+        { "id": "safe", "draw": "safe", "at": [680, 478], "size": 1.3, "open": true },
+        { "id": "moon", "draw": "clock", "at": [170, 110], "size": 1.1, "time": "2:00" },
+        { "id": "a1", "draw": "ask", "at": [170, 330], "size": 1.2 },
+        { "id": "a2", "draw": "ask", "at": [400, 216], "size": 1.2 },
+        { "id": "a3", "draw": "ask", "at": [258, 110], "size": 1.2 }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "The tape carries a tag that says from our data to building 2. It has passed the barrier and lies before the safe with a check mark. A harmful letter is still stopped.",
+        "keep": ["floor", "bar", "cam"],
+        "items": [
+          { "id": "safe", "draw": "safe", "at": [720, 478], "size": 1.05, "open": true },
+          { "id": "e", "draw": "envelope", "at": [180, 430], "size": 1, "wash": "clay" },
+          { "id": "no", "draw": "no", "at": [180, 350], "size": 1.3 },
+          { "id": "tape", "draw": "tape", "at": [578, 444], "size": 0.78, "wash": "olive" },
+          { "id": "ok", "draw": "yes", "at": [578, 366], "size": 1.2 },
+          { "id": "tg", "draw": "tag", "at": [654, 250], "size": 1, "text": "this copy", "lines": ["from: our data", "to: building 2"], "wash": "teal" }
+        ],
+        "play": [
+          { "in": "tg", "by": "pop" },
+          { "now": "bar", "props": { "open": true } },
+          { "go": "tape", "from": [170, 424], "ms": 1000 },
+          { "in": "ok" },
+          { "now": "bar" },
+          { "go": "e", "from": [50, 430], "to": [250, 430] },
+          { "shake": "e" },
+          { "go": "e" },
+          { "in": "no" }
+        ]
+      }
+    },
+    {
+      "id": "restore", "t": "Last night’s copy is there",
+      "x": "One morning, the server with all the data breaks. Mina opens the safe in the other building. The copy from last night is there. By noon, everybody can work again. Only this morning’s work must be typed in once more.",
+      "tag": ["Availability", "The data is there when people need it, because the guard knows this one transfer."],
+      "alt": "Mina stands happy beside the open safe. The backup tape has moved from the safe to the server, which shows a check mark.", "keep": ["floor", "safe", "tape"],
+      "change": { "safe": { "at": [690, 478], "size": 1.4 }, "tape": { "at": [306, 424], "size": 1.2, "label": "last night" } },
+      "items": [
+        { "id": "srv", "draw": "server", "at": [120, 480], "size": 1.6, "shows": "ok", "wash": "blue", "label": "the data" },
+        { "id": "mina", "draw": "person", "at": [476, 478], "size": 1.4, "who": "Mina", "mood": "happy", "pose": "up", "label": "Mina" }
+      ],
+      "was": { "srv": { "shows": "no" }, "mina": { "mood": "worry" } },
+      "play": [
+        { "in": "srv" },
+        { "in": "mina", "by": "fade" },
+        { "go": "tape", "from": "safe", "via": [[600, 136], [380, 136]], "ms": 1500 },
+        { "now": "srv" },
+        { "now": "mina" }
+      ]
+    }
+  ],
+  "end": {
+    "x": "A control judges only what comes past it, and only by what it can see there. A block is good only if it stops the attack and still lets in the people you serve.",
+    "ask": [
+      "Which ways lead to this system, and which of them does this control see?",
+      "What can this control read: only addresses, or also the content? What stays hidden from it?",
+      "If it is wrong, who notices, who decides, and how do you take the block back?"
+    ]
+  }
+}

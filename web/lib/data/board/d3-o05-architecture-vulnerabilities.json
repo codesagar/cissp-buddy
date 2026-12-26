@@ -1,0 +1,534 @@
+{
+  "id": "d3-o05-architecture-vulnerabilities", "name": "Weak joints between parts of a system",
+  "idea": "The architecture of a system is the way its parts are arranged and connected. Wherever one part trusts another, somebody can misuse that trust. So look at the connections, and not only at each single part.",
+  "why": "A whole factory shares one administrator account. One day, a stranger has it too. Now the computers, the cloud and even the oven obey the stranger.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Architecture vulnerability", "on": ["vuln", "h1", "warn", "l1"], "terms": ["architecture-vulnerability"],
+        "x": "A weakness in how the parts of a system connect, depend on and trust each other. Example: one shared administrator account opens every part.",
+        "sign": ["h1", "warn"]
+      },
+      {
+        "t": "Industrial control system (ICS)", "on": ["ctl", "oven"], "terms": ["industrial-control-system"],
+        "x": "Runs a physical process, such as a production line. A wrong command can stop machines or hurt people, so *safety* comes first. Even a security scan can disturb it, so approve every change first and keep its network separate.",
+        "sign": ["ctl"]
+      },
+      {
+        "t": "IoT and edge computing", "on": ["iot", "box", "sensor", "sname"],
+        "x": "*IoT*, the Internet of Things: connected devices that measure or act. *Edge computing* processes data close to where it arises. A stranger can often touch such devices. Many keep the factory password and are hard to update.",
+        "sign": ["box", "sensor"]
+      },
+      {
+        "t": "Containerization", "on": "app", "terms": ["containerization"],
+        "x": "A program is packed with everything it needs into an *image*. A *container*, started from it, runs the same way on many machines. A scan of the image finds only known flaws.",
+        "sign": ["app"]
+      },
+      {
+        "t": "Supply chain risk", "on": "kai",
+        "x": "Harm that comes in through suppliers: their parts, tools or updates. Ask where a part comes from (*provenance*) and whether it is unchanged (*integrity*).",
+        "sign": ["kai"]
+      },
+      {
+        "t": "API security", "on": ["api", "door", "l2"],
+        "x": "An *API* is a doorway for programs. Behind it, the server checks each request: who is asking, and may this caller do this with this record? A sign-in alone is not enough.",
+        "sign": ["door"]
+      },
+      {
+        "t": "Microservices", "on": ["micro", "m1", "m2", "m3", "pm"],
+        "x": "One application, cut into many small services that call each other. Each service needs an identity of its own. No caller is trusted only because it is inside.",
+        "sign": ["m1", "m2", "m3"]
+      },
+      {
+        "t": "Cloud shared responsibility", "on": ["shared", "cut", "cloud", "server", "you", "prov", "ps"], "terms": ["cloud-shared-responsibility"],
+        "x": "The provider secures some layers, you (the customer) the others. The line depends on the service. Your data and accounts always stay your job. Each task needs one named owner.",
+        "sign": ["cloud", "cut"]
+      },
+      {
+        "t": "Serverless", "on": ["less", "code", "pl"], "terms": ["serverless"],
+        "x": "Your code runs only when an event starts it. The provider runs the servers. You look after the code, its rights, settings and data.", "sign": ["code"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "A flaw in one part or in the architecture?",
+        "x": "A flaw in one part, such as a programming mistake, can often be patched there. An architecture vulnerability sits between the parts: each may be in order, but one trusts the other too much."
+      },
+      {
+        "t": "Container or virtual machine?",
+        "x": "Containers on one computer share its *kernel*, the core of its operating system. Each virtual machine has an operating system of its own, so the wall between two of them is stronger."
+      }
+    ],
+    "also": [
+      { "t": "Virtualization", "x": "Several virtual machines share one computer. The *hypervisor* separates them, so whoever controls it reaches them all." },
+      { "t": "Database security", "x": "Much valuable data in one place. Protect every way to it: applications, administrators, copies and backups." },
+      { "t": "Management plane", "x": "The place from which a whole system is controlled. Misuse there does far more harm than elsewhere." }
+    ]
+  },
+  "map": {
+    "alt": "A bread factory with a saw-tooth roof, cut open. Inside, from left to right: an oven with its controller, a handshake with a warning sign, and a small computer with a container in it, beside a small sensor. A thick line joins oven, handshake and computer. Kai from the supplier stands outside with a box. From the small computer, a thick line goes up through a door called API into a cloud. A dashed line divides the cloud. On the left, called you: three puzzle pieces called microservices, and a program with your code, called serverless. On the right, called provider: a server.",
+    "items": [
+      {
+        "id": "wall", "draw": "line", "from": [28, 502], "to": [748, 502],
+        "via": [
+          [28, 236],
+          [28, 235],
+          [146, 196],
+          [148, 196],
+          [148, 235],
+          [149, 236],
+          [266, 196],
+          [268, 196],
+          [268, 235],
+          [269, 236],
+          [386, 196],
+          [388, 196],
+          [388, 235],
+          [389, 236],
+          [506, 196],
+          [508, 196],
+          [508, 235],
+          [509, 236],
+          [626, 196],
+          [628, 196],
+          [628, 235],
+          [629, 236],
+          [746, 196],
+          [748, 196],
+          [748, 198]
+        ]
+      },
+      { "id": "ground", "draw": "line", "from": [8, 502], "to": [792, 502] },
+      { "id": "shelf", "draw": "line", "from": [256, 340], "to": [400, 340] },
+      {
+        "id": "cloud", "draw": "cloud", "at": [342, 90], "size": 1.4, "wash": "blue", "label": "Cloud shared responsibility", "note": "who secures what", "side": "right",
+        "wide": 230
+      },
+      { "id": "cut", "draw": "line", "from": [348, 42], "to": [348, 156], "look": "dash" },
+      { "id": "code", "draw": "program", "at": [-44, 12], "on": "cloud", "text": "your code", "wash": "blue", "size": 0.64 },
+      { "id": "server", "draw": "server", "at": [48, 16], "on": "cloud", "size": 0.52 },
+      { "id": "l2", "draw": "line", "from": [300, 146], "to": [300, 268], "w": 9 },
+      { "id": "l1", "draw": "line", "from": [300, 340], "to": [300, 382], "w": 9 },
+      { "id": "box", "draw": "gatewaybox", "at": [298, 338], "size": 0.82 },
+      { "id": "app", "draw": "container", "at": [0, 20], "on": "box", "text": "app", "wash": "teal", "size": 0.58 },
+      {
+        "id": "h1", "draw": "handshake", "at": [300, 367], "size": 0.62, "wash": "clay", "label": "Architecture vulnerability", "note": "a weak joint", "side": "left",
+        "wide": 170
+      },
+      {
+        "id": "ctl", "draw": "controller", "at": [300, 500], "size": 0.56, "wash": "clay", "label": "Industrial control system", "note": "runs real machines", "wide": 350
+      },
+      { "id": "oven", "draw": "oven", "at": [176, 500], "size": 0.8, "wash": "clay" },
+      { "id": "door", "draw": "door", "at": [688, 500], "size": 0.8 },
+      {
+        "id": "ring", "draw": "keyring", "at": [532, 352], "size": 0.95, "n": 3, "wash": "violet", "label": "one account for everything", "note": "opens every part",
+        "wide": 200
+      },
+      { "id": "k1", "draw": "line", "from": "ring", "to": "box", "look": "dots" },
+      { "id": "k2", "draw": "line", "from": "ring", "to": [430, 146], "look": "dots" },
+      { "id": "k3", "draw": "line", "from": "ring", "to": "ctl", "look": "dots" }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Many parts, joined together",
+        "x": "Begin at the oven and go up to the cloud. Thick lines join the parts. At the handshake, the oven’s controller trusts the small computer. The dashed line divides your side from the provider’s.",
+        "change": {
+          "wall": {
+            "from": [10, 488], "to": [690, 488],
+            "via": [
+              [10, 341],
+              [144, 314],
+              [146, 314],
+              [145, 340],
+              [146, 341],
+              [280, 314],
+              [282, 314],
+              [281, 340],
+              [282, 341],
+              [416, 314],
+              [418, 314],
+              [417, 340],
+              [418, 341],
+              [552, 314],
+              [554, 314],
+              [553, 340],
+              [554, 341],
+              [688, 314],
+              [690, 314]
+            ]
+          },
+          "ground": { "from": [8, 488], "to": [792, 488] }, "cloud": { "at": [565, 148], "size": 2.38, "label": "", "note": "" },
+          "cut": { "from": [618, 14], "to": [618, 276] }, "code": { "at": [-92, -40], "size": 0.84 }, "server": { "at": [128, -2], "size": 0.98 },
+          "l2": { "from": [545, 284], "to": [545, 396] }, "l1": { "from": [182, 434], "to": [458, 434] }, "box": { "at": [545, 486], "size": 1.3, "label": "" },
+          "app": { "at": [0, 30], "size": 0.93, "text": "container" }, "door": { "on": "server", "at": [-153, 90], "size": 0.56 },
+          "h1": { "at": [352, 434], "size": 0.95, "label": "" }, "ctl": { "at": [132, 486], "size": 0.76, "wide": 220 }, "oven": { "at": [48, 486], "size": 0.64 }
+        },
+        "play": [
+          { "all": [{ "in": "l1", "ms": 380 }, { "in": "h1" }, { "in": "warn" }, { "in": "vuln" }] },
+          { "all": [{ "in": "ctl" }, { "in": "oven" }] },
+          { "all": [{ "in": "box" }, { "in": "sensor" }, { "in": "iot" }, { "in": "sname" }] },
+          { "all": [{ "in": "app" }] },
+          { "all": [{ "in": "kai" }] },
+          { "all": [{ "in": "cloud" }, { "in": "l2", "ms": 380 }, { "in": "door" }, { "in": "api" }] },
+          { "all": [{ "in": "micro" }, { "in": "pm", "ms": 380 }, { "in": "m1" }, { "in": "m2" }, { "in": "m3" }] },
+          { "all": [{ "in": "cut", "ms": 380 }, { "in": "ps", "ms": 380 }, { "in": "shared" }, { "in": "server" }, { "in": "you" }, { "in": "prov" }] },
+          { "all": [{ "in": "less" }, { "in": "pl", "ms": 380 }, { "in": "code" }] }
+        ],
+        "hide": ["ring", "k1", "k2", "k3", "shelf"],
+        "add": [
+          { "id": "warn", "draw": "warn", "at": [352, 378], "size": 0.7 },
+          { "id": "vuln", "draw": "text", "text": "Architecture\nvulnerability", "at": [354, 524], "size": 0.893, "number": [-104, -13] },
+          { "id": "iot", "draw": "text", "text": "IoT and edge", "at": [573, 510], "size": 0.893 },
+          { "id": "sensor", "draw": "sensor", "at": [662, 428], "size": 0.62, "wash": "blue" },
+          { "id": "sname", "draw": "text", "text": "sensor", "at": [99, -40], "size": 0.8, "on": "box" },
+          {
+            "id": "kai", "draw": "person", "who": "Kai", "hold": "box", "flip": true, "wash": "gold", "at": [744, 486], "size": 0.74, "label": "Supply chain", "wide": 120
+          },
+          { "id": "m1", "draw": "puzzle", "on": "server", "at": [-314, 66], "size": 0.62, "wash": "teal" },
+          { "id": "m2", "draw": "puzzle", "on": "server", "at": [-256, 66], "size": 0.62, "wash": "gold" },
+          { "id": "m3", "draw": "puzzle", "on": "server", "at": [-288, 18], "size": 0.62, "wash": "plum" },
+          { "id": "you", "draw": "text", "text": "you", "on": "server", "at": [-220, 108], "size": 0.8 },
+          { "id": "prov", "draw": "text", "text": "provider", "on": "server", "at": [-10, 108], "size": 0.8 },
+          { "id": "micro", "draw": "text", "text": "Microservices", "at": [190, 206], "size": 0.893 },
+          { "id": "pm", "draw": "line", "from": [292, 206], "to": [352, 206], "w": 2.6 },
+          { "id": "less", "draw": "text", "text": "Serverless", "at": [230, 100], "size": 0.893 },
+          { "id": "pl", "draw": "line", "from": [308, 100], "to": [424, 100], "w": 2.6 },
+          { "id": "shared", "draw": "text", "text": "Shared responsibility", "on": "server", "at": [-408, -113], "size": 0.893 },
+          { "id": "ps", "draw": "line", "from": [442, 24], "to": [610, 24], "w": 2.6 },
+          { "id": "api", "draw": "text", "text": "API", "at": [620, 301], "size": 0.893 }
+        ]
+      },
+      {
+        "id": "box", "t": "Packed once, the same everywhere",
+        "x": "A program is packed into an *image* with everything it needs. Each small computer starts a *container* from this image, so the program runs the same way on all three. A scan finds only known flaws in this image.",
+        "terms": ["containerization"], "focus": ["box", "app", "ground"],
+        "hide": ["wall", "shelf", "cloud", "cut", "code", "server", "l2", "l1", "h1", "ctl", "oven", "door", "ring", "k1", "k2", "k3"],
+        "change": { "box": { "at": [400, 500], "size": 1.4 }, "app": { "at": [0, 26], "size": 0.95 } },
+        "add": [
+          { "id": "d2", "draw": "gatewaybox", "at": [140, 500], "size": 1.4 },
+          { "id": "b2", "draw": "container", "at": [0, 26], "on": "d2", "text": "app", "wash": "teal", "size": 0.95 },
+          { "id": "d3", "draw": "gatewaybox", "at": [660, 500], "size": 1.4 },
+          { "id": "b3", "draw": "container", "at": [0, 26], "on": "d3", "text": "app", "wash": "teal", "size": 0.95 },
+          { "id": "img", "draw": "container", "at": [400, 132], "text": "app", "wash": "teal", "size": 1.45, "label": "image", "side": "left" },
+          { "id": "look", "draw": "magnifier", "at": "top-right", "on": "img", "mark": "yes", "size": 1.15 },
+          { "id": "one", "draw": "text", "at": [140, 262], "text": "container", "size": 1.05 },
+          { "id": "p3", "draw": "line", "from": [140, 282], "to": [140, 408], "w": 2.6 },
+          { "id": "names", "draw": "text", "at": [400, 528], "text": "the same on every machine", "size": 1.05 }
+        ],
+        "was": { "look": { "mark": "empty" } },
+        "alt": "Above lies the image, a packed box with the word app. A magnifier with a tick lies on it. Below, three small computers stand in a row. In each lies the same app. The word container points to the app in the first computer. Under them stands: the same on every machine.",
+        "play": [
+          { "in": "img" },
+          { "go": "look", "from": [700, 132] },
+          { "now": "look" },
+          { "in": ["d2", "d3"] },
+          { "all": [{ "go": "b2", "from": "img" }, { "go": "b3", "from": "img" }] },
+          { "in": "one" },
+          { "in": "p3" },
+          { "in": "names" }
+        ]
+      },
+      {
+        "id": "trust", "t": "The oven obeys the small computer",
+        "x": "The controller runs the oven. It takes every command from the small computer and never asks who typed it. That is trust, and it sits at the joint of two parts. Whoever reaches the small computer commands the oven.",
+        "focus": ["box", "app", "shelf", "l1", "h1", "ctl", "oven", "ground"], "hide": ["door", "ring", "k1", "k2", "k3", "l2"],
+        "change": {
+          "ground": { "from": [60, 502], "to": [540, 502] }, "h1": { "label": "", "note": "" }, "ctl": { "label": "", "note": "" }, "oven": { "hot": true },
+          "cloud": { "label": "", "note": "" }
+        },
+        "add": [
+          { "id": "who", "draw": "person", "at": [452, 500], "unknown": true, "size": 1.15, "pose": "up", "flip": true },
+          { "id": "cmd", "draw": "packet", "at": [150, 356], "text": "full heat", "wash": "clay", "size": 1.1 },
+          { "id": "y", "draw": "yes", "at": [228, 326], "size": 0.9 }
+        ],
+        "was": { "oven": { "hot": false } },
+        "alt": "A stranger stands beside the shelf with the small computer. Below the computer, a handshake joins it to the controller. The command full heat has a tick, and the oven glows.",
+        "play": [{ "in": "who", "by": "right" }, { "go": "cmd", "from": "box", "via": ["h1"] }, { "pulse": "h1" }, { "in": "y" }, { "now": "oven" }]
+      },
+      {
+        "id": "shared", "t": "Two sides, two owners",
+        "x": "In the cloud, two sides share the work. The provider secures some layers, here the servers. You secure your data, your code and who gets in. This is *cloud shared responsibility*. Each task needs a named owner on one side.",
+        "terms": ["cloud-shared-responsibility"], "focus": ["cloud", "cut", "server"],
+        "hide": ["wall", "ground", "shelf", "code", "l2", "l1", "box", "app", "h1", "ctl", "oven", "door", "ring", "k1", "k2", "k3"],
+        "change": {
+          "cloud": { "at": [394, 250], "size": 3.7, "label": "", "note": "" }, "cut": { "from": [410, 84], "to": [410, 420] }, "server": { "at": [160, -9], "size": 1.15 }
+        },
+        "add": [
+          { "id": "t1", "draw": "text", "at": [250, 462], "text": "your side" },
+          { "id": "t2", "draw": "text", "at": [570, 462], "text": "provider’s side" },
+          { "id": "p1", "draw": "packet", "at": [-112, -49], "on": "cloud", "text": "your data", "wash": "olive", "size": 1.3 },
+          { "id": "p2", "draw": "packet", "at": [-151, 41], "on": "cloud", "text": "your code", "wash": "blue", "size": 1.3 },
+          { "id": "p3", "draw": "packet", "at": [-151, 131], "on": "cloud", "text": "who gets in", "wash": "plum", "size": 1.3 },
+          { "id": "p4", "draw": "packet", "at": [159, 131], "on": "cloud", "text": "the servers", "size": 1.3 },
+          { "id": "own", "draw": "text", "at": [400, 520], "text": "one named owner for each task" }
+        ],
+        "alt": "A cloud with a dashed line down the middle. On your side: your data, your code, who gets in. On the provider’s side: the servers. Below stands: one named owner for each task.",
+        "play": [
+          { "go": "p4", "from": [400, 480] },
+          { "go": "p1", "from": [400, 480], "ms": 700 },
+          { "go": "p2", "from": [400, 480], "ms": 700 },
+          { "go": "p3", "from": [400, 480], "ms": 700 },
+          { "in": "own" }
+        ]
+      },
+      {
+        "id": "joint", "t": "One account for everything",
+        "x": "Here, one administrator account opens the small computer, the oven and the cloud. A stranger who steals it has all three. That is an *architecture vulnerability*: every part may be in order, but they are joined in a dangerous way.",
+        "terms": ["architecture-vulnerability"],
+        "focus": ["ring", "k1", "k2", "k3", "box", "app", "shelf", "l1", "h1", "cloud", "code", "server", "cut", "ctl", "oven", "ground"], "hide": ["l2", "door"],
+        "change": {
+          "cloud": { "label": "", "note": "" }, "ctl": { "label": "", "note": "" }, "oven": { "hot": true }, "k1": { "wash": "clay" }, "k2": { "wash": "clay" },
+          "k3": { "wash": "clay" }, "ring": { "at": [548, 366], "label": "one account", "note": "" }
+        },
+        "add": [{ "id": "thief", "draw": "person", "at": [731, 500], "unknown": true, "pose": "reach", "flip": true, "size": 1.15 }],
+        "was": { "oven": { "hot": false }, "k1": { "wash": "" }, "k2": { "wash": "" }, "k3": { "wash": "" } },
+        "alt": "A stranger reaches for a ring with three keys, labeled one account. Brown threads run from the ring to the small computer, the cloud and the controller. The oven glows. The handshake between the small computer and the controller is labeled architecture vulnerability, a weak joint.",
+        "play": [{ "in": "thief", "by": "right" }, { "pulse": "ring" }, { "now": "k1" }, { "now": "k2" }, { "now": "k3" }, { "now": "oven" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "sites", "t": "Small boxes, far away",
+      "x": "A company runs pumps at remote sites. A controller starts and stops each pump. A small device beside it collects readings and sends them to the cloud. At night, nobody is there.",
+      "tag": ["Industrial control system", "A system that runs a physical process, here a pump. Safety comes first."],
+      "alt": "A controller, a pump and a device stand on the ground, each with its name below. Readings travel from the device up to a cloud.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 472], "to": [770, 472] },
+        { "id": "ctl", "draw": "controller", "at": [130, 470], "wash": "clay", "size": 1.15, "label": "controller" },
+        { "id": "pump", "draw": "pump", "at": [330, 470], "size": 1.15, "label": "pump" },
+        { "id": "d1", "draw": "gatewaybox", "at": [580, 470], "size": 1.3, "label": "device" },
+        { "id": "b1", "draw": "container", "at": [0, 22], "on": "d1", "text": "app", "wash": "teal", "size": 0.88 },
+        { "id": "cloud", "draw": "cloud", "at": [582, 100], "size": 1.15 },
+        { "id": "up", "draw": "line", "from": "d1.top", "to": "cloud.bottom", "look": "dash" },
+        { "id": "r", "draw": "packet", "at": [582, 232], "text": "readings", "wash": "olive", "size": 1.2 }
+      ],
+      "play": [{ "in": "up" }, { "go": "r", "from": "pump", "via": ["d1"] }]
+    },
+    {
+      "id": "update", "t": "Every device takes the update",
+      "x": "The software comes from a supplier. It is packed in a container, so it runs the same on every device. When the supplier sends an update, each device puts the new software in place of the old.",
+      "tag": ["Containers", "Software packed into an image with everything it needs."],
+      "alt": "A parcel called update has come from the supplier and passed over three devices. All three now carry the same container with the word app.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 472], "to": [770, 472] },
+        { "id": "maker", "draw": "office", "at": [110, 470], "text": "supplier", "wash": "gold", "size": 1.2 },
+        { "id": "d1", "draw": "gatewaybox", "at": [390, 470], "size": 1 },
+        { "id": "b1", "draw": "container", "at": [0, 17], "on": "d1", "text": "app", "wash": "teal", "size": 0.68 },
+        { "id": "d2", "draw": "gatewaybox", "at": [550, 470], "size": 1 },
+        { "id": "b2", "draw": "container", "at": [0, 17], "on": "d2", "text": "app", "wash": "teal", "size": 0.68 },
+        { "id": "d3", "draw": "gatewaybox", "at": [710, 470], "size": 1 },
+        { "id": "b3", "draw": "container", "at": [0, 17], "on": "d3", "text": "app", "wash": "teal", "size": 0.68 },
+        { "id": "up", "draw": "parcel", "at": [710, 220], "text": "update", "wash": "teal", "size": 1.1 }
+      ],
+      "was": { "b1": { "text": "old" }, "b2": { "text": "old" }, "b3": { "text": "old" } },
+      "play": [
+        { "go": "up", "from": "maker", "to": [390, 220], "ms": 900 },
+        { "now": "b1" },
+        { "go": "up", "to": [550, 220], "ms": 600 },
+        { "now": "b2" },
+        { "go": "up", "ms": 600 },
+        { "now": "b3" }
+      ]
+    },
+    {
+      "id": "scan", "t": "The scan finds nothing",
+      "x": "Sam is in charge of the devices. Sam scans the image of this software for known flaws and finds none. “All clean,” says Sam. “The system is ready. We can start.”",
+      "tag": ["Vulnerability scan", "It looks for known flaws inside a container image."],
+      "alt": "Sam says: all clean, we can start. A magnifier with a tick lies on a large container.",
+      "items": [
+        { "id": "sam", "draw": "person", "at": [150, 480], "who": "Sam", "mood": "happy", "size": 1.4 },
+        { "id": "app", "draw": "container", "at": [520, 340], "text": "app", "wash": "teal", "size": 2.3 },
+        { "id": "look", "draw": "magnifier", "at": "top-right", "on": "app", "mark": "yes", "size": 1.6 },
+        { "id": "says", "draw": "bubble", "at": [250, 110], "text": "All clean. We can start.", "tail": "left", "width": 180 }
+      ],
+      "was": { "look": { "mark": "empty" } }, "play": [{ "in": "app" }, { "go": "look", "from": [420, 330] }, { "now": "look" }, { "in": "says", "by": "pop" }]
+    },
+    {
+      "id": "cloud", "t": "Through the doorway",
+      "x": "In the cloud, each device brings its readings to the API, a doorway for programs. Behind it, the analysis code wakes up and works. It is serverless: the cloud provider looks after the servers.",
+      "tag": ["Serverless", "Your code runs when an event starts it. Under shared responsibility, the servers are the provider’s task."],
+      "alt": "Readings pass from a device through an open door called API to a program called analysis. Below it stands the provider’s server.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 472], "to": [770, 472] },
+        { "id": "d1", "draw": "gatewaybox", "at": [110, 470], "size": 1.2 },
+        { "id": "b1", "draw": "container", "at": [0, 20], "on": "d1", "text": "app", "wash": "teal", "size": 0.82 },
+        { "id": "api", "draw": "door", "at": [340, 470], "wash": "plum", "open": true, "size": 1.25, "label": "API" },
+        { "id": "code", "draw": "program", "at": [640, 130], "text": "analysis", "wash": "blue", "size": 1.6 },
+        { "id": "srv", "draw": "server", "at": [650, 470], "size": 1.1, "label": "provider’s server" },
+        { "id": "r", "draw": "packet", "at": [520, 266], "text": "readings", "wash": "olive", "size": 1.1 }
+      ],
+      "was": { "api": { "open": false } }, "play": [{ "go": "r", "from": "d1", "to": [250, 380] }, { "now": "api" }, { "go": "r", "via": ["api"] }, { "pulse": "code" }]
+    },
+    {
+      "id": "doubt", "t": "Ruth asks another question",
+      "x": "Ruth looks after security. “A clean scan is good,” says Ruth. “But suppose that one part falls into the wrong hands. How far could the harm spread?” Sam has no answer.",
+      "tag": ["Reach of the harm", "How much else is hit when one part is misused. Also called the blast radius."],
+      "alt": "Ruth asks Sam: how far could it spread? Sam shrugs.",
+      "items": [
+        { "id": "ruth", "draw": "person", "at": [220, 480], "who": "Ruth", "size": 1.4 },
+        { "id": "sam", "draw": "person", "at": [590, 480], "who": "Sam", "pose": "shrug", "mood": "worry", "flip": true, "size": 1.4 },
+        { "id": "q", "draw": "bubble", "at": [250, 104], "text": "How far could it spread?", "tail": "left", "width": 190 }
+      ],
+      "play": [{ "in": "q", "by": "pop" }, { "shake": "sam" }]
+    },
+    {
+      "id": "q1", "ask": "prediction",
+      "alt": "The supplier, a device, the door called API and the analysis code stand in a row, joined by lines. Above them hangs a question mark.",
+      "items": [
+        { "id": "a", "draw": "line", "from": [156, 410], "to": [262, 410] },
+        { "id": "b", "draw": "line", "from": [414, 410], "to": [512, 410] },
+        { "id": "c", "draw": "line", "from": [642, 410], "to": [670, 410] },
+        { "id": "maker", "draw": "office", "at": [92, 450], "text": "supplier", "wash": "gold", "size": 1 },
+        { "id": "d1", "draw": "gatewaybox", "at": [336, 450], "size": 1.1 },
+        { "id": "b1", "draw": "container", "at": [0, 19], "on": "d1", "text": "app", "wash": "teal", "size": 0.75 },
+        { "id": "api", "draw": "door", "at": [576, 450], "sign": "API", "wash": "plum", "size": 1 },
+        { "id": "code", "draw": "program", "at": [728, 388], "text": "analysis", "wash": "blue", "size": 0.9 },
+        { "id": "ask", "draw": "ask", "at": [400, 120], "size": 2 }
+      ],
+      "play": [{ "in": ["a", "b", "c"] }, { "in": "ask" }],
+      "answered": {
+        "alt": "Handshakes mark two joints. Between supplier and device: who may change the software? Between device and API: what may a device ask for?",
+        "keep": ["a", "b", "c", "maker", "d1", "b1", "api", "code"],
+        "items": [
+          { "id": "h1", "draw": "handshake", "at": [210, 410], "wash": "plum", "size": 0.76 },
+          { "id": "h2", "draw": "handshake", "at": [462, 410], "wash": "plum", "size": 0.76 },
+          { "id": "t1", "draw": "bubble", "at": [0, -210], "on": "h1", "text": "Who may change the software?", "tail": "down", "width": 170 },
+          { "id": "t2", "draw": "bubble", "at": [0, -210], "on": "h2", "text": "What may a device ask for?", "tail": "down", "width": 170 }
+        ],
+        "play": [{ "in": "h1", "by": "pop" }, { "in": "t1", "by": "pop" }, { "wait": 300 }, { "in": "h2", "by": "pop" }, { "in": "t2", "by": "pop" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "A clean box, for one day",
+      "x": "On Monday, the scan finds nothing in the image. By Tuesday, an update can put a new one in its place. And this scan does not show what a device may ask the cloud for.",
+      "tag": ["What a scan covers", "Known flaws in one image. Nothing about who trusts whom."],
+      "alt": "On Monday, the container app has a tick. On Tuesday, a new container in the color of the supplier stands in its place, with a question mark.",
+      "items": [
+        { "id": "mon", "draw": "calendar", "at": [190, 440], "text": "Mon" },
+        { "id": "app", "draw": "container", "at": [190, 270], "text": "app", "wash": "teal", "size": 1.7 },
+        { "id": "y", "draw": "yes", "at": [300, 200], "size": 1.3 },
+        { "id": "next", "draw": "line", "from": [336, 280], "to": [446, 280], "arrow": true },
+        { "id": "tue", "draw": "calendar", "at": [590, 440], "text": "Tue" },
+        { "id": "new", "draw": "container", "at": [590, 270], "text": "new", "wash": "gold", "size": 1.7 },
+        { "id": "a", "draw": "ask", "at": [700, 200], "size": 1.3 }
+      ],
+      "play": [{ "in": "y" }, { "in": "next" }, { "in": "tue" }, { "in": "new", "by": "right" }, { "in": "a" }]
+    },
+    {
+      "id": "one", "t": "First joint: one account for all",
+      "x": "Ruth follows the trust instead. Who may change the software? At the supplier, it takes one account. Kai uses it alone, and one click replaces the software on every device.",
+      "tag": ["Architecture vulnerability", "A weakness in how parts depend on each other. Here, everything hangs on one account."],
+      "alt": "Kai from the supplier holds one key. Lines run from it to all three devices.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 472], "to": [770, 472] },
+        { "id": "kai", "draw": "person", "at": [120, 470], "who": "Kai", "hold": "key", "size": 1.4, "label": "Kai, supplier", "side": "above" },
+        { "id": "d1", "draw": "gatewaybox", "at": [390, 470], "size": 1 },
+        { "id": "b1", "draw": "container", "at": [0, 17], "on": "d1", "text": "new", "wash": "gold", "size": 0.68 },
+        { "id": "d2", "draw": "gatewaybox", "at": [550, 470], "size": 1 },
+        { "id": "b2", "draw": "container", "at": [0, 17], "on": "d2", "text": "new", "wash": "gold", "size": 0.68 },
+        { "id": "d3", "draw": "gatewaybox", "at": [710, 470], "size": 1 },
+        { "id": "b3", "draw": "container", "at": [0, 17], "on": "d3", "text": "new", "wash": "gold", "size": 0.68 },
+        { "id": "k1", "draw": "line", "from": [262, 334], "to": "b1.top", "via": [[262, 220], [390, 220]], "arrow": true },
+        { "id": "k2", "draw": "line", "from": [262, 334], "to": "b2.top", "via": [[262, 220], [550, 220]], "arrow": true },
+        { "id": "k3", "draw": "line", "from": [262, 334], "to": "b3.top", "via": [[262, 220], [710, 220]], "arrow": true }
+      ],
+      "was": { "b1": { "text": "app", "wash": "teal" }, "b2": { "text": "app", "wash": "teal" }, "b3": { "text": "app", "wash": "teal" } },
+      "play": [{ "in": ["k1", "k2", "k3"] }, { "all": [{ "now": "b1" }, { "now": "b2" }, { "now": "b3" }] }]
+    },
+    {
+      "id": "every", "t": "Second joint: every request is granted",
+      "x": "What may a device ask for? The API checks who knocks. Then it gives every device the same broad access: read, change and delete all data. A device only needs to send its own readings.",
+      "tag": ["Architecture vulnerability", "A weakness in how parts trust each other. Here, one device may do everything."],
+      "alt": "A device sends the request delete all. The door called API is open and lets it through to all the data.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 472], "to": [770, 472] },
+        { "id": "d1", "draw": "gatewaybox", "at": [110, 470], "size": 1.2 },
+        { "id": "b1", "draw": "container", "at": [0, 20], "on": "d1", "text": "new", "wash": "gold", "size": 0.82 },
+        { "id": "api", "draw": "door", "at": [350, 470], "wash": "plum", "open": true, "size": 1.25, "label": "API" },
+        { "id": "db", "draw": "database", "at": [680, 470], "text": "all data", "wash": "olive", "size": 1.5 },
+        { "id": "del", "draw": "packet", "at": [512, 376], "text": "delete all", "wash": "clay", "size": 1.1 },
+        { "id": "ok", "draw": "yes", "at": [436, 232], "size": 1.3 }
+      ],
+      "was": { "api": { "open": false } }, "play": [{ "go": "del", "from": "d1", "to": [250, 380] }, { "now": "api" }, { "in": "ok" }, { "go": "del", "via": ["api"] }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "Kai with one key, two devices, the open door called API and all the data stand in a row. A question mark hangs above them.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 472], "to": [770, 472] },
+        { "id": "kai", "draw": "person", "at": [84, 470], "who": "Kai", "hold": "key", "size": 1.15 },
+        { "id": "d1", "draw": "gatewaybox", "at": [290, 470], "size": 0.95 },
+        { "id": "b1", "draw": "container", "at": [0, 16], "on": "d1", "text": "new", "wash": "gold", "size": 0.65 },
+        { "id": "d2", "draw": "gatewaybox", "at": [426, 470], "size": 0.95 },
+        { "id": "b2", "draw": "container", "at": [0, 16], "on": "d2", "text": "new", "wash": "gold", "size": 0.65 },
+        { "id": "api", "draw": "door", "at": [592, 470], "wash": "plum", "open": true, "size": 0.9, "label": "API" },
+        { "id": "db", "draw": "database", "at": [724, 470], "text": "all data", "wash": "olive", "size": 1 },
+        { "id": "ask", "draw": "ask", "at": [400, 140], "size": 2 }
+      ],
+      "play": [{ "in": "ask" }],
+      "answered": {
+        "alt": "Above, a stranger with the supplier’s key cannot send the update, because Kai’s colleague Jo must release it too. Below, a stolen device asks for all data and is refused at the closed door. It may send only its own readings.",
+        "items": [
+          { "id": "thief", "draw": "person", "at": [90, 254], "unknown": true, "hold": "key", "size": 1.08 },
+          { "id": "up", "draw": "parcel", "at": [262, 180], "text": "update", "wash": "gold", "size": 1.05 },
+          { "id": "n1", "draw": "no", "at": [330, 130], "size": 1.1 },
+          {
+            "id": "jo", "draw": "person", "at": [470, 254], "who": "Jo", "pose": "stop", "flip": true, "size": 1.08, "label": "Kai’s colleague Jo must release it too",
+            "side": "right", "wide": 230
+          },
+          { "id": "mid", "draw": "line", "from": [40, 284], "to": [760, 284], "look": "dots" },
+          { "id": "d1", "draw": "gatewaybox", "at": [104, 506], "size": 0.98, "label": "stolen device" },
+          { "id": "b1", "draw": "container", "at": [0, 17], "on": "d1", "text": "new", "wash": "gold", "size": 0.67 },
+          { "id": "ask2", "draw": "packet", "at": [262, 440], "text": "all data", "wash": "olive", "size": 1.15 },
+          { "id": "n2", "draw": "no", "at": [330, 396], "size": 1.1 },
+          { "id": "api", "draw": "door", "at": [470, 516], "sign": "API", "wash": "plum", "size": 1, "label": "only its own readings", "side": "right", "wide": 190 }
+        ],
+        "play": [
+          { "in": "jo" },
+          { "go": "up", "from": "thief", "to": [330, 180], "ms": 700 },
+          { "shake": "jo" },
+          { "go": "up", "ms": 400 },
+          { "in": "n1" },
+          { "go": "ask2", "from": "d1", "to": [330, 440], "ms": 700 },
+          { "shake": "api" },
+          { "go": "ask2", "ms": 400 },
+          { "in": "n2" }
+        ]
+      }
+    },
+    {
+      "id": "wrongfile", "t": "Jo stops the wrong update",
+      "x": "On May 4, Kai has an update ready. Kai’s colleague Jo looks at it first. It is for another kind of device: Kai has picked the wrong file. The next morning, all forty sites send their readings.",
+      "tag": ["Reach of the harm", "One mistake no longer reaches every device. It stops with one colleague."],
+      "alt": "Jo stands beside a parcel called update with a cross and the words wrong file. On the right, readings travel from a device up to a cloud. Below the device stands: 40 sites.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [30, 472], "to": [770, 472] },
+        { "id": "jo", "draw": "person", "at": [110, 470], "who": "Jo", "pose": "stop", "size": 1.35, "label": "Jo" },
+        { "id": "up", "draw": "parcel", "at": [312, 330], "text": "update", "wash": "gold", "size": 1.25, "label": "wrong file" },
+        { "id": "n", "draw": "no", "at": [384, 268], "size": 1.25 },
+        { "id": "d1", "draw": "gatewaybox", "at": [620, 470], "size": 1.25, "label": "40 sites" },
+        { "id": "b1", "draw": "container", "at": [0, 21], "on": "d1", "text": "app", "wash": "teal", "size": 0.85 },
+        { "id": "cloud", "draw": "cloud", "at": [622, 100], "size": 1.2, "wash": "blue" },
+        { "id": "rise", "draw": "line", "from": "d1.top", "to": "cloud.bottom", "look": "dash" },
+        { "id": "r", "draw": "packet", "at": [622, 240], "text": "readings", "wash": "olive", "size": 1.2 }
+      ],
+      "play": [
+        { "go": "up", "from": [250, 90], "to": [250, 330], "ms": 700 },
+        { "shake": "jo" },
+        { "go": "up", "ms": 300 },
+        { "in": "n" },
+        { "wait": 300 },
+        { "in": "rise" },
+        { "go": "r", "from": "d1" },
+        { "pulse": "cloud" }
+      ]
+    }
+  ],
+  "end": {
+    "x": "Do not stop at a clean scan. Find out who can change the software, what each part may do, and what happens if somebody misuses that.",
+    "ask": [
+      "Which parts belong to this system, and where does one simply believe another?", "If one part falls into the wrong hands, which other parts are in danger?",
+      "Which duty is ours, which is the provider’s or the supplier’s, and who is named for it?"
+    ]
+  }
+}

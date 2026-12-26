@@ -7,10 +7,11 @@ import {
   Lesson,
   lessonContent,
   manifest,
-  optionOf,
+  plain,
   press,
   readSteps,
   reworded,
+  Whiteboard,
 } from '../support/course.ts';
 
 const LESSON = 'd1-o06-policy-framework';
@@ -22,29 +23,31 @@ for (const right of [true, false]) {
   }) => {
     const start = page.getByRole('link', { name: 'Start learning' });
     const id = (await start.getAttribute('href'))!.split('/')[2];
-    const lesson = new Lesson(page, id);
+    const lesson = new Whiteboard(page, id);
+    const { story, end } = lesson.lesson;
     await press(start);
     await lesson.expectTitle();
-    await lesson.expectStage('Understand');
-    await expect(lesson.opening).toBeVisible();
+    await lesson.expectHome();
 
-    await press(lesson.start);
-    await lesson.expectStage('Predict');
+    await lesson.openIdeas();
+    await lesson.readTo(lesson.ideas.at(-1)!.id);
+    await expect(lesson.next).toHaveText('Start the story');
+    await press(lesson.next);
+    await lesson.expectStage('Story');
+    await lesson.expectPage(story[0].id);
+    await lesson.readTo(lesson.asks('prediction').id);
+    await expect(lesson.assisted).toBeHidden();
     const predicted = await lesson.answer('prediction', right);
-    await expect(lesson.bestAnswer()).toHaveCount(1);
-    await expect(lesson.bestAnswer().getByRole('radio')).toHaveValue(
-      optionOf(lesson.content.model.prediction, true).id,
-    );
 
-    await press(lesson.explain);
-    await lesson.expectStage('Understand');
-    await readSteps(lesson);
-    await press(lesson.guide.getByRole('button', { name: 'Try the changed case' }));
-    await lesson.expectStage('Transfer');
+    await lesson.readTo(lesson.asks('transfer').id);
     await expect(lesson.assisted).toBeHidden();
     const transferred = await lesson.answer('transfer', true);
 
-    await press(lesson.onward);
+    await lesson.readToEnd();
+    await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeVisible();
+    await expect(lesson.area).toContainText(plain(end.x));
+    await expect(lesson.next).toHaveText('Review with a new case');
+    await press(lesson.next);
     await lesson.expectStage('Review');
     await expect(page.getByText('2 distinct questions attempted')).toBeVisible();
     await press(page.getByRole('switch', { name: 'Dark mode' }));
@@ -57,35 +60,67 @@ for (const right of [true, false]) {
     await lesson.expectStage('Review');
     await expect(page.getByText('2 distinct questions attempted')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await lesson.open('predict');
-    await lesson.expectResult(predicted.id, right);
-    await lesson.open('transfer');
-    await lesson.expectResult(transferred.id, true);
+    await lesson.expectAnswered('prediction', predicted.id, right);
+    await lesson.expectAnswered('transfer', transferred.id, true);
     await goTo(page, 'Today');
     await expect(page.getByRole('link', { name: 'Resume learning' })).toHaveAttribute(
       'href',
-      `#/unit/${id}`,
+      `#/unit/${id}/transfer`,
     );
   });
 }
 
-test('a finished lesson hands over to the next one', async ({ course: page }) => {
-  const lesson = new Lesson(page, LESSON);
+test('the parts of a lesson open in any order, and each shows how far it is', async ({ course: page }) => {
+  const lesson = new Whiteboard(page, LESSON);
+  const count = lesson.ideas.length;
+  await lesson.open('review');
+  await lesson.expectTabs('Not yet', 'Not yet', 'Not yet', 'Required');
+
+  // The memory map is read at its end, not when it opens.
+  await lesson.openTab('Memory map');
+  await lesson.expectHome();
+  await lesson.expectTabs('Not yet', 'Not yet', 'Not yet', 'Required');
+  await lesson.deeper.scrollIntoViewIfNeeded();
+  await lesson.expectTabs('Done', 'Not yet', 'Not yet', 'Required');
+
+  // The key ideas are read once each of them was open, in whatever order.
+  await lesson.openTab('Key ideas');
+  await lesson.expectTabs('Done', `1 of ${count}`, 'Not yet', 'Required');
+  await press(lesson.dots.last());
+  await lesson.expectPage(lesson.ideas.at(-1)!.id);
+  await lesson.expectTabs('Done', `2 of ${count}`, 'Not yet', 'Required');
+  for (let i = 1; i < count - 1; i++) await press(lesson.dots.nth(i));
+  await lesson.expectTabs('Done', 'Done', 'Not yet', 'Required');
+
+  await lesson.openTab('Story');
+  await lesson.expectPage(lesson.lesson.story[0].id);
+  await lesson.expectTabs('Done', 'Done', 'Started', 'Required');
+  await expectSaved(page);
+  await page.reload();
+  await lesson.expectTabs('Done', 'Done', 'Started', 'Required');
+  await lesson.readTo(lesson.asks('prediction').id);
+  await lesson.answer('prediction', true);
+  await lesson.readTo(lesson.asks('transfer').id);
+  await lesson.answer('transfer', true);
+  await lesson.expectTabs('Done', 'Done', 'Started', 'Required');
+  await lesson.readToEnd();
+  await lesson.expectTabs('Done', 'Done', 'Done', 'Required');
+  await press(lesson.next);
+  await lesson.expectStage('Review');
+  await lesson.answer('retry', true);
+  await lesson.expectTabs('Done', 'Done', 'Done', 'Done');
+});
+
+test('a memory map and its review are enough to go on to the next lesson', async ({ course: page }) => {
+  const lesson = new Whiteboard(page, LESSON);
   const units = manifest().units;
   const following = units[units.findIndex(({ id }) => id === LESSON) + 1];
-  const done = page.locator('.learning-stages .is-passed');
-  // Looking ahead is allowed and is not progress.
-  await lesson.open('review');
-  await expect(done).toHaveCount(0);
-  await lesson.open('predict');
-  await lesson.answer('prediction', true);
-  await press(lesson.onward);
-  await lesson.answer('transfer', true);
-  await press(lesson.onward);
+  await lesson.open();
+  await lesson.expectHome();
+  await press(lesson.deeper.getByRole('button', { name: /^Review/ }));
   await lesson.expectStage('Review');
-  await expect(done).toHaveCount(3);
   await lesson.answer('retry', true);
-  await expect(done).toHaveCount(4);
+  await lesson.expectTabs('Done', 'Not yet', 'Not yet', 'Done');
 
   await goTo(page, 'Today');
   await expect(page.getByRole('link', { name: 'Start next lesson' })).toBeVisible();
@@ -95,19 +130,19 @@ test('a finished lesson hands over to the next one', async ({ course: page }) =>
   const onward = page.getByRole('link', { name: /^Next lesson:/ });
   await expect(onward).toHaveCount(1);
   await press(onward);
-  const next = new Lesson(page, following.id);
+  const next = new Whiteboard(page, following.id);
   await next.expectTitle();
-  await expect(next.opening).toBeVisible();
+  await next.expectHome();
 });
 
 test('a wrong answer comes back in Practice, blank, until its retry is right', async ({
   course: page,
 }) => {
-  const lesson = new Lesson(page, LESSON);
+  const lesson = new Whiteboard(page, LESSON);
   const queue = page.locator('.review-queue-row');
   await goTo(page, 'Practice and review');
   await expect(page.getByRole('heading', { name: 'No reviews due.' })).toBeVisible();
-  await lesson.open('predict');
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', false);
 
   await goTo(page, 'Practice and review');
@@ -122,6 +157,8 @@ test('a wrong answer comes back in Practice, blank, until its retry is right', a
   // A later visit asks again without showing what was answered before.
   await expectSaved(page);
   await page.reload();
+  // The menu closes when the lesson arrives, so it opens after that.
+  await lesson.expectStage('Review');
   await goTo(page, 'Practice and review');
   await press(queue);
   await expect(page.getByRole('heading', { name: 'Time to try this one again' })).toBeVisible();
@@ -138,8 +175,25 @@ test('a wrong answer comes back in Practice, blank, until its retry is right', a
   await expect(page.getByText('Your saved reviews are scheduled for later.')).toBeVisible();
 });
 
-test('a wrong answer leads to the step that explains it', async ({ course: page }) => {
-  const lesson = new Lesson(page, LESSON);
+test('a wrong review answer leads to the step that explains it', async ({ course: page }) => {
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.open('review');
+  await expect(page.getByRole('button', { name: 'See the memory map' })).toBeVisible();
+  const { id, repairStateId } = await lesson.answer('retry', false);
+  await press(lesson.explain);
+  await lesson.expectStage('Memory map');
+  await expect(lesson.area).toBeHidden();
+  const { model, guide } = lesson.content;
+  const shown = guide.show?.retry?.[id];
+  const step = model.states.findIndex((state) => state.id === (shown === undefined ? repairStateId : shown)) + 1;
+  if (step) await expect(lesson.guide.getByText(`Step ${step} of`)).toBeVisible();
+  await expect(lesson.guide.getByRole('heading', { level: 3 })).toBeInViewport();
+  await press(lesson.switchView);
+  await expect(lesson.area).toBeVisible();
+});
+
+test('in a cross-domain case a wrong answer leads to the step that explains it', async ({ course: page }) => {
+  const lesson = new Lesson(page, connectionIndex().cases[0].id);
   await lesson.open('predict');
   await lesson.answer('prediction', false);
   await press(lesson.explain);
@@ -161,9 +215,10 @@ test('a wrong answer leads to the step that explains it', async ({ course: page 
   await expect(lesson.guide.getByRole('heading', { level: 3 })).toBeInViewport();
 });
 
-test('the explanation can come first, and its place is kept', async ({ course: page }) => {
-  const lesson = new Lesson(page, LESSON);
-  await lesson.open();
+test('the detailed explanation can come first, and its place is kept', async ({ course: page }) => {
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.openDetail();
+  await expect(lesson.opening).toBeVisible();
   await press(lesson.explainFirst);
   await expect(lesson.guide.getByText(/^Step 1 of/)).toBeVisible();
   await press(lesson.guide.getByRole('button', { name: 'Next' }));
@@ -171,18 +226,20 @@ test('the explanation can come first, and its place is kept', async ({ course: p
 
   await expectSaved(page);
   await page.reload();
+  await lesson.openDetail();
   await readSteps(lesson, 2);
   await press(lesson.guide.getByRole('button', { name: 'Make a prediction' }));
-  await lesson.expectStage('Predict');
+  await lesson.expectStage('Story');
+  await lesson.readTo(lesson.asks('prediction').id);
   // Reading first is allowed, and the answer is labelled for what it is.
   await expect(lesson.assisted).toBeVisible();
   await lesson.answer('prediction', true);
-  await expect(lesson.feedback).toContainText('Explanation read first');
+  await expect(lesson.result).toContainText('Explanation read first');
 });
 
 test('a rewritten question asks again and keeps the earlier answer', async ({ course: page }) => {
-  const lesson = new Lesson(page, LESSON);
-  await lesson.open('predict');
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', true);
   await expectSaved(page);
 
@@ -196,20 +253,20 @@ test('a rewritten question asks again and keeps the earlier answer', async ({ co
     await route.fulfill({ response, body: text });
   });
   await page.reload();
-  await lesson.expectStage('Predict');
+  await lesson.expectStage('Story');
   // The course map and the totals must not look as if the answer were lost.
   await goTo(page, 'Today');
   await expect(page.getByText('1 question you answered has been rewritten')).toBeVisible();
   await expect(
     page.getByRole('link', { name: `${lesson.content.title}. Some checks answered` }),
   ).toBeAttached();
-  await lesson.open('predict');
-  await expect(lesson.question).toContainText(next.prompt);
-  await expect(lesson.question).toContainText('has been rewritten since you answered it');
-  await expect(lesson.question.getByRole('radio', { checked: true })).toHaveCount(0);
-  await press(lesson.question.getByRole('radio').first());
-  await press(page.getByRole('button', { name: 'Check my reasoning' }));
-  await expect(lesson.feedback).toContainText('Explanation read first');
+  await lesson.toQuestion('prediction');
+  await expect(lesson.words).toContainText(next.prompt);
+  await expect(lesson.words).toContainText('has been rewritten since you answered it');
+  await expect(lesson.result).toHaveCount(0);
+  await expect(lesson.options).toHaveCount(old.options.length);
+  await press(lesson.options.first());
+  await expect(lesson.result).toContainText('Explanation read first');
   await lesson.open('review');
   await press(page.getByText('Inspect your saved attempts'));
   await expect(page.locator('.saved-attempt h3')).toHaveText([old.prompt, next.prompt]);
@@ -221,41 +278,42 @@ test('the step that answers Transfer waits until Transfer is answered', async ({
   const id = manifest()
     .units.map((unit) => unit.id)
     .find((unit) => lessonContent(unit).model.states.some(answersTransfer))!;
-  const lesson = new Lesson(page, id);
+  const lesson = new Whiteboard(page, id);
   const all = lesson.content.model.states.length;
   const steps = page.getByRole('list', { name: 'Explanation steps' }).getByRole('listitem');
-  await lesson.open('predict');
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', true);
-  await press(lesson.explain);
+  await lesson.openDetail();
   await expect(steps).toHaveCount(all - 1);
   expect(await readSteps(lesson)).toBe(all - 1);
   await press(lesson.guide.getByRole('button', { name: 'Try the changed case' }));
-  await lesson.expectStage('Transfer');
+  await lesson.expectStage('Story');
+  await lesson.toQuestion('transfer');
   await expect(lesson.assisted).toBeHidden();
   await lesson.answer('transfer', true);
-  await lesson.open('understand');
+  await lesson.openDetail();
   await expect(steps).toHaveCount(all);
 });
 
 test('opening a changed case early is allowed and marks Transfer as assisted', async ({
   course: page,
 }) => {
-  const lesson = new Lesson(page, LESSON);
-  await lesson.open('predict');
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', true);
-  await press(lesson.explain);
+  await lesson.openDetail();
   const cases = page.getByRole('group', { name: 'Change one fact' });
   await expect(cases).toContainText(/assisted/i);
   await press(cases.getByRole('button').nth(1));
   await expect(cases.getByText('Changed fact.')).toBeVisible();
-  await lesson.open('transfer');
+  await lesson.toQuestion('transfer');
   await expect(lesson.assisted).toBeVisible();
 });
 
 test('the full text waits for the answers, and reading it first counts as help', async ({
   course: page,
 }) => {
-  const lesson = new Lesson(page, LESSON);
+  const lesson = new Whiteboard(page, LESSON);
   const gate = page.getByRole('region', { name: 'Go deeper' });
   const full = page.getByText(/^Go deeper: explanation/);
   await lesson.open();
@@ -266,23 +324,24 @@ test('the full text waits for the answers, and reading it first counts as help',
   await lesson.open(`understand/${concept}`);
   await expect(page.locator(`#concept-${concept}`)).toBeInViewport();
   await expect(page.getByText('Decision cue.')).toBeHidden();
+  await expect(lesson.switchView, 'Such a link opens the detailed view').toHaveText('Back to the whiteboard');
 
-  await lesson.open('predict');
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', true);
   await expect(gate).toBeVisible();
   await press(gate.getByRole('button', { name: 'Read it now' }));
   await expect(full).toBeVisible();
-  await lesson.open('transfer');
+  await lesson.toQuestion('transfer');
   await expect(lesson.assisted).toBeVisible();
 });
 
 test('the full text opens without a penalty once both cases are answered', async ({
   course: page,
 }) => {
-  const lesson = new Lesson(page, LESSON);
-  await lesson.open('predict');
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.toQuestion('prediction');
   await lesson.answer('prediction', true);
-  await press(lesson.onward);
+  await lesson.toQuestion('transfer');
   await expect(lesson.assisted).toBeHidden();
   await lesson.answer('transfer', true);
   await expect(page.getByRole('region', { name: 'Go deeper' })).toBeHidden();
@@ -291,14 +350,21 @@ test('the full text opens without a penalty once both cases are answered', async
 
 test('the browser’s Back button retraces the lesson', async ({ course: page }) => {
   const start = page.getByRole('link', { name: 'Start learning' });
-  const lesson = new Lesson(page, (await start.getAttribute('href'))!.split('/')[2]);
+  const lesson = new Whiteboard(page, (await start.getAttribute('href'))!.split('/')[2]);
+  const { story } = lesson.lesson,
+    last = lesson.ideas.at(-1)!.id;
   await press(start);
-  await expect(lesson.opening).toBeVisible();
-  await press(lesson.start);
-  await lesson.expectStage('Predict');
+  await lesson.openIdeas();
+  await lesson.readTo(last);
+  await press(lesson.next);
+  await lesson.expectStage('Story');
+  // Pages of one view are not places to go back to: that is what the dots and Back are for.
+  await lesson.readTo(story[2].id);
   await page.goBack();
-  await lesson.expectStage('Understand');
-  await expect(lesson.opening).toBeVisible();
+  await lesson.expectStage('Key ideas');
+  await lesson.expectPage(last);
+  await page.goBack();
+  await lesson.expectHome();
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
 });
@@ -332,8 +398,8 @@ test('one cross-domain case leads to the next', async ({ course: page }) => {
 });
 
 test('an interactive lab recalculates and keeps its inputs', async ({ course: page }) => {
-  const lesson = new Lesson(page, 'd6-o03-process-data');
-  await lesson.open();
+  const lesson = new Whiteboard(page, 'd6-o03-process-data');
+  await lesson.openDetail();
   const explore = page.getByRole('button', { name: 'Try it yourself' });
   await expect(lesson.opening).toBeVisible();
   await expect(explore).toBeHidden();
@@ -353,6 +419,7 @@ test('an interactive lab recalculates and keeps its inputs', async ({ course: pa
 
   await expectSaved(page);
   await page.reload();
+  await lesson.openDetail();
   await expect(lab.getByLabel('Verified patched')).toHaveValue('5');
   await expect(lab.getByLabel('Reporting scope')).toHaveValue('census');
   // On a phone the number that changes must sit next to the control that changes it.
@@ -368,8 +435,8 @@ test('an interactive lab recalculates and keeps its inputs', async ({ course: pa
 test('all three clock events can be compared without scrolling sideways', async ({
   course: page,
 }) => {
-  const lesson = new Lesson(page, 'd7-o02-logging-architecture-evidence');
-  await lesson.open();
+  const lesson = new Whiteboard(page, 'd7-o02-logging-architecture-evidence');
+  await lesson.openDetail();
   await press(lesson.explainFirst);
   await press(page.getByRole('button', { name: 'Try it yourself' }));
   const plot = page.locator('.clock-canvas');
@@ -387,23 +454,23 @@ for (const [id, control] of [
   test(`the experiment in ${id} does not act out the changed case early`, async ({
     course: page,
   }) => {
-    const lesson = new Lesson(page, id);
+    const lesson = new Whiteboard(page, id);
     const unknown = page.getByLabel(control).locator('option[value="unknown"]');
-    await lesson.open('predict');
+    await lesson.toQuestion('prediction');
     await lesson.answer('prediction', true);
-    await press(lesson.explain);
+    await lesson.openDetail();
     await press(page.getByRole('button', { name: 'Try it yourself' }));
     await expect(unknown).toHaveAttribute('disabled', '');
-    await lesson.open('transfer');
+    await lesson.toQuestion('transfer');
     await expect(lesson.assisted).toBeHidden();
     await lesson.answer('transfer', true);
-    await lesson.open('understand');
+    await lesson.openDetail();
     await expect(unknown).not.toHaveAttribute('disabled');
   });
 
 test('the patch experiment says what its numbers mean', async ({ course: page }) => {
-  const lesson = new Lesson(page, 'd6-o03-process-data');
-  await lesson.open();
+  const lesson = new Whiteboard(page, 'd6-o03-process-data');
+  await lesson.openDetail();
   await press(lesson.explainFirst);
   await press(page.getByRole('button', { name: 'Try it yourself' }));
   const lab = page.getByRole('region', { name: 'Explore the denominator' });
@@ -431,8 +498,8 @@ test('answering a review question again brings the question back into view', asy
 });
 
 test('picking a concept brings its place in the picture into view', async ({ course: page }) => {
-  const lesson = new Lesson(page, LESSON);
-  await lesson.open();
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.openDetail();
   await press(lesson.explainFirst);
   const chips = page.locator('.concept-chips');
   await press(chips.locator('.is-pictured').last());
@@ -441,11 +508,11 @@ test('picking a concept brings its place in the picture into view', async ({ cou
 
 test('a question names what it checks without leading away from it', async ({ course: page }) => {
   const lesson = new Lesson(page, LESSON);
-  await lesson.open('predict');
+  await lesson.open('review');
   const scope = page.locator('.assessment-scope');
   await press(scope.locator('summary'));
   await expect(scope.getByRole('listitem').first()).toBeVisible();
   await expect(scope.getByRole('link')).toHaveCount(0);
-  await lesson.answer('prediction', true);
+  await lesson.answer('retry', true);
   await expect(scope.getByRole('link').first()).toBeVisible();
 });

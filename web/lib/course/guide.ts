@@ -81,7 +81,7 @@ export const lessonStates = (model: TeachingModel) => [
   ...(model.variants || []).flatMap((variant) => variant.states),
 ];
 /** Words only the right option uses, so other text can be checked for giving it away. */
-function tellTale(options: { label: string; correct: boolean }[], known: string) {
+export function tellTale(options: { label: string; correct: boolean }[], known: string) {
   const others = content(
     `${options.filter((o) => !o.correct).map((o) => o.label).join(' ')} ${known}`,
   );
@@ -89,13 +89,13 @@ function tellTale(options: { label: string; correct: boolean }[], known: string)
     ...content(options.filter((o) => o.correct).map((o) => o.label).join(' ')),
   ].filter((word) => !others.has(word));
 }
-const reveals = (marks: string[], text: string) => {
+export const reveals = (marks: string[], text: string) => {
   const said = content(text);
   const hits = marks.filter((word) => said.has(word));
   return marks.length >= 3 && hits.length / marks.length >= 0.6 ? hits : [];
 };
 /** Five words in a row that a text takes from the right option, and that neither the question nor a wrong option says. */
-const quotes = (
+export const quotes = (
   options: { label: string; correct: boolean }[],
   known: string,
   text: string,

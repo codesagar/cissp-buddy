@@ -1,0 +1,579 @@
+{
+  "id": "d7-o10-recovery-capability-operations", "name": "Bringing a service back after a disaster",
+  "idea": "After a disaster, a service does not come back in one piece, because its parts rely on each other. So a company keeps copies and spare parts ready and tests them before they are needed.",
+  "why": "After an attack, the computers run again, and somebody opens the shop at once. A thousand customers arrive, and not one of them can pay. Now the shop has two problems.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Dependency mapping", "on": ["dep", "b0", "b1", "b2", "net", "login", "keys", "data", "comp", "app"], "sign": ["app", "data", "comp", "b2", "b1"],
+        "terms": ["dependency-mapping"],
+        "x": "The *dependency map* lists everything a service needs before it can run: computers, data, sign-in, encryption keys, network, staff. Recovery starts with the parts that the others need."
+      },
+      {
+        "t": "Resilience", "on": "spare", "terms": ["resilience"],
+        "x": "Being able to keep a service going, or bring it back, when something it relies on fails. Look for the *single point of failure*: a part that exists only once and can stop everything."
+      },
+      {
+        "t": "Failover", "on": ["comp2", "over"], "sign": ["comp2"],
+        "x": "A second part, the standby, takes over when the first one fails. It needs current data, enough capacity and everything else on the dependency map. Practice the switch before you need it."
+      },
+      {
+        "t": "QoS (quality of service)", "on": ["rest", "urgent", "first"], "sign": ["rest"],
+        "x": "Rules for times when capacity is short: important traffic goes first, and the rest waits or gets less. It shares out capacity but adds none."
+      },
+      {
+        "t": "Kinds of backup", "on": ["kinds", "full", "inc", "dif"], "sign": ["full", "inc", "dif"],
+        "x": "*Full* copies everything. *Incremental* copies what changed since the last full or incremental backup. *Differential* copies what changed since the last full one. Every restore starts with the full backup."
+      },
+      {
+        "t": "Replication", "on": ["sync", "d2", "d1", "send"], "sign": ["d1", "d2", "send"],
+        "x": "Sends every change to a second copy almost at once, so very little is lost. It copies mistakes, deletions and damaged files too. So it does not replace backups."
+      },
+      {
+        "t": "Immutable backup", "on": ["backup", "guard"], "sign": ["backup", "guard"], "terms": ["immutable-backup"],
+        "x": "A saved copy that can be read but not changed or deleted. So *ransomware*, harmful software that locks files for money, cannot easily lock it too. Keep it under a separate account."
+      },
+      {
+        "t": "Restore testing", "on": ["test", "tryit"], "sign": ["test"], "terms": ["restore-testing"],
+        "x": "Really bringing the data back and checking that the service works with it. A message that the backup finished proves only that a copy was written."
+      },
+      {
+        "t": "Recovery readiness", "on": ["ready", "three", "road", "patient", "lee"], "sign": ["ready"], "terms": ["recovery-readiness"],
+        "x": "How close a service is to being safely used again. Three *acceptance gates* measure it. Technical: does it work? Security: is it protected? Business: are the records complete? People return after the third yes."
+      }
+    ],
+    "mix": [
+      {
+        "t": "High availability or fault tolerance?",
+        "x": "*High availability* keeps stops rare and short: a spare part takes over, perhaps after a short break. *Fault tolerance* is stricter: no break at all when a part fails. Neither brings lost data back."
+      },
+      {
+        "t": "Incremental or differential?",
+        "x": "After the full backup, a restore needs every later incremental one, or only the newest differential one. Incremental is quicker to save, differential is quicker to restore."
+      },
+      {
+        "t": "Backup verification or restore testing?",
+        "x": "*Backup verification* looks at the copy: is it finished, new enough and readable? Restore testing looks at the result: can people work with what came back?"
+      }
+    ],
+    "also": [
+      { "t": "Recovery capability", "x": "Everything that brings a service back: copies, equipment, people, written steps. Test it again when the service changes." },
+      { "t": "Failback", "x": "Moving back to the first part. This is a new change with checks of its own." }
+    ]
+  },
+  "map": {
+    "alt": "A tower of shelves in a dashed frame called dependency map. A network box carries a shelf with a sign-in page and a safe with keys, the next shelf carries data and computers, and the page of a clinic stands on top. An arrow leads from the computers to a second rack, called failover. A second, smaller network box is called resilience. An urgent packet goes to it before a line of waiting ones: QoS. At the top right, Alex and Lee wait at a closed barrier called recovery readiness. On the list above it, technical and security have a check mark, business has none. Under the floor lie three tapes of different size, called kinds of backup, two databases joined by an arrow, called replication, and a tape with a shield, called immutable backup. An arrow leads from it to a screen with a check mark, called restore testing.",
+    "items": [
+      { "id": "dep", "draw": "zone", "text": "Dependency map", "at": [258, 208], "w": 484, "h": 406 },
+      { "id": "road", "draw": "line", "from": [508, 215], "to": [790, 215] },
+      { "id": "net", "draw": "switchbox", "at": [290, 400], "size": 1.4, "wash": "blue" },
+      { "id": "b0", "draw": "zone", "solid": true, "at": [290, 330], "w": 380, "h": 9 },
+      { "id": "login", "draw": "login", "at": [172, 273], "size": 0.7, "wash": "plum" },
+      { "id": "keys", "draw": "keysafe", "at": [408, 327], "size": 0.84, "wash": "violet" },
+      { "id": "b1", "draw": "zone", "solid": true, "at": [290, 215], "w": 360, "h": 9 },
+      { "id": "data", "draw": "database", "at": [182, 212], "size": 0.76, "wash": "olive" },
+      { "id": "comp", "draw": "rack", "at": [398, 212], "size": 0.5, "wash": "blue" },
+      { "id": "b2", "draw": "zone", "solid": true, "at": [290, 110], "w": 320, "h": 9 },
+      { "id": "app", "draw": "window", "at": [290, 60], "size": 0.84, "text": "clinic", "wash": "gold" },
+      {
+        "id": "backup", "draw": "tape", "at": [84, 484], "size": 0.95, "wash": "olive", "label": "Immutable backup", "note": "read it, never change it", "side": "right",
+        "wide": 130
+      },
+      { "id": "guard", "draw": "shield", "mark": "lock", "on": "backup", "at": [48, -34], "size": 0.5, "wash": "teal" },
+      {
+        "id": "test", "draw": "monitor", "shows": "ok", "at": [420, 538], "size": 0.7, "wash": "olive", "label": "Restore testing", "note": "try it in time",
+        "side": "right", "wide": 110
+      },
+      { "id": "try", "draw": "line", "from": [298, 484], "to": [352, 484], "arrow": true },
+      { "id": "ready", "draw": "gate", "at": [638, 215], "size": 0.85, "wash": "clay", "label": "Recovery readiness", "note": "three checks, then open", "wide": 260 },
+      { "id": "patient", "draw": "person", "who": "Alex", "flip": true, "at": [746, 215], "size": 0.8 },
+      { "id": "spare", "draw": "switchbox", "at": [660, 380], "size": 1.1, "wash": "blue", "label": "Resilience", "note": "a second one is ready", "wide": 240 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "A tower that has to stand again",
+        "x": "Read the tower from the bottom: each shelf carries the next. Spare parts stand beside it. The spare network is small, so urgent traffic goes first. The copies lie below. Patients wait for the last check.",
+        "change": {
+          "dep": { "at": [168, 167], "w": 320, "h": 322, "text": "", "label": "Dependency map", "wide": 300 }, "app": { "at": [168, 47], "size": 0.66 },
+          "b2": { "at": [168, 87], "w": 230, "h": 8 }, "data": { "at": [98, 176], "size": 0.64 }, "comp": { "at": [238, 176], "size": 0.42 },
+          "b1": { "at": [168, 180], "w": 260, "h": 8 }, "login": { "at": [90, 227], "size": 0.54 }, "keys": { "at": [246, 269], "size": 0.66 },
+          "b0": { "at": [168, 273], "w": 290, "h": 8 }, "net": { "at": [168, 320], "size": 0.9 }, "spare": { "at": [430, 306], "size": 0.66, "note": "" },
+          "road": { "from": [502, 212], "to": [790, 212] }, "ready": { "at": [566, 212], "size": 0.8, "note": "" }, "patient": { "at": [692, 212], "size": 0.64 },
+          "backup": { "at": [528, 442], "size": 0.8, "side": "below", "wide": 130, "note": "" }, "guard": { "at": [44, -30], "size": 0.5 },
+          "test": { "at": [718, 484], "size": 0.68, "side": "below", "wide": 130, "note": "" }
+        },
+        "hide": ["try"],
+        "add": [
+          { "id": "floor", "draw": "line", "from": [10, 372], "to": [790, 372] },
+          { "id": "comp2", "draw": "rack", "wash": "blue", "at": [412, 176], "size": 0.42, "label": "Failover" },
+          { "id": "over", "draw": "line", "from": [268, 134], "to": [382, 134], "arrow": true },
+          { "id": "urgent", "draw": "packet", "text": "urgent", "wash": "gold", "at": [582, 290], "size": 0.78 },
+          { "id": "first", "draw": "line", "from": [534, 290], "to": [486, 290], "arrow": true },
+          { "id": "rest", "draw": "queue", "n": 4, "at": [716, 290], "size": 0.86, "label": "QoS" },
+          { "id": "three", "draw": "checklist", "rows": ["technical", "security", "business"], "done": ["yes", "yes", ""], "at": [572, 58], "size": 0.76 },
+          { "id": "lee", "draw": "person", "who": "Lee", "flip": true, "at": [758, 212], "size": 0.64 },
+          { "id": "full", "draw": "tape", "wash": "olive", "at": [60, 448], "size": 0.8 },
+          { "id": "dif", "draw": "tape", "wash": "olive", "at": [146, 458], "size": 0.54 },
+          { "id": "inc", "draw": "tape", "wash": "olive", "at": [206, 465], "size": 0.4 },
+          { "id": "kinds", "draw": "text", "text": "Kinds of\nbackup", "at": [128, 516], "size": 0.92, "number": [-74, -14] },
+          { "id": "d1", "draw": "database", "wash": "olive", "at": [282, 482], "size": 0.6 },
+          { "id": "d2", "draw": "database", "wash": "olive", "at": [384, 482], "size": 0.6 },
+          { "id": "send", "draw": "line", "from": [318, 446], "to": [348, 446], "arrow": true },
+          { "id": "sync", "draw": "text", "text": "Replication", "at": [344, 503], "size": 0.92 },
+          { "id": "tryit", "draw": "line", "from": [592, 442], "to": [652, 442], "arrow": true }
+        ],
+        "play": [
+          { "all": [{ "in": "dep" }, { "in": "net" }, { "in": "b0" }, { "in": "login" }, { "in": "keys" }] },
+          { "all": [{ "in": "b1" }, { "in": "data" }, { "in": "comp" }, { "in": "b2" }, { "in": "app" }] },
+          { "all": [{ "in": "spare" }, { "in": "comp2" }, { "in": "over" }] },
+          { "all": [{ "in": "rest" }, { "in": "urgent" }, { "in": "first" }] },
+          { "all": [{ "in": "full" }, { "in": "dif" }, { "in": "inc" }, { "in": "kinds" }, { "in": "d1" }, { "in": "d2" }, { "in": "send" }, { "in": "sync" }] },
+          { "all": [{ "in": "backup" }, { "in": "guard" }, { "in": "tryit" }, { "in": "test" }] },
+          { "all": [{ "in": "road" }, { "in": "ready" }, { "in": "three" }, { "in": "patient" }, { "in": "lee" }] }
+        ]
+      },
+      {
+        "id": "missing", "t": "One missing piece is enough", "focus": ["net", "b0", "login", "keys", "b1", "data", "comp", "b2", "app"],
+        "hide": ["dep", "road", "backup", "guard", "test", "try", "ready", "patient", "spare"],
+        "x": "A storm has cut the clinic’s network. The computers run, and the data is complete. Still, not one patient can book. All these good pieces do not help if they stand on the one that is missing.",
+        "alt": "The network box at the bottom is gone. The whole tower leans to the side, and the page on top does not load. Alex looks worried.",
+        "change": {
+          "net": { "temp": true }, "b0": { "temp": true }, "login": { "temp": true }, "keys": { "temp": true }, "b1": { "temp": true }, "data": { "temp": true },
+          "comp": { "temp": true }, "b2": { "temp": true }, "app": { "temp": true }
+        },
+        "add": [
+          { "id": "slot", "draw": "zone", "at": [290, 374], "w": 210, "h": 54 },
+          { "id": "b02", "draw": "zone", "solid": true, "at": [288.2, 336.4], "w": 380, "h": 9, "turn": 8 },
+          { "id": "login2", "draw": "login", "at": [179.2, 263.6], "size": 0.7, "wash": "plum", "turn": 8 },
+          { "id": "keys2", "draw": "keysafe", "at": [405.4, 349.9], "size": 0.84, "wash": "violet", "turn": 8 },
+          { "id": "b12", "draw": "zone", "solid": true, "at": [304.2, 222.6], "w": 360, "h": 9, "turn": 8 },
+          { "id": "data2", "draw": "database", "at": [197.6, 204.6], "size": 0.76, "wash": "olive", "turn": 8 },
+          { "id": "comp2", "draw": "rack", "at": [411.5, 234.6], "size": 0.5, "wash": "blue", "turn": 8 },
+          { "id": "b22", "draw": "zone", "solid": true, "at": [318.8, 118.6], "w": 320, "h": 9, "turn": 8 },
+          { "id": "app2", "draw": "window", "at": [325.7, 69.1], "size": 0.84, "text": "clinic", "wash": "gold", "turn": 8 },
+          { "id": "gone", "draw": "no", "at": [290, 374], "size": 1 },
+          { "id": "storm", "draw": "zap", "at": [280, 366], "size": 1.3, "temp": true },
+          { "id": "alex", "draw": "person", "who": "Alex", "mood": "worry", "flip": true, "at": [660, 400], "size": 1.1 },
+          { "id": "say", "draw": "bubble", "text": "It does not load.", "tail": "right", "at": [610, 96], "width": 240 }
+        ],
+        "play": [
+          { "in": "storm" },
+          { "shake": "net" },
+          { "out": ["storm", "net"] },
+          {
+            "all": [
+              { "out": ["b0", "login", "keys", "b1", "data", "comp", "b2", "app"], "ms": 160 },
+              { "in": "slot", "ms": 160 },
+              { "in": "b02", "by": "fade", "ms": 160 },
+              { "in": "login2", "by": "fade", "ms": 160 },
+              { "in": "keys2", "by": "fade", "ms": 160 },
+              { "in": "b12", "by": "fade", "ms": 160 },
+              { "in": "data2", "by": "fade", "ms": 160 },
+              { "in": "comp2", "by": "fade", "ms": 160 },
+              { "in": "b22", "by": "fade", "ms": 160 },
+              { "in": "app2", "by": "fade", "ms": 160 }
+            ]
+          },
+          { "in": "gone" },
+          { "shake": "app2" },
+          { "in": "say" }
+        ]
+      },
+      {
+        "id": "second", "t": "A second one holds the tower", "terms": ["resilience"], "focus": ["spare", "net", "b0", "login", "keys", "b1", "data", "comp", "b2", "app"],
+        "hide": ["dep", "road", "backup", "guard", "test", "try", "ready", "patient"],
+        "x": "*Resilience* means that a service goes on, or comes back, when something it relies on fails. Here, a second network takes over. It is smaller, so it can carry fewer patients. And it does not bring lost data back.",
+        "alt": "The first network box lies on the right with a cross. The second one, a little smaller, has moved under the tower and holds it.",
+        "change": { "spare": { "at": [290, 386], "note": "the second one holds", "side": "below", "wide": 240 }, "net": { "at": [650, 400] } },
+        "add": [
+          { "id": "slot", "draw": "zone", "at": [290, 374], "w": 210, "h": 54, "temp": true },
+          { "id": "b02", "draw": "zone", "solid": true, "at": [288.2, 336.4], "w": 380, "h": 9, "turn": 8, "temp": true },
+          { "id": "login2", "draw": "login", "at": [179.2, 263.6], "size": 0.7, "wash": "plum", "turn": 8, "temp": true },
+          { "id": "keys2", "draw": "keysafe", "at": [405.4, 349.9], "size": 0.84, "wash": "violet", "turn": 8, "temp": true },
+          { "id": "b12", "draw": "zone", "solid": true, "at": [304.2, 222.6], "w": 360, "h": 9, "turn": 8, "temp": true },
+          { "id": "data2", "draw": "database", "at": [197.6, 204.6], "size": 0.76, "wash": "olive", "turn": 8, "temp": true },
+          { "id": "comp2", "draw": "rack", "at": [411.5, 234.6], "size": 0.5, "wash": "blue", "turn": 8, "temp": true },
+          { "id": "b22", "draw": "zone", "solid": true, "at": [318.8, 118.6], "w": 320, "h": 9, "turn": 8, "temp": true },
+          { "id": "app2", "draw": "window", "at": [325.7, 69.1], "size": 0.84, "text": "clinic", "wash": "gold", "turn": 8, "temp": true },
+          { "id": "gone", "draw": "no", "at": [650, 306], "size": 1.1 }
+        ],
+        "play": [
+          { "all": [{ "go": "net", "from": [290, 372], "ms": 800 }, { "go": "gone", "ms": 800 }] },
+          { "go": "spare", "from": [650, 230], "via": [[500, 366]], "ms": 1100 },
+          {
+            "all": [
+              { "out": ["slot", "b02", "login2", "keys2", "b12", "data2", "comp2", "b22", "app2"], "ms": 160 },
+              { "in": "b0", "by": "fade", "ms": 160 },
+              { "in": "login", "by": "fade", "ms": 160 },
+              { "in": "keys", "by": "fade", "ms": 160 },
+              { "in": "b1", "by": "fade", "ms": 160 },
+              { "in": "data", "by": "fade", "ms": 160 },
+              { "in": "comp", "by": "fade", "ms": 160 },
+              { "in": "b2", "by": "fade", "ms": 160 },
+              { "in": "app", "by": "fade", "ms": 160 }
+            ]
+          },
+          { "pulse": "app" }
+        ]
+      },
+      {
+        "id": "full", "t": "Everything, or only what is new?", "focus": ["data"],
+        "hide": ["dep", "road", "net", "b0", "login", "keys", "b1", "comp", "b2", "app", "backup", "guard", "test", "try", "ready", "patient", "spare"],
+        "x": "A *full* backup copies everything. An *incremental* one copies only what is new since the last backup, so it is quick. To bring the data back, you need the full one and every incremental one after it.",
+        "alt": "Three backup tapes in a row with plus signs between them. The large one from Sunday holds all the data. The small ones from Monday and Tuesday hold one new sheet each.",
+        "change": { "data": { "at": [180, 168], "size": 1.05 } },
+        "add": [
+          { "id": "t0", "draw": "tape", "wash": "olive", "at": [180, 296], "size": 1.7, "label": "Full", "note": "Sunday: everything" },
+          { "id": "t1", "draw": "tape", "wash": "olive", "at": [440, 320], "size": 1, "label": "Incremental", "note": "Monday’s changes" },
+          { "id": "t2", "draw": "tape", "wash": "olive", "at": [670, 320], "size": 1, "label": "Incremental", "note": "Tuesday’s changes" },
+          { "id": "n1", "draw": "paper", "shows": "lines", "at": [440, 130], "size": 0.62 },
+          { "id": "n2", "draw": "paper", "shows": "lines", "at": [670, 130], "size": 0.62 },
+          { "id": "c0", "draw": "database", "wash": "olive", "at": [180, 168], "size": 1.05, "temp": true },
+          { "id": "c1", "draw": "paper", "shows": "lines", "at": [440, 130], "size": 0.62, "temp": true },
+          { "id": "c2", "draw": "paper", "shows": "lines", "at": [670, 130], "size": 0.62, "temp": true },
+          { "id": "p1", "draw": "text", "text": "+", "at": [330, 300], "size": 2 },
+          { "id": "p2", "draw": "text", "text": "+", "at": [556, 300], "size": 2 }
+        ],
+        "play": [
+          { "in": "t0" },
+          { "go": "c0", "from": "data", "to": "t0", "ms": 600 },
+          { "out": "c0" },
+          { "all": [{ "in": "n1", "by": "pop" }, { "in": "t1" }] },
+          { "go": "c1", "from": "n1", "to": "t1", "ms": 500 },
+          { "out": "c1" },
+          { "all": [{ "in": "n2", "by": "pop" }, { "in": "t2" }] },
+          { "go": "c2", "from": "n2", "to": "t2", "ms": 500 },
+          { "out": "c2" },
+          { "in": ["p1", "p2"], "by": "pop" }
+        ]
+      },
+      {
+        "id": "backup", "t": "A copy that nobody can change", "terms": ["immutable-backup"], "focus": ["backup", "guard", "data"],
+        "hide": ["dep", "road", "net", "b0", "login", "keys", "b1", "comp", "b2", "app", "test", "try", "ready", "patient", "spare"],
+        "x": "*Ransomware* is harmful software that locks files, and the attackers want money. *Replication* sends every change to a second copy, so that copy is locked, too. An *immutable backup* can be read, but nobody can change it.",
+        "alt": "Harmful software has put a lock on the data. An arrow leads to a second copy called replication, and it has a lock, too. The software is stopped in front of the protected backup.",
+        "change": {
+          "backup": { "at": [640, 140], "size": 1.6, "side": "below", "wide": 280 }, "guard": { "at": [84, -58], "size": 0.85 },
+          "data": { "at": [120, 446], "size": 1.25, "shows": "lock", "label": "data" }
+        },
+        "was": { "data": { "shows": "" }, "twin": { "shows": "" } },
+        "add": [
+          {
+            "id": "twin", "draw": "database", "wash": "olive", "shows": "lock", "at": [390, 446], "size": 1.25, "label": "Replication", "note": "copies every change",
+            "wide": 240
+          },
+          { "id": "at", "draw": "line", "from": [202, 366], "to": [308, 366], "arrow": true },
+          { "id": "chg", "draw": "lock", "wash": "clay", "at": [255, 366], "size": 0.6, "temp": true },
+          { "id": "virus", "draw": "virus", "at": [430, 140], "size": 1.1, "wash": "clay" },
+          { "id": "bump", "draw": "bump", "at": [508, 140], "size": 1.1 }
+        ],
+        "play": [
+          { "go": "virus", "from": [300, 50], "to": [220, 250], "ms": 900 },
+          { "now": "data" },
+          { "go": "chg", "from": [202, 366], "to": [308, 366], "ms": 700 },
+          { "out": "chg" },
+          { "now": "twin" },
+          { "go": "virus", "ms": 700 },
+          { "in": "bump" },
+          { "shake": "virus" }
+        ]
+      },
+      {
+        "id": "ready", "t": "Running is not yet ready", "terms": ["recovery-readiness"], "focus": ["ready", "road", "patient", "app"],
+        "hide": ["backup", "guard", "test", "try", "spare"],
+        "x": "*Recovery readiness* tells how close a service is to being safely used again. Three checks, the *acceptance gates*, measure it. Technical: does it work? Security: is it secure? Business: is every booking there? The barrier opens after the third yes.",
+        "alt": "Three faces, technical, security and business, each with a check mark. The barrier is open, and the patient has passed it on the way to the page.",
+        "change": { "ready": { "open": true, "label": "", "note": "" }, "patient": { "at": [544, 215], "mood": "happy" } }, "was": { "ready": { "open": false } },
+        "add": [
+          { "id": "f1", "draw": "face", "who": "Dev", "at": [540, 290], "size": 0.78, "label": "technical", "note": "does it work?", "side": "right", "wide": 170 },
+          { "id": "y1", "draw": "yes", "at": [764, 290], "size": 0.9 },
+          { "id": "f2", "draw": "face", "who": "Dana", "at": [540, 384], "size": 0.78, "label": "security", "note": "is it secure?", "side": "right", "wide": 170 },
+          { "id": "y2", "draw": "yes", "at": [764, 384], "size": 0.9 },
+          { "id": "f3", "draw": "face", "who": "Mina", "at": [540, 478], "size": 0.78, "label": "business", "note": "every booking there?", "side": "right", "wide": 170 },
+          { "id": "y3", "draw": "yes", "at": [764, 478], "size": 0.9 }
+        ],
+        "play": [
+          { "go": "patient", "from": [764, 135], "to": [746, 135], "ms": 300 },
+          { "in": "y1" },
+          { "in": "y2" },
+          { "in": "y3" },
+          { "now": "ready" },
+          { "go": "patient", "ms": 900 }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "locked", "t": "Nobody can pay anymore",
+      "x": "A book shop sells online. This morning, *ransomware* has locked its payment system. The attackers want money to unlock it. Customers cannot pay for their books.",
+      "tag": ["Disaster", "The service is gone. Now it has to come back."],
+      "alt": "A cabinet full of servers has a lock on it. A piece of harmful software demands money. Max holds a phone and looks worried.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "old", "draw": "rack", "at": [170, 480], "size": 1.5, "label": "payment system" },
+        { "id": "lock", "draw": "lock", "on": "old", "at": [0, 10], "size": 1.3, "wash": "clay" },
+        { "id": "virus", "draw": "virus", "at": [400, 330], "size": 1.3, "wash": "clay" },
+        { "id": "say", "draw": "bubble", "text": "Pay us first!", "tail": "left", "at": [450, 190] },
+        { "id": "max", "draw": "person", "who": "Max", "mood": "worry", "flip": true, "hold": "phone", "at": [660, 480], "size": 1.35, "label": "Max" }
+      ],
+      "play": [{ "go": "virus", "from": [400, 60] }, { "in": "lock" }, { "in": "say" }]
+    },
+    {
+      "id": "copy", "t": "One copy was out of reach",
+      "x": "The attackers also looked for the copies. But one older backup lies in a separate account, apart from everything else, and nobody can change it. The team can still read it.",
+      "tag": ["Immutable backup", "A saved copy that nobody can change."],
+      "alt": "A backup tape with a shield lies in a dashed area called separate account. The harmful software is stopped outside.",
+      "items": [
+        { "id": "acc", "draw": "zone", "text": "separate account", "at": [530, 270], "w": 380, "h": 300 },
+        { "id": "tape", "draw": "tape", "wash": "olive", "at": [530, 285], "size": 1.9 },
+        { "id": "guard", "draw": "shield", "mark": "lock", "on": "tape", "at": [104, -66], "size": 0.95, "wash": "teal" },
+        { "id": "virus", "draw": "virus", "at": [190, 285], "size": 1.3, "wash": "clay" },
+        { "id": "bump", "draw": "bump", "at": [288, 285], "size": 1.3 }
+      ],
+      "play": [{ "in": "tape" }, { "go": "virus", "from": [60, 285] }, { "in": "bump" }, { "shake": "virus" }]
+    },
+    {
+      "id": "running", "t": "Can we open?",
+      "x": "Sam, the technician, starts new computers in place of the locked ones. An hour later, all of them run. Omar, who is responsible for the payments, has heard complaints all morning. Omar wants to open now.",
+      "tag": ["Computers", "One of the pieces that the payments stand on."],
+      "alt": "A cabinet of new computers has a check mark. Sam stands next to it. Omar is on the phone and asks: can we open?",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "rack", "draw": "rack", "at": [140, 480], "size": 1.45, "wash": "blue", "label": "new computers" },
+        { "id": "ok", "draw": "yes", "at": [226, 200], "size": 1.3 },
+        { "id": "sam", "draw": "person", "who": "Sam", "hold": "laptop", "at": [390, 480], "size": 1.35, "label": "Sam" },
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "call", "flip": true, "at": [650, 480], "size": 1.35, "label": "Omar" },
+        { "id": "say", "draw": "bubble", "text": "Can we open?", "tail": "right", "at": [560, 120] }
+      ],
+      "play": [{ "in": "rack", "by": "up" }, { "in": "ok" }, { "in": "say" }]
+    },
+    {
+      "id": "below", "t": "Two services nobody has looked at",
+      "x": "The payments also use two other services. The *sign-in service* checks who somebody is. The *key service* holds the keys for encrypted data. Did the attack hit them too? Nobody has looked yet.",
+      "tag": ["Dependency map", "What a service needs before it can run."],
+      "alt": "A sign-in page and a safe with keys stand next to each other. Each has a question mark.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "login", "draw": "login", "text": "sign-in", "at": [230, 362], "size": 1.5, "wash": "plum", "label": "sign-in service", "wide": 260 },
+        { "id": "keys", "draw": "keysafe", "at": [570, 480], "size": 1.75, "wash": "violet", "label": "key service", "wide": 260 },
+        { "id": "a1", "draw": "ask", "at": [230, 180], "size": 1.4 },
+        { "id": "a2", "draw": "ask", "at": [570, 180], "size": 1.4 }
+      ],
+      "play": [{ "in": "a1" }, { "in": "a2" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Sam has started the computers and found the backup. Omar still wants to open.",
+      "alt": "Four things in a row, each with its own question mark: the new computers, the backup copy, the sign-in service and the key service.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "rack", "draw": "rack", "at": [120, 480], "size": 0.95, "wash": "blue", "label": "computers" },
+        { "id": "tape", "draw": "tape", "wash": "olive", "at": [310, 432], "size": 1.1, "label": "backup" },
+        { "id": "guard", "draw": "shield", "mark": "lock", "on": "tape", "at": [58, -40], "size": 0.6, "wash": "teal" },
+        { "id": "login", "draw": "login", "text": "sign-in", "at": [500, 402], "size": 0.95, "wash": "plum", "label": "sign-in" },
+        { "id": "keys", "draw": "keysafe", "at": [690, 480], "size": 1.05, "wash": "violet", "label": "keys" },
+        { "id": "a1", "draw": "ask", "at": [120, 220], "size": 1.2 },
+        { "id": "a2", "draw": "ask", "at": [310, 220], "size": 1.2 },
+        { "id": "a3", "draw": "ask", "at": [500, 220], "size": 1.2 },
+        { "id": "a4", "draw": "ask", "at": [690, 220], "size": 1.2 }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3", "a4"] }],
+      "answered": {
+        "alt": "Max is stopped at the sign-in page. Behind it, the payment data has a lock on it, and no key is there.",
+        "items": [
+          { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+          { "id": "max", "draw": "person", "who": "Max", "mood": "worry", "hold": "phone", "at": [120, 480], "size": 1.35, "label": "Max" },
+          { "id": "login", "draw": "login", "text": "sign-in", "at": [390, 362], "size": 1.5, "wash": "plum", "label": "" },
+          { "id": "no1", "draw": "no", "at": [390, 180], "size": 1.4 },
+          { "id": "data", "draw": "database", "shows": "lock", "at": [650, 480], "size": 1.5, "wash": "olive", "label": "payment data", "wide": 200 },
+          { "id": "no2", "draw": "no", "at": [650, 180], "size": 1.4 }
+        ],
+        "play": [{ "go": "max", "from": [70, 345] }, { "in": "no1" }, { "shake": "max" }, { "in": "data" }, { "in": "no2" }]
+      }
+    },
+    {
+      "id": "bottom", "t": "Jo starts at the bottom",
+      "x": "Jo leads the recovery and asks what one payment needs. So the team checks the lowest pieces first. The network works, and so do the keys. But the attack has hit the sign-in, too. The team builds that again before anything above it.",
+      "tag": ["Dependency map", "It shows what to check, and in which order."],
+      "alt": "The lower part of the tower: a network box, and on a board above it the sign-in page and the safe with keys. Each has a check mark now. Jo holds a list.",
+      "items": [
+        { "id": "net", "draw": "switchbox", "at": [280, 490], "size": 1.8, "wash": "blue" },
+        { "id": "b0", "draw": "zone", "solid": true, "at": [280, 398], "w": 440, "h": 9 },
+        { "id": "login", "draw": "login", "text": "sign-in", "at": [148, 315], "size": 1.05, "wash": "plum" },
+        { "id": "keys", "draw": "keysafe", "at": [412, 394], "size": 1.25, "wash": "violet" },
+        { "id": "bad", "draw": "login", "text": "sign-in", "at": [148, 315], "size": 1.05, "wash": "plum", "temp": true },
+        { "id": "lock", "draw": "lock", "wash": "clay", "at": [148, 320], "size": 1.1, "temp": true },
+        { "id": "y1", "draw": "yes", "at": [450, 450], "size": 1.2 },
+        { "id": "y2", "draw": "yes", "at": [148, 196], "size": 1.2 },
+        { "id": "y3", "draw": "yes", "at": [412, 196], "size": 1.2 },
+        { "id": "jo", "draw": "person", "who": "Jo", "hold": "paper", "flip": true, "at": [670, 490], "size": 1.4, "label": "Jo" }
+      ],
+      "play": [
+        { "in": "net", "by": "down" },
+        { "in": "y1" },
+        { "all": [{ "in": "b0" }, { "in": "keys", "by": "down" }, { "in": "bad", "by": "down" }] },
+        { "in": "y3" },
+        { "in": "lock", "by": "pop" },
+        { "shake": "bad" },
+        { "wait": 300 },
+        { "out": ["bad", "lock"] },
+        { "in": "login", "by": "down" },
+        { "in": "y2" }
+      ]
+    },
+    {
+      "id": "gap", "t": "The copy ends too early",
+      "x": "Now a key opens the copy, and the team brings the data back and tests it. It is correct. But the copy was made 23 minutes before the attack. Every order that was paid after that is missing.",
+      "tag": ["Restore testing", "Really bring the data back, and look at it."],
+      "alt": "A line in time. The copy comes first, the attack 23 minutes later. The stretch between them is marked. Below, a magnifying glass checks the data.",
+      "items": [
+        { "id": "time", "draw": "timeline", "marks": ["copy", "attack", "now"], "spots": [15, 52, 92], "stretch": [1, 2], "w": 660, "at": [400, 210] },
+        { "id": "min", "draw": "text", "text": "23 min", "wash": "gold", "at": [325, 150], "size": 1.5 },
+        { "id": "data", "draw": "database", "shows": "ok", "at": [330, 500], "size": 1.4, "wash": "olive" },
+        { "id": "glass", "draw": "magnifier", "at": [470, 410], "size": 1.4, "wash": "gold" }
+      ],
+      "was": { "data": { "shows": "" } },
+      "play": [{ "in": "data", "by": "down" }, { "go": "glass", "from": [700, 420] }, { "now": "data" }, { "in": "time" }, { "in": "min" }]
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "Everything works now. Suppose the shop opens at once. Max paid for a book ten minutes before the attack. The shop knows nothing of it and asks for the money again. The computers are fine, but the shop loses a customer.",
+      "tag": ["Recovery readiness", "“It works” is only one of three checks."], "alt": "A screen says pay again. Max stands in front of it and says: I paid already!",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "screen", "draw": "monitor", "text": "pay again", "at": [220, 480], "size": 1.7, "wash": "gold" },
+        { "id": "max", "draw": "person", "who": "Max", "mood": "shock", "pose": "shrug", "flip": true, "at": [590, 480], "size": 1.45, "label": "Max" },
+        { "id": "say", "draw": "bubble", "text": "I have paid already!", "tail": "right", "at": [520, 100], "width": 240 }
+      ],
+      "play": [{ "in": "screen" }, { "in": "max", "by": "right" }, { "in": "say" }, { "shake": "max" }]
+    },
+    {
+      "id": "slips", "t": "The store room still has paper",
+      "x": "In the store room, a packing list comes out of the printer for each paid order. Omar compares the lists from those 23 minutes with the data. Nine orders are missing, and one of them is Max’s. Omar adds them all.",
+      "tag": ["Acceptance gate: business", "Is everything there that customers have done? The business knows where to look."],
+      "alt": "Omar stands in a store room between a shelf and a printer. A big packing list with Max’s face has come out of the printer, with a nine on its corner.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "printer", "draw": "printer", "at": [120, 480], "size": 1.4 },
+        { "id": "list", "draw": "paper", "title": "to pack", "shows": "empty", "at": [340, 280], "size": 2.1 },
+        { "id": "maxf", "draw": "face", "who": "Max", "on": "list", "at": [-4, 32], "size": 1.3 },
+        { "id": "nine", "draw": "number", "text": "9", "at": [462, 150], "size": 1.5 },
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "reach", "flip": true, "at": [560, 480], "size": 1.3, "label": "Omar" },
+        { "id": "shelf", "draw": "shelf", "at": [702, 480], "size": 1.25 }
+      ],
+      "was": { "nine": { "text": "1" } },
+      "play": [
+        { "go": "list", "from": [120, 400], "ms": 900 },
+        { "in": "maxf", "by": "pop" },
+        { "in": "nine" },
+        { "wait": 200 },
+        { "now": "nine", "props": { "text": "5" } },
+        { "wait": 200 },
+        { "now": "nine" }
+      ]
+    },
+    {
+      "id": "three", "t": "Three people say yes",
+      "x": "Sam checks that the system works and can carry the customers, and that an alarm sounds if it fails. Priya from security checks that the attackers’ way in is closed. Omar has found every order. After the third yes, the customers come back.",
+      "tag": ["Acceptance gates", "Technical, security and business. One yes does not replace another."],
+      "alt": "Sam, Priya and Omar each have a check mark. The barrier below is open, and Max walks through with a laptop that shows a check mark.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [50, 480], "to": [750, 480] },
+        { "id": "sam", "draw": "face", "who": "Sam", "at": [170, 90], "size": 1.15, "label": "technical" },
+        { "id": "y1", "draw": "yes", "at": [234, 60], "size": 1 },
+        { "id": "priya", "draw": "face", "who": "Priya", "at": [400, 90], "size": 1.15, "label": "security" },
+        { "id": "y2", "draw": "yes", "at": [464, 60], "size": 1 },
+        { "id": "omar", "draw": "face", "who": "Omar", "at": [630, 90], "size": 1.15, "label": "business" },
+        { "id": "y3", "draw": "yes", "at": [694, 60], "size": 1 },
+        { "id": "gate", "draw": "gate", "open": true, "at": [330, 480], "size": 1.4, "wash": "clay" },
+        { "id": "buyer", "draw": "person", "who": "Max", "hold": "laptop", "screen": "ok", "mood": "happy", "at": [580, 480], "size": 1.2, "label": "Max" }
+      ],
+      "was": { "gate": { "open": false }, "buyer": { "screen": "", "mood": "calm" } },
+      "play": [
+        { "go": "buyer", "from": [70, 360], "to": [130, 360], "ms": 400 },
+        { "in": "y1" },
+        { "in": "y2" },
+        { "in": "y3" },
+        { "now": "gate" },
+        { "go": "buyer", "ms": 1100 },
+        { "now": "buyer" }
+      ]
+    },
+    {
+      "id": "sites", "t": "A new case: two sites",
+      "x": "A phone company has two recovery sites. Each has its own computers and its own storage. Ruth, the director, feels safe. If the main system fails, two places can take over.",
+      "tag": ["Resilience", "To go on, or come back, when something fails."],
+      "alt": "Two dashed areas, site 1 and site 2. Each has computers and a data store. Ruth stands below and looks proud.",
+      "items": [
+        { "id": "s1", "draw": "zone", "text": "site 1", "at": [215, 170], "w": 300, "h": 220 },
+        { "id": "s2", "draw": "zone", "text": "site 2", "at": [585, 170], "w": 300, "h": 220 },
+        { "id": "r1", "draw": "rack", "on": "s1", "at": [-60, 14], "size": 0.8, "wash": "blue" },
+        { "id": "d1", "draw": "database", "on": "s1", "at": [66, 36], "size": 0.85, "wash": "olive" },
+        { "id": "r2", "draw": "rack", "on": "s2", "at": [-60, 14], "size": 0.8, "wash": "blue" },
+        { "id": "d2", "draw": "database", "on": "s2", "at": [66, 36], "size": 0.85, "wash": "olive" },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "mood": "proud", "pose": "hips", "at": [400, 512], "size": 1.02, "label": "Ruth" }
+      ],
+      "play": [{ "in": ["s1", "r1", "d1"], "by": "left" }, { "in": ["s2", "r2", "d2"], "by": "right" }, { "in": "ruth", "by": "up" }]
+    },
+    {
+      "id": "one", "t": "Some things exist only once",
+      "x": "Then the main system fails. Both sites use the same sign-in service, and today it is down. The same small team runs both sites. The team is there and on duty.",
+      "tag": ["Dependency map", "It shows what each site has, and what they share."],
+      "alt": "Site 1 and site 2 stand on one long board. The board rests on a single sign-in page, which has a cross. Kai and Lee, the team, are on duty.",
+      "keep": ["s1", "s2", "r1", "d1", "r2", "d2"],
+      "items": [
+        { "id": "board", "draw": "zone", "solid": true, "at": [400, 286], "w": 680, "h": 9 },
+        { "id": "login", "draw": "login", "text": "sign-in", "at": [400, 389], "size": 1.3, "wash": "plum", "label": "down today" },
+        { "id": "no", "draw": "no", "at": [520, 340], "size": 1.2 },
+        { "id": "kai", "draw": "face", "who": "Kai", "at": [110, 410], "size": 1 },
+        { "id": "lee", "draw": "face", "who": "Lee", "at": [206, 410], "size": 1 },
+        { "id": "duty", "draw": "text", "text": "on duty", "at": [158, 480], "size": 1 }
+      ],
+      "play": [{ "in": "board" }, { "in": "login", "by": "up" }, { "in": "no" }, { "in": ["kai", "lee", "duty"] }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "The two sites on their board, the single sign-in page with a cross, and the team. Site 2 has a question mark.", "keep": true,
+      "items": [{ "id": "ask", "draw": "ask", "at": [700, 340], "size": 1.4 }], "play": [{ "in": "ask" }],
+      "answered": {
+        "alt": "A striped bar lies across both sites. Ruth looks worried, because the only sign-in page does not work. The computers and the storage of site 2 are fine.",
+        "keep": ["s1", "s2", "r1", "d1", "r2", "d2", "board", "login", "no", "kai", "lee", "duty"],
+        "items": [
+          { "id": "b1", "draw": "bar", "w": 280, "on": "s1", "at": [0, 20] },
+          { "id": "b2", "draw": "bar", "w": 280, "on": "s2", "at": [0, 20] },
+          { "id": "ruth", "draw": "person", "who": "Ruth", "mood": "worry", "pose": "think", "flip": true, "at": [650, 520], "size": 1 }
+        ],
+        "play": [{ "go": "ruth", "from": [740, 420] }, { "pulse": "login" }, { "in": ["b1", "b2"], "by": "left" }, { "shake": "ruth" }]
+      }
+    },
+    {
+      "id": "own", "t": "Site 2 gets its own sign-in",
+      "x": "At three o’clock the sign-in works again, and site 1 opens. Ruth has a plan for a third site. It would stand on the same sign-in, so Ruth crosses it out. Site 2 gets a sign-in of its own.",
+      "tag": ["Resilience", "When one piece fails, the service needs another one to stand on."],
+      "alt": "Site 1 and site 2 stand on a sign-in page each now, an old one and a new one. Between the pages hangs a plan called site 3, crossed out. Ruth stands on the right with a pen and smiles.",
+      "keep": ["s1", "s2", "r1", "d1", "r2", "d2", "login"], "change": { "login": { "at": [190, 389], "size": 1.15, "label": "works again" } },
+      "items": [
+        { "id": "bo1", "draw": "zone", "solid": true, "at": [215, 286], "w": 310, "h": 9 },
+        { "id": "bo2", "draw": "zone", "solid": true, "at": [585, 286], "w": 310, "h": 9 },
+        { "id": "new", "draw": "login", "text": "sign-in", "at": [560, 389], "size": 1.15, "wash": "plum", "label": "new" },
+        { "id": "third", "draw": "paper", "title": "site 3", "shows": "empty", "at": [375, 389], "size": 1.1 },
+        { "id": "gone", "draw": "strike", "on": "third", "at": [0, 22], "w": 92, "h": 80 },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "mood": "happy", "hold": "pen", "flip": true, "at": [722, 520], "size": 0.98 }
+      ],
+      "play": [
+        { "all": [{ "go": "login", "ms": 700 }, { "go": "ruth", "ms": 700 }] },
+        { "go": "third", "from": "ruth", "ms": 700 },
+        { "pulse": "login" },
+        { "in": "gone" },
+        { "in": "new", "by": "up" },
+        { "in": "bo2" }
+      ]
+    }
+  ],
+  "end": {
+    "x": "A backup that can be read is only the beginning. Check everything that the service stands on. Then wait for three checks: technical, security and business. Customers come last.",
+    "ask": [
+      "What does this service need, down to the last piece, before one customer can use it?", "Which piece exists only once, and what takes over if it fails?",
+      "Who has really tried it, and which of the three checks is still open?"
+    ]
+  }
+}

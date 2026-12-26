@@ -48,6 +48,8 @@ export function CourseToday({
         ? null
         : recommendation?.unit || manifest.units[0]);
   const resuming = !!(resumedUnit || resumedConnection);
+  // A lesson opens with its memory map. Resuming leads to the part that was open last.
+  const part = resuming ? state.units[next!.id]?.stage : undefined;
   const started = state.attempts.length > 0;
   const due = dueUnits(state, now);
   const statuses = useMemo(
@@ -85,7 +87,7 @@ export function CourseToday({
             {!resuming && recommendation && (
               <p className="recommendation-reason">{recommendation.reason}</p>
             )}
-            <a className="course-primary" href={`#/unit/${next.id}`}>
+            <a className="course-primary" href={`#/unit/${next.id}${part && part !== 'understand' ? `/${part}` : ''}`}>
               {resuming ? 'Resume learning' : started ? 'Start next lesson' : 'Start learning'}{' '}
               <ArrowRight size={18} />
             </a>

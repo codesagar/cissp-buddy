@@ -1,0 +1,492 @@
+{
+  "id": "d8-o02-build-release-supply-chain", "name": "Release files you can trace",
+  "idea": "Several systems stand between the code and the customers: they fetch, build, test and release. An attacker in any of them can add something harmful. So each release file needs several kinds of proof.",
+  "why": "A team checks its code line by line. At night, somebody changes the machine that builds the program. The next morning, customers get a file with a hidden extra, and nobody can say where it came from.",
+  "page": {
+    "ideas": [
+      {
+        "t": "CI/CD pipeline", "on": ["ci", "round"], "sign": ["round"],
+        "x": "*Continuous integration* joins, builds and tests every change. *Continuous delivery* keeps a tested file ready, and somebody decides on its release. No single account may change code, build and live system."
+      },
+      {
+        "t": "SAST: reads the code", "on": ["sast", "code"], "sign": ["sast", "code"], "terms": ["sast"],
+        "x": "*Static application security testing* looks for risky patterns without running the code, so it can start early. It cannot see the settings of the live system."
+      },
+      {
+        "t": "SCA: checks parts from others", "on": ["sca", "p1", "p2"], "terms": ["sca"],
+        "x": "*Software composition analysis* lists the outside components, their licenses and their known flaws. A flaw that nobody has reported yet stays hidden."
+      },
+      {
+        "t": "Build integrity", "on": ["guard", "machine"], "sign": ["machine", "guard"], "terms": ["build-integrity"],
+        "x": "Nobody has tampered with the build system or its input. The system is isolated, and few people may change it. Harm added here never shows in code review."
+      },
+      {
+        "t": "Artifact provenance", "on": ["origin", "tie", "home"], "sign": ["origin"], "terms": ["artifact-provenance"],
+        "x": "The *artifact* is the finished file. Its provenance is the record of its code, parts, build system, tests and approval. The *digest* (hash), a fingerprint, ties the record to exactly this file. A file name does not."
+      },
+      {
+        "t": "DAST: attacks from outside", "on": "dast", "terms": ["dast"],
+        "x": "*Dynamic application security testing* tries the running application, often a test copy, without seeing its code. What it never tries stays untested, such as pages behind a login it lacks."
+      },
+      {
+        "t": "IAST: watches from inside", "on": ["copy", "tc", "eye"], "sign": ["copy", "tc", "eye"],
+        "x": "*Interactive application security testing* sits inside the running application while tests use it. It sees the code at work, but only the parts that the tests reach."
+      },
+      {
+        "t": "Promotion", "on": "gate",
+        "x": "The step to the next stage, up to the live system. A gate checks signature, provenance, tests and approval. People judge each test finding: can attackers use it, and what harm would it do? A report alone stops nothing."
+      },
+      {
+        "t": "Configuration management", "on": ["config", "baseline", "live"], "sign": ["baseline"],
+        "x": "Lists every file, version and setting in use, and controls each change. The approved state is the *baseline*. So you notice a silent change (*drift*) and can go back (*rollback*)."
+      }
+    ],
+    "mix": [
+      {
+        "t": "SAST or DAST?",
+        "x": "SAST knows the code and needs no running program (*white box*). DAST knows only the running program (*black box*). Each finds mistakes that the other misses."
+      },
+      {
+        "t": "Signature or provenance?",
+        "x": "A signature shows which key signed a file and that it has not changed since. Provenance shows how the file was made. With a stolen key, attackers can sign too."
+      },
+      {
+        "t": "Continuous delivery or deployment?",
+        "x": "With delivery, a tested file waits for a decision. With *continuous deployment*, every file that passes the tests goes live by itself."
+      }
+    ],
+    "also": [
+      { "t": "Software supply chain", "x": "All people, code, tools, systems and handovers that contribute to the delivered software." },
+      { "t": "Software provenance", "x": "The history of all parts: where each comes from and how it was changed on the way." },
+      { "t": "Dependency management", "x": "You choose outside parts, stay with tested versions, name an owner, and test each update." },
+      { "t": "SBOM", "x": "*Software bill of materials*: the list of all components. It does not prove that they are safe." },
+      { "t": "NIST SSDF", "x": "*Secure Software Development Framework*: practices to protect software and to produce it with few flaws." },
+      { "t": "OWASP Top 10", "x": "Well-known risks of web applications. The list raises awareness, but it is no complete test standard." }
+    ]
+  },
+  "map": {
+    "alt": "Arrows lead from the code and two packages into a build machine and on to a finished file called app 12. From there they lead down to a test copy of the app, through a barrier and to the live app. A magnifying glass lies on the code, a tag that says parts hangs at the packages, and a shield is on the machine. A robot arm reaches for the test copy from outside, and an eye is inside its window. A dotted line goes from the file to a record called origin and from there back to the code. A list called approved hangs beside the live app.",
+    "items": [
+      { "id": "codein", "draw": "line", "from": "code.right", "via": [[256, 105]], "to": [256, 184], "arrow": true },
+      { "id": "partsin", "draw": "line", "from": [384, 80], "via": [[286, 80]], "to": [286, 184], "arrow": true },
+      { "id": "runs", "draw": "line", "from": "file.right", "to": "app.left", "arrow": true },
+      { "id": "tied", "draw": "line", "from": "file.bottom", "to": "origin.top", "look": "dots" },
+      { "id": "back", "draw": "line", "from": [226, 492], "via": [[190, 492]], "to": [190, 180], "look": "dots", "arrow": true },
+      { "id": "code", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [150, 105], "size": 0.95 },
+      { "id": "sast", "draw": "magnifier", "on": "code", "at": [-52, 46], "size": 0.75, "label": "SAST", "note": "reads the code" },
+      { "id": "p1", "draw": "package", "wash": "gold", "at": [430, 80], "size": 0.8 },
+      { "id": "p2", "draw": "package", "wash": "gold", "at": [516, 80], "size": 0.8 },
+      { "id": "string", "draw": "line", "from": [552, 80], "to": [622, 80] },
+      { "id": "sca", "draw": "tag", "text": "parts", "wash": "teal", "at": [654, 80], "size": 0.95, "label": "SCA", "note": "lists the parts" },
+      { "id": "machine", "draw": "buildmachine", "at": [350, 365], "size": 1.25 },
+      {
+        "id": "guard", "draw": "shield", "mark": "lock", "wash": "violet", "on": "machine", "at": [-20, 78], "size": 0.68, "label": "Build integrity",
+        "note": "nobody tampered"
+      },
+      { "id": "file", "draw": "parcel", "text": "app 12", "at": [556, 304], "size": 0.9 },
+      { "id": "app", "draw": "program", "text": "app", "at": [712, 262], "size": 0.85 },
+      { "id": "dast", "draw": "robot", "wash": "teal", "at": [706, 428], "size": 0.8, "label": "DAST", "note": "tries the running app", "wide": 150 },
+      {
+        "id": "origin", "draw": "records", "title": "origin", "at": [556, 492], "size": 0.72, "label": "Artifact provenance", "side": "left", "wide": 300,
+        "note": "where the file came from"
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "The file goes forward, the record leads back",
+        "x": "The arrows are the pipeline, from the code through the gate to the live app. The dotted line leads from the finished file back to its code. The robot tests from outside, the eye from inside.",
+        "play": [
+          { "all": [{ "in": "ci", "ms": 340 }, { "in": "round", "ms": 340 }, { "in": "code", "ms": 340 }] },
+          { "all": [{ "in": "sast", "ms": 340 }] },
+          { "all": [{ "in": "p1", "ms": 340 }, { "in": "p2", "ms": 340 }, { "in": "sca", "ms": 340 }] },
+          { "all": [{ "in": "flow1", "ms": 340 }, { "in": "flow2", "ms": 340 }, { "in": "machine", "ms": 340 }, { "in": "guard", "ms": 340 }] },
+          { "all": [{ "in": "file", "ms": 340 }, { "in": "tie", "ms": 340 }, { "in": "origin", "ms": 340 }, { "in": "home", "ms": 340 }] },
+          { "all": [{ "in": "flow3", "ms": 340 }, { "in": "copy", "ms": 340 }, { "in": "tc", "ms": 340 }, { "in": "dast", "ms": 340 }] },
+          { "all": [{ "in": "eye", "ms": 340 }] },
+          { "all": [{ "in": "flow4", "ms": 340 }, { "in": "gate", "ms": 340 }] },
+          { "all": [{ "in": "flow5", "ms": 340 }, { "in": "live", "ms": 340 }, { "in": "baseline", "ms": 340 }, { "in": "config", "ms": 340 }] }
+        ],
+        "hide": ["codein", "partsin", "runs", "tied", "back", "app", "string"],
+        "change": {
+          "code": { "at": [66, 92], "size": 0.72 }, "sast": { "on": "code", "at": [40, 38], "size": 0.6, "label": "SAST", "side": "right" },
+          "p1": { "at": [44, 218], "size": 0.66 }, "p2": { "at": [112, 218], "size": 0.66 }, "sca": { "at": [70, 282], "size": 0.8, "label": "SCA", "side": "right" },
+          "machine": { "at": [380, 256], "size": 1 }, "guard": { "on": "machine", "at": [-6, 56], "size": 0.6, "label": "Build integrity", "wide": 240 },
+          "file": { "at": [552, 212], "size": 0.86 }, "origin": { "at": [692, 130], "size": 0.8, "label": "Artifact provenance", "side": "below", "wide": 170 },
+          "dast": { "at": [68, 504], "size": 0.9, "label": "DAST" }
+        },
+        "add": [
+          { "id": "round", "draw": "arrows", "at": [342, 66], "size": 0.7 },
+          { "id": "ci", "draw": "text", "text": "CI/CD pipeline", "at": [514, 66], "size": 1 },
+          { "id": "flow1", "draw": "line", "from": [118, 82], "via": [[284, 82]], "to": [284, 126], "arrow": true },
+          { "id": "flow2", "draw": "line", "from": [146, 218], "to": [270, 218], "arrow": true },
+          { "id": "flow3", "draw": "line", "from": [552, 262], "via": [[552, 338], [226, 338]], "to": [226, 362], "arrow": true },
+          { "id": "tie", "draw": "line", "from": [604, 190], "to": [640, 160], "look": "dots" },
+          { "id": "home", "draw": "line", "from": [692, 60], "via": [[692, 18], [66, 18]], "to": [66, 36], "look": "dots", "arrow": true },
+          { "id": "copy", "draw": "window", "shows": "empty", "wash": "blue", "at": [226, 438], "size": 1.22, "label": "IAST" },
+          { "id": "tc", "draw": "text", "text": "test copy", "on": "copy", "at": [0, -12], "size": 0.8 },
+          { "id": "eye", "draw": "eye", "on": "copy", "at": [0, 34], "size": 0.68 },
+          { "id": "flow4", "draw": "line", "from": [320, 448], "to": [372, 448], "arrow": true },
+          { "id": "gate", "draw": "gate", "at": [444, 504], "size": 0.86, "label": "Promotion" },
+          { "id": "flow5", "draw": "line", "from": [516, 448], "to": [566, 448], "arrow": true },
+          { "id": "live", "draw": "program", "text": "live app", "wash": "blue", "at": [628, 434], "size": 0.9 },
+          { "id": "baseline", "draw": "records", "title": "approved", "wash": "gold", "at": [736, 426], "size": 0.8 },
+          { "id": "config", "draw": "text", "text": "Configuration\nmanagement", "at": [692, 522], "size": 0.9, "number": [-110, -15] }
+        ]
+      },
+      {
+        "id": "sca", "t": "SCA lists the parts from others",
+        "x": "The app uses two parts from other people: a map and a login. *SCA* lists both with their versions and compares them with the known flaws. It warns about login 1. An unreported flaw would give no warning.",
+        "terms": ["sca"], "focus": ["p1", "p2", "sca"],
+        "hide": ["codein", "partsin", "runs", "back", "code", "sast", "machine", "guard", "file", "app", "dast", "origin", "tied", "string"],
+        "change": {
+          "p1": { "at": [120, 150], "size": 1.3, "label": "map 2" }, "p2": { "at": [120, 370], "size": 1.3, "label": "login 1" },
+          "sca": { "at": [380, 262], "size": 1.4, "label": "", "note": "", "lines": ["map 2", "login 1"] }
+        },
+        "add": [
+          { "id": "l1", "draw": "line", "from": "p1.right", "to": "sca.left" },
+          { "id": "l2", "draw": "line", "from": "p2.right", "to": "sca.left" },
+          { "id": "l3", "draw": "line", "from": "sca.right", "to": "book.left", "arrow": "both" },
+          { "id": "book", "draw": "book", "text": "flaws", "wash": "clay", "at": [668, 262], "size": 1.4, "label": "known flaws" },
+          { "id": "hit", "draw": "warn", "on": "p2", "at": [70, -54], "size": 0.95 }
+        ],
+        "was": { "sca": { "lines": [] } }, "play": [{ "in": ["l1", "l2"] }, { "now": "sca" }, { "in": "l3" }, { "pulse": "book" }, { "in": "hit" }],
+        "alt": "Two packages, map 2 and login 1, are joined to a list of parts. The list is compared with a book of known flaws. A warning sign hangs on login 1."
+      },
+      {
+        "id": "build", "t": "The build turns code into a file",
+        "x": "The build system takes the code and the two parts and makes one file, the *artifact* “app 12”. *Build integrity* keeps intruders out of this step. What they add here would never show in the code.",
+        "terms": ["build-integrity"], "focus": ["code", "codein", "p1", "p2", "partsin", "machine", "guard", "file"],
+        "hide": ["sast", "sca", "runs", "app", "dast", "back", "origin", "tied", "string"],
+        "add": [
+          { "id": "c2", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [262, 160], "size": 0.5, "temp": true },
+          { "id": "k2", "draw": "package", "wash": "gold", "at": [284, 160], "size": 0.5, "temp": true },
+          { "id": "bug", "draw": "bug", "at": [104, 408], "size": 0.95 },
+          { "id": "hit", "draw": "bump", "at": [188, 372], "size": 0.9 }
+        ],
+        "play": [
+          { "go": "c2", "from": "code", "ms": 600 },
+          { "out": "c2" },
+          { "go": "k2", "from": "p1", "ms": 600 },
+          { "out": "k2" },
+          { "go": "file", "from": [430, 304], "ms": 700 },
+          { "go": "bug", "from": [40, 500], "to": [150, 384], "ms": 700 },
+          { "shake": "guard" },
+          { "in": "hit" },
+          { "go": "bug", "ms": 500 }
+        ],
+        "change": { "file": { "label": "Artifact", "note": "the release file" } },
+        "alt": "Code and two packages go into a machine with a shield. The file app 12 comes out. A bug on the left has bounced off."
+      },
+      {
+        "id": "dast", "t": "DAST tries the running app",
+        "x": "Now the app is on. *DAST* tries page after page from outside, as a visitor could. Page 1 is fine, and page 2 has a problem. DAST does not see the code. A page that it never tries stays untested.",
+        "terms": ["dast"], "focus": ["app", "dast"],
+        "hide": ["codein", "partsin", "runs", "back", "code", "sast", "p1", "p2", "sca", "machine", "guard", "file", "origin", "tied", "string"],
+        "change": { "app": { "at": [560, 250], "size": 2 }, "dast": { "at": [150, 420], "size": 1.7, "label": "", "note": "" } },
+        "add": [
+          { "id": "way", "draw": "line", "from": [270, 262], "to": [416, 262], "look": "dash", "arrow": "both" },
+          { "id": "try1", "draw": "packet", "text": "page 1?", "wash": "teal", "at": [360, 262], "size": 1.1, "temp": true },
+          { "id": "try2", "draw": "packet", "text": "page 2?", "wash": "teal", "at": [360, 262], "size": 1.1, "temp": true },
+          { "id": "r1", "draw": "yes", "at": [310, 366], "size": 1.1, "label": "page 1", "side": "right" },
+          { "id": "r2", "draw": "warn", "at": [310, 424], "size": 0.8, "label": "page 2", "side": "right" },
+          { "id": "power", "draw": "powerswitch", "is": "on", "at": [700, 440], "size": 1.1, "label": "the app is on", "side": "left" }
+        ],
+        "was": { "power": { "is": "off" } },
+        "play": [
+          { "now": "power" },
+          { "in": "way" },
+          { "go": "try1", "from": [250, 262], "to": [410, 262], "ms": 500 },
+          { "out": "try1" },
+          { "in": "r1" },
+          { "go": "try2", "from": [250, 262], "to": [410, 262], "ms": 500 },
+          { "out": "try2" },
+          { "in": "r2" }
+        ],
+        "alt": "A robot arm tries a running app from outside. Page 1 gets a check mark, page 2 a warning sign. A switch shows that the app is on."
+      },
+      {
+        "id": "origin", "t": "The record leads back",
+        "x": "Any file can be called “app 12”. So the record of its origin holds a fingerprint of this one file, the *digest*. The record names the code, the build system, the tests and who approved it: *artifact provenance*.",
+        "terms": ["artifact-provenance"], "focus": ["code", "machine", "file", "back"],
+        "hide": ["codein", "partsin", "runs", "sast", "p1", "p2", "sca", "app", "dast", "origin", "guard", "tied", "string"],
+        "change": {
+          "file": { "at": [640, 130], "size": 1.2, "label": "", "note": "" }, "back": { "from": [458, 470], "via": [[190, 470]] }, "machine": { "at": [350, 330] }
+        },
+        "add": [
+          {
+            "id": "list", "draw": "checklist", "title": "origin", "rows": ["code: version 12", "built by: system A", "tests: passed", "approved by: Jo"],
+            "done": ["yes", "yes", "yes", "yes"], "at": [630, 436]
+          },
+          { "id": "print", "draw": "finger", "on": "file", "at": [82, -34], "size": 0.95 },
+          { "id": "print2", "draw": "finger", "on": "list", "at": [122, -84], "size": 0.75 },
+          { "id": "same", "draw": "line", "from": [728, 148], "to": [748, 308], "look": "dash" },
+          { "id": "look", "draw": "magnifier", "at": [190, 230], "size": 0.7, "temp": true },
+          { "id": "m1", "draw": "yes", "at": [426, 208], "size": 0.9 },
+          { "id": "m2", "draw": "yes", "at": [216, 60], "size": 0.9 }
+        ],
+        "play": [
+          { "in": "print" },
+          { "in": "same" },
+          { "in": "print2" },
+          { "in": "back" },
+          { "go": "look", "from": [458, 470], "via": [[190, 470]], "to": [190, 290], "ms": 900 },
+          { "in": "m1" },
+          { "go": "look", "to": [190, 220], "ms": 500 },
+          { "in": "m2" },
+          { "out": "look" }
+        ],
+        "alt": "The file app 12 and a card called origin carry the same fingerprint. The card names the code, the build system, the tests and who approved it. A dotted line leads from it back past the machine to the code, and both have a check mark."
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "sale", "t": "Max needs the new version today",
+      "x": "Max runs an online ticket shop. Tomorrow at 9:00, tickets for a big concert go on sale. The new version of the shop can handle the rush, and Max wants it in use today.",
+      "tag": ["Promotion", "Moving a new version into live use, where customers work with it."],
+      "alt": "Max points at a parcel with the words shop 8. A clock shows nine o’clock.",
+      "items": [
+        { "id": "max", "draw": "person", "who": "Max", "pose": "point", "at": [170, 470], "size": 1.5, "label": "Max" },
+        { "id": "file", "draw": "parcel", "text": "shop 8", "at": [420, 350], "size": 1.6, "label": "new version" },
+        { "id": "clock", "draw": "clock", "time": "9:00", "wash": "gold", "at": [660, 200], "size": 1.7, "label": "ticket sale" }
+      ],
+      "play": [{ "in": "clock", "by": "pop" }, { "in": "file", "by": "up" }]
+    },
+    {
+      "id": "path", "t": "Whatever lands here goes live",
+      "x": "The shop has a *pipeline*: an automated path from the code to the live system. On this path lies a storage area. Any file that lands there goes live by itself, as the old version, shop 7, did. Nobody asks who put it there.",
+      "tag": ["The weak spot", "The path is open to any file, whoever made it."],
+      "alt": "A shelf called storage area on the left. A file has passed an open barrier and arrives at the live system on the right.",
+      "items": [
+        { "id": "road", "draw": "line", "from": [60, 440], "to": [760, 440] },
+        { "id": "shelf", "draw": "shelf", "at": [140, 438], "size": 1.5, "label": "storage area" },
+        { "id": "gate", "draw": "gate", "open": true, "at": [380, 438], "size": 1.3 },
+        { "id": "live", "draw": "rack", "wash": "blue", "at": [690, 438], "size": 1.35, "label": "live system" },
+        { "id": "old", "draw": "parcel", "text": "shop 7", "at": [544, 392], "size": 0.95 }
+      ],
+      "play": [{ "go": "old", "from": "shelf", "ms": 1500 }, { "pulse": "live" }]
+    },
+    {
+      "id": "report", "t": "A warning that stops nothing",
+      "x": "The team does use SAST. Last month, the tool found a risky pattern in the code of shop 7. It wrote a report, and nobody had to decide anything. Shop 7 went live all the same.",
+      "tag": ["SAST", "A tool reads the code without running it. A report alone holds nothing back."],
+      "alt": "A magnifying glass lies on the code of shop 7, with a warning sign beside it. On the right, shop 7 has passed the open barrier.",
+      "items": [
+        { "id": "code", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [160, 220], "size": 1.7, "label": "code of shop 7" },
+        { "id": "sast", "draw": "magnifier", "on": "code", "at": [70, 52], "size": 1.15 },
+        { "id": "found", "draw": "warn", "at": [372, 120], "size": 1.3, "label": "risky pattern" },
+        { "id": "road", "draw": "line", "from": [360, 440], "to": [760, 440] },
+        { "id": "gate", "draw": "gate", "open": true, "at": [480, 438], "size": 1.3 },
+        { "id": "old", "draw": "parcel", "text": "shop 7", "at": [668, 392], "size": 0.95 }
+      ],
+      "play": [{ "go": "sast", "from": [90, 130] }, { "in": "found" }, { "go": "old", "from": [420, 392], "ms": 1100 }]
+    },
+    {
+      "id": "new", "t": "The new file looks good",
+      "x": "This time Ruth, who answers for the live system, takes shop 8 out of the storage area before it can go live. Its *signature* is valid. It shows which key signed the file, and that nobody has changed the file since. The SAST result is clean.",
+      "tag": ["Signature", "Shows which key signed a file, and that the file is unchanged since then."],
+      "alt": "Ruth looks at the parcel shop 8, which has a seal. A key and a clean SAST result are beside it.",
+      "items": [
+        { "id": "ruth", "draw": "person", "who": "Ruth", "at": [120, 470], "size": 1.45, "label": "Ruth" },
+        { "id": "file", "draw": "parcel", "text": "shop 8", "seal": true, "at": [366, 280], "size": 2.2 },
+        { "id": "key", "draw": "key", "at": [630, 170], "size": 1.3, "label": "signed by key 3" },
+        { "id": "scan", "draw": "paper", "title": "SAST", "shows": "lines", "at": [630, 372], "size": 1, "label": "clean" },
+        { "id": "ok", "draw": "yes", "on": "scan", "at": "right", "size": 0.9 }
+      ],
+      "was": { "file": { "seal": false } }, "play": [{ "in": "file", "by": "down" }, { "in": "key" }, { "now": "file" }, { "in": "scan", "by": "right" }, { "in": "ok" }]
+    },
+    {
+      "id": "who", "t": "Who made this file?",
+      "x": "But where does shop 8 come from? It was made on a build system that nobody at the company has approved. Every file has a *digest*, its unique fingerprint. No record connects the digest of shop 8 to the code that the team reviewed.",
+      "tag": ["Artifact provenance", "The record behind a file: code, build system, tests and approval. This file has none."],
+      "alt": "The reviewed code on the left and the file on the right with a fingerprint. In the middle is a machine with a question mark. The lines between them are only dots.",
+      "items": [
+        { "id": "code", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [110, 260], "size": 1.25, "label": "reviewed code" },
+        { "id": "gap", "draw": "line", "from": [192, 260], "to": [272, 260], "look": "dots" },
+        { "id": "maker", "draw": "buildmachine", "wash": "clay", "at": [396, 340], "size": 1.1, "label": "unknown build system", "wide": 260 },
+        { "id": "q", "draw": "ask", "at": [420, 130], "size": 1.4 },
+        { "id": "gap2", "draw": "line", "from": [524, 290], "to": [590, 290], "look": "dots" },
+        { "id": "file", "draw": "parcel", "text": "shop 8", "seal": true, "at": [682, 284], "size": 1.4 },
+        { "id": "print", "draw": "finger", "at": [682, 420], "size": 1.3, "label": "digest" }
+      ],
+      "play": [{ "in": "print", "by": "pop" }, { "in": "gap2" }, { "in": "maker" }, { "in": "q" }, { "in": "gap" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The file is shop 8, and Ruth decides about it. Max is waiting for an answer.",
+      "alt": "Ruth and Max stand on both sides of the file shop 8. A question mark is above it.",
+      "items": [
+        { "id": "ruth", "draw": "person", "who": "Ruth", "pose": "think", "at": [150, 470], "size": 1.45, "label": "Ruth" },
+        { "id": "file", "draw": "parcel", "text": "shop 8", "seal": true, "at": [400, 370], "size": 1.7 },
+        { "id": "q", "draw": "ask", "at": [400, 190], "size": 1.7 },
+        { "id": "max", "draw": "person", "who": "Max", "flip": true, "at": [650, 470], "size": 1.45, "label": "Max" }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "The barrier before the live system is closed, and shop 8 waits in front of it. Two boxes are still empty: reviewed code and approved build.",
+        "items": [
+          { "id": "road", "draw": "line", "from": [40, 460], "to": [760, 460] },
+          { "id": "ruth", "draw": "person", "who": "Ruth", "pose": "stop", "at": [110, 458], "size": 1.3, "mood": "flat" },
+          { "id": "file", "draw": "parcel", "text": "shop 8", "seal": true, "at": [292, 402], "size": 1.2 },
+          { "id": "gate", "draw": "gate", "at": [480, 458], "size": 1.35 },
+          { "id": "live", "draw": "rack", "wash": "blue", "at": [700, 458], "size": 1.15, "label": "live system" },
+          { "id": "want", "draw": "checklist", "title": "needed", "rows": ["reviewed code", "approved build"], "done": ["", ""], "at": [390, 140] }
+        ],
+        "was": { "gate": { "open": true } },
+        "play": [
+          { "go": "file", "to": [230, 402], "ms": 700 },
+          { "in": "gate", "by": "down" },
+          { "now": "gate" },
+          { "go": "file", "to": [328, 402], "ms": 600 },
+          { "shake": "gate" },
+          { "go": "file", "ms": 400 },
+          { "in": "want" }
+        ]
+      }
+    },
+    {
+      "id": "seal", "t": "What the seal does not show",
+      "x": "Suppose the team trusts the seal and the clean scan. An attacker inside the unknown build system can add harmful code after the scan and before the signing. The seal still looks perfect.",
+      "tag": ["The tempting mistake", "A signature shows that nothing changed after signing. It cannot speak for the time before."],
+      "alt": "Clean code goes into a machine. A bug sits in the machine. A sealed file comes out.",
+      "items": [
+        { "id": "code", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [120, 190], "size": 1.3, "label": "clean" },
+        { "id": "in", "draw": "line", "from": "code.right", "via": [[296, 190]], "to": [296, 238], "arrow": true },
+        { "id": "maker", "draw": "buildmachine", "wash": "clay", "at": [380, 440], "size": 1.4, "label": "unknown build system", "wide": 260 },
+        { "id": "bug", "draw": "bug", "on": "maker", "at": [40, 24], "size": 0.72 },
+        { "id": "out", "draw": "parcel", "text": "shop 8", "seal": true, "at": [650, 372], "size": 1.5 }
+      ],
+      "was": { "out": { "seal": false } },
+      "play": [{ "in": "in" }, { "go": "bug", "from": [600, 80], "ms": 900 }, { "shake": "maker" }, { "go": "out", "from": [500, 372], "ms": 800 }, { "now": "out" }]
+    },
+    {
+      "id": "again", "t": "The team builds it again",
+      "x": "Nobody can find a record for the file, so it never goes live. The team takes the reviewed code and builds shop 8 again, on its own approved build system. This time a record is written: code, outside parts, build system, tests, approval and digest.",
+      "tag": ["Build integrity", "Confidence that nobody tampered with the build system or with what went in."],
+      "alt": "The reviewed code goes into the approved build system, which has a shield. A new file shop 8 comes out, with a record called origin beside it.",
+      "items": [
+        { "id": "code", "draw": "paper", "title": "code", "shows": "code", "wash": "blue", "at": [110, 180], "size": 1.25, "label": "reviewed code" },
+        { "id": "in", "draw": "line", "from": "code.right", "via": [[288, 180]], "to": [288, 246], "arrow": true },
+        { "id": "machine", "draw": "buildmachine", "at": [372, 440], "size": 1.35, "label": "approved build system", "wide": 260 },
+        { "id": "guard", "draw": "shield", "mark": "lock", "wash": "violet", "on": "machine", "at": [40, 24], "size": 0.72 },
+        { "id": "file", "draw": "parcel", "text": "shop 8", "seal": true, "at": [650, 372], "size": 1.4 },
+        { "id": "origin", "draw": "records", "title": "origin", "at": [650, 180], "size": 1.25 }
+      ],
+      "play": [{ "in": "code", "by": "left" }, { "in": "in" }, { "go": "file", "from": [510, 372], "ms": 900 }, { "in": "origin", "by": "up" }]
+    },
+    {
+      "id": "gate", "t": "The gate now asks for proof",
+      "x": "The gate compares the digest with the record and asks for tests and approval. Somebody decides on every finding: can it do harm here, and how soon? Shop 8 passes, and the record notes on which servers it runs.",
+      "tag": ["Release gate", "A check right before live use. Without proof, the file stays outside."],
+      "alt": "The barrier is up. Four boxes are ticked: digest fits record, tests done, findings decided, approved. The clipboard called origin hangs beside them. Shop 8 is on its way to the live system.",
+      "items": [
+        { "id": "road", "draw": "line", "from": [40, 460], "to": [760, 460] },
+        { "id": "origin", "draw": "records", "title": "origin", "at": [110, 150], "size": 1.1 },
+        { "id": "gate", "draw": "gate", "open": true, "at": [330, 458], "size": 1.35 },
+        { "id": "file", "draw": "parcel", "text": "shop 8", "seal": true, "at": [510, 402], "size": 1.2 },
+        { "id": "live", "draw": "rack", "wash": "blue", "at": [700, 458], "size": 1.15, "label": "live system" },
+        {
+          "id": "want", "draw": "checklist", "rows": ["digest fits record", "tests done", "findings decided", "approved"], "done": ["yes", "yes", "yes", "yes"],
+          "at": [400, 130]
+        }
+      ],
+      "was": { "gate": { "open": false }, "want": { "done": [] } },
+      "play": [{ "go": "file", "from": [60, 402], "to": [200, 402] }, { "now": "want" }, { "now": "gate" }, { "go": "file", "ms": 900 }]
+    },
+    {
+      "id": "seats", "t": "A new case: a part from outside",
+      "x": "To draw its seat map, the shop uses outside code called “seats”. Another company, the publisher, has delivered it for years. Every version carries the publisher’s signature, and the team trusts it.",
+      "tag": ["Software supply chain", "All the people, code, parts and systems that a program comes from."],
+      "alt": "An office building, the publisher, sends a crate with a seal, called seats 3, to the shop’s build system.",
+      "items": [
+        { "id": "pub", "draw": "office", "wash": "teal", "at": [130, 440], "size": 1.5, "label": "the publisher" },
+        { "id": "way", "draw": "line", "from": [246, 400], "to": [500, 400], "arrow": true },
+        { "id": "part", "draw": "package", "wash": "gold", "at": [380, 262], "size": 1.4, "label": "seats 3, signed" },
+        { "id": "sign", "draw": "yes", "on": "part", "at": [32, 24], "size": 0.72, "wash": "blue" },
+        { "id": "machine", "draw": "buildmachine", "at": [656, 440], "size": 1.1, "label": "the shop’s builds" }
+      ],
+      "play": [{ "in": "way" }, { "all": [{ "go": "part", "from": [130, 310], "ms": 900 }, { "go": "sign", "from": [162, 334], "ms": 900 }] }]
+    },
+    {
+      "id": "taken", "t": "Strangers take over the publisher",
+      "x": "Attackers now control the publisher and its signing key. They release a new version, seats 4. Its signature is valid, because the key is real. Some live systems of the shop may already contain it.",
+      "tag": ["Lost trust", "A source that was good for years can turn bad. Its signature still looks the same."],
+      "alt": "An unknown person with a key stands at the publisher. The crate seats 4 has a seal, and a bug sits on it. Three live systems have question marks.",
+      "items": [
+        { "id": "pub", "draw": "office", "wash": "teal", "at": [104, 440], "size": 1.2, "label": "the publisher" },
+        { "id": "thief", "draw": "person", "unknown": true, "hold": "key", "at": [250, 440], "size": 1.1 },
+        { "id": "part4", "draw": "package", "at": [410, 110], "size": 1.4, "wash": "gold", "label": "seats 4, signed" },
+        { "id": "sign4", "draw": "yes", "on": "part4", "at": [32, 24], "size": 0.72, "wash": "blue" },
+        { "id": "bug", "draw": "bug", "on": "part4", "at": [-62, 30], "size": 0.62 },
+        { "id": "s1", "draw": "server", "text": "web 1", "wash": "blue", "at": [500, 440], "size": 0.95 },
+        { "id": "s2", "draw": "server", "text": "web 2", "wash": "blue", "at": [612, 440], "size": 0.95 },
+        { "id": "s3", "draw": "server", "text": "web 3", "wash": "blue", "at": [724, 440], "size": 0.95 },
+        { "id": "a1", "draw": "ask", "at": [500, 254], "size": 0.95 },
+        { "id": "a2", "draw": "ask", "at": [612, 254], "size": 0.95 },
+        { "id": "a3", "draw": "ask", "at": [724, 254], "size": 0.95 }
+      ],
+      "play": [
+        { "in": "thief", "by": "left" },
+        { "all": [{ "go": "part4", "from": [260, 330], "ms": 900 }, { "go": "sign4", "from": [292, 354], "ms": 900 }] },
+        { "in": "bug" },
+        { "in": ["a1", "a2", "a3"] }
+      ]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The outside code is seats, and the software is the ticket shop.",
+      "alt": "The crate seats 4 with a seal and a bug on it, and three live systems with question marks.", "keep": true,
+      "answered": {
+        "alt": "A closed barrier holds back the next release, shop 9, which has a bug on it. A clipboard with the build records leads to web 1 and web 3. Both have a bug. Web 2 has a tick.",
+        "items": [
+          { "id": "s1", "draw": "server", "text": "web 1", "wash": "blue", "at": [400, 214], "size": 0.95 },
+          { "id": "s2", "draw": "server", "text": "web 2", "wash": "blue", "at": [550, 214], "size": 0.95 },
+          { "id": "s3", "draw": "server", "text": "web 3", "wash": "blue", "at": [700, 214], "size": 0.95 },
+          { "id": "b1", "draw": "bug", "on": "s1", "at": "top-right", "size": 0.7 },
+          { "id": "b3", "draw": "bug", "on": "s3", "at": "top-right", "size": 0.7 },
+          { "id": "ok2", "draw": "yes", "on": "s2", "at": "top-right", "size": 0.95 },
+          { "id": "books", "draw": "records", "title": "builds", "at": [550, 400], "size": 1.1, "label": "build records", "side": "below" },
+          { "id": "t1", "draw": "line", "from": "books.top", "to": "s1.bottom", "arrow": true },
+          { "id": "t3", "draw": "line", "from": "books.top", "to": "s3.bottom", "arrow": true },
+          { "id": "road", "draw": "line", "from": [30, 470], "to": [380, 470] },
+          { "id": "next", "draw": "parcel", "text": "shop 9", "at": [96, 420], "size": 1 },
+          { "id": "bn", "draw": "bug", "on": "next", "at": "top-right", "size": 0.6 },
+          { "id": "gate", "draw": "gate", "at": [270, 468], "size": 1.1, "label": "paused" }
+        ],
+        "was": { "gate": { "open": true } },
+        "play": [{ "now": "gate" }, { "in": ["next", "bn"], "by": "left" }, { "in": "books" }, { "in": ["t1", "t3"] }, { "in": ["b1", "b3"] }, { "in": "ok2" }]
+      }
+    },
+    {
+      "id": "row7", "t": "Row 7, seat 12",
+      "x": "Four minutes later, the team knows: two servers run the harmful version. By the evening, both run the older version again, the one from before the attack. On Saturday, Lee comes to the concert: row 7, seat 12. The chair is free.",
+      "tag": ["Artifact provenance", "Each record names the parts in one file. So a search takes minutes, not days."],
+      "alt": "On the left, the package seats 3 is above two servers, web 1 and web 3. Each server has a check mark. On the right, Lee smiles and points at a large concert ticket: row 7, seat 12.",
+      "keep": ["s1", "s3"], "change": { "s1": { "at": [96, 470], "size": 1.15 }, "s3": { "at": [252, 470], "size": 1.15 } },
+      "items": [
+        { "id": "floor", "draw": "line", "from": [24, 472], "to": [770, 472] },
+        { "id": "b1", "draw": "bug", "on": "s1", "at": "top-right", "size": 0.7, "temp": true },
+        { "id": "b3", "draw": "bug", "on": "s3", "at": "top-right", "size": 0.7, "temp": true },
+        { "id": "part3", "draw": "package", "wash": "gold", "at": [174, 140], "size": 1.25, "label": "seats 3" },
+        { "id": "ok1", "draw": "yes", "on": "s1", "at": "top-right", "size": 1 },
+        { "id": "ok3", "draw": "yes", "on": "s3", "at": "top-right", "size": 1 },
+        { "id": "lee", "draw": "person", "who": "Lee", "mood": "happy", "pose": "point", "at": [440, 470], "size": 1.4, "label": "Lee" },
+        { "id": "tick", "draw": "ticket", "text": "concert", "wash": "gold", "at": [654, 250], "size": 1.7, "label": "row 7, seat 12" }
+      ],
+      "play": [
+        { "in": "part3", "by": "down" },
+        { "out": "b1" },
+        { "in": "ok1" },
+        { "out": "b3" },
+        { "in": "ok3" },
+        { "in": "lee", "by": "right" },
+        { "go": "tick", "from": "lee", "ms": 600 }
+      ]
+    }
+  ],
+  "end": {
+    "x": "A signature tells you which key signed a file. A scan tells you what one tool saw. Release only what you can trace to reviewed code and a trusted build.",
+    "ask": [
+      "What does this proof show, and what does it leave open?", "Where could somebody add something to this file without being noticed?",
+      "Who decides whether the file goes on, and what does this person see?"
+    ]
+  }
+}

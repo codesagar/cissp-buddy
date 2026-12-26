@@ -204,10 +204,9 @@ export function currentCourseEvidence(
 }
 
 /** Curriculum order and declared prerequisite exposure, never an inference of mastery. */
-/** Every kind of question in a lesson has been answered at least once. This says nothing about mastery. */
+/** The review closes a lesson, whichever of its other parts somebody chose to read. This says nothing about mastery. */
 export const lessonFinished = (state: LearnerState, id: string) =>
-  new Set(state.attempts.filter((a) => a.unitId === id).map((a) => a.kind))
-    .size === 3;
+  state.attempts.some((a) => a.unitId === id && a.kind === 'retry');
 export function recommendCourseUnit(
   state: LearnerState,
   manifest: CourseManifest,
@@ -216,8 +215,10 @@ export function recommendCourseUnit(
   const answered = new Set(
     state.attempts.map((attempt) => questionStem(attempt.questionId)),
   );
-  const candidate = manifest.units.find((unit) =>
-    (unit.checks || []).some((check) => !answered.has(questionStem(check.id))),
+  const candidate = manifest.units.find(
+    (unit) =>
+      !lessonFinished(state, unit.id) &&
+      (unit.checks || []).some((check) => !answered.has(questionStem(check.id))),
   );
   if (!candidate) return null;
   const encountered = new Set(

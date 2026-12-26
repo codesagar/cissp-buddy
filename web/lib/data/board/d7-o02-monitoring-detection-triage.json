@@ -1,0 +1,463 @@
+{
+  "id": "d7-o02-monitoring-detection-triage", "name": "Alert triage and tuning",
+  "idea": "Monitoring tools raise an alert when something looks odd. An alert says where to look, not what happened. People must sort the alerts and adjust the rules, so that real attacks stand out.",
+  "why": "A smoke detector goes off every morning because of toast. Somebody takes the battery out. Months later there is a real fire, and nobody wakes up. Security alerts fail in the same two ways.",
+  "page": {
+    "ideas": [
+      {
+        "t": "IDPS and SIEM", "on": "siem", "sign": ["siem"],
+        "x": "Two tools that raise alerts. An *IDPS* (intrusion detection and prevention system) watches a network or a computer for attacks. A *SIEM* (security information and event management) collects events from many systems and links them: *correlation*."
+      },
+      {
+        "t": "UEBA", "on": ["tool", "curve"], "sign": ["tool"], "terms": ["ueba"],
+        "x": "*User and entity behavior analytics* learns the *baseline*: what is normal for each person or system. It flags an *anomaly*, something unusual, usually with a score. Unusual does not prove harm, and a baseline can be out of date."
+      },
+      {
+        "t": "False positive", "on": ["bread", "d1", "b1", "t1"], "sign": ["bread"], "terms": ["false-positive"],
+        "x": "An alert about something harmless, such as somebody who really was working late. Too many of them cause *alert fatigue*: tired analysts overlook the real attack."
+      },
+      {
+        "t": "False negative", "on": ["fire", "d2", "b2", "t2"], "sign": ["fire"], "terms": ["false-negative"],
+        "x": "A real problem that raised no alert, so nobody went to look. It is usually the worse error, because it stays hidden. Tests with known attacks help to find it."
+      },
+      {
+        "t": "Alert triage", "on": ["lee", "glass", "card", "g1", "g2", "bad", "sure", "s1", "s2"], "sign": ["card"], "terms": ["alert-triage"],
+        "x": "Sorting alerts by two separate questions. How bad could it be (*severity*)? How sure are we (*confidence*)? A weak hint about a critical system can still come first."
+      },
+      {
+        "t": "Close or escalate", "on": "post", "sign": ["post"],
+        "x": "Never decide by the score alone. Look in other records for what was really done. If they show harmless work, close the alert and write down why. If not, *escalate* it: pass it to the incident team."
+      },
+      {
+        "t": "Threshold tuning", "on": ["dial", "tune", "wire", "wire2"], "sign": ["dial"], "terms": ["threshold-tuning"],
+        "x": "The *threshold* is the point at which a rule fires. A higher one means fewer false positives, but more false negatives. To *suppress* alerts is to silence them. That can hide an attack too, so keep every exception narrow and temporary."
+      },
+      {
+        "t": "Threat hunting", "on": "bino", "sign": ["bino"],
+        "x": "Searching the records for attackers that no alert has reported. It starts with a *hypothesis*, a guess such as “somebody uses old accounts at night”."
+      }
+    ],
+    "mix": [
+      { "t": "False positive or false negative?", "x": "Positive: there was an alert. Negative: there was none. False: the tool was wrong." },
+      {
+        "t": "Detection or prevention?",
+        "x": "A detection system (IDS) only reports. A prevention system (IPS) sits in the traffic path and can block, so its false positives stop good work. Neither sees what does not pass it."
+      },
+      {
+        "t": "Threat intelligence or threat hunting?",
+        "x": "Intelligence is knowledge about attackers, often from others. Check source and age before you block anything. Hunting is your own search. Comparing records with a list of known signs (*indicators*) is not hunting yet."
+      }
+    ],
+    "also": [
+      { "t": "Detection use case", "x": "The plan behind one alert: what it should find, its data, threshold, owner and response." },
+      { "t": "Continuous monitoring", "x": "Checking controls and risks again and again, so that changes are noticed between two audits." },
+      { "t": "Two ways to detect", "x": "*Signature-based*: finds known attacks. *Anomaly-based*: finds the unusual, also new attacks, but with more false positives." },
+      { "t": "Number of alerts", "x": "Many alerts do not prove good monitoring. They may be only noise." }
+    ]
+  },
+  "map": {
+    "alt": "On the left, two screens, one with a warning sign and one with a curve that jumps, send an alert card down to Lee. The card has two dials: how bad, how sure. Behind Lee, a signpost points to close and to escalate. On the right, a smoke detector and a bell ring over a loaf of bread. Next to it, a second detector and its bell are silent over a fire. A dial with a wrench is wired to both detectors. Below the fire is a pair of binoculars.",
+    "items": [
+      { "id": "ceil", "draw": "line", "from": [30, 34], "to": [770, 34] },
+      { "id": "t1", "draw": "line", "from": [30, 436], "to": [236, 436] },
+      { "id": "t2", "draw": "line", "from": [566, 436], "to": [770, 436] },
+      { "id": "d1", "draw": "smoke", "at": [118, 96], "size": 1.5, "label": "False positive", "note": "rings for toast", "wide": 230 },
+      { "id": "w1", "draw": "waves", "at": [220, 86], "size": 0.95, "wash": "gold" },
+      { "id": "bread", "draw": "bread", "at": [132, 386], "size": 1.35, "wash": "gold" },
+      { "id": "dial", "draw": "gauge", "at": [326, 84], "level": 20, "size": 0.95 },
+      {
+        "id": "tune", "draw": "wrench", "at": [42, 20], "on": "dial", "size": 0.72, "wash": "teal", "label": "Tuning", "note": "when it rings", "side": "right",
+        "wide": 170
+      },
+      { "id": "d2", "draw": "smoke", "at": [688, 96], "size": 1.5, "label": "False negative", "note": "silent at a fire", "wide": 230 },
+      { "id": "fire", "draw": "fire", "at": [632, 362], "size": 1.5, "wash": "clay" },
+      { "id": "bat", "draw": "battery", "at": [742, 414], "size": 0.62, "level": 0 },
+      {
+        "id": "card", "draw": "paper", "at": [498, 318], "title": "alert", "shows": "empty", "size": 1.3, "wash": "blue", "label": "UEBA alert", "note": "odd, but why?",
+        "side": "above", "wide": 180
+      },
+      { "id": "g1", "draw": "gauge", "at": [0, -6], "on": "card", "level": 92, "size": 0.62, "wash": "clay" },
+      { "id": "g2", "draw": "gauge", "at": [0, 50], "on": "card", "level": 20, "size": 0.62, "wash": "gold" },
+      {
+        "id": "lee", "draw": "person", "at": [312, 484], "who": "Lee", "pose": "reach", "size": 1.05, "wash": "plum", "label": "Alert triage",
+        "note": "how bad? how sure?", "wide": 230
+      },
+      { "id": "glass", "draw": "magnifier", "at": [86, -2], "on": "lee", "size": 0.64 }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Where to look, not what happened",
+        "x": "Left: tools alert the analyst Lee, who reads two dials and decides. Right: tuned too low, a detector rings for toast. Tuned too high, it misses a fire. Binoculars look for missed fires.",
+        "play": [
+          { "in": ["siem", "tool", "curve"], "by": "pop", "ms": 250 },
+          { "in": ["bread", "b1"], "by": "pop", "ms": 300 },
+          { "in": ["fire", "b2"], "by": "pop", "ms": 300 },
+          { "all": [{ "in": "s1" }, { "in": "s2" }] },
+          { "in": ["card", "g1", "g2", "bad", "sure"], "by": "down", "ms": 300 },
+          { "in": "post" },
+          { "in": "bino", "by": "right" }
+        ],
+        "hide": ["w1", "bat"],
+        "change": {
+          "ceil": { "from": [420, 20], "to": [726, 20] }, "t1": { "from": [420, 228], "to": [582, 228] }, "t2": { "from": [632, 228], "to": [764, 228] },
+          "d1": { "at": [472, 66], "size": 1.12, "label": "", "note": "" }, "bread": { "at": [500, 188], "size": 1.05, "label": "False positive", "wide": 120 },
+          "dial": { "at": [612, 463], "size": 0.96, "label": "Tuning" }, "tune": { "at": [29, 16], "size": 0.66, "label": "", "note": "" },
+          "d2": { "at": [680, 66], "size": 1.12, "label": "", "note": "" }, "fire": { "at": [694, 174], "size": 1.12, "label": "False negative", "wide": 120 },
+          "card": { "at": [189, 408], "size": 1.12, "label": "", "note": "" }, "g1": { "at": [0, -4], "size": 0.62 }, "g2": { "at": [0, 44], "size": 0.62 },
+          "lee": { "at": [337, 486], "size": 0.88, "flip": true, "wide": 110 }, "glass": { "at": [-57, -6], "size": 0.52 }
+        },
+        "add": [
+          { "id": "siem", "draw": "monitor", "at": [126, 186], "shows": "warn", "size": 0.9, "wash": "blue", "label": "IDPS and SIEM", "side": "above", "wide": 240 },
+          { "id": "tool", "draw": "monitor", "at": [318, 186], "shows": "empty", "size": 0.9, "wash": "blue", "label": "UEBA", "side": "above" },
+          { "id": "curve", "draw": "curve", "at": [0, -16], "on": "tool", "size": 0.66, "goes": "jump" },
+          { "id": "s1", "draw": "line", "from": [126, 198], "to": [168, 318], "arrow": true },
+          { "id": "s2", "draw": "line", "from": [318, 198], "to": [222, 318], "arrow": true },
+          { "id": "bad", "draw": "text", "text": "how bad?", "at": [66, 403], "size": 0.78 },
+          { "id": "sure", "draw": "text", "text": "how sure?", "at": [66, 453], "size": 0.78 },
+          { "id": "post", "draw": "signpost", "at": [466, 486], "size": 0.82, "left": "close", "right": "escalate", "label": "Close or escalate", "wide": 130 },
+          { "id": "wire", "draw": "line", "from": [612, 418], "to": [526, 38], "via": [[612, 38]], "wash": "teal" },
+          { "id": "wire2", "draw": "line", "from": [612, 418], "to": [634, 38], "via": [[612, 38]], "wash": "teal" },
+          { "id": "b1", "draw": "bell", "at": [552, 90], "size": 0.72, "wash": "gold" },
+          { "id": "b2", "draw": "bell", "at": [756, 92], "size": 0.72, "off": true, "wash": "clay" },
+          { "id": "bino", "draw": "binoculars", "at": [726, 327], "size": 0.86, "wash": "teal", "label": "Threat hunting", "wide": 120 }
+        ]
+      },
+      {
+        "id": "ueba", "t": "The tool learns what is normal",
+        "x": "On Monday, Tuesday and Wednesday, Jo signs in at nine. *UEBA* takes that as normal. On Thursday it is 11 p.m., so the score is high and an alert comes out. The alert cannot say why Jo is so late.",
+        "alt": "Clocks show nine on Monday, Tuesday and Wednesday, and 11 p.m. on Thursday. Beside Jo, the UEBA screen shows a curve with a peak. A card that says alert comes out of the screen.",
+        "terms": ["ueba"], "focus": ["card"], "hide": ["ceil", "t1", "t2", "d1", "w1", "bread", "dial", "tune", "d2", "fire", "bat", "g1", "g2", "lee", "glass"],
+        "change": { "card": { "at": [676, 366], "size": 1.4, "label": "", "note": "" } },
+        "add": [
+          {
+            "id": "tool", "draw": "monitor", "at": [400, 480], "shows": "empty", "size": 1.65, "wash": "blue", "label": "UEBA", "note": "knows what is normal",
+            "side": "below", "wide": 260
+          },
+          { "id": "curve", "draw": "curve", "at": [0, -28], "on": "tool", "size": 1.25, "goes": "jump" },
+          { "id": "jo2", "draw": "face", "at": [110, 370], "who": "Jo", "size": 1.25, "label": "Jo" },
+          { "id": "c1", "draw": "clock", "at": [110, 90], "time": "9:00", "size": 1.15, "label": "Mon" },
+          { "id": "c2", "draw": "clock", "at": [250, 90], "time": "9:00", "size": 1.15, "label": "Tue" },
+          { "id": "c3", "draw": "clock", "at": [390, 90], "time": "9:00", "size": 1.15, "label": "Wed" },
+          { "id": "c4", "draw": "clock", "at": [630, 90], "time": "11:00", "size": 1.35, "wash": "clay", "label": "Thu, 11 p.m." }
+        ],
+        "was": { "curve": { "goes": "flat" } },
+        "play": [{ "in": ["c1", "c2", "c3"], "by": "pop" }, { "in": "c4", "by": "pop" }, { "now": "curve" }, { "go": "card", "from": "tool" }, { "shake": "card" }]
+      },
+      {
+        "id": "fn", "t": "Harmful, but silent",
+        "x": "A fire burns under a detector without a battery: a *false negative*. Here is another one. A stranger has Jo’s password and signs in at nine in the morning. That looks normal, so no alert comes, and nobody looks.",
+        "alt": "On the right, a fire burns under a silent smoke detector, and its empty battery lies beside it. On the left, a stranger works at a laptop. The clock shows 9 a.m.",
+        "terms": ["false-negative"], "focus": ["fire", "d2", "bat"], "hide": ["t1", "d1", "w1", "bread", "dial", "tune", "card", "g1", "g2", "lee", "glass"],
+        "change": {
+          "ceil": { "from": [420, 34] }, "t2": { "from": [470, 490], "to": [770, 490] }, "d2": { "at": [600, 120], "size": 2.1 },
+          "fire": { "at": [562, 398], "size": 1.9 }, "bat": { "at": [708, 458], "size": 1.1 }
+        },
+        "add": [
+          { "id": "thief", "draw": "person", "at": [150, 500], "unknown": true, "hold": "laptop", "size": 1.4 },
+          { "id": "c9", "draw": "clock", "at": [316, 300], "time": "9:00", "size": 1.25, "label": "9 a.m." }
+        ],
+        "play": [{ "go": "bat", "from": "d2" }, { "in": "fire", "by": "up" }, { "pulse": "d2" }, { "in": "thief", "by": "left" }, { "pulse": "c9" }]
+      },
+      {
+        "id": "triage", "t": "One alert, two questions",
+        "x": "*Alert triage* reads two dials. How bad could it be? Jo can open the wages server, so very bad. How sure are we? A late sign-in is only a weak hint. Lee still takes this alert first.",
+        "alt": "Lee holds a magnifying glass to a large alert card with two dials. How bad is high, how sure is low. Beside Lee stands the wages server.",
+        "terms": ["alert-triage"], "focus": ["lee", "glass", "card", "g1", "g2"], "hide": ["ceil", "t1", "t2", "d1", "w1", "bread", "dial", "tune", "d2", "fire", "bat"],
+        "change": {
+          "lee": { "at": [110, 496], "size": 1.35, "label": "", "note": "" }, "glass": { "on": "lee", "at": [104, -6], "size": 1 },
+          "card": { "at": [570, 282], "size": 3.1, "label": "", "note": "" }, "g1": { "at": [0, -36], "size": 1.35 }, "g2": { "at": [0, 102], "size": 1.35 }
+        },
+        "add": [
+          { "id": "srv", "draw": "server", "at": [266, 226], "text": "wages", "size": 1.15, "wash": "blue" },
+          { "id": "w_bad", "draw": "text", "at": [0, 24], "on": "card", "text": "how bad?", "size": 0.95 },
+          { "id": "w_sure", "draw": "text", "at": [0, 162], "on": "card", "text": "how sure?", "size": 0.95 }
+        ],
+        "was": { "g1": { "level": 4 }, "g2": { "level": 4 } }, "play": [{ "in": "srv" }, { "pulse": "srv" }, { "now": "g1" }, { "wait": 300 }, { "now": "g2" }]
+      },
+      {
+        "id": "records", "t": "The same alert can end two ways",
+        "x": "The alert says only: Jo’s desk computer, 11 p.m. *Alert triage* needs other records. Jo is at work, as agreed: close the alert and write down why. Jo is at home: *escalate* it.",
+        "alt": "Arrows lead from an alert card, 11 p.m. at Jo’s desk: one to Jo at work with a check mark, one to Jo at home with a siren.", "terms": ["alert-triage"],
+        "focus": ["card"], "hide": ["ceil", "t1", "t2", "d1", "w1", "bread", "dial", "tune", "d2", "fire", "bat", "g1", "g2", "lee", "glass"],
+        "change": { "card": { "at": [400, 104], "size": 1.3, "label": "11 p.m., Jo’s desk", "note": "", "side": "below", "wide": 250 } },
+        "add": [
+          { "id": "off", "draw": "office", "at": [170, 440], "size": 1.25, "label": "Jo is at work", "note": "as agreed: close it" },
+          { "id": "f1", "draw": "face", "at": [0, 10], "on": "off", "who": "Jo", "size": 1.05 },
+          { "id": "home", "draw": "house", "at": [630, 440], "open": true, "size": 1.02, "label": "Jo is at home", "note": "escalate it" },
+          { "id": "f2", "draw": "person", "at": [0, 36], "on": "home", "who": "Jo", "mood": "shock", "size": 0.78 },
+          { "id": "ok", "draw": "yes", "at": [270, 330], "size": 1.4 },
+          { "id": "sir", "draw": "siren", "at": [480, 360], "size": 1.15, "wash": "clay" },
+          { "id": "w1", "draw": "line", "from": "card.left", "to": "off.top", "arrow": true },
+          { "id": "w2", "draw": "line", "from": "card.right", "to": "home.top", "arrow": true }
+        ],
+        "play": [{ "in": "w1" }, { "in": ["off", "f1"] }, { "in": "ok" }, { "in": "w2" }, { "in": ["home", "f2"] }, { "in": "sir", "by": "pop" }]
+      },
+      {
+        "id": "tuning", "t": "Turn it, and watch both sides",
+        "x": "How much smoke does it take? This dial sets the *threshold*. *Tuning* it up stops the alarm for toast. Turn it too far, and a fire stays silent too. So test each change with a known attack.",
+        "alt": "One smoke detector with a dial and a wrench hangs over a loaf and a fire. The dial is turned up high. Both bells are silent: a check mark beside the loaf, a cross beside the fire.",
+        "terms": ["threshold-tuning"], "focus": ["dial", "tune", "d1", "bread", "fire"], "hide": ["w1", "d2", "bat", "card", "g1", "g2", "lee", "glass"],
+        "change": {
+          "ceil": { "from": [150, 34], "to": [650, 34] }, "d1": { "at": [300, 112], "size": 1.9, "label": "", "note": "" },
+          "dial": { "at": [500, 104], "size": 1.5, "level": 88 }, "tune": { "at": [62, 32], "size": 1.05, "note": "how much smoke?", "wide": 180 },
+          "t1": { "from": [60, 500], "to": [330, 500] }, "t2": { "from": [470, 500], "to": [740, 500] }, "bread": { "at": [196, 446], "size": 1.45 },
+          "fire": { "at": [606, 418], "size": 1.75 }
+        },
+        "add": [
+          { "id": "b1", "draw": "bell", "at": [196, 320], "size": 1, "off": true, "wash": "gold" },
+          { "id": "b2", "draw": "bell", "at": [606, 276], "size": 1, "off": true, "wash": "clay" },
+          { "id": "ok", "draw": "yes", "at": [300, 320], "size": 1.1 },
+          { "id": "bad", "draw": "no", "at": [706, 276], "size": 1.1 }
+        ],
+        "was": { "dial": { "level": 15 }, "b1": { "off": false }, "b2": { "off": false, "wash": "gold" } },
+        "play": [
+          { "in": ["b1", "b2"], "by": "pop" },
+          { "now": "dial", "props": { "level": 50 } },
+          { "now": "b1" },
+          { "in": "ok" },
+          { "wait": 400 },
+          { "now": "dial" },
+          { "now": "b2" },
+          { "in": "bad" }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "places", "t": "An alert that is nothing new",
+      "x": "Lee is on duty tonight. An alert comes in: Ruth’s account signed in from the north and, ten minutes later, from the south. Lee sees such alerts every week. The question is what to do with it: escalate it, close it or silence it?",
+      "tag": ["UEBA alert", "It says that something is odd. It does not say what to do."],
+      "alt": "Lee thinks in front of a large alert card with Ruth’s ID card on it and the words north, south, 10 min. On the right are three choices: a siren for escalate, a folder for close, a silent bell for silence.",
+      "items": [
+        { "id": "lee", "draw": "person", "at": [110, 480], "who": "Lee", "pose": "think", "wash": "plum", "size": 1.35, "label": "Lee" },
+        { "id": "card", "draw": "paper", "at": [370, 270], "title": "alert", "shows": "empty", "size": 2.4, "wash": "blue" },
+        { "id": "b1", "draw": "badge", "at": [0, -14], "on": "card", "who": "Ruth", "size": 1.35 },
+        { "id": "w1", "draw": "text", "at": [0, 64], "on": "card", "text": "north, south" },
+        { "id": "w2", "draw": "text", "at": [0, 104], "on": "card", "text": "10 min", "wash": "gold" },
+        { "id": "c1", "draw": "siren", "at": [590, 110], "size": 1.1, "label": "escalate?", "side": "right" },
+        { "id": "c2", "draw": "folder", "at": [590, 270], "size": 0.95, "label": "close?", "side": "right" },
+        { "id": "c3", "draw": "bell", "at": [590, 430], "off": true, "size": 1.05, "label": "silence?", "side": "right" }
+      ],
+      "play": [{ "in": ["card", "b1"], "by": "down" }, { "in": "w1" }, { "in": "w2" }, { "in": ["c1", "c2", "c3"], "by": "pop" }]
+    },
+    {
+      "id": "bad", "t": "The first scale: how bad?",
+      "x": "How bad could it be? Ruth is an administrator, and Ruth’s account can change almost every system. If a stranger has it, the harm is huge. So the first dial goes almost all the way up.",
+      "tag": ["Alert triage", "The first question: how bad could it be?"],
+      "alt": "Ruth’s ID card hangs over a ring of five keys. Next to it, a very large dial called how bad points far to the right.",
+      "items": [
+        { "id": "card2", "draw": "badge", "at": [180, 110], "who": "Ruth", "size": 1.6, "label": "Ruth", "side": "right" },
+        { "id": "keys", "draw": "keyring", "at": [180, 350], "n": 5, "size": 2.4 },
+        { "id": "g1", "draw": "gauge", "at": [560, 290], "level": 92, "size": 3, "wash": "clay", "label": "How bad?" }
+      ],
+      "was": { "g1": { "level": 4 } }, "play": [{ "in": "keys", "by": "down" }, { "in": "g1" }, { "now": "g1" }]
+    },
+    {
+      "id": "sure", "t": "The second scale: how sure?",
+      "x": "How sure are we? Ruth often works from home through a *VPN*, a protected tunnel. Others then see a company address, so Ruth seems to be in two places. Tonight’s VPN record shows such an address. The second dial stays low.",
+      "tag": ["Alert triage", "The second question: how sure are we? One other record can change the answer."],
+      "alt": "Ruth sits in a house. A tunnel called VPN leads to the company building. A pin over the house says is here, a pin over the building says seems to be here. Between them, the dial how sure is low.",
+      "items": [
+        { "id": "house", "draw": "house", "at": [150, 490], "open": true, "size": 1.3 },
+        { "id": "ruth", "draw": "person", "at": [150, 486], "who": "Ruth", "hold": "laptop", "size": 1 },
+        { "id": "tun", "draw": "tunnel", "at": [408, 420], "w": 250, "h": 84, "label": "VPN", "side": "below", "wash": "violet" },
+        { "id": "off", "draw": "office", "at": [665, 490], "size": 1.25 },
+        { "id": "p1", "draw": "pin", "at": [96, 130], "size": 1.05, "label": "is here", "side": "right" },
+        { "id": "p2", "draw": "pin", "at": [665, 200], "size": 1.05, "label": "seems to be here", "side": "above", "wide": 170 },
+        { "id": "g2", "draw": "gauge", "at": [400, 170], "level": 20, "size": 2, "wash": "gold", "label": "How sure?" },
+        { "id": "pk", "draw": "packet", "at": [404, 424], "text": "sign-in", "wash": "plum", "size": 0.95 }
+      ],
+      "was": { "g2": { "level": 4 } },
+      "play": [{ "in": "p1", "by": "down" }, { "go": "pk", "from": [236, 424] }, { "in": "p2", "by": "down" }, { "in": "g2" }, { "now": "g2" }]
+    },
+    {
+      "id": "ticket", "t": "And work was planned",
+      "x": "A *change ticket* says that maintenance, planned work on the servers, was agreed for these hours. “Then close it!” says Kai from the night team. Lee already has the pen in hand. What should decide?",
+      "tag": ["Another record", "It shows which work was planned, and when."],
+      "alt": "Kai says: then close it. In the middle lies an approved change ticket. On the right stands Lee with a pen.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "kai", "draw": "person", "at": [120, 478], "who": "Kai", "pose": "shrug", "mood": "happy", "size": 1.35, "label": "Kai" },
+        { "id": "say", "draw": "bubble", "at": [150, 120], "text": "Then close it!", "tail": "left" },
+        { "id": "tick", "draw": "paper", "at": [400, 280], "title": "ticket", "shows": "steps", "stamp": "approved", "size": 2 },
+        { "id": "lee", "draw": "person", "at": [670, 478], "who": "Lee", "hold": "pen", "flip": true, "wash": "plum", "size": 1.35, "label": "Lee" }
+      ],
+      "play": [{ "in": "tick", "by": "up" }, { "in": "say", "by": "pop" }, { "in": "lee", "by": "right" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "The administrator is Ruth. Lee, the analyst on duty, has to decide.",
+      "alt": "Lee thinks. Three things lie side by side, each with a question mark: the score of the alert, the ticket, and a laptop with typed lines on its screen.",
+      "items": [
+        { "id": "lee", "draw": "person", "at": [105, 480], "who": "Lee", "pose": "think", "wash": "plum", "size": 1.35 },
+        { "id": "score", "draw": "gauge", "at": [310, 330], "level": 92, "size": 1.3, "label": "score" },
+        { "id": "tick", "draw": "paper", "at": [480, 320], "title": "ticket", "shows": "steps", "stamp": "approved", "size": 1.1 },
+        { "id": "lap", "draw": "laptop", "at": [674, 390], "shows": "code", "size": 1.05 },
+        { "id": "a1", "draw": "ask", "at": [310, 150], "size": 1.2 },
+        { "id": "a2", "draw": "ask", "at": [480, 150], "size": 1.2 },
+        { "id": "a3", "draw": "ask", "at": [674, 150], "size": 1.2 }
+      ],
+      "play": [{ "in": ["a1", "a2", "a3"] }],
+      "answered": {
+        "alt": "On the left, Ruth’s own laptop with a check mark. The planned steps and the typed commands stand side by side and are the same.",
+        "items": [
+          { "id": "lap", "draw": "laptop", "at": [140, 380], "shows": "face", "size": 1.15, "label": "Ruth’s laptop" },
+          { "id": "ok", "draw": "yes", "at": [226, 226], "size": 1.3 },
+          { "id": "plan", "draw": "recipe", "at": [394, 300], "title": "planned", "rows": ["stop mail", "update mail", "start mail"], "size": 1.05 },
+          { "id": "eq", "draw": "text", "at": [526, 312], "text": "=", "size": 1.7 },
+          {
+            "id": "typed", "draw": "recipe", "at": [660, 300], "title": "typed", "rows": ["stop mail", "update mail", "start mail"], "done": ["yes", "yes", "yes"],
+            "size": 1.05, "wash": "green"
+          }
+        ],
+        "play": [{ "in": "lap" }, { "in": "ok" }, { "in": "plan", "by": "left" }, { "in": "typed", "by": "right" }, { "in": "eq" }]
+      }
+    },
+    {
+      "id": "mistake", "t": "The hours fit a thief too",
+      "x": "Suppose a thief has Ruth’s password and comes in during the same hours. The ticket fits, and the score is the same. But the laptop is another one, and so are the commands. A ticket alone is not enough.",
+      "tag": ["The tempting mistake", "A ticket says what was planned. It does not say who did what."],
+      "alt": "A stranger with a laptop. The clock has a check mark, the hours fit. But the typed commands are copy wages and hide traces, and both are crossed.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "thief", "draw": "person", "at": [140, 478], "unknown": true, "hold": "laptop", "size": 1.4 },
+        { "id": "clock", "draw": "clock", "at": [380, 230], "time": "11:00", "size": 1.7, "label": "the hours fit" },
+        { "id": "ok", "draw": "yes", "at": [456, 150], "size": 1.2 },
+        { "id": "typed", "draw": "recipe", "at": [640, 250], "title": "typed", "rows": ["copy wages", "hide traces"], "done": ["no", "no"], "size": 1.25, "wash": "clay" }
+      ],
+      "play": [{ "in": "thief", "by": "left" }, { "in": "clock" }, { "in": "ok" }, { "in": "typed", "by": "right" }]
+    },
+    {
+      "id": "close", "t": "Closed, with the reasons",
+      "x": "It was Ruth’s own laptop. The second sign-in step (*MFA*) was passed on Ruth’s phone. The commands were the planned ones. So Lee closes the alert and writes down why. When one thing does not fit, an analyst escalates it instead.",
+      "tag": ["False positive", "The alert was about something harmless."],
+      "alt": "Lee with a pen next to a note with three check marks: own laptop, MFA passed, planned work. Below it a stamp says closed.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "lee", "draw": "person", "at": [150, 478], "who": "Lee", "hold": "pen", "mood": "happy", "wash": "plum", "size": 1.45 },
+        {
+          "id": "why", "draw": "checklist", "at": [510, 190], "title": "reasons", "rows": ["own laptop", "MFA passed", "planned work"], "done": ["yes", "yes", "yes"],
+          "size": 1.45
+        },
+        { "id": "closed", "draw": "approval", "at": [510, 390], "text": "closed", "size": 1.4 }
+      ],
+      "play": [{ "in": "why", "by": "up" }, { "in": "closed", "by": "pop" }]
+    },
+    {
+      "id": "many", "t": "Loud is not the same as good",
+      "x": "“So many alerts tonight! Our monitoring must be working well,” says Kai. Look closer: nearly all of them were harmless. A pile of alerts shows how loud the rules are. It does not show what they caught or missed.",
+      "tag": ["False positives", "Each one costs somebody’s time and attention."], "alt": "Kai cheers in front of a pile of ten ringing bells.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "kai", "draw": "person", "at": [140, 478], "who": "Kai", "pose": "cheer", "mood": "happy", "size": 1.4 },
+        { "id": "say", "draw": "bubble", "at": [200, 96], "text": "So many alerts!", "tail": "left" },
+        { "id": "k0", "draw": "bell", "at": [420, 420], "size": 0.95, "wash": "gold" },
+        { "id": "k1", "draw": "bell", "at": [105, 0], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k2", "draw": "bell", "at": [210, 0], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k3", "draw": "bell", "at": [315, 0], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k4", "draw": "bell", "at": [52, -95], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k5", "draw": "bell", "at": [157, -95], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k6", "draw": "bell", "at": [262, -95], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k7", "draw": "bell", "at": [105, -190], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k8", "draw": "bell", "at": [210, -190], "on": "k0", "size": 0.95, "wash": "gold" },
+        { "id": "k9", "draw": "bell", "at": [157, -285], "on": "k0", "size": 0.95, "wash": "gold" }
+      ],
+      "play": [{ "in": ["k0", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9"], "by": "pop", "ms": 180 }, { "in": "say", "by": "pop" }]
+    },
+    {
+      "id": "silence", "t": "A silence that is too wide",
+      "x": "The team wants quiet nights. Suppose it *suppresses* (silences) every alert about Ruth. Next week, a stranger gets Ruth’s password and walks from system to system. Nothing rings, and nobody goes to look: a false negative.",
+      "tag": ["Tuning", "To suppress alerts is one way to do it. Too wide, it is like taking the battery out."],
+      "alt": "A stranger with Ruth’s password walks up to a cabinet of servers. The bell above is silent.",
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "bell", "draw": "bell", "at": [400, 90], "size": 1.6, "off": true, "wash": "clay" },
+        { "id": "rack", "draw": "rack", "at": [640, 478], "size": 1.45, "wash": "blue" },
+        { "id": "thief", "draw": "person", "at": [330, 478], "unknown": true, "pose": "walk", "size": 1.4 },
+        { "id": "pw", "draw": "password", "at": [120, 250], "n": 6, "size": 1.2, "label": "Ruth’s password", "wash": "violet" }
+      ],
+      "was": { "bell": { "off": false, "wash": "gold" } },
+      "play": [{ "now": "bell" }, { "go": "thief", "from": [70, 335] }, { "in": "pw", "by": "pop" }, { "pulse": "rack" }]
+    },
+    {
+      "id": "program", "t": "A new case: an account without a person",
+      "x": "This account belongs to a program. Every night, it signs in to the servers and makes copies of the files. An account that belongs to software is called a *service account*.",
+      "tag": ["UEBA", "The E stands for entity, such as a program or a device. It has normal days too."],
+      "alt": "A program called backup sends its key to two servers. A clock shows two at night.",
+      "items": [
+        { "id": "prog", "draw": "program", "at": [136, 300], "text": "backup", "size": 1.6, "wash": "blue" },
+        { "id": "v1", "draw": "server", "at": [540, 412], "size": 1.4 },
+        { "id": "v2", "draw": "server", "at": [700, 412], "size": 1.4 },
+        { "id": "way", "draw": "line", "from": [256, 302], "to": [460, 302], "arrow": true },
+        { "id": "key", "draw": "key", "at": [350, 240], "size": 1.1, "wash": "violet", "label": "service account", "side": "above", "wide": 240 },
+        { "id": "clock", "draw": "clock", "at": [84, 90], "time": "2:00", "size": 1.1, "label": "at night", "side": "right" }
+      ],
+      "play": [{ "in": "way" }, { "go": "key", "from": "prog" }, { "pulse": "v1" }, { "pulse": "v2" }]
+    },
+    {
+      "id": "restart", "t": "Every night, the same noise",
+      "x": "During the agreed maintenance hours, these two servers restart. While they are down, the program cannot sign in. It tries again and again, and each failure rings. This is harmless, but it keeps the analysts busy every night.",
+      "tag": ["False positives", "Harmless and well known, but loud."],
+      "alt": "The two servers restart. The key of the program bounces off with a cross, and three bells ring.", "keep": ["prog", "v1", "v2", "clock"],
+      "items": [
+        { "id": "r1", "draw": "arrows", "at": [0, -158], "on": "v1", "size": 0.95 },
+        { "id": "r2", "draw": "arrows", "at": [0, -158], "on": "v2", "size": 0.95 },
+        { "id": "key", "draw": "key", "at": [350, 290], "size": 1.1, "wash": "violet" },
+        { "id": "no", "draw": "no", "at": [420, 220], "size": 1.2 },
+        { "id": "m0", "draw": "bell", "at": [240, 490], "size": 0.95, "wash": "gold" },
+        { "id": "m1", "draw": "bell", "at": [120, 0], "on": "m0", "size": 0.95, "wash": "gold" },
+        { "id": "m2", "draw": "bell", "at": [240, 0], "on": "m0", "size": 0.95, "wash": "gold" }
+      ],
+      "play": [
+        { "in": ["r1", "r2"], "by": "pop" },
+        { "go": "key", "from": "prog", "to": [430, 290] },
+        { "shake": "key" },
+        { "in": "no" },
+        { "go": "key", "ms": 300 },
+        { "in": ["m0", "m1", "m2"], "by": "pop" }
+      ]
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The service account belongs to the backup program.", "alt": "The same picture with a question mark at the ringing bells.",
+      "keep": true, "items": [{ "id": "a", "draw": "ask", "at": [590, 488], "size": 1.5 }], "play": [{ "in": "a" }],
+      "answered": {
+        "alt": "The two servers stand in a dashed area. Their bell is silent, with an end date next to it. On the right, a stranger tries the same key from elsewhere, and a bell rings.",
+        "items": [
+          { "id": "z", "draw": "zone", "at": [226, 285], "w": 412, "h": 510, "text": "maintenance hours" },
+          { "id": "v1", "draw": "server", "at": [125, 494], "size": 1.4 },
+          { "id": "v2", "draw": "server", "at": [315, 494], "size": 1.4 },
+          { "id": "m0", "draw": "bell", "at": [125, 180], "size": 1.25, "off": true, "wash": "gold" },
+          { "id": "cal", "draw": "calendar", "at": [315, 184], "text": "1 Mar", "size": 1.1, "label": "silent until", "side": "above" },
+          { "id": "thief", "draw": "person", "at": [590, 494], "unknown": true, "hold": "laptop", "size": 1.35, "label": "from elsewhere" },
+          { "id": "copy", "draw": "key", "at": [128, -20], "on": "thief", "size": 1, "wash": "violet" },
+          { "id": "loud", "draw": "bell", "at": [600, 120], "size": 1.6, "wash": "gold" }
+        ],
+        "play": [
+          { "in": ["z"] },
+          { "in": "m0", "by": "pop" },
+          { "in": "cal", "by": "pop" },
+          { "all": [{ "in": "thief", "by": "right" }, { "in": "copy", "by": "right" }] },
+          { "in": "loud", "by": "pop" },
+          { "shake": "loud" }
+        ]
+      }
+    },
+    {
+      "id": "quiet", "t": "The silence ends on 1 March",
+      "x": "The nights are quiet. On 1 March the rule ends, and Lee looks at it again. The two servers no longer restart at night, so nobody needs the silence. Lee does not renew it. From now on, each failed sign-in rings again.",
+      "tag": ["Tuning", "No silence should last forever. When the work changes, the rule must change, too."],
+      "alt": "Lee stands on the left and points at a large calendar page that says 1 Mar, with a check mark. On the right, the bell, silent until now, rings again.",
+      "keep": ["m0", "cal"], "change": { "m0": { "at": [650, 270], "size": 2, "off": false }, "cal": { "at": [405, 270], "size": 1.9, "label": "" } },
+      "items": [
+        { "id": "floor", "draw": "line", "from": [40, 480], "to": [760, 480] },
+        { "id": "lee", "draw": "person", "at": [150, 478], "who": "Lee", "pose": "point", "wash": "plum", "size": 1.45 },
+        { "id": "ok", "draw": "yes", "at": [492, 176], "size": 1.4 }
+      ],
+      "was": { "m0": { "off": true } }, "play": [{ "in": "lee", "by": "left" }, { "pulse": "cal" }, { "in": "ok" }, { "wait": 400 }, { "now": "m0" }, { "shake": "m0" }]
+    }
+  ],
+  "end": {
+    "x": "An alert tells you where to look, not what happened. Ask how bad and how sure. Check other records before you close it, escalate it or silence it. Give each silence an end date, or it is soon forgotten.",
+    "ask": ["How bad could this be, and how sure are we?", "Which other record speaks for or against it?", "If we silence this, what else falls silent too?"]
+  }
+}
