@@ -33,7 +33,8 @@ A unit itself is taught on a hand-drawn whiteboard: a memory map of the whole le
 - A feedback picture is a close-up: only the boxes and arrows its step lights up. If no step shows what the reason talks about, the guide says `null` and no picture appears.
 - Charts and tables fit their space. Message charts become boxes and arrows on a phone, and tables stack into cards when a row does not fit.
 - Colour never carries meaning alone. Lines have numbers, station states have distinct marks, blocked relations end in a bar, and every diagram has a text version.
-- Gold is reserved for review that is due and for the selected concept.
+- Gold is reserved for review that is due and for the selected concept. The one exception is the tabs of a lesson: green for done, yellow for not yet, red for the review that is still required, each with a sign and a word of its own.
+- A whiteboard lesson keeps the frame of the site: the heading, the line above it and the place of the tabs are the same as in a guided lesson, and its cards, questions and buttons take their sizes, corners and fills from there. Only the pictures are drawn by hand.
 - Station marks describe saved visits and answers. They do not claim mastery or exam readiness.
 - `tests/visual-stage.test.mjs` checks every diagram, variant and step at phone, tablet and desktop widths for overlapping cards, crossed cards, hidden labels and blocked arrows.
 

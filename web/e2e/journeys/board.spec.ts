@@ -2,11 +2,11 @@
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { boardPage, overflowing } from '../support/contract.ts';
-import { expectSaved, goTo, optionOf, plain, press, Whiteboard } from '../support/course.ts';
+import { connectionIndex, expectSaved, goTo, Lesson, optionOf, plain, press, Whiteboard } from '../support/course.ts';
 import { expect, savedRecords, test } from '../support/fixtures.ts';
 
 const LESSON = 'd5-o01-physical-logical-access';
-/** Its memory map is one page. */
+/** Another one, where somebody goes back and forth between the parts. */
 const PAGED = 'd2-o02-handling-requirements';
 /** People and places, a path, four models side by side. */
 const three = [LESSON, PAGED, 'd3-o02-security-models'];
@@ -300,6 +300,35 @@ test.describe(() => {
       await expect(lesson.area.getByRole('heading', { name: 'What to remember' })).toBeVisible();
       await inspect();
     });
+});
+
+test('a whiteboard lesson stands in the same frame as the rest of the site', async ({ visitor: page }) => {
+  /** The heading and the row beside it: the tabs of a lesson, or the stages of a cross-domain case. */
+  const frame = () =>
+    page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const heading = box('.unit-heading h1'),
+        row = box('.lesson-tabs, .learning-stages');
+      return {
+        size: getComputedStyle(document.querySelector('.unit-heading h1')!).fontSize,
+        ...{ left: heading.left, top: heading.top, rowLeft: row.left, rowWidth: row.width },
+      };
+    });
+  const lesson = new Whiteboard(page, LESSON);
+  await lesson.open();
+  await lesson.expectHome();
+  const mine = await frame();
+  // Nothing but a small space stands between the end of the memory map and the buttons below it.
+  const space = await page.evaluate(() => {
+    const lowest = [...document.querySelectorAll('.memory-ideas, .memory-keep')].map((part) => part.getBoundingClientRect().bottom);
+    return document.querySelector('.memory-more')!.getBoundingClientRect().top - Math.max(...lowest);
+  });
+  expect(space).toBeGreaterThanOrEqual(0);
+  expect(space).toBeLessThanOrEqual(40);
+  const guided = new Lesson(page, connectionIndex().cases[0].id);
+  await guided.open();
+  await guided.expectTitle();
+  expect(await frame()).toEqual(mine);
 });
 
 test('the memory map tells the whole lesson on one page, and leads on', async ({ course: page }) => {

@@ -884,7 +884,7 @@ function UnitView({
   );
   const domain = manifest.domains.find((d) => d.id === unit.domainId);
   return (
-    <div className={`unit-page line-${unit.domainId} ${board ? 'has-board' : ''}`}>
+    <div className={`unit-page line-${unit.domainId}`}>
       <div className="course-breadcrumb">
         <a href="#/curriculum">Curriculum</a>
         <ChevronRight size={16} />
