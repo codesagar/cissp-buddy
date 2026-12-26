@@ -1,9 +1,64 @@
 {
   "id": "d7-o11-disaster-recovery-restoration-validation", "name": "Recovery: rebuild, prove, then open",
-  "idea": "After a disaster, a page that loads feels like success. But restoring and validating are two different jobs. Restoring builds the service again. Validating proves that its data, its protection and its everyday tasks can be relied on. Then somebody decides whether customers may use it.",
+  "idea": "After a disaster, a page that loads feels like success. But a service can run and still be wrong or unsafe. So people rebuild it, prove that it works, and only then open it.",
   "why": "An online shop is back after two hours, and everybody cheers. The next morning, customers see the orders of strangers, and hundreds of payments are missing. Nobody can say what was tested, or who let people in.",
+  "page": {
+    "ideas": [
+      {
+        "t": "DR assessment", "on": ["oldbridge", "glass"], "sign": ["glass"],
+        "x": "DR is disaster recovery. This check, also called *damage assessment*, comes before the disaster is declared and before any repair. What has been hit? What does it rely on? Is the planned way of recovery still possible?"
+      },
+      {
+        "t": "Restoration", "on": ["built", "p1", "p2", "deck"], "sign": ["p1"], "terms": ["restoration"],
+        "x": "Rebuilding a service and its data from a clean source. Start with the things that everything else relies on: network, then sign-in and encryption keys. Data and applications follow."
+      },
+      {
+        "t": "Controlled recovery", "on": ["gate", "folk"],
+        "x": "The service runs, but customers may not use it yet. It opens to them only after the checks. Three things are checked: the data, the daily tasks and the protection."
+      },
+      {
+        "t": "Data integrity", "on": "db", "terms": ["data-integrity"],
+        "x": "Data that is complete, consistent and changed only by people allowed to change it. For example, account balances match the payments made."
+      },
+      {
+        "t": "Service validation", "on": "tester", "terms": ["service-validation"],
+        "x": "Tests that the restored service does its job: real tasks work, the parts it relies on work, and it is fast enough."
+      },
+      {
+        "t": "Security validation", "on": "guard",
+        "x": "Tests that the protection works again: sign-in, permissions, encryption keys, logs, alarms, patches. A copy from last month also brings back the weaknesses of last month."
+      },
+      {
+        "t": "Recovery evidence", "on": "log", "terms": ["recovery-evidence"],
+        "x": "Dated records of what was changed and tested, by whom, and with what result, including anything that failed. Without them, nobody can prove later that the service was ready."
+      },
+      {
+        "t": "Service acceptance", "on": "ruth", "terms": ["service-acceptance"],
+        "x": "The business owner’s decision that the recovered service is good enough to use, with its known limits written down. The tests come first. They never replace this decision."
+      },
+      {
+        "t": "Return to normal", "on": ["later", "home"], "sign": ["folk", "home"],
+        "x": "The planned move out of recovery mode and back to everyday running, with approval, when the service is stable. This move can cause a new failure, so it needs tests and a way to undo it."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Restoration or validation?",
+        "x": "Restoration builds the service again. Validation proves that you can rely on it. A page that loads shows only that something was restored."
+      },
+      {
+        "t": "Service validation or security validation?",
+        "x": "Service validation asks: can the right people do their work? Security validation asks: are the others kept out, and does the system record what happens?"
+      },
+      { "t": "Validation or acceptance?", "x": "Validation gives results. Acceptance is a decision: the business owner reads the results and says yes or no." }
+    ],
+    "also": [
+      { "t": "Residual risk", "x": "The risk that is left. Somebody with the right must accept it or ask for more work." },
+      { "t": "DR lessons learned", "x": "What went wrong becomes a list of repairs, each with an owner and a date. Then test again." }
+    ]
+  },
   "map": {
-    "alt": "A bridge over water. Two pillars, network and sign-in, carry it. Customers wait on the left before a closed gate. Mina walks over the bridge with a banknote. On the right side stands a database. A log hangs above.",
+    "alt": "At the top left, an old bridge is broken in the middle, and a magnifying glass looks at the break. Below, a new bridge stands on two pillars called network and sign-in, over water. On its left bank, customers wait at a closed gate. Ruth, the owner, stands behind the gate. On the bridge, Mina carries a banknote toward a database on the right bank, and a shield with a lock stands beside Mina. At the top right hangs a clipboard with notes. A dashed arrow leads from the left bank back to the old bridge.",
     "items": [
       { "id": "river", "draw": "water", "at": [400, 496], "w": 430, "h": 50 },
       { "id": "west", "draw": "line", "from": [8, 290], "to": [180, 548], "via": [[180, 290]], "w": 6 },
@@ -32,40 +87,44 @@
     "steps": [
       {
         "id": "all", "t": "It stands. May people cross?",
-        "x": "Think of the service as a bridge. Customers wait on the left, and their data is on the right. The bridge stands again, but the gate is still closed.",
-        "play": [{ "in": ["p1", "p2"], "by": "up" }, { "in": "deck" }, { "in": "tester" }, { "pulse": "gate" }]
-      },
-      {
-        "id": "build", "t": "Build from the ground up",
-        "x": "A storm destroyed a school’s lunch accounts. *Restoration* means rebuilding the service and its data from a clean source, here a copy from before the storm. What everything else needs comes first: the network, then sign-in.",
-        "alt": "Two pillars, network and sign-in, carry a bridge. A tape called clean copy lies above. Arrows lead from it to the bridge and to the database.",
-        "terms": ["restoration"], "focus": ["river", "west", "east", "p1", "p2", "deck", "db"], "hide": ["folk", "gate", "tester", "log"],
-        "change": { "db": { "label": "", "note": "" } },
-        "add": [
-          { "id": "tape", "draw": "tape", "at": [400, 92], "size": 1.2, "label": "clean copy", "side": "left", "wash": "olive" },
-          { "id": "c1", "draw": "line", "from": [400, 150], "to": [400, 276], "arrow": true },
-          { "id": "c2", "draw": "line", "from": "tape.right", "to": "db.top", "arrow": true }
-        ],
-        "play": [{ "in": "p1", "by": "up" }, { "in": "p2", "by": "up" }, { "in": "c1" }, { "in": "deck" }, { "in": "c2" }, { "in": "db", "by": "down" }]
-      },
-      {
-        "id": "closed", "t": "It runs, but the gate stays closed",
-        "x": "The page loads, and customers want to pay in money again. But is the money of last week still there? Does a payment work? Nobody knows yet. So the service runs, but stays closed to customers. This is called controlled recovery.",
-        "alt": "The bridge stands, but the gate before it is closed. Three customers wait on the left and ask: Can we go?",
-        "focus": ["folk", "gate", "river", "west", "east", "p1", "p2", "deck"], "hide": ["tester", "db", "log"],
+        "x": "The new bridge is the restored service. Its pillars were built first. The closed gate means: it runs, but nobody may cross yet. The dashed line leads back to the old bridge, once that is repaired.",
         "change": {
-          "gate": { "label": "controlled recovery", "note": "runs, but closed", "at": [246, 287], "size": 1, "side": "right", "wide": 290 },
-          "p1": { "label": "", "note": "" }, "folk": { "at": [88, 287], "size": 0.8 }
+          "west": { "from": [8, 372], "to": [258, 554], "via": [[258, 372]] }, "east": { "from": [792, 372], "to": [662, 554], "via": [[662, 372]] },
+          "river": { "at": [460, 512], "w": 394, "h": 34 }, "p1": { "at": [336, 548], "h": 158, "label": "", "note": "" }, "p2": { "at": [584, 548], "h": 158 },
+          "deck": { "from": [258, 378], "to": [662, 378] }, "folk": { "at": [53, 369], "size": 0.52 },
+          "gate": { "at": [158, 369], "size": 0.78, "label": "Controlled recovery", "side": "below", "wide": 140 },
+          "tester": { "at": [446, 369], "size": 0.76, "side": "above", "wide": 130 }, "db": { "at": [717, 369], "size": 0.8, "wide": 150 },
+          "log": { "at": [738, 84], "size": 0.8, "side": "left", "wide": 130 }
         },
         "add": [
-          { "id": "say", "draw": "bubble", "at": [130, 64], "text": "Can we go?", "tail": "left" },
-          { "id": "pay", "draw": "coin", "at": [176, 232], "size": 0.7, "wash": "gold", "temp": true }
+          { "id": "oldbridge", "draw": "bridge", "broken": true, "wash": "clay", "at": [148, 126], "size": 0.8, "label": "DR assessment", "side": "right", "wide": 170 },
+          { "id": "glass", "draw": "magnifier", "on": "oldbridge", "at": [40, -16], "size": 0.84 },
+          {
+            "id": "ruth", "draw": "person", "who": "Ruth", "at": [302, 369], "size": 0.76, "wash": "plum", "pose": "reach", "flip": true, "label": "Service acceptance",
+            "side": "above", "wide": 130
+          },
+          {
+            "id": "guard", "draw": "shield", "mark": "lock", "wash": "blue", "at": [590, 322], "size": 0.94, "label": "Security validation", "side": "above", "wide": 130
+          },
+          { "id": "home", "draw": "line", "from": [36, 262], "to": [36, 140], "look": "dash", "arrow": true },
+          { "id": "later", "draw": "text", "text": "Return to\nnormal", "at": [146, 204], "size": 0.9 },
+          { "id": "built", "draw": "text", "text": "Restoration", "at": [476, 446], "size": 0.9 }
         ],
-        "play": [{ "in": "gate", "by": "down" }, { "in": "say" }, { "go": "pay", "from": "folk", "to": [182, 190] }, { "shake": "pay" }, { "go": "pay", "to": "folk" }]
+        "play": [
+          { "all": [{ "in": "oldbridge" }, { "in": "glass" }] },
+          { "all": [{ "in": "p1", "by": "up" }, { "in": "p2", "by": "up" }, { "in": "built" }] },
+          { "in": "deck" },
+          { "all": [{ "in": "folk" }, { "in": "gate" }] },
+          { "all": [{ "in": "db" }, { "in": "tester" }] },
+          { "in": "guard", "ms": 300 },
+          { "in": "log", "ms": 300 },
+          { "in": "ruth", "ms": 300 },
+          { "all": [{ "in": "home" }, { "in": "later" }] }
+        ]
       },
       {
         "id": "data", "t": "Is the money right?",
-        "x": "*Data integrity* means that data is complete, consistent and changed only by the right people. A child paid in $30 and ate for $10. The account says $30, so a lunch is missing in the copy. Mina, the tester, adds it from the kitchen’s list.",
+        "x": "*Data integrity* means that data is complete, consistent and changed only by the right people. A school restores its lunch accounts. A child paid in $30 and ate for $10, but the account says $30. Mina adds the missing lunch.",
         "alt": "A scale is level. On the left lies what should be there, 20 dollars. On the right pan lies the missing lunch, 10 dollars. The account said 30 dollars, which is crossed out, and now says 20. A dotted line leads to the database. Mina watches from above.",
         "terms": ["data-integrity"], "focus": ["db"], "hide": ["river", "west", "east", "p1", "p2", "deck", "folk", "gate", "tester", "log"],
         "change": { "db": { "at": [650, 460], "size": 1.55, "wide": 240 } },
@@ -85,7 +144,7 @@
       },
       {
         "id": "test", "t": "Somebody tries a real task",
-        "x": "*Service validation* tests whether the service does its job. Mina signs in and pays in a dollar. It arrives, and fast enough. Then Mina tries a wrong password. The service refuses, as it should. The parts that the service relies on must work as well, not only the page.",
+        "x": "*Service validation* tests whether the service does its job. Mina signs in and pays in a dollar. The dollar arrives, and fast enough. Then Mina tries a wrong password. The service refuses, as it should.",
         "alt": "Mina walks over the bridge with a banknote, on the way to the database. A login with a wrong password stays on the left and has a cross. Three rows are ticked: pay, fast enough, strangers out.",
         "terms": ["service-validation"], "focus": ["tester", "db", "river", "west", "east", "p1", "p2", "deck"], "hide": ["folk", "gate", "log"],
         "change": { "tester": { "at": [450, 287], "size": 1, "side": "left", "wide": 190 }, "db": { "label": "", "note": "" }, "p1": { "label": "", "note": "" } },
@@ -107,7 +166,7 @@
       },
       {
         "id": "evidence", "t": "Failed tests stay in the log",
-        "x": "*Recovery evidence* is the dated record of the work: what was changed or tested, by whom, and with which result. At nine the payment failed. At ten it worked. Both lines stay, so that anybody can see how it was proved.",
+        "x": "*Recovery evidence* is the dated record of the work: what was changed or tested, by whom, and with which result. At nine the payment failed. At ten it worked. Both lines stay in the log.",
         "alt": "A log beside a table with two rows. At 9:00 Mina’s payment failed, at 10:00 it worked.", "terms": ["recovery-evidence"], "focus": ["log"],
         "hide": ["river", "west", "east", "p1", "p2", "deck", "folk", "gate", "tester", "db"],
         "change": { "log": { "at": [128, 240], "size": 1.6, "side": "below", "wide": 220, "title": "log" } },
@@ -121,7 +180,7 @@
       },
       {
         "id": "accept", "t": "The owner opens the gate",
-        "x": "*Service acceptance* is a decision, not one more test. Ruth is the business owner of the lunch accounts. Ruth reads the log and writes down a known limit: no refunds before Friday. Good enough? Then Ruth lets the customers cross.",
+        "x": "*Service acceptance* is a decision, not one more test. Ruth is the business owner of the lunch accounts. One limit is known and written down: no refunds before Friday. Good enough? Ruth says yes and lets the customers cross.",
         "alt": "Ruth stands at the open gate. A tag on the gate says: no refunds before Friday. The customers are on the bridge.", "terms": ["service-acceptance"],
         "focus": ["gate", "folk", "river", "west", "east", "p1", "p2", "deck"], "hide": ["tester", "db", "log"],
         "change": {
@@ -384,8 +443,8 @@
   "end": {
     "x": "“It responds” is where checking begins. Prove the data, the permissions, the monitoring and real customer tasks. Then the owner opens the gate, with the known limits written down.",
     "ask": [
-      "What does the service rely on, and has any of it changed since the disaster?", "Which real tasks, data and alarms were tried, and where is that written down?",
-      "Who owns the service, and do they know its limits before it opens?"
+      "What does the service rely on, and does each part work again?", "Which tests were done on the data, the tasks and the protection, and where are the results?",
+      "Who owns the service, and does that person know its limits before it opens?"
     ]
   }
 }

@@ -1,9 +1,59 @@
 {
   "id": "d7-o02-monitoring-detection-triage", "name": "Alert triage and tuning",
-  "idea": "An alert is a question, not an answer. A tool notices something odd. A person then works out how bad it could be and how sure we are. The alert is closed or passed on, and sometimes the tool is adjusted.",
+  "idea": "Monitoring tools raise an alert when something looks odd. An alert says where to look, not what happened. People must sort the alerts and adjust the rules, so that real attacks stand out.",
   "why": "A smoke detector goes off every morning because of toast. Somebody takes the battery out. Months later there is a real fire, and nobody wakes up. Security alerts fail in the same two ways.",
+  "page": {
+    "ideas": [
+      {
+        "t": "IDPS and SIEM", "on": "siem", "sign": ["siem"],
+        "x": "Two tools that raise alerts. An *IDPS* (intrusion detection and prevention system) watches a network or a computer for attacks. A *SIEM* (security information and event management) collects events from many systems and links them: *correlation*."
+      },
+      {
+        "t": "UEBA", "on": ["tool", "curve"], "sign": ["tool"], "terms": ["ueba"],
+        "x": "*User and entity behavior analytics* learns the *baseline*: what is normal for each person or system. It flags an *anomaly*, something unusual, usually with a score. Unusual does not prove harm, and a baseline can be out of date."
+      },
+      {
+        "t": "False positive", "on": ["bread", "d1", "b1", "t1"], "sign": ["bread"], "terms": ["false-positive"],
+        "x": "An alert about something harmless, such as somebody who really was working late. Too many of them cause *alert fatigue*: tired analysts overlook the real attack."
+      },
+      {
+        "t": "False negative", "on": ["fire", "d2", "b2", "bat", "t2"], "sign": ["fire"], "terms": ["false-negative"],
+        "x": "A real problem that raised no alert, so nobody went to look. It is usually the worse error, because it stays hidden. Tests with known attacks help to find it."
+      },
+      {
+        "t": "Alert triage", "on": ["lee", "glass", "card", "g1", "g2", "bad", "sure", "s1", "s2"], "sign": ["card"], "terms": ["alert-triage"],
+        "x": "Sorting alerts by two separate questions. How bad could it be (*severity*)? How sure are we (*confidence*)? A weak hint about a critical system can still come first."
+      },
+      {
+        "t": "Close or escalate", "on": "post", "sign": ["post"],
+        "x": "Never decide by the score alone. Look in other records for what was really done. If they explain the alert, close it and write down why. If not, *escalate* it: pass it to the incident team."
+      },
+      {
+        "t": "Threshold tuning", "on": ["dial", "tune", "wire", "wire2"], "sign": ["dial"], "terms": ["threshold-tuning"],
+        "x": "The *threshold* is the point at which a rule fires. A higher one means fewer false positives, but more false negatives. To *suppress* alerts is to silence them. That can hide an attack too, so keep every exception narrow and temporary."
+      },
+      {
+        "t": "Threat hunting", "on": "bino", "sign": ["bino"],
+        "x": "Searching the records for attackers that no alert has reported. It starts with a *hypothesis*, a guess such as “somebody uses old accounts at night”."
+      }
+    ],
+    "mix": [
+      { "t": "False positive or false negative?", "x": "Positive: there was an alert. Negative: there was none. False: the tool was wrong." },
+      { "t": "Detection or prevention?", "x": "A detection system (IDS) only reports. A prevention system (IPS) can also block, so its false positives stop good work." },
+      {
+        "t": "Threat intelligence or threat hunting?",
+        "x": "Intelligence is knowledge about attackers, often from others. Check source and age before you block anything. Hunting is your own search. Comparing records with a list of known signs (*indicators*) is not hunting yet."
+      }
+    ],
+    "also": [
+      { "t": "Detection use case", "x": "The plan behind one alert: what it should find, its data, threshold, owner and response." },
+      { "t": "Continuous monitoring", "x": "Checking controls and risks again and again, so that changes are noticed between two audits." },
+      { "t": "Two ways to detect", "x": "*Signature-based*: finds known attacks. *Anomaly-based*: finds the unusual, also new attacks, but with more false positives." },
+      { "t": "Number of alerts", "x": "Many alerts do not prove good monitoring. They may be only noise." }
+    ]
+  },
   "map": {
-    "alt": "A kitchen. On the left, a smoke detector rings over a loaf, and a wrench sits on its dial. On the right, the same detector is silent over a fire, and its empty battery lies on the table. Between them, Lee holds a magnifying glass to an alert card with two dials.",
+    "alt": "On the left, two screens, one with a warning sign and one with a curve that jumps, send an alert card down to Lee. The card has two dials: how bad, how sure. Behind Lee, a signpost points to close and to escalate. On the right, a smoke detector and a bell ring over a loaf of bread. Next to it, a second detector and its bell are silent over a fire, and an empty battery lies there. A dial with a wrench is wired to both. Below the fire is a pair of binoculars.",
     "items": [
       { "id": "ceil", "draw": "line", "from": [30, 34], "to": [770, 34] },
       { "id": "t1", "draw": "line", "from": [30, 436], "to": [236, 436] },
@@ -34,12 +84,44 @@
     "steps": [
       {
         "id": "all", "t": "Where to look, not what happened",
-        "x": "Left: the detector rings, but only for toast. Right: the battery is out, so a real fire stays silent. In the middle, Lee studies one alert. *Next* goes through it.",
-        "play": [{ "in": "bread", "by": "up" }, { "in": "w1" }, { "shake": "d1" }, { "in": "fire", "by": "up" }, { "pulse": "d2" }]
+        "x": "Left: two tools alert Lee, who reads two dials and decides. Right: a detector rings for toast, one without a battery misses a fire. The dial sets when they ring. Binoculars look for missed fires.",
+        "play": [
+          { "in": ["siem", "tool", "curve"], "by": "pop", "ms": 250 },
+          { "in": ["bread", "b1"], "by": "pop", "ms": 300 },
+          { "in": ["fire", "b2"], "by": "pop", "ms": 300 },
+          { "all": [{ "in": "s1" }, { "in": "s2" }] },
+          { "in": ["card", "g1", "g2", "bad", "sure"], "by": "down", "ms": 300 },
+          { "in": "post" },
+          { "in": "bino", "by": "right" }
+        ],
+        "hide": ["w1"],
+        "change": {
+          "ceil": { "from": [420, 20], "to": [726, 20] }, "t1": { "from": [420, 228], "to": [582, 228] }, "t2": { "from": [622, 228], "to": [790, 228] },
+          "d1": { "at": [472, 66], "size": 1.12, "label": "", "note": "" }, "bread": { "at": [500, 188], "size": 1.05, "label": "False positive", "wide": 120 },
+          "dial": { "at": [603, 440], "size": 1.04, "label": "Tuning" }, "tune": { "at": [29, 16], "size": 0.66, "label": "", "note": "" },
+          "d2": { "at": [680, 66], "size": 1.12, "label": "", "note": "" }, "fire": { "at": [682, 178], "size": 1, "label": "False negative", "wide": 120 },
+          "bat": { "at": [756, 208], "size": 0.62 }, "card": { "at": [189, 408], "size": 1.12, "label": "", "note": "" }, "g1": { "at": [0, -4], "size": 0.62 },
+          "g2": { "at": [0, 44], "size": 0.62 }, "lee": { "at": [337, 486], "size": 0.88, "flip": true, "wide": 110 }, "glass": { "at": [-57, -6], "size": 0.52 }
+        },
+        "add": [
+          { "id": "siem", "draw": "monitor", "at": [126, 186], "shows": "warn", "size": 0.9, "wash": "blue", "label": "IDPS and SIEM", "side": "above", "wide": 240 },
+          { "id": "tool", "draw": "monitor", "at": [318, 186], "shows": "empty", "size": 0.9, "wash": "blue", "label": "UEBA", "side": "above" },
+          { "id": "curve", "draw": "curve", "at": [0, -16], "on": "tool", "size": 0.66, "goes": "jump" },
+          { "id": "s1", "draw": "line", "from": [126, 198], "to": [168, 318], "arrow": true },
+          { "id": "s2", "draw": "line", "from": [318, 198], "to": [222, 318], "arrow": true },
+          { "id": "bad", "draw": "text", "text": "how bad?", "at": [66, 403], "size": 0.78 },
+          { "id": "sure", "draw": "text", "text": "how sure?", "at": [66, 453], "size": 0.78 },
+          { "id": "post", "draw": "signpost", "at": [460, 486], "size": 0.74, "left": "close", "right": "escalate", "label": "Close or escalate", "wide": 130 },
+          { "id": "wire", "draw": "line", "from": [603, 390], "to": [526, 38], "via": [[603, 38]], "wash": "teal" },
+          { "id": "wire2", "draw": "line", "from": [603, 390], "to": [634, 38], "via": [[603, 38]], "wash": "teal" },
+          { "id": "b1", "draw": "bell", "at": [552, 90], "size": 0.72, "wash": "gold" },
+          { "id": "b2", "draw": "bell", "at": [756, 92], "size": 0.72, "off": true, "wash": "clay" },
+          { "id": "bino", "draw": "binoculars", "at": [724, 376], "size": 0.92, "wash": "teal", "label": "Threat hunting", "wide": 120 }
+        ]
       },
       {
         "id": "ueba", "t": "The tool learns what is normal",
-        "x": "*UEBA*, user and entity behavior analytics, is a smoke detector for behavior. It learns what each person, device or program normally does. Jo always signs in at nine. Tonight it is eleven. That gives a high score, and an alert comes out.",
+        "x": "On Monday, Tuesday and Wednesday, Jo signs in at nine. *UEBA* takes that as normal. On Thursday it is 11 p.m., so the score is high and an alert comes out. The alert cannot say why Jo is so late.",
         "alt": "Clocks show nine on Monday, Tuesday and Wednesday, and 11 p.m. on Thursday. Beside Jo, the UEBA screen shows a curve with a peak. A card that says alert comes out of the screen.",
         "terms": ["ueba"], "focus": ["card"], "hide": ["ceil", "t1", "t2", "d1", "w1", "bread", "dial", "tune", "d2", "fire", "bat", "g1", "g2", "lee", "glass"],
         "change": { "card": { "at": [676, 366], "size": 1.4, "label": "", "note": "" } },
@@ -59,23 +141,8 @@
         "play": [{ "in": ["c1", "c2", "c3"], "by": "pop" }, { "in": "c4", "by": "pop" }, { "now": "curve" }, { "go": "card", "from": "tool" }, { "shake": "card" }]
       },
       {
-        "id": "fp", "t": "Loud, but harmless",
-        "x": "An alert about something harmless is a *false positive*: the detector rings, and it is only toast. This alert rings, and it is only Jo, who really is working late. Too many of these tire people out. Then nobody looks up when it matters.",
-        "alt": "On the left, a smoke detector rings over a loaf. On the right, Jo works at a laptop at 11 p.m., and an alert card hangs over Jo.",
-        "terms": ["false-positive"], "focus": ["bread", "d1", "w1", "card"], "hide": ["t2", "dial", "tune", "d2", "fire", "bat", "g1", "g2", "lee", "glass"],
-        "change": {
-          "ceil": { "to": [380, 34] }, "t1": { "from": [60, 478], "to": [320, 478] }, "d1": { "at": [180, 120], "size": 2.1 }, "w1": { "at": [318, 96], "size": 1.25 },
-          "bread": { "at": [190, 416], "size": 1.7 }, "card": { "at": [640, 120], "size": 1.3, "label": "", "note": "" }
-        },
-        "add": [
-          { "id": "jo", "draw": "person", "at": [570, 500], "who": "Jo", "hold": "laptop", "size": 1.4 },
-          { "id": "c11", "draw": "clock", "at": [734, 350], "time": "11:00", "size": 1.05, "label": "11 p.m." }
-        ],
-        "play": [{ "in": "bread", "by": "up" }, { "in": "w1" }, { "shake": "d1" }, { "in": ["jo", "c11"], "by": "right" }, { "in": "card", "by": "down" }]
-      },
-      {
         "id": "fn", "t": "Harmful, but silent",
-        "x": "A real problem without an alert is a *false negative*: a fire under a detector without a battery. A stranger has Jo’s password and signs in at nine in the morning. That looks normal, so nothing rings and nobody goes to look.",
+        "x": "A fire burns under a detector without a battery: a *false negative*. Here is another one. A stranger has Jo’s password and signs in at nine in the morning. That looks normal, so no alert comes, and nobody looks.",
         "alt": "On the right, a fire burns under a silent smoke detector, and its empty battery lies beside it. On the left, a stranger works at a laptop. The clock shows 9 a.m.",
         "terms": ["false-negative"], "focus": ["fire", "d2", "bat"], "hide": ["t1", "d1", "w1", "bread", "dial", "tune", "card", "g1", "g2", "lee", "glass"],
         "change": {
@@ -90,7 +157,7 @@
       },
       {
         "id": "triage", "t": "One alert, two questions",
-        "x": "*Alert triage* means to sort the alerts with two questions. How bad could it be, and how sure are we? These are two different scales. Jo’s late sign-in is only a weak hint. But Jo can open the wages server, so Lee takes it first.",
+        "x": "*Alert triage* reads two dials. How bad could it be? Jo can open the wages server, so very bad. How sure are we? A late sign-in is only a weak hint. Lee still takes this alert first.",
         "alt": "Lee holds a magnifying glass to a large alert card with two dials. How bad is high, how sure is low. Beside Lee stands the wages server.",
         "terms": ["alert-triage"], "focus": ["lee", "glass", "card", "g1", "g2"], "hide": ["ceil", "t1", "t2", "d1", "w1", "bread", "dial", "tune", "d2", "fire", "bat"],
         "change": {
@@ -106,7 +173,7 @@
       },
       {
         "id": "records", "t": "The same alert can end two ways",
-        "x": "The alert says only that somebody used Jo’s desk computer. Other records say more. Is Jo in the building, and was the late work agreed? *Close* the alert and write down why. Is Jo at home? *Escalate* it: pass it to the incident team.",
+        "x": "The alert says only: Jo’s desk computer, 11 p.m. *Alert triage* needs other records. Jo is at work, as agreed: close the alert and write down why. Jo is at home: *escalate* it.",
         "alt": "Arrows lead from an alert card, 11 p.m. at Jo’s desk: one to Jo at work with a check mark, one to Jo at home with a siren.", "terms": ["alert-triage"],
         "focus": ["card"], "hide": ["ceil", "t1", "t2", "d1", "w1", "bread", "dial", "tune", "d2", "fire", "bat", "g1", "g2", "lee", "glass"],
         "change": { "card": { "at": [400, 104], "size": 1.3, "label": "11 p.m., Jo’s desk", "note": "", "side": "below", "wide": 250 } },
@@ -124,7 +191,7 @@
       },
       {
         "id": "tuning", "t": "Turn it, and watch both sides",
-        "x": "*Tuning* changes when a rule rings. This dial sets how much smoke it takes: the *threshold*. Turn it up, and toast no longer rings. Turn it too far, and a fire stays silent too. So test each change: does a known attack still ring?",
+        "x": "How much smoke does it take? This dial sets the *threshold*. *Tuning* it up stops the alarm for toast. Turn it too far, and a fire stays silent too. So test each change with a known attack.",
         "alt": "One smoke detector with a dial and a wrench hangs over a loaf and a fire. The dial is turned up high. Both bells are silent: a check mark beside the loaf, a cross beside the fire.",
         "terms": ["threshold-tuning"], "focus": ["dial", "tune", "d1", "bread", "fire"], "hide": ["w1", "d2", "bat", "card", "g1", "g2", "lee", "glass"],
         "change": {

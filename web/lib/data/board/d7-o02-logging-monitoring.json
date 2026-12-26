@@ -1,9 +1,61 @@
 {
   "id": "d7-o02-logging-monitoring", "name": "Logging and monitoring",
-  "idea": "Computers write down what happens on them. Monitoring reads along and raises an alert when something looks unusual. The cause may be an attack, or only normal work done in an unusual way. Good records help you to tell one from the other.",
+  "idea": "Computers write down what happens on them. Monitoring reads these notes and raises an alert when something looks unusual. The cause may be an attack or only normal work, so somebody must look.",
   "why": "At 2 a.m., a server sends out 40 GB of data. Nobody reads the records, so nobody notices. Three months later, the data is for sale. By then, the records are gone too.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Security logging", "on": ["name", "log", "server"], "sign": ["log"], "terms": ["security-logging"],
+        "x": "Recording the events that matter: who did what, to what, where, when, and whether it worked. The risk decides which events you need. A new permission matters, a mouse click does not."
+      },
+      {
+        "t": "Telemetry", "on": ["sig", "up"], "sign": ["sig"], "terms": ["telemetry"],
+        "x": "The stream of data that systems send about themselves, such as sign-ins, device health, network routes and open sessions. *Normalization* gives all of it one format, so that you can compare different systems."
+      },
+      {
+        "t": "Time synchronization", "on": ["clock", "tick", "same"], "sign": ["clock"], "terms": ["time-synchronization"],
+        "x": "Keeping all clocks in agreement, usually with *NTP* (Network Time Protocol). If one clock is wrong, events from different systems appear in the wrong order."
+      },
+      {
+        "t": "Log integrity", "on": ["cab", "keep"], "sign": ["cab"],
+        "x": "Protecting records, so that nobody can change or erase them unnoticed. An attacker with administrator rights on a server could erase the traces there. So its records go at once to a separate log server, where these rights do not count."
+      },
+      {
+        "t": "Log retention", "on": "cal", "sign": ["cal"],
+        "x": "How long records are kept. Investigations and laws set the time, but privacy and cost limit it. A deleted record answers nothing, so know how soon each system deletes its own."
+      },
+      {
+        "t": "Monitoring", "on": ["tower", "eye"], "sign": ["eye"], "terms": ["monitoring"],
+        "x": "Comparing the stream with rules and with the *baseline*, the normal behavior. What does not fit raises an *alert*. A *SIEM* (security information and event management) collects logs from many systems and links records that belong together: *correlation*."
+      },
+      {
+        "t": "Egress monitoring", "on": ["gate", "data", "road", "look"], "sign": ["gate"],
+        "x": "Watching what leaves the network: where it goes, how much, and when. It can show stolen data on its way out. Checks of incoming traffic cannot."
+      },
+      {
+        "t": "Alert triage", "on": ["jo", "glass", "bell"], "sign": ["jo", "glass"], "terms": ["alert-triage"],
+        "x": "The first look at an alert: check it, add details from other records, and judge how serious it is. Then pass it on or close it. This final decision is the *disposition*. Write down the reason."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Logging or monitoring?",
+        "x": "Logging writes down what happens. Monitoring reads it and looks for the unusual. Logs that nobody reads raise no alarm, and monitoring sees only what was recorded."
+      },
+      {
+        "t": "Log integrity or log retention?",
+        "x": "Integrity asks: did somebody change this record? Retention asks: does the record still exist? One does not give you the other."
+      }
+    ],
+    "also": [
+      { "t": "Alert owner", "x": "Every alert needs an owner, a *threshold* (the limit that triggers it) and a *playbook* (written steps)." },
+      { "t": "More logs", "x": "More data is not better detection. Data without a purpose adds noise and cost." },
+      { "t": "Limits of a SIEM", "x": "It cannot repair records that are missing, changed or have the wrong time." },
+      { "t": "Log access", "x": "Logs contain personal and secret details. Only people who need them may read them." }
+    ]
+  },
   "map": {
-    "alt": "A watch tower with a large clock and a watcher on top. On the left stand a server and its log. A line from both carries a signal up to the tower. On the right, a bell rings, and Jo goes to look with a magnifying glass.",
+    "alt": "A watch tower with a large eye stands in the middle. On the left, a server sends a signal to it, and the server’s log goes down into a locked cabinet with a calendar beside it. A clock at the foot of the tower sets a small clock on the server. On the right, 40 GB of data leaves through an open gate, and the eye looks at it. A bell rings, and Jo comes with a magnifying glass.",
     "items": [
       { "id": "up", "draw": "line", "from": [72, 258], "to": [330, 214], "via": [[72, 214]], "arrow": true },
       { "id": "up2", "draw": "line", "from": [144, 288], "to": [144, 214] },
@@ -33,66 +85,39 @@
     "steps": [
       {
         "id": "all", "t": "A tower that watches your systems",
-        "x": "Start with the server on the left. What it reports goes up to the tower. When the bell rings, Jo goes to look. *Next* goes through it part by part.",
+        "x": "Start at the server: its log goes into a locked cabinet, its reports go to the tower. One clock sets the time. The tower also watches the gate, where data leaves. The bell calls Jo.",
         "play": [
-          { "in": ["up", "up2"] },
+          { "in": ["name", "log"], "by": "pop", "ms": 300 },
+          { "all": [{ "in": "up" }, { "go": "sig", "from": "server", "ms": 600 }] },
+          { "in": ["same", "tick"] },
+          { "in": ["keep", "cab", "cal"], "ms": 300 },
+          { "go": "data", "from": [600, 166], "ms": 500 },
           { "in": "bell", "by": "pop" },
-          { "shake": "bell" },
-          { "in": "call" },
-          { "all": [{ "go": "jo", "from": [830, 356], "ms": 900 }, { "go": "glass", "from": [754, 286], "ms": 900 }] }
-        ]
-      },
-      {
-        "id": "log", "t": "Write down what matters",
-        "x": "*Security logging* records the events that matter: who did what, to what, where, when, and whether it worked. A sign-in matters. So does a new permission. Every move of a mouse does not. And a record helps only while it is kept.",
-        "alt": "A server sends two events to a large log: a sign-in and a new permission. A third one, mouse moved, gets a cross and does not reach the log.",
-        "terms": ["security-logging"], "focus": ["server", "log"], "hide": ["up", "up2", "call", "sig", "tower", "eye", "clock", "bell", "jo", "glass"],
-        "change": { "server": { "at": [110, 400], "size": 1.6 }, "log": { "at": [660, 270], "size": 2, "note": "" } },
-        "add": [
-          { "id": "a1", "draw": "line", "from": [204, 200], "to": [540, 200], "arrow": true },
-          { "id": "a2", "draw": "line", "from": [204, 300], "to": [540, 300], "arrow": true },
-          { "id": "a3", "draw": "line", "from": [204, 400], "to": [430, 400], "look": "dash" },
-          { "id": "e1", "draw": "packet", "at": [370, 200], "size": 1.15, "text": "sign-in", "wash": "olive" },
-          { "id": "e2", "draw": "packet", "at": [370, 300], "size": 1.15, "text": "new permission", "wash": "olive" },
-          { "id": "e3", "draw": "packet", "at": [330, 400], "size": 1.15, "text": "mouse moved" },
-          { "id": "no", "draw": "no", "at": [494, 400], "size": 1.3 }
+          { "all": [{ "go": "jo", "from": [760, 396], "ms": 500 }, { "go": "glass", "from": [688, 324], "ms": 500 }] }
         ],
-        "play": [
-          { "in": ["a1", "a2", "a3"] },
-          { "go": "e1", "from": [204, 200] },
-          { "go": "e2", "from": [204, 300] },
-          { "go": "e3", "from": [204, 400] },
-          { "shake": "e3" },
-          { "in": "no" }
-        ]
-      },
-      {
-        "id": "stream", "t": "The systems keep reporting",
-        "x": "*Telemetry* is the stream of data that systems send about themselves. New lines in the log are part of it, such as sign-ins. So are the health of a device and the routes in the network. The tower can only watch what reaches it.",
-        "alt": "A server with its log, a laptop and a router on the left. From each of them a line with a small signal on it leads to the watch tower on the right.",
-        "terms": ["telemetry"], "focus": ["up", "server", "log", "sig", "tower", "eye"], "hide": ["up2", "call", "clock", "bell", "jo", "glass"],
+        "hide": ["up2", "call"],
         "change": {
-          "up": { "from": [226, 104], "to": [524, 190], "via": [], "wash": "blue" }, "server": { "at": [70, 176], "size": 0.95 }, "eye": { "at": [0, -78], "size": 1.2 },
-          "sig": { "at": [360, 142], "size": 0.9, "note": "", "side": "above" }, "tower": { "at": [630, 520], "size": 2.3, "label": "", "note": "" },
-          "log": { "at": [168, 106], "size": 0.8, "label": "", "note": "" }
+          "up": { "from": [210, 206], "to": [358, 206], "via": [] }, "log": { "at": [62, 140], "size": 0.9, "label": "", "note": "" },
+          "server": { "at": [162, 226], "size": 0.97 }, "sig": { "at": [266, 206], "size": 0.68, "wide": 200, "side": "below" },
+          "tower": { "at": [441, 472], "size": 1.7, "wide": 200, "side": "above" }, "clock": { "at": [0, 128], "size": 0.95, "side": "below", "wide": 170 },
+          "bell": { "at": [576, 300], "size": 0.8, "label": "Alert" }, "jo": { "at": [718, 486], "size": 0.92, "wide": 110 }, "glass": { "at": [644, 324], "size": 0.62 }
         },
         "add": [
-          { "id": "lap", "draw": "laptop", "at": [116, 344], "size": 0.95, "shows": "chart", "wash": "blue" },
-          { "id": "rout", "draw": "router", "at": [116, 506], "size": 1.05, "wash": "blue" },
-          { "id": "u2", "draw": "line", "from": [216, 280], "to": [524, 214], "wash": "blue", "arrow": true },
-          { "id": "u3", "draw": "line", "from": [196, 460], "to": [524, 240], "wash": "blue", "arrow": true },
-          { "id": "s2", "draw": "signal", "at": [350, 252], "size": 0.95, "wash": "blue" },
-          { "id": "s3", "draw": "signal", "at": [340, 364], "size": 0.95, "wash": "blue" }
-        ],
-        "play": [
-          { "in": ["up", "u2", "u3"] },
-          { "all": [{ "go": "sig", "from": "log" }, { "go": "s2", "from": "lap" }, { "go": "s3", "from": "rout" }] },
-          { "pulse": "eye" }
+          { "id": "name", "draw": "text", "text": "Security logging", "at": [156, 32], "size": 0.95 },
+          { "id": "cab", "draw": "cabinet", "locked": true, "at": [62, 474], "size": 1.02, "wash": "olive", "label": "Log integrity", "wide": 120 },
+          { "id": "cal", "draw": "calendar", "at": [214, 424], "size": 1, "text": "1 year", "wash": "gold", "label": "Log retention", "wide": 120 },
+          { "id": "keep", "draw": "line", "from": "log.bottom", "to": "cab.top", "arrow": true },
+          { "id": "road", "draw": "line", "from": [556, 204], "to": [786, 204], "arrow": true },
+          { "id": "gate", "draw": "gate", "open": true, "at": [636, 202], "size": 0.88, "wash": "clay", "label": "Egress monitoring", "wide": 150, "side": "above" },
+          { "id": "data", "draw": "packet", "text": "40 GB", "at": [738, 166], "size": 0.92, "wash": "olive" },
+          { "id": "look", "draw": "line", "from": [526, 226], "to": [578, 170], "look": "dots", "arrow": true },
+          { "id": "tick", "draw": "clock", "at": [0, 34], "size": 0.52, "on": "server", "time": "2:00", "wash": "gold" },
+          { "id": "same", "draw": "line", "from": [400, 392], "to": [162, 234], "via": [[162, 322]], "look": "dash", "arrow": true }
         ]
       },
       {
         "id": "clock", "t": "One clock for everybody",
-        "x": "*Time synchronization* keeps all clocks in agreement, so that events from different systems can be put side by side. Suppose the laptop’s clock is an hour off and nobody knows. Then its sign-in seems to come an hour too early or too late.",
+        "x": "*Time synchronization* gives the server and the laptop the same time. Suppose the laptop’s clock is an hour off and nobody knows. Then its sign-in seems to come an hour too early or too late.",
         "alt": "The large clock on the tower shows two o’clock. Dashed lines lead to a server and a laptop, whose clocks show the same time.",
         "terms": ["time-synchronization"], "focus": ["clock", "tower", "eye", "server"], "hide": ["up", "up2", "call", "log", "sig", "bell", "jo", "glass"],
         "change": {
@@ -111,7 +136,7 @@
       },
       {
         "id": "watch", "t": "Compare with what is normal",
-        "x": "*Monitoring* compares the stream with rules and normal behavior. The tower is a *SIEM* (security information and event management). It collects and compares logs from many sources. Most nights, this server sends out 2 GB. Tonight it is 40 GB. The bell rings: an alert.",
+        "x": "Most nights, this server sends out 2 GB. Tonight it is 40 GB. *Monitoring* knows what is normal, so it notices the difference. The tower is a *SIEM*: it compares many logs. The bell rings: an *alert*.",
         "alt": "A bar chart with three low bars and one very high bar, marked 40 GB. Next to it stand the watch tower, now called SIEM, and a ringing bell.",
         "terms": ["monitoring"], "focus": ["tower", "eye", "bell"], "hide": ["up", "up2", "call", "server", "log", "sig", "clock", "jo", "glass"],
         "change": {
@@ -129,7 +154,7 @@
       },
       {
         "id": "triage", "t": "Somebody goes to look",
-        "x": "*Alert triage* is the first look at an alert. Jo checks it, adds what is missing, judges how serious it is, and passes it on if needed. Which data was it? Where did it go? Had somebody planned it?",
+        "x": "Jo does the *alert triage*. So far, Jo knows only one number: 40 GB. Which data was it? Where did it go? Had somebody planned it? The alert cannot say that. Other records can.",
         "alt": "Jo holds a magnifying glass to a server that is marked 40 GB, and asks: Planned, or an attack?", "terms": ["alert-triage"],
         "focus": ["jo", "glass", "server"], "hide": ["up", "up2", "call", "log", "sig", "tower", "eye", "clock", "bell"],
         "change": {
@@ -147,7 +172,7 @@
       },
       {
         "id": "decide", "t": "A decision with a reason",
-        "x": "Jo finds a backup, a second copy of the data, that was planned for tonight. Harmless. This final decision is the *disposition*, and Jo writes down why. Suppose the data goes to a stranger instead. Then Jo passes the case on at once.",
+        "x": "Jo finds a backup, a second copy of the data, planned for tonight. So the *disposition* is: harmless. Jo writes down why. If the data had gone to a stranger, Jo would pass the case on.",
         "alt": "Jo stands with a pen next to a sheet called why. A signpost shows two ways: harmless, with a check mark above it, and pass it on.", "focus": ["jo"],
         "hide": ["up", "up2", "call", "server", "log", "sig", "tower", "eye", "clock", "bell", "glass"],
         "change": { "jo": { "at": [130, 480], "size": 1.45, "pose": "still", "hold": "pen", "flip": false, "label": "", "note": "" } },

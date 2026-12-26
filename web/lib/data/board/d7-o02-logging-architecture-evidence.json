@@ -1,9 +1,67 @@
 {
   "id": "d7-o02-logging-architecture-evidence", "name": "Logs as evidence",
-  "idea": "Many systems write records, called logs, and each one looks at its own clock. Clocks disagree. To find out what came first, you correct each time, allow for some doubt and then compare. This gives you the order of events. It never tells you why they happened.",
+  "idea": "Every system writes its records with its own clock, and clocks disagree. Records are good evidence only if they say enough, stay unchanged and carry times that you can correct and compare.",
   "why": "The door’s log says that Sam came in at 8:02. A server stopped at 8:05, so Sam gets the blame. A week later, somebody looks at the door’s clock. It is ten minutes behind.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Log architecture", "on": ["frame", "p1", "p2", "p3"],
+        "x": "The planned path of a record: source, transport, *normalization* (one common format), protected storage, search. If any part of the path fails, that must raise an alert too.",
+        "sign": ["door", "p1", "rec"]
+      },
+      {
+        "t": "Event source", "on": ["t2", "server", "door", "c_server", "c_door"], "terms": ["event-source"],
+        "x": "A system that writes records, such as a sign-in service, a database or a door with a card reader. Choose sources by the questions they must answer, not by collecting everything.",
+        "sign": ["server", "c_server"]
+      },
+      {
+        "t": "Event context", "on": "rec", "terms": ["event-context"],
+        "x": "The details that make a record useful: who, what action, on which thing, when, and the result. A shared ID, the *correlation ID*, ties related records together."
+      },
+      {
+        "t": "Log integrity", "on": "bag", "terms": ["log-integrity"],
+        "x": "Protection that shows whether a record was altered after it was written. One way is a *hash*, a number calculated from the content. It does not show whether every event was recorded."
+      },
+      {
+        "t": "Log management", "on": ["cab", "until"],
+        "x": "All the work on records from start to end: access, search, archive, deletion and recovery. *Log retention* is how long they are kept. Use, law, privacy and cost decide that. Keeping everything forever is not safer.",
+        "sign": ["cab", "until"]
+      },
+      {
+        "t": "Time synchronization", "on": "trusted", "terms": ["time-synchronization"],
+        "x": "Keeping clocks in agreement, or knowing how far each one is off: its *offset*. If a clock ran ahead, take that difference off its times. If it ran behind, add the difference. Always keep the original time too."
+      },
+      {
+        "t": "A time is a range", "on": ["t7", "s_server", "s_door", "v1", "v2", "time"],
+        "x": "“8:12, plus or minus 1 minute” means 8:11 to 8:13. Two ranges that do not touch have a clear order. If they overlap, either event could be first. A time whose offset is unknown cannot be compared with the others.",
+        "sign": ["s_door", "v2"]
+      },
+      {
+        "t": "Order is not cause", "on": ["t8", "why", "q"],
+        "x": "Times show what came first. They do not show that one event caused the next, or what somebody intended. And a missing record does not prove that nothing happened.",
+        "sign": ["q"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "Unchanged or correct?",
+        "x": "A hash shows that a record is unchanged. If the clock was wrong, the record holds a wrong time, and the hash protects that wrong time."
+      },
+      {
+        "t": "Retention or management?",
+        "x": "Retention is one decision: how long records are kept. Management is all the work around records, and retention is a part of it."
+      }
+    ],
+    "also": [
+      { "t": "Separate duties", "x": "Whoever can switch off a source must not also run the log store. Keep an independent copy." },
+      { "t": "NTP", "x": "The *Network Time Protocol* sets clocks by a trusted time source. Check that it keeps working." },
+      { "t": "Egress monitoring", "x": "Watches what leaves the network: destination, amount, protocol and identity. Unusual does not yet mean stolen." },
+      { "t": "Telemetry", "x": "All signals that systems send about themselves. Large amounts without clear fields help nobody." },
+      { "t": "Limits of a SIEM", "x": "This tool links records from many systems. It cannot repair a missing name or a wrong time." }
+    ]
+  },
   "map": {
-    "alt": "A server and a door, each with its own clock. The door’s clock shows ten minutes less. A dotted line leads from each of them down to a note on one line of time: 8:05 and 8:12. A large clock with the correct time is on the left. A sealed bag on the right holds the door’s original, 8:02.",
+    "alt": "Above, a dashed frame. In it, a server and a door, each with its own small clock: 9:00 and 8:50. An arrow leads to a note with the rows who, what, when, result, the next one to a sealed bag marked 8:02, the last one to a filing cabinet with an hourglass beside it. Below, a large clock shows the correct time, 9:00. Beside it, a line of time carries two blocks: 8:05 reaches from 8:04 to 8:06, and 8:12 from 8:11 to 8:13. A dashed arrow with a question mark leads from the first block to the second.",
     "items": [
       { "id": "g1", "draw": "line", "from": "server.bottom", "to": [225, 416], "look": "dots" },
       { "id": "g2", "draw": "line", "from": "door.bottom", "to": [470, 416], "look": "dots" },
@@ -28,81 +86,49 @@
     ],
     "steps": [
       {
-        "id": "all", "t": "Two witnesses, two clocks", "x": "The door’s clock was slow, so its note of 8:02 belongs at 8:12. *Next* goes through it part by part.",
+        "id": "all", "t": "Two witnesses, two clocks",
+        "x": "In the dashed frame, a record travels from source to cabinet. The door’s clock runs 10 minutes behind, so its 8:02 becomes 8:12. Each block covers every possible time. The dashed arrow is only a guess.",
         "play": [
-          { "go": "s_server", "from": "server" },
-          { "go": "s_door", "from": "door", "via": [[300, 372], [130, 380]], "to": [120, 445] },
-          { "go": "s_door", "via": [[165, 375], [270, 350], [410, 385]] },
-          { "now": "s_door" }
+          { "all": [{ "in": "frame" }] },
+          { "all": [{ "in": "server" }, { "in": "door" }, { "in": "c_server" }, { "in": "c_door" }, { "in": "t2" }] },
+          { "all": [{ "in": "p1" }, { "in": "rec" }] },
+          { "all": [{ "in": "p2" }, { "in": "bag" }] },
+          { "all": [{ "in": "p3" }, { "in": "cab" }, { "in": "until" }] },
+          { "all": [{ "in": "trusted" }] },
+          { "all": [{ "in": "time" }, { "in": "s_server" }, { "in": "s_door" }, { "in": "v1" }, { "in": "v2" }, { "in": "t7" }] },
+          { "all": [{ "in": "why" }, { "in": "q" }, { "in": "t8" }] }
         ],
-        "was": { "s_door": { "text": "8:02" } }, "change": { "s_door": { "note": "" } }
-      },
-      {
-        "id": "source", "t": "Every system is a witness",
-        "x": "An *event source* is a system that writes records. The server notes when it starts and stops. The door reads cards and notes who came in. Each one knows only its own part, and each looks at its own clock.",
-        "alt": "A server and a door with a card reader. Each has its own clock, and the clocks differ. Below each lies a note: stopped 8:05, came in 8:02.",
-        "terms": ["event-source"], "focus": ["server", "door", "c_server", "c_door"], "hide": ["g1", "g2", "keep", "time", "trusted", "bag", "s_server", "s_door"],
         "change": {
-          "server": { "at": [220, 350], "size": 1.8, "label": "", "note": "" }, "door": { "at": [570, 350], "size": 1.45 }, "c_server": { "at": [80, -118], "size": 1.2 },
-          "c_door": { "at": [88, -118], "size": 1.2 }
+          "time": { "at": [508, 486], "w": 534, "marks": ["8:04", "8:06", "8:11", "8:13"], "spots": [9.1, 27.3, 72.7, 90.9] },
+          "server": { "at": [72, 240], "size": 1.05, "label": "", "note": "" }, "door": { "at": [186, 240], "size": 0.86 }, "c_server": { "at": [34, -62], "size": 0.68 },
+          "c_door": { "at": [46, -58], "size": 0.7 }, "trusted": { "at": [102, 406], "size": 1.4, "wide": 200 },
+          "bag": { "at": [516, 170], "size": 1, "wide": 130, "label": "Log integrity", "note": "" }, "s_server": { "at": [338, 451], "w": 98, "h": 56, "text": "" },
+          "s_door": { "at": [678, 451], "w": 98, "h": 56, "text": "", "label": "", "note": "" }
         },
+        "hide": ["g1", "g2", "keep"],
         "add": [
-          { "id": "r0", "draw": "room", "gap": "none", "wash": "olive", "w": 170, "h": 92, "at": [220, 440] },
-          { "id": "r0t", "draw": "text", "at": [0, 0], "size": 1.1, "on": "r0", "text": "stopped\n8:05" },
-          { "id": "r1", "draw": "room", "gap": "none", "wash": "olive", "w": 170, "h": 92, "at": [570, 440] },
-          { "id": "r1t", "draw": "text", "at": [0, 0], "size": 1.1, "on": "r1", "text": "came in\n8:02" }
-        ],
-        "play": [
-          { "pulse": ["c_server", "c_door"] },
-          { "all": [{ "go": "r0", "from": "server" }, { "go": "r0t", "from": "server" }] },
-          { "all": [{ "go": "r1", "from": "door" }, { "go": "r1t", "from": "door" }] }
+          { "id": "frame", "draw": "zone", "at": [400, 183], "w": 784, "h": 274, "label": "Log architecture", "side": "above", "wide": 300 },
+          { "id": "t2", "draw": "text", "text": "Event source", "at": [140, 268], "size": 0.9 },
+          { "id": "p1", "draw": "line", "from": [252, 172], "to": [304, 172], "arrow": true },
+          {
+            "id": "rec", "draw": "tag", "text": "who", "lines": ["what", "when", "result"], "wash": "olive", "at": [361, 168], "size": 0.9, "label": "Event context",
+            "wide": 120
+          },
+          { "id": "p2", "draw": "line", "from": [418, 172], "to": [464, 172], "arrow": true },
+          { "id": "p3", "draw": "line", "from": [572, 172], "to": [632, 172], "arrow": true },
+          { "id": "cab", "draw": "cabinet", "wash": "olive", "at": [680, 240], "size": 0.92, "label": "Log management", "wide": 150 },
+          { "id": "until", "draw": "hourglass", "wash": "gold", "at": [754, 200], "size": 0.8 },
+          { "id": "why", "draw": "line", "from": [393, 451], "to": [624, 451], "arrow": true, "look": "dash" },
+          { "id": "v1", "draw": "text", "text": "8:05", "at": [338, 451], "size": 0.9 },
+          { "id": "v2", "draw": "text", "text": "8:12", "at": [678, 451], "size": 0.9 },
+          { "id": "q", "draw": "ask", "at": [508, 451], "size": 0.9 },
+          { "id": "t7", "draw": "text", "text": "Time ranges", "at": [322, 398], "size": 0.9 },
+          { "id": "t8", "draw": "text", "text": "Cause?", "at": [516, 398], "size": 0.9 }
         ]
       },
       {
-        "id": "context", "t": "What a good record says",
-        "x": "“Came in, 8:02” only raises questions. The *event context* answers them: who did what, to which thing, when, and whether it worked. A shared ID ties related records together. Here it is Sam’s card number, 77.",
-        "alt": "Below the door is a note: Sam, opened room 4, 8:02, it worked, card 77. Below a printer is a note: Sam, printed 3 pages, 8:15, it worked, card 77. A line joins the two card numbers.",
-        "terms": ["event-context"], "focus": ["door"], "hide": ["g1", "g2", "keep", "time", "server", "c_server", "c_door", "trusted", "bag", "s_server", "s_door"],
-        "change": { "door": { "at": [190, 232], "size": 1.02 } },
-        "add": [
-          { "id": "printer", "draw": "printer", "at": [610, 232], "size": 1.4, "wash": "blue" },
-          { "id": "tie", "draw": "line", "from": [190, 498], "to": [610, 498], "wash": "violet", "label": "same ID", "side": "above" },
-          { "id": "r1", "draw": "room", "gap": "none", "wash": "olive", "w": 250, "h": 213, "at": [190, 420] },
-          { "id": "r11", "draw": "text", "at": [0, -78], "size": 1, "on": "r1", "text": "Sam" },
-          { "id": "r12", "draw": "text", "at": [0, -39], "size": 1, "on": "r1", "text": "opened room 4" },
-          { "id": "r13", "draw": "text", "at": [0, 0], "size": 1, "on": "r1", "text": "8:02" },
-          { "id": "r14", "draw": "text", "at": [0, 39], "size": 1, "on": "r1", "text": "it worked" },
-          { "id": "r15", "draw": "text", "at": [0, 78], "size": 1, "on": "r1", "text": "card 77" },
-          { "id": "r2", "draw": "room", "gap": "none", "wash": "olive", "w": 250, "h": 213, "at": [610, 420] },
-          { "id": "r21", "draw": "text", "at": [0, -78], "size": 1, "on": "r2", "text": "Sam" },
-          { "id": "r22", "draw": "text", "at": [0, -39], "size": 1, "on": "r2", "text": "printed 3 pages" },
-          { "id": "r23", "draw": "text", "at": [0, 0], "size": 1, "on": "r2", "text": "8:15" },
-          { "id": "r24", "draw": "text", "at": [0, 39], "size": 1, "on": "r2", "text": "it worked" },
-          { "id": "r25", "draw": "text", "at": [0, 78], "size": 1, "on": "r2", "text": "card 77" }
-        ],
-        "play": [{ "in": ["r11", "r21"] }, { "in": ["r12", "r22"] }, { "in": ["r14", "r24"] }, { "in": ["r15", "r25"] }, { "in": "tie" }]
-      },
-      {
-        "id": "seal", "t": "The original gets a seal",
-        "x": "*Log integrity* is protection that shows whether a record was altered after it was written. One way is a hash, a fingerprint of the content. Change one digit, and it no longer fits. But if the clock was wrong, the seal protects a wrong time.",
-        "alt": "Two evidence bags. The left one is sealed, says 8:02 and has a check mark. The right one is open, says 8:22 and has a cross.", "terms": ["log-integrity"],
-        "focus": ["bag"], "hide": ["g1", "g2", "keep", "time", "server", "door", "c_server", "c_door", "trusted", "s_server", "s_door"],
-        "change": { "bag": { "at": [230, 250], "size": 2.3, "note": "as it was written", "wide": 240 } },
-        "add": [
-          { "id": "ok", "draw": "yes", "at": [330, 120], "size": 1.3 },
-          {
-            "id": "bag2", "draw": "evidencebag", "at": [570, 250], "size": 2.3, "text": "8:22", "open": true, "label": "changed later", "note": "the seal shows it",
-            "wide": 240
-          },
-          { "id": "rub", "draw": "eraser", "at": [570, 230], "size": 1.4, "temp": true },
-          { "id": "bad", "draw": "no", "at": [670, 120], "size": 1.3 }
-        ],
-        "was": { "bag2": { "open": false, "text": "8:02" } },
-        "play": [{ "in": "ok" }, { "go": "rub", "from": [740, 60], "to": [650, 240] }, { "shake": "rub" }, { "now": "bag2" }, { "out": "rub" }, { "in": "bad" }]
-      },
-      {
         "id": "sync", "t": "How far off is the door’s clock?",
-        "x": "*Time synchronization* means keeping clocks in agreement, or knowing how far each one is off. That difference is called the *offset*. At exactly 9:00, the door’s clock says 8:50. It runs 10 minutes behind.",
+        "x": "At exactly 9:00, the door’s clock says 8:50. It runs 10 minutes behind: that is its *offset*. *Time synchronization* sets the clock right from now on. For the old records, you need the offset.",
         "alt": "A large clock with the correct time shows 9:00. The clock on the door shows 8:50. An arrow between them says: 10 min behind.",
         "terms": ["time-synchronization"], "focus": ["trusted", "door", "c_door"], "hide": ["g1", "g2", "keep", "time", "server", "c_server", "bag", "s_server", "s_door"],
         "change": {
@@ -117,7 +143,7 @@
       },
       {
         "id": "move", "t": "The note moves, the original stays",
-        "x": "The door wrote 8:02, but its clock ran 10 minutes behind. So add 10 minutes. A clock that runs ahead gets its minutes taken off. The original keeps 8:02, so that anybody can check your sum.",
+        "x": "The door wrote 8:02, but its clock ran 10 minutes behind. So add 10 minutes: 8:12. Now the server’s 8:05 comes first. The original still says 8:02, so that anybody can check your calculation.",
         "alt": "On the line of time, the door’s note has moved from 8:02, past the server’s note at 8:05, to 8:12. The sealed original above still says 8:02.",
         "focus": ["time", "s_door", "s_server", "bag"], "hide": ["g1", "g2", "keep", "server", "door", "c_server", "c_door", "trusted"],
         "change": {
@@ -140,7 +166,7 @@
       },
       {
         "id": "range", "t": "Each note is as wide as its doubt",
-        "x": "No clock is exact. The door’s may be 1 minute off either way, so its note covers 8:11 to 8:13. The printer’s note is wider. Notes that do not touch have a clear order. If they overlap, either could be first.",
+        "x": "The door’s time may be 1 minute off either way, so its note covers 8:11 to 8:13. It does not touch the server’s note: the order is clear. The printer’s note overlaps the door’s: either could be first.",
         "alt": "On the line of time, the notes of the server and the door stand apart, with a check mark between them. The printer’s note is much wider and reaches over the end of the door’s note. A colored strip with a question mark runs through the piece that both cover.",
         "focus": ["time", "s_door", "s_server"], "hide": ["g1", "g2", "keep", "server", "door", "c_server", "c_door", "trusted", "bag"],
         "change": { "s_server": { "label": "server", "side": "above" }, "s_door": { "label": "door, 8:12", "note": "", "side": "right", "text": "" } },

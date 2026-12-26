@@ -1,9 +1,62 @@
 {
   "id": "d7-o07-detection-tuning-response-automation", "name": "Detection tuning and response automation",
-  "idea": "Some security tools act by themselves, for example by locking an account within seconds. That helps when they are right. When they are wrong, it is a new problem. The skill is deciding what a tool may do alone, and correcting it without making it blind.",
+  "idea": "Some security tools act by themselves within seconds. That helps when they are right and does harm when they are wrong. So people limit what they do alone, and correct them without making them blind.",
   "why": "A doctor signs in from a trip abroad. A tool takes the doctor for a thief and locks the account. A patient is waiting, nobody was told, and nobody knows how to undo it.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Machine-learning detection", "on": "dog", "terms": ["ml-detection"],
+        "x": "Learns patterns from past activity and gives each new event a score. The score is a guess, not a proof. Normal work changes, so the model slowly becomes wrong (*drift*). It still needs checks and tuning."
+      },
+      {
+        "t": "False positive", "on": ["kai", "case"], "sign": ["kai"], "terms": ["false-positive"],
+        "x": "A harmless event that the tool reports as an attack. It costs time. After too many, people stop looking (*alert fatigue*). If the tool also acts, honest work stops."
+      },
+      {
+        "t": "False negative", "on": "thief", "sign": ["thief"], "terms": ["false-negative"],
+        "x": "A real attack that the tool misses. It is hard to notice, because the tool stays quiet. So go and look: with test attacks, past incidents and *threat hunting*, a search without any alert."
+      },
+      {
+        "t": "Detection tuning", "on": "tune", "terms": ["detection-tuning"],
+        "x": "Changes what sets off an alert: the rule, the model, the data or the *threshold*, the score it must reach. Change only what caused the problem, test with known attacks, and save the old setting."
+      },
+      {
+        "t": "Control coverage and control health", "on": ["dead", "cord", "w1", "w2"], "sign": ["dead", "cord"],
+        "x": "*Coverage*: which computers, accounts and networks are watched at all. *Health*: whether the tool runs and gets its data. A quiet tool may be switched off or blind. So missing data needs an alert, too."
+      },
+      {
+        "t": "Response automation", "on": ["account", "lock"], "sign": ["account", "lock"], "terms": ["response-automation"],
+        "x": "The tool acts without waiting for a person: it opens a case, blocks an address or locks an account. That is fast, but a wrong action can stop the business or destroy evidence."
+      },
+      {
+        "t": "Escalation boundary", "on": "priya", "sign": ["priya", "dog"],
+        "x": "The point where the tool must stop and ask a person with the right to decide. Two things set it: how sure the tool is, and how much harm a mistake would do."
+      },
+      {
+        "t": "Limits and rollback", "on": ["again", "open", "undo"], "sign": ["again", "open"],
+        "x": "*Rollback* undoes an action. Test it before the tool may act. Set more limits: what it may touch and how often. Name who is told and who can switch it off. Record every action."
+      }
+    ],
+    "mix": [
+      {
+        "t": "False positive or false negative?", "x": "Positive means that the tool raised an alert. Negative means that it stayed quiet. False means that it was wrong."
+      },
+      {
+        "t": "Threshold higher or lower?",
+        "x": "Higher brings fewer false positives, but more false negatives. Lower does the opposite. So fewer alerts do not show that detection is better."
+      },
+      { "t": "Coverage or health?", "x": "Coverage asks whether anything watches this place. Health asks whether that thing works today." }
+    ],
+    "also": [
+      { "t": "Security metrics", "x": "Numbers about results, such as missed test attacks or time to respond. Counting alerts alone says little." },
+      { "t": "AI security tool", "x": "Helps detection and response. People must be able to overrule it, because it may not explain its score." },
+      { "t": "Bias and evasion", "x": "A model repeats faults in its training data. Attackers learn to look normal." },
+      { "t": "Playbook", "x": "Fixed steps for one kind of incident. A *SOAR* tool (security orchestration, automation and response) can run them." },
+      { "t": "Enrichment", "x": "A tool looks up background, such as who owns an account, and attaches it to the alert." }
+    ]
+  },
   "map": {
-    "alt": "A guard dog stands on the left. Next to it an arrow called score points up. A level line crosses the board, and a wrench holds its right end. Above the line stand Kai with a suitcase and an account with a lock on it. Below the line stands a stranger with a key.",
+    "alt": "Priya holds a guard dog on a leash. The dog is called machine-learning detection, the leash and Priya escalation boundary. Beside the dog stands an upright arrow called score, with a line across it, the alert level. Above the line stands Kai with a suitcase, called false positive, and the dog barks. Below the line stands an unknown person with a key, called false negative. A wrench called detection tuning lies on the line. In a corner behind a wall is a screen that says no data, with its plug out: coverage and health. On the right, a closed lock on Kai’s account is called response automation. An arrow leads down to the same account with an open lock, called rollback.",
     "items": [
       { "id": "axis", "draw": "line", "from": [262, 536], "to": [262, 62], "arrow": true },
       { "id": "axisname", "draw": "text", "text": "score", "at": [262, 36] },
@@ -28,26 +81,40 @@
     "steps": [
       {
         "id": "all", "t": "A guard dog with a line",
-        "x": "Such a tool is like a guard dog. What smells strange gets a high score. Above the line, the dog barks. Below it, the dog stays quiet.",
-        "play": [{ "in": "axis" }, { "in": "level" }]
-      },
-      {
-        "id": "learn", "t": "It learns what is normal",
-        "x": "*Machine-learning detection* is a tool that learns patterns from past activity. This one has seen months of sign-ins. Now it gives each new one a score. Here, what looks unusual scores high. The score is a guess, not a proof.",
-        "alt": "The dog barks. Two sign-ins from the office at eight and nine lie below the line. One from abroad at three at night lies above it.",
-        "terms": ["ml-detection"], "focus": ["dog", "level", "axis", "axisname"], "hide": ["case", "kai", "thief", "account", "lock", "tune"],
-        "change": { "dog": { "barks": true, "note": "", "at": [103, 312] } },
-        "add": [
-          { "id": "s1", "draw": "packet", "text": "office, 8:00", "wash": "olive", "at": [410, 470], "size": 1.15 },
-          { "id": "s2", "draw": "packet", "text": "office, 9:00", "wash": "olive", "at": [650, 400], "size": 1.15 },
-          { "id": "s3", "draw": "packet", "text": "abroad, 3:00", "wash": "olive", "at": [530, 130], "size": 1.15 }
+        "x": "The tool is a guard dog. What stands higher looks stranger to it. Above the line it barks, below it stays quiet. Priya holds the leash, and the wall hides a corner from the dog.",
+        "play": [
+          { "all": [{ "in": "priya" }, { "in": "dog" }] },
+          { "all": [{ "in": "axis" }, { "in": "axisname" }, { "in": "level" }] },
+          { "in": ["kai", "case"], "ms": 260 },
+          { "in": "thief", "ms": 260 },
+          { "in": "tune", "ms": 260 },
+          { "in": ["w1", "w2", "dead", "cord"], "ms": 260 },
+          { "in": ["account", "lock"], "ms": 260 },
+          { "all": [{ "in": "undo" }, { "in": "again" }, { "in": "open" }] }
         ],
-        "was": { "dog": { "barks": false } },
-        "play": [{ "go": "s1", "from": "dog.right" }, { "go": "s2", "from": "dog.right" }, { "go": "s3", "from": "dog.right" }, { "now": "dog" }]
+        "change": {
+          "dog": { "at": [200, 300], "size": 0.88, "leash": true, "barks": true, "side": "below", "wide": 220 }, "axis": { "from": [364, 506], "to": [364, 58] },
+          "axisname": { "at": [364, 32] }, "level": { "from": [340, 298], "to": [640, 298] }, "case": { "at": [412, 281], "size": 0.56 },
+          "kai": { "at": [486, 281], "size": 0.9, "side": "above", "wide": 240 }, "thief": { "flip": true, "at": [474, 502], "size": 0.86, "side": "below", "wide": 240 },
+          "tune": { "at": [602, 298], "size": 0.86, "wide": 120 }, "account": { "at": [697, 104], "size": 0.72, "label": "Response automation", "wide": 140 },
+          "lock": { "size": 0.68 }
+        },
+        "add": [
+          {
+            "id": "priya", "draw": "person", "who": "Priya", "pose": "reach", "at": [82, 269], "size": 0.88, "label": "Escalation boundary", "side": "above", "wide": 150
+          },
+          { "id": "w1", "draw": "wall", "at": [226, 544], "h": 176, "size": 0.8 },
+          { "id": "w2", "draw": "wall", "at": [238, 392], "h": 276, "size": 0.8, "turn": -90 },
+          { "id": "dead", "draw": "tablet", "text": "no data", "at": [86, 446], "size": 0.82, "label": "Coverage and health", "wide": 160 },
+          { "id": "cord", "draw": "plug", "at": [174, 446], "size": 0.74 },
+          { "id": "again", "draw": "pass", "who": "Kai", "rows": [""], "at": [697, 462], "size": 0.72, "wash": "plum", "label": "Rollback" },
+          { "id": "open", "draw": "lock", "open": true, "on": "again", "at": "top-right", "size": 0.68, "wash": "violet" },
+          { "id": "undo", "draw": "line", "from": [704, 214], "to": [704, 404], "arrow": true }
+        ]
       },
       {
         "id": "wrong", "t": "It barks at Kai",
-        "x": "Kai is on a business trip and signs in from abroad at 3:00. That is strange, so the tool reports an attack. But it is only Kai. This is a *false positive*: a harmless event, reported as an attack.",
+        "x": "Kai is on a business trip and signs in from abroad at 3:00. That is unusual, so the score is above the alert level and the tool raises an alert. But it is only Kai: a *false positive*.",
         "alt": "Kai with a suitcase stands above the line. The dog barks at Kai, and a bell rings.", "terms": ["false-positive"],
         "focus": ["dog", "level", "axis", "axisname", "kai", "case"], "hide": ["account", "lock", "thief", "tune"],
         "change": { "dog": { "barks": true, "label": "", "note": "" }, "kai": { "mood": "shock" } },
@@ -61,7 +128,7 @@
       },
       {
         "id": "missed", "t": "It stays quiet for a thief",
-        "x": "A thief has a stolen password and signs in at 8:00, like its owner on any morning. The score is low, and no alert comes. This is a *false negative*: a real attack that the tool misses. Nobody notices, because everything is quiet.",
+        "x": "A thief has a stolen password and signs in at 8:00, as its owner does every morning. The score is low, and no alert comes: a *false negative*. Nobody notices, because everything is quiet.",
         "alt": "A stranger with a key stands below the line. The dog is quiet, and the bell is crossed out.", "terms": ["false-negative"],
         "focus": ["dog", "level", "axis", "axisname", "thief"], "hide": ["account", "lock", "kai", "case", "tune"], "change": { "dog": { "label": "", "note": "" } },
         "add": [{ "id": "bell", "draw": "bell", "off": true, "at": [690, 440], "size": 1.1 }],
@@ -69,7 +136,7 @@
       },
       {
         "id": "raise", "t": "Raise the line, and it misses more",
-        "x": "*Detection tuning* changes what sets off an alert: the rule, data, level or model (what the tool learned). Raise the level, and Kai has peace. But now a known attack stays below. Test with known attacks, and save the old setting as a way back.",
+        "x": "*Detection tuning* can go wrong. Somebody raises the alert level, and Kai has peace. But a known attack that was above the old level is now below the new one. A test with known attacks would show it.",
         "alt": "The line has moved up to the top, and the wrench with it. The old level is dotted. Kai and a second stranger stand between the two, so both are now below the line. Under the stranger stands: a known attack. The dog is quiet.",
         "terms": ["detection-tuning"], "focus": ["dog", "level", "axis", "tune", "kai", "case"], "hide": ["account", "lock", "thief", "axisname"],
         "change": {
@@ -90,7 +157,7 @@
       },
       {
         "id": "act", "t": "It can act, too",
-        "x": "With *response automation*, the tool does not wait for a person. Here it locks an account at once. That can stop a thief within seconds. But this time it is Kai, who is locked out in the middle of work.",
+        "x": "With *response automation*, the tool does not wait for a person. It locks an account at once. That can stop a thief within seconds. But this time it is Kai, who is locked out in the middle of work.",
         "alt": "The dog barks. Kai’s account has a closed lock on it. Kai looks worried.", "terms": ["response-automation"],
         "focus": ["dog", "account", "lock", "kai", "case"], "hide": ["axis", "axisname", "level", "thief", "tune"],
         "change": {
@@ -103,7 +170,7 @@
       },
       {
         "id": "leash", "t": "A leash, and a way back",
-        "x": "So people set limits first: how sure the tool must be, what it may touch, who is told and who can stop it. They also test how to undo the action. That is called *rollback*. Priya opens the account, and Kai works on.",
+        "x": "So people set limits first: what the tool may touch, who is told and who can stop it. They also test the *rollback*, the way to undo an action. Here Priya opens the account, and Kai works on.",
         "alt": "Priya holds the dog on a leash. The lock on Kai’s account is open again, with a check mark. Kai is happy.", "terms": ["response-automation"],
         "focus": ["dog", "account", "lock", "kai", "case"], "hide": ["axis", "axisname", "level", "thief", "tune"],
         "change": {
@@ -358,8 +425,8 @@
   "end": {
     "x": "A tool that acts alone needs limits, and people who check it. Tune it with small changes, and test each one with attacks you know. A quiet tool may be right, or it may be blind.",
     "ask": [
-      "What would a wrong action of the tool cost here, and who can undo it?", "Which attacks would nobody see after this change?",
-      "Which facts are missing to judge this event, such as the machine’s job or planned work?"
+      "Is the tool wrong here, and in which way: a false alarm or a missed attack?", "Would the tool still report the attacks you know after this change?",
+      "What does the tool do by itself, and whom would a mistake hurt?"
     ]
   }
 }

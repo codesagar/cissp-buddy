@@ -1,9 +1,62 @@
 {
   "id": "d7-o10-recovery-strategies", "name": "Recovery strategies",
-  "idea": "Any important service can stop one day. So a company decides in advance how it will come back: how fast, with how much of its recent data, and where. This plan is its recovery strategy. It has to cover everything that the service leans on, people included.",
+  "idea": "Any important service can stop one day. So a company decides on a quiet day how each service will come back. Without that decision, people must invent a way in the middle of the trouble.",
   "why": "Lightning strikes at two in the morning. The second place is ready. But nobody knows whose phone should ring now. So the shop stays closed until the day shift arrives.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Fault tolerance", "on": ["pair", "s1", "s2"], "sign": ["s1", "s2"], "terms": ["fault-tolerance"],
+        "x": "The service keeps running when one part breaks, because a second part already does the same work. Wrong data that reached every part stays wrong."
+      },
+      {
+        "t": "RPO: how much data", "on": ["loss", "past"], "sign": ["loss"], "terms": ["rpo"],
+        "x": "The *recovery point objective* is how much recent data the business can afford to lose, measured in time. If it is one hour, copy the data at least once an hour."
+      },
+      {
+        "t": "RTO: how soon", "on": ["goal", "ahead"], "sign": ["goal"], "terms": ["rto"],
+        "x": "The *recovery time objective* is the target time for a service to be back after it stops. If it is two hours, a stop at 1:00 should end by 3:00."
+      },
+      {
+        "t": "MTD: the outer limit", "on": "end",
+        "x": "The *maximum tolerable downtime*: the longest outage before the harm becomes unacceptable. The RTO must be shorter. Some books count the final checks separately, as *work recovery time* (WRT). Then RTO plus WRT must fit into the MTD."
+      },
+      {
+        "t": "Recovery strategy", "on": "dana", "terms": ["recovery-strategy"],
+        "x": "The chosen way to meet these targets: which site, which data copies, which people, which supporting services. The business sets the targets. Shorter targets usually cost more."
+      },
+      {
+        "t": "Alternate processing", "on": ["second", "srv"], "sign": ["srv"],
+        "x": "The work moves somewhere else while the main site is down, such as a second site or a cloud. That place needs enough capacity for the important work."
+      },
+      {
+        "t": "Backup recovery", "on": ["tape", "back"], "sign": ["tape"],
+        "x": "The data comes back from a saved copy. *Replication* sends every change to a second copy almost at once, mistakes included. So you also need older saved copies."
+      },
+      {
+        "t": "Supporting services", "on": ["net", "signin", "keys", "pipeL", "pipeR"], "sign": ["keys"],
+        "x": "What the service relies on, also called its *dependencies*: sign-in, network, encryption keys, suppliers, trained people. One missing part can stop everything. The second place needs them all."
+      },
+      {
+        "t": "Trusted recovery", "on": ["clean", "in"], "sign": ["clean"], "terms": ["trusted-recovery"],
+        "x": "Coming back to a state as secure as before: a clean source, correct data, working security. A fast restore from a damaged copy fails this. Technical, security and business checks come before normal work."
+      }
+    ],
+    "mix": [
+      {
+        "t": "RTO or RPO?", "x": "Start at the moment of failure. RTO looks ahead: how long until the service works? RPO looks back: how old may the newest good copy be?"
+      },
+      {
+        "t": "High availability or fault tolerance?",
+        "x": "*High availability* keeps stops rare and short: a spare part takes over, perhaps after a short break. Fault tolerance is stricter: no break at all when a part fails. Neither replaces a recovery strategy."
+      }
+    ],
+    "also": [
+      { "t": "Manual workaround", "x": "A way, worked out in advance, to do the most important work without the usual system." },
+      { "t": "Tests", "x": "Only a test shows whether the strategy meets its targets. Test again when something changes." }
+    ]
+  },
   "map": {
-    "alt": "A ground line with two places on it. On the left stands the main site with two servers. On the right, in the second place, stand a copy of the data and a third server. One arrow leads from the main site to the copy, with a stopwatch above it, and one from the copy to the third server. A flag stands on the second place. A pipe runs under the ground from the left place to the right one, through a sign-in page, a network box and a safe with keys.",
+    "alt": "A line of time runs along the top. A stretch before a lightning bolt is colored, a stopwatch called RPO stands on it, and the last copy lies inside. A flag called RTO stands after the lightning, and the line ends at a cliff called MTD. Below, the lightning hits the main site with two servers, called fault tolerance. An arrow leads from there to Dana with a plan, called recovery strategy, and on to the second place, called alternate processing. There, a tape called backup recovery sends data through a shield called trusted recovery to a server. Under the ground, a pipe joins both places to a sign-in page, a network box and a safe with keys, called supporting services.",
     "items": [
       { "id": "ground", "draw": "line", "from": [10, 320], "to": [790, 320] },
       { "id": "second", "draw": "zone", "w": 398, "h": 196, "text": "Second place", "solid": true, "at": [591, 222] },
@@ -43,14 +96,47 @@
     "steps": [
       {
         "id": "all", "t": "A second place, ready in advance",
-        "x": "A ticket shop runs on the left. If it stops, the second place takes over. Both lean on what lies underground.", "hide": ["plan", "trust", "d1", "d2"],
-        "add": [{ "id": "feed", "draw": "line", "from": [502, 265], "to": [692, 265], "arrow": true }],
-        "play": [{ "in": ["pipeL", "pipeR"], "by": "draw" }, { "in": ["rpo", "rto"], "by": "down" }],
-        "change": { "pair": { "note": "" }, "rpo": { "note": "" }, "rto": { "note": "" }, "net": { "note": "" } }
+        "x": "The line at the top is time. RPO looks back from the lightning, RTO and MTD look ahead. Below, the work moves from the left site to the right one. Both rely on what lies underground.",
+        "change": {
+          "ground": { "from": [10, 404], "to": [790, 404] },
+          "pair": { "at": [105, 314], "w": 190, "h": 180, "side": "below", "wide": 130, "note": "", "number": [-53, 112] }, "s1": { "at": [58, 401], "size": 0.76 },
+          "s2": { "at": [152, 401], "size": 0.76 }, "second": { "at": [602, 314], "w": 380, "h": 180, "label": "Alternate processing", "side": "above", "wide": 320 },
+          "srv": { "at": [748, 401], "size": 0.76 }, "pipeL": { "from": [194, 410], "to": [588, 472], "via": [[194, 472]] },
+          "pipeR": { "from": [588, 472], "to": [748, 410], "via": [[748, 472]] }, "signin": { "at": [330, 472], "size": 0.56 },
+          "net": { "at": [462, 510], "size": 0.76, "note": "", "side": "below", "wide": 300 }, "keys": { "at": [592, 512], "size": 0.64 }
+        },
+        "hide": ["plan", "trust", "d1", "d2", "db", "copy", "rpo", "rto"],
+        "add": [
+          { "id": "past", "draw": "timeline", "marks": ["", "last copy", ""], "spots": [0, 42, 100], "stretch": [1, 3], "wash": "olive", "w": 184, "at": [128, 98] },
+          { "id": "ahead", "draw": "timeline", "marks": ["", ""], "spots": [0, 60], "stretch": [1, 2], "wash": "gold", "w": 396, "at": [418, 98] },
+          { "id": "end", "draw": "cliff", "at": [690, 98], "size": 0.78, "label": "MTD", "side": "above" },
+          { "id": "loss", "draw": "stopwatch", "wash": "olive", "at": [96, 50], "size": 0.74, "label": "RPO", "side": "right" },
+          { "id": "goal", "draw": "flag", "wash": "gold", "at": [454, 98], "size": 0.7, "label": "RTO", "side": "right" },
+          { "id": "zap", "draw": "zap", "at": [212, 156], "size": 1.45 },
+          {
+            "id": "dana", "draw": "person", "who": "Dana", "hold": "paper", "wash": "plum", "at": [310, 401], "size": 0.7, "label": "Recovery strategy", "side": "above",
+            "wide": 130
+          },
+          { "id": "go1", "draw": "line", "from": [208, 330], "to": [260, 330], "arrow": true },
+          { "id": "go2", "draw": "line", "from": [364, 330], "to": [410, 330], "arrow": true },
+          { "id": "tape", "draw": "tape", "wash": "olive", "at": [482, 296], "size": 0.76, "label": "Backup recovery", "wide": 110 },
+          { "id": "back", "draw": "line", "from": [532, 296], "to": [588, 296], "arrow": true },
+          { "id": "clean", "draw": "shield", "mark": "yes", "wash": "teal", "at": [624, 294], "size": 0.74, "label": "Trusted recovery", "wide": 110 },
+          { "id": "in", "draw": "line", "from": [660, 296], "to": [706, 314], "arrow": true }
+        ],
+        "play": [
+          { "all": [{ "in": "pair" }, { "in": "s1" }, { "in": "s2" }, { "in": "zap", "by": "down" }, { "in": "past" }, { "in": "loss" }] },
+          { "all": [{ "in": "ahead", "by": "left" }, { "in": "goal" }, { "in": "end" }] },
+          { "all": [{ "in": "dana" }, { "in": ["go1", "go2"], "by": "draw" }] },
+          { "all": [{ "in": "second" }, { "in": "srv" }] },
+          { "all": [{ "in": "tape" }, { "in": "back" }] },
+          { "all": [{ "in": "pipeL" }, { "in": "pipeR" }, { "in": "signin" }, { "in": "net" }, { "in": "keys" }] },
+          { "all": [{ "in": "clean" }, { "in": "in" }] }
+        ]
       },
       {
         "id": "one", "t": "One part breaks, the shop goes on",
-        "x": "The main site has two servers, and each of them can sell tickets alone. One breaks, the other goes on. This is *fault tolerance*: a service keeps running when one part breaks. Lee, a customer, gets a ticket and notices nothing.",
+        "x": "The main site has two servers, and each of them can sell tickets alone. One breaks, the other goes on. This is *fault tolerance*. Lee, a customer, gets a ticket and notices nothing.",
         "terms": ["fault-tolerance"], "focus": ["pair", "s1", "s2"],
         "hide": ["copy", "rpo", "plan", "db", "trust", "d1", "d2", "srv", "rto", "net", "signin", "keys", "pipeL", "pipeR", "second"],
         "alt": "The main site up close. One of two servers has a cross, the other a check mark. Lee stands beside it and has a ticket.",
@@ -98,7 +184,7 @@
       },
       {
         "id": "rpo", "t": "How much may be missing?",
-        "x": "Each sale is copied to the second place, but always a little late. The *recovery point objective*, or RPO, says how much recent data the shop can afford to lose. Here, it is five minutes. RPO looks back from the lightning. RTO looks ahead.",
+        "x": "Each sale is copied to the second place, but always a little late. The *recovery point objective*, or RPO, says how much recent data the shop can afford to lose. Here, it is five minutes.",
         "terms": ["rpo"], "focus": ["pair", "s1", "s2", "copy", "db", "rpo", "rto"],
         "hide": ["trust", "d1", "d2", "plan", "srv", "net", "signin", "keys", "pipeL", "pipeR", "second"],
         "alt": "A sale is on its way from the main site to the copy of the data when lightning strikes. It is crossed out. Below, a line in time: the last copy, the lightning, two hours. The RPO stopwatch hangs over the stretch before the lightning. The RTO flag stands after it, at two hours.",
@@ -131,25 +217,8 @@
         ]
       },
       {
-        "id": "plan", "t": "The plan for both targets",
-        "x": "The *recovery strategy* is the chosen way to meet both targets. It names the place, the data copies, the services that the shop leans on, and the people to call, even at night. Priya’s team decides it long before any lightning.",
-        "terms": ["recovery-strategy"], "focus": ["plan", "rpo", "rto", "second", "db", "srv", "signin", "net", "keys", "pipeR"],
-        "hide": ["trust", "d1", "d2", "pair", "s1", "s2", "copy", "pipeL"],
-        "alt": "At the top lies the plan, between the stopwatch with five minutes and the flag for two hours. Below, in the second place, stand a copy of the data, Priya with a paper and a server. A pipe connects them to the sign-in, the network and the keys under the ground.",
-        "add": [{ "id": "priya", "draw": "person", "who": "Priya", "at": [592, 318], "size": 0.86, "hold": "paper" }],
-        "play": [
-          { "in": "plan", "by": "down" },
-          { "all": [{ "go": "rpo" }, { "go": "rto" }] },
-          { "in": ["srv", "db"], "by": "down" },
-          { "in": "priya", "by": "up" },
-          { "in": ["signin", "net", "keys"], "by": "up" },
-          { "in": "pipeR", "by": "draw" }
-        ],
-        "change": { "rpo": { "at": [262, 66], "side": "left", "note": "" }, "rto": { "at": [628, 118], "side": "right", "note": "" }, "plan": { "note": "" } }
-      },
-      {
         "id": "under", "t": "Three helpers under the ground",
-        "x": "The servers at the second place run. But a ticket needs three helpers: a sign-in that checks Lee, a network, and a key that opens the locked data. They are *supporting services*, and nothing connects them to the second place. Lee gets no ticket.",
+        "x": "The servers at the second place run. But a ticket needs three *supporting services*: a sign-in that checks Lee, a network, and a key that opens the locked data. Nothing connects them to the second place. Lee gets no ticket.",
         "focus": ["srv", "signin", "net", "keys", "second"], "hide": ["plan", "trust", "d1", "d2", "rto", "pipeL", "pipeR", "copy", "rpo", "pair", "s1", "s2", "db"],
         "alt": "Lee looks worried beside a running server at the second place. Below the ground stand a sign-in page, a network box and a safe with keys. The way from the server down to them is only dotted, and a cross lies on it.",
         "change": {
@@ -173,7 +242,7 @@
       },
       {
         "id": "trust", "t": "Is the copy clean?",
-        "x": "A faulty update writes wrong prices. A minute later, the newest copy has them too, and so does every server. *Trusted recovery* means coming back to a state you can rely on: a clean source, correct data, working security. Here, only the older copy helps.",
+        "x": "A faulty update writes wrong prices. A minute later, the newest copy has them too, and so does every server. *Trusted recovery* needs a clean source, correct data and working security. Here, only the older copy helps.",
         "terms": ["trusted-recovery"], "focus": ["db", "trust", "srv", "d2"],
         "hide": ["plan", "rpo", "rto", "d1", "pair", "s1", "s2", "net", "signin", "keys", "pipeL", "pipeR", "second"],
         "alt": "The newest copy of the data has a bug in it and stops at the shield with a cross. An older, clean copy above it passes the shield and reaches the server.",
@@ -493,7 +562,7 @@
   "end": {
     "x": "Servers that start are not a recovered service. Check the data, sign-in, keys, network and people. Then let the business accept the result.",
     "ask": [
-      "How fast must it be back, and how much recent data may be lost?", "What does the service lean on at the second place, and who gets up at night for it?",
+      "How soon must the service be back, and how much recent data may be lost?", "What does the service rely on, and does each of these work at the second place?",
       "Is the source clean, and who says yes at the end?"
     ]
   }

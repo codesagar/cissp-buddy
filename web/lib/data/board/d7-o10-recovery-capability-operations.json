@@ -1,9 +1,68 @@
 {
   "id": "d7-o10-recovery-capability-operations", "name": "Bringing a service back after a disaster",
-  "idea": "After a disaster, a service does not come back in one piece. It stands on data, computers, sign-in, keys and a network. Recovery means knowing what stands on what, and deciding when people can safely return.",
+  "idea": "After a disaster, a service does not come back in one piece, because its parts rely on each other. So a company keeps copies and spare parts ready and tests them before they are needed.",
   "why": "After an attack, the computers run again, and somebody opens the shop at once. A thousand customers arrive, and not one of them can pay. Now the shop has two problems.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Dependency mapping", "on": ["dep", "b0", "b1", "b2", "net", "login", "keys", "data", "comp", "app"], "sign": ["app", "data", "comp", "b2", "b1"],
+        "terms": ["dependency-mapping"],
+        "x": "The *dependency map* lists everything a service needs before it can run: computers, data, sign-in, encryption keys, network, staff. Recovery starts with the parts that the others need."
+      },
+      {
+        "t": "Resilience", "on": "spare", "terms": ["resilience"],
+        "x": "Being able to keep a service going, or bring it back, when something it relies on fails. Look for the *single point of failure*: a part that exists only once and can stop everything."
+      },
+      {
+        "t": "Failover", "on": ["comp2", "over"], "sign": ["comp2"],
+        "x": "A second part, the standby, takes over when the first one fails. It needs current data, enough capacity and everything else on the dependency map. Practice the switch before you need it."
+      },
+      {
+        "t": "QoS (quality of service)", "on": ["rest", "urgent", "first"], "sign": ["rest"],
+        "x": "Rules for times when capacity is short: important traffic goes first, and the rest waits or gets less. QoS shares out the capacity. It does not add any."
+      },
+      {
+        "t": "Kinds of backup", "on": ["kinds", "full", "inc", "dif"], "sign": ["full", "inc", "dif"],
+        "x": "*Full* copies everything. *Incremental* copies what changed since the last full or incremental backup. *Differential* copies what changed since the last full one. Every restore starts with the full backup."
+      },
+      {
+        "t": "Replication", "on": ["sync", "d2", "d1", "send"], "sign": ["d1", "d2", "send"],
+        "x": "Sends every change to a second copy almost at once, so very little is lost. It copies mistakes, deletions and damaged files too. So it does not replace backups."
+      },
+      {
+        "t": "Immutable backup", "on": ["backup", "guard"], "sign": ["backup", "guard"], "terms": ["immutable-backup"],
+        "x": "A saved copy that can be read but not changed or deleted. So *ransomware*, harmful software that locks files for money, cannot easily lock it too."
+      },
+      {
+        "t": "Restore testing", "on": ["test", "tryit"], "sign": ["test"], "terms": ["restore-testing"],
+        "x": "Really bringing the data back and checking that the service works with it. A message that the backup finished proves only that a copy was written."
+      },
+      {
+        "t": "Recovery readiness", "on": ["ready", "three", "road", "patient", "lee"], "sign": ["ready"], "terms": ["recovery-readiness"],
+        "x": "How close a service is to being safely used again after a failure. Three *acceptance gates* measure it. Technical: does it work? Security: is it protected? Business: are the records complete? People return after the third yes."
+      }
+    ],
+    "mix": [
+      {
+        "t": "High availability or fault tolerance?",
+        "x": "*High availability* keeps stops rare and short: a spare part takes over, perhaps after a short break. *Fault tolerance* is stricter: no break at all when a part fails. Neither brings lost data back."
+      },
+      {
+        "t": "Incremental or differential?",
+        "x": "After the full backup, a restore needs every later incremental one, or only the newest differential one. Incremental is quicker to save, differential is quicker to restore."
+      },
+      {
+        "t": "Backup verification or restore testing?",
+        "x": "*Backup verification* looks at the copy: is it finished, new enough and readable? Restore testing looks at the result: can people work with what came back?"
+      }
+    ],
+    "also": [
+      { "t": "Recovery capability", "x": "Everything that brings a service back: copies, equipment, people, tested steps. It needs care when the service changes." },
+      { "t": "Failback", "x": "Moving back to the first part. This is a new change with checks of its own." }
+    ]
+  },
   "map": {
-    "alt": "A wide tower inside a dashed area called dependency map. At the bottom is a network box. A board on it carries a sign-in page and a safe with keys, the next board carries data and computers, and on top is the page of a clinic. Below the tower, an arrow leads from a protected copy to a test screen. On the right, a patient waits at a closed barrier, and a second network box stands ready.",
+    "alt": "A tower of shelves in a dashed frame called dependency map. A network box carries a shelf with a sign-in page and a safe with keys, the next shelf carries data and computers, and the page of a clinic stands on top. An arrow leads from the computers to a second rack, called failover. A second, smaller network box is called resilience. An urgent packet goes to it before a line of waiting ones: QoS. At the top right, Alex and Lee wait at a closed barrier called recovery readiness. On the list above it, technical and security have a check mark, business has none. Under the floor lie three tapes of different size, called kinds of backup, two databases joined by an arrow, called replication, and a tape with a shield, called immutable backup. An arrow leads from it to a screen with a check mark, called restore testing.",
     "items": [
       { "id": "dep", "draw": "zone", "text": "Dependency map", "at": [258, 208], "w": 484, "h": 406 },
       { "id": "road", "draw": "line", "from": [508, 215], "to": [790, 215] },
@@ -33,37 +92,50 @@
     "steps": [
       {
         "id": "all", "t": "A tower that has to stand again",
-        "x": "Start at the top, a web page of a clinic. Everything below holds it up. The data comes from the copy at the bottom. On the right, a patient waits.",
-        "play": [
-          { "in": "net", "by": "down" },
-          { "all": [{ "in": "b0" }, { "in": ["login", "keys"], "by": "down" }] },
-          { "all": [{ "in": "b1" }, { "in": ["data", "comp"], "by": "down" }] },
-          { "all": [{ "in": "b2" }, { "in": "app", "by": "down" }] }
-        ],
-        "change": { "backup": { "note": "" }, "test": { "note": "" }, "ready": { "note": "" }, "spare": { "note": "" } }
-      },
-      {
-        "id": "map", "t": "What stands on what", "terms": ["dependency-mapping"], "focus": ["dep", "net", "b0", "login", "keys", "b1", "data", "comp", "b2", "app"],
-        "hide": ["road", "backup", "guard", "test", "try", "ready", "patient", "spare"],
-        "x": "Patients book visits on the clinic’s page. For that, it needs data, computers, a sign-in, keys that unlock the data, a network and staff. The *dependency map* lists all of it, and what needs what. So the team knows where to start: at the bottom.",
-        "alt": "The tower with names: network at the bottom, then sign-in and keys, then data and computers, the page on top. Dev, one of the staff, stands beside it.",
+        "x": "Read the tower from the bottom: each shelf carries the next one. Beside it stand the spare parts. The copies of the data are in the basement. Patients wait at the barrier for the last check.",
         "change": {
-          "dep": { "at": [372, 222], "w": 712, "h": 434 }, "net": { "label": "network", "side": "right" }, "login": { "label": "sign-in", "side": "right" },
-          "keys": { "label": "keys", "side": "right" }, "data": { "label": "data", "side": "right" }, "comp": { "label": "computers", "side": "right" }
+          "dep": { "at": [168, 167], "w": 320, "h": 322, "text": "", "label": "Dependency map", "wide": 300 }, "app": { "at": [168, 47], "size": 0.66 },
+          "b2": { "at": [168, 87], "w": 230, "h": 8 }, "data": { "at": [98, 176], "size": 0.64 }, "comp": { "at": [238, 176], "size": 0.42 },
+          "b1": { "at": [168, 180], "w": 260, "h": 8 }, "login": { "at": [90, 227], "size": 0.54 }, "keys": { "at": [246, 269], "size": 0.66 },
+          "b0": { "at": [168, 273], "w": 290, "h": 8 }, "net": { "at": [168, 320], "size": 0.9 }, "spare": { "at": [412, 306], "size": 0.66, "note": "" },
+          "road": { "from": [502, 212], "to": [790, 212] }, "ready": { "at": [566, 212], "size": 0.8, "note": "" }, "patient": { "at": [692, 212], "size": 0.64 },
+          "backup": { "at": [528, 442], "size": 0.8, "side": "below", "wide": 130, "note": "" }, "guard": { "at": [44, -30], "size": 0.5 },
+          "test": { "at": [718, 484], "size": 0.68, "side": "below", "wide": 130, "note": "" }
         },
-        "add": [{ "id": "staff", "draw": "person", "who": "Dev", "hold": "toolbox", "at": [642, 400], "size": 1, "label": "staff" }],
+        "hide": ["try"],
+        "add": [
+          { "id": "floor", "draw": "line", "from": [10, 372], "to": [790, 372] },
+          { "id": "comp2", "draw": "rack", "wash": "blue", "at": [412, 176], "size": 0.42, "label": "Failover" },
+          { "id": "over", "draw": "line", "from": [268, 134], "to": [382, 134], "arrow": true },
+          { "id": "urgent", "draw": "packet", "text": "urgent", "wash": "gold", "at": [582, 290], "size": 0.78 },
+          { "id": "first", "draw": "line", "from": [530, 290], "to": [468, 290], "arrow": true },
+          { "id": "rest", "draw": "queue", "n": 4, "at": [716, 290], "size": 0.86, "label": "QoS" },
+          { "id": "three", "draw": "checklist", "rows": ["technical", "security", "business"], "done": ["yes", "yes", ""], "at": [572, 58], "size": 0.76 },
+          { "id": "lee", "draw": "person", "who": "Lee", "flip": true, "at": [758, 212], "size": 0.64 },
+          { "id": "full", "draw": "tape", "wash": "olive", "at": [60, 448], "size": 0.8 },
+          { "id": "dif", "draw": "tape", "wash": "olive", "at": [146, 458], "size": 0.54 },
+          { "id": "inc", "draw": "tape", "wash": "olive", "at": [206, 465], "size": 0.4 },
+          { "id": "kinds", "draw": "text", "text": "Kinds of\nbackup", "at": [128, 516], "size": 0.92, "number": [-74, -14] },
+          { "id": "d1", "draw": "database", "wash": "olive", "at": [282, 482], "size": 0.6 },
+          { "id": "d2", "draw": "database", "wash": "olive", "at": [384, 482], "size": 0.6 },
+          { "id": "send", "draw": "line", "from": [318, 446], "to": [348, 446], "arrow": true },
+          { "id": "sync", "draw": "text", "text": "Replication", "at": [344, 503], "size": 0.92 },
+          { "id": "tryit", "draw": "line", "from": [592, 442], "to": [652, 442], "arrow": true }
+        ],
         "play": [
-          { "in": "net", "by": "down" },
-          { "all": [{ "in": "b0" }, { "in": ["login", "keys"], "by": "down" }] },
-          { "all": [{ "in": "b1" }, { "in": ["data", "comp"], "by": "down" }] },
-          { "all": [{ "in": "b2" }, { "in": "app", "by": "down" }] },
-          { "in": "staff", "by": "right" }
+          { "all": [{ "in": "dep" }, { "in": "net" }, { "in": "b0" }, { "in": "login" }, { "in": "keys" }] },
+          { "all": [{ "in": "b1" }, { "in": "data" }, { "in": "comp" }, { "in": "b2" }, { "in": "app" }] },
+          { "all": [{ "in": "spare" }, { "in": "comp2" }, { "in": "over" }] },
+          { "all": [{ "in": "rest" }, { "in": "urgent" }, { "in": "first" }] },
+          { "all": [{ "in": "full" }, { "in": "dif" }, { "in": "inc" }, { "in": "kinds" }, { "in": "d1" }, { "in": "d2" }, { "in": "send" }, { "in": "sync" }] },
+          { "all": [{ "in": "backup" }, { "in": "guard" }, { "in": "tryit" }, { "in": "test" }] },
+          { "all": [{ "in": "road" }, { "in": "ready" }, { "in": "three" }, { "in": "patient" }, { "in": "lee" }] }
         ]
       },
       {
         "id": "missing", "t": "One missing piece is enough", "focus": ["net", "b0", "login", "keys", "b1", "data", "comp", "b2", "app"],
         "hide": ["dep", "road", "backup", "guard", "test", "try", "ready", "patient", "spare"],
-        "x": "A storm has cut the clinic’s network. The computers run, and the data is complete. Still, not one patient can book. Five good pieces do not help if everything stands on the sixth.",
+        "x": "A storm has cut the clinic’s network. The computers run, and the data is complete. Still, not one patient can book. All these good pieces do not help if they stand on the one that is missing.",
         "alt": "The network box at the bottom is gone. The whole tower leans to the side, and the page on top does not load. Alex looks worried.",
         "change": {
           "net": { "temp": true }, "b0": { "temp": true }, "login": { "temp": true }, "keys": { "temp": true }, "b1": { "temp": true }, "data": { "temp": true },
@@ -110,7 +182,7 @@
       {
         "id": "second", "t": "A second one holds the tower", "terms": ["resilience"], "focus": ["spare", "net", "b0", "login", "keys", "b1", "data", "comp", "b2", "app"],
         "hide": ["dep", "road", "backup", "guard", "test", "try", "ready", "patient"],
-        "x": "*Resilience* means that a service goes on, or comes back, when something it relies on fails. Here, a second network takes over. It is smaller, so it can carry fewer patients. And it helps only here: it does not replace lost data.",
+        "x": "*Resilience* means that a service goes on, or comes back, when something it relies on fails. Here, a second network takes over. It is smaller, so it can carry fewer patients. And it does not bring lost data back.",
         "alt": "The first network box lies on the right with a cross. The second one, a little smaller, has moved under the tower and holds it.",
         "change": { "spare": { "at": [290, 386], "note": "the second one holds", "side": "below", "wide": 240 }, "net": { "at": [650, 400] } },
         "add": [
@@ -147,7 +219,7 @@
       {
         "id": "full", "t": "Everything, or only what is new?", "focus": ["data"],
         "hide": ["dep", "road", "net", "b0", "login", "keys", "b1", "comp", "b2", "app", "backup", "guard", "test", "try", "ready", "patient", "spare"],
-        "x": "Lost data comes back from copies. A *full* backup copies everything. An *incremental* one copies only what is new since the last backup, so it is quick. To bring the data back, you need the full one and every incremental one after it.",
+        "x": "A *full* backup copies everything. An *incremental* one copies only what is new since the last backup, so it is quick. To bring the data back, you need the full one and every incremental one after it.",
         "alt": "Three backup tapes in a row with plus signs between them. The large one from Sunday holds all the data. The small ones from Monday and Tuesday hold one new sheet each.",
         "change": { "data": { "at": [180, 168], "size": 1.05 } },
         "add": [
@@ -178,7 +250,7 @@
       {
         "id": "backup", "t": "A copy that nobody can change", "terms": ["immutable-backup"], "focus": ["backup", "guard", "data"],
         "hide": ["dep", "road", "net", "b0", "login", "keys", "b1", "comp", "b2", "app", "test", "try", "ready", "patient", "spare"],
-        "x": "*Ransomware* is harmful software that locks files, and the attackers want money. *Replication* sends every change to a second copy at once, so that copy is locked, too. An *immutable backup* can be read, but nobody can change it. So ransomware cannot easily lock it.",
+        "x": "*Ransomware* is harmful software that locks files, and the attackers want money. *Replication* sends every change to a second copy, so that copy is locked, too. An *immutable backup* can be read, but nobody can change it.",
         "alt": "Harmful software has put a lock on the data. An arrow leads to a second copy called replication, and it has a lock, too. The software is stopped in front of the protected backup.",
         "change": {
           "backup": { "at": [640, 140], "size": 1.6, "side": "below", "wide": 280 }, "guard": { "at": [84, -58], "size": 0.85 },
@@ -207,33 +279,9 @@
         ]
       },
       {
-        "id": "test", "t": "Try it before you need it", "terms": ["restore-testing"], "focus": ["backup", "guard", "test"],
-        "hide": ["dep", "road", "net", "b0", "login", "keys", "b1", "data", "comp", "b2", "app", "try", "ready", "patient", "spare"],
-        "x": "The backup program says: finished. That only means that a copy was written. *Restore testing* really brings the data back on a spare computer. Does it open? Is anything missing? Does the clinic’s page work with it?",
-        "alt": "A message says finished next to the copy. On the right, the data is really back on a spare computer. A magnifying glass checks it, and it works.",
-        "change": {
-          "backup": { "at": [170, 250], "size": 1.4, "note": "", "side": "below", "wide": 280 }, "guard": { "at": [72, -50], "size": 0.75 },
-          "test": { "at": [560, 430], "size": 1.7, "note": "really bring it back", "side": "below", "wide": 280 }
-        },
-        "was": { "test": { "shows": "empty" } },
-        "add": [
-          { "id": "msg", "draw": "bubble", "text": "Finished!", "tail": "left", "at": [190, 100] },
-          { "id": "c", "draw": "tape", "at": [560, 250], "size": 0.8, "wash": "olive", "temp": true },
-          { "id": "glass", "draw": "magnifier", "on": "test", "at": [134, 36], "size": 1, "wash": "gold" }
-        ],
-        "play": [
-          { "in": "msg" },
-          { "go": "c", "from": "backup", "ms": 1000 },
-          { "out": "c" },
-          { "go": "glass", "from": [740, 100], "to": [560, 270] },
-          { "now": "test" },
-          { "go": "glass" }
-        ]
-      },
-      {
         "id": "ready", "t": "Running is not yet ready", "terms": ["recovery-readiness"], "focus": ["ready", "road", "patient", "app"],
         "hide": ["backup", "guard", "test", "try", "spare"],
-        "x": "*Recovery readiness* tells how close a service is to being safely used again. Three checks measure it. They are called *acceptance gates*. Technical: does it work? Security: is it secure? Business: is every booking there? The barrier opens after the third yes.",
+        "x": "*Recovery readiness* tells how close a service is to being safely used again. Three checks, the *acceptance gates*, measure it. Technical: does it work? Security: is it secure? Business: is every booking there? The barrier opens after the third yes.",
         "alt": "Three faces, technical, security and business, each with a check mark. The barrier is open, and the patient has passed it on the way to the page.",
         "change": { "ready": { "open": true, "label": "", "note": "" }, "patient": { "at": [544, 215], "mood": "happy" } }, "was": { "ready": { "open": false } },
         "add": [
@@ -524,7 +572,7 @@
   "end": {
     "x": "A backup that can be read is only the beginning. Check everything that the service stands on. Then wait for three checks: technical, security and business. Customers come last.",
     "ask": [
-      "What does this service need, down to the last piece, before one customer can use it?", "Which piece exists only once, even though everything else is there twice?",
+      "What does this service need, down to the last piece, before one customer can use it?", "Which piece exists only once, and what takes over if it fails?",
       "Who has really tried it, and which of the three checks is still open?"
     ]
   }
