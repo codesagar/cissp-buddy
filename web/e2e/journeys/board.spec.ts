@@ -311,7 +311,10 @@ test('a whiteboard lesson stands in the same frame as the rest of the site', asy
         row = box('.lesson-tabs, .learning-stages');
       return {
         size: getComputedStyle(document.querySelector('.unit-heading h1')!).fontSize,
-        ...{ left: heading.left, top: heading.top, rowLeft: row.left, rowWidth: row.width },
+        left: heading.left,
+        top: heading.top,
+        rowLeft: row.left,
+        rowWidth: row.width,
       };
     });
   const lesson = new Whiteboard(page, LESSON);
