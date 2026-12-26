@@ -1,13 +1,13 @@
 import type { Box, Point } from './pen.ts';
-import { BOARD, INK, MUTED, flow, g, place, sk, st, textWidth, tx, wrap } from './pen.ts';
+import { BOARD, INK, MUTED, dot, flow, g, place, sk, st, textWidth, tx, wrap } from './pen.ts';
 import { drawings } from './draw/index.ts';
 import type { BoardLesson, Item, MapStep, Picture, Place, QuestionStep, StoryPicture, StoryStep } from './types.ts';
 import { isQuestion } from './types.ts';
 
 export const WIDTH = 800, HEIGHT = 560;
-export const LABEL = 25, NOTE = 20;
+export const LABEL = 25, NOTE = 20, BADGE = 13;
 /** Keys that place an item. Everything else is a prop of its drawing. */
-export const placing = new Set(['id', 'draw', 'at', 'on', 'size', 'turn', 'label', 'note', 'side', 'faint', 'temp', 'wide']);
+export const placing = new Set(['id', 'draw', 'at', 'on', 'size', 'turn', 'label', 'note', 'side', 'faint', 'temp', 'wide', 'idea', 'number']);
 /** Drawings that other things may stand in or on. */
 export const holders = new Set(['zone', 'room', 'house', 'desk', 'onion', 'layers', 'timeline', 'floors', 'tunnel', 'water', 'castle']);
 
@@ -22,6 +22,12 @@ export function mapPicture(map: BoardLesson['map'], step: MapStep): Picture {
   const end = (p?: Place) => (typeof p === 'string' ? p.split('.')[0] : '');
   const lit = (i: Item): boolean => !focus || focus.has(i.id) || (!!i.on && focus.has(i.on)) || (i.draw === 'line' && focus.has(end(i.from)) && focus.has(end(i.to)));
   return { alt: step.alt || map.alt, items: merged(base.map((i) => (lit(i) ? i : { ...i, faint: true })), step.add), play: step.play, was: step.was };
+}
+/** The whole map as the picture of the memory map: each thing that stands for a key idea carries its number. */
+export function pagePicture({ map, page }: Pick<BoardLesson, 'map' | 'page'>): Picture {
+  const picture = mapPicture(map, map.steps[0]), first = new Map((page?.ideas || []).map((idea, i) => [[idea.on].flat()[0], i + 1]));
+  // The words stand beside this picture, so it needs only names.
+  return { ...picture, items: picture.items.map((i) => ({ ...i, note: undefined, idea: first.get(i.id) })) };
 }
 function storyPicture(p: StoryPicture, before: Item[]): Picture {
   const { keep } = p, kept = keep === true ? before : before.filter((i) => keep?.includes(i.id));
@@ -47,7 +53,7 @@ export function storyPictures(lesson: Pick<BoardLesson, 'story'>): Shown[] {
 }
 
 /* ---- Where things are */
-export type Placed = { item: Item; x: number; y: number; k: number; box: Box; label?: { x: number; y: number; a: 'start' | 'middle' | 'end'; lines: string[]; notes: string[]; box: Box } };
+export type Placed = { item: Item; x: number; y: number; k: number; box: Box; /** Where the number of a key idea stands. */ badge?: Point; label?: { x: number; y: number; a: 'start' | 'middle' | 'end'; lines: string[]; notes: string[]; box: Box } };
 const corners: Record<string, Point> = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0], 'top-left': [-1, -1], 'top-right': [1, -1], 'bottom-left': [-1, 1], 'bottom-right': [1, 1], middle: [0, 0], center: [0, 0] };
 export const ownBox = (item: Item): Box => {
   const d = drawings[item.draw];
@@ -85,9 +91,17 @@ export function placed(item: Item, all: Map<string, Placed>): Placed {
     const lines = item.label ? wrap(item.label, LABEL, width) : [], notes = item.note ? wrap(item.note, NOTE, width) : [];
     const w = Math.max(...lines.map((l) => textWidth(l, LABEL)), ...notes.map((l) => textWidth(l, NOTE))), h = lines.length * LABEL * 1.14 + notes.length * NOTE * 1.2;
     const [cx, cy] = middle(box), [lx, ly]: Point = side === 'below' ? [cx, box[3] + 8] : side === 'above' ? [cx, box[1] - 8 - h] : side === 'left' ? [box[0] - 12, cy - h / 2] : [box[2] + 12, cy - h / 2];
-    const a = side === 'left' ? 'end' : side === 'right' ? 'start' : 'middle', x0 = a === 'end' ? lx - w : a === 'start' ? lx : lx - w / 2;
-    out.label = { x: lx, y: ly, a, lines, notes, box: [x0, ly, x0 + w, ly + h] };
+    const a = side === 'left' ? 'end' : side === 'right' ? 'start' : 'middle', room = item.idea && !item.number && lines.length ? 2 * BADGE + 6 : 0;
+    // The number stands in front of the name, and both together where the name alone would stand.
+    const x = a === 'end' ? lx : a === 'start' ? lx + room : lx + room / 2, x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
+    out.label = { x, y: ly, a, lines, notes, box: [x0, ly, x0 + w, ly + h] };
+    if (room) {
+      const own = textWidth(lines[0], LABEL), start = a === 'end' ? x - own : a === 'start' ? x : x - own / 2;
+      out.badge = [start - BADGE - 6, ly + LABEL * 0.57];
+      out.label.box[0] = Math.min(x0, start - room);
+    }
   }
+  if (item.idea && !out.badge) out.badge = item.number ? [middle(box)[0] + item.number[0], middle(box)[1] + item.number[1]] : item.draw === 'text' ? [box[0] - BADGE - 4, middle(box)[1]] : [box[0] + 2, box[1] + 2];
   return out;
 }
 export type Route = { points: Point[]; d: string };
@@ -189,10 +203,10 @@ export function body(item: Item, laid: Laid): string {
 }
 /** Name and note, in board coordinates. */
 export function caption(p: Placed): string {
-  const l = p.label;
-  if (!l) return '';
+  const l = p.label, n = p.badge && p.item.idea ? dot(p.badge[0], p.badge[1], BADGE, INK) + tx(String(p.item.idea), p.badge[0], p.badge[1] + 6.5, { size: 19, c: BOARD, cls: 'b-number' }) : '';
+  if (!l) return n;
   const top = l.y + l.lines.length * LABEL * 1.14;
-  return (l.lines.length ? tx(l.lines.join('\n'), l.x, l.y + LABEL * 0.86, { size: LABEL, a: l.a, cls: 'b-name' }) : '') + (l.notes.length ? tx(l.notes.join('\n'), l.x, top + NOTE * 0.9, { size: NOTE, a: l.a, c: MUTED, cls: 'b-note' }) : '');
+  return n + (l.lines.length ? tx(l.lines.join('\n'), l.x, l.y + LABEL * 0.86, { size: LABEL, a: l.a, cls: 'b-name' }) : '') + (l.notes.length ? tx(l.notes.join('\n'), l.x, top + NOTE * 0.9, { size: NOTE, a: l.a, c: MUTED, cls: 'b-note' }) : '');
 }
 export const transformOf = (p: Placed) => place(p.x, p.y, p.k, p.item.turn || 0);
 /** The finished picture as SVG content. Faint things stand between markers, so that tests can colour them. */
@@ -204,6 +218,16 @@ export function still(items: Item[]): string {
   }).join('');
 }
 export { g };
+/** Some things of a picture with what lies on them, without names, and the square that holds them. */
+export function glimpse(items: Item[], ids: string[]): { view: Box; drawing: string } {
+  const laid = layOut(items), wanted = new Set(ids);
+  const own = items.filter((i) => !i.temp && (wanted.has(i.id) || (!!i.on && wanted.has(i.on))));
+  const boxes = own.flatMap((i) => (i.draw === 'line' ? laid.routes.get(i.id)!.points.map((p) => [...p, ...p] as Box) : [laid.at.get(i.id)!.box]));
+  if (!boxes.length) return { view: [0, 0, 1, 1], drawing: '' };
+  const [x0, y0] = [0, 1].map((n) => Math.min(...boxes.map((b) => b[n]))), [x1, y1] = [2, 3].map((n) => Math.max(...boxes.map((b) => b[n])));
+  const half = Math.max(x1 - x0, y1 - y0) / 2 + 5, [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+  return { view: [cx - half, cy - half, cx + half, cy + half], drawing: own.map((i) => (i.draw === 'line' ? body({ ...i, label: undefined }, laid) : `<g transform="${transformOf(laid.at.get(i.id)!)}">${body(i, laid)}</g>`)).join('') };
+}
 /** The part of the board that a small screen shows: everything that matters in this step, as large as it fits. */
 export function closeUp(items: Item[], least = 470): Box {
   const laid = layOut(items);

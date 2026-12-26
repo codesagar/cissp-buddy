@@ -49,6 +49,9 @@ test('saved canonical unit remains the primary resume destination', () => {
   assert.match(html, /Resume learning/);
   assert.equal(primaryCount(html), 1);
   assert.match(html, /Next unanswered unit/);
+  // The address alone would open the memory map, so the link names the part that was open.
+  state.units[unit.id].stage = 'transfer';
+  assert.ok(render(state).includes(`class="course-primary" href="#/unit/${unit.id}/transfer"`));
 });
 
 test('same recommended and resumed unit does not duplicate the next action', () => {

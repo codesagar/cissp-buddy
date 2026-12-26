@@ -2,7 +2,7 @@
 
 The course is drawn as a transit map. Each of the eight domains is a coloured, numbered line; each unit is a station; cross-domain cases connect stations. The same unit diagram appears as a thumbnail on cards, as step previews, and full size in the detailed view of a lesson.
 
-A unit itself is taught on a hand-drawn whiteboard: a memory map of the concept, then a story with the two questions in it. [Lessons on the whiteboard](whiteboard.md) says how those pictures and their motion work. The rest of this page is about everything around them, and about the guided lesson: the cross-domain cases and the detailed view of every unit.
+A unit itself is taught on a hand-drawn whiteboard: a memory map of the whole lesson on one page, its key ideas one by one, then a story with the two questions in it. [Lessons on the whiteboard](whiteboard.md) says how those pictures and their motion work. The rest of this page is about everything around them, and about the guided lesson: the cross-domain cases and the detailed view of every unit.
 
 ## Where things live
 

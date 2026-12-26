@@ -108,6 +108,8 @@ const stageNames = {
 };
 const unitLink = (id: string, stage?: Stage) =>
   `#/unit/${id}${stage ? `/${stage}` : ''}`;
+/** Stands where a link to a concept has the concept: the ideas of a lesson one by one. No concept has this ID. */
+const KEY_IDEAS = 'key-ideas';
 const pretty = (id: string) => id.replaceAll('-', ' ');
 function navigate(path: string) {
   window.location.hash = path;
@@ -217,7 +219,7 @@ export default function CourseApp() {
     window.addEventListener('keydown', dismiss);
     return () => window.removeEventListener('keydown', dismiss);
   }, [menu]);
-  const [page, id, requestedStage, requestedConcept] = route.split('/');
+  const [page, id, requestedStage, requestedPart] = route.split('/');
   const currentUnit = manifest?.units.find((u) => u.id === id);
   const domain = currentUnit?.domainId || (page === 'domain' ? Number(id) : 0);
   const due = dueUnits(state, now);
@@ -373,7 +375,7 @@ export default function CourseApp() {
               state={state}
               setState={setState}
               requestedStage={requestedStage}
-              requestedConcept={requestedConcept}
+              requestedPart={requestedPart}
               now={now}
             />
           ) : page === 'curriculum' || page === 'domain' ? (
@@ -646,7 +648,7 @@ function UnitView({
   state,
   setState,
   requestedStage,
-  requestedConcept,
+  requestedPart,
   now,
 }: {
   id: string;
@@ -654,9 +656,12 @@ function UnitView({
   state: LearnerState;
   setState: Setter;
   requestedStage?: string;
-  requestedConcept?: string;
+  /** A concept, or the key ideas. */
+  requestedPart?: string;
   now: number;
 }) {
+  const byIdea = requestedPart === KEY_IDEAS,
+    requestedConcept = byIdea ? undefined : requestedPart;
   const [connection, setConnection] = useState<ConnectionDetail | null>(null);
   const isConnection = id.startsWith('cross-');
   const [lesson, setLesson] = useState<Lesson | null>(null),
@@ -668,9 +673,12 @@ function UnitView({
     guide = lesson?.guide || null,
     board = (unit?.teaching && lesson?.board) || null;
   const position = state.units[id] || newPosition(now);
+  // A lesson opens with its memory map. The other views keep the place where somebody left them.
   const stage = stages.includes(requestedStage as Stage)
     ? (requestedStage as Stage)
-    : position.stage;
+    : board?.page
+      ? 'understand'
+      : position.stage;
   const update = useCallback(
     (patch: Partial<UnitPosition>) =>
       setState((s) => {
@@ -834,13 +842,17 @@ function UnitView({
     update({ stage: next });
     navigate(unitLink(id, next).slice(1));
   };
-  // A link to a concept or to one step of the explanation opens the detailed view.
-  const inDetail = !board || detailed || !!requestedConcept;
-  const view: BoardView = stage === 'understand' ? 'map' : stage === 'review' ? 'review' : 'story';
+  const view: BoardView =
+    stage === 'understand' ? (byIdea && board?.page ? 'ideas' : 'map') : stage === 'review' ? 'review' : 'story';
+  // A link to a concept or to one step of the explanation opens the detailed view, which takes the place of the map.
+  const inDetail = !board || (view !== 'ideas' && (detailed || !!requestedConcept));
   const openView = (next: BoardView) => {
     const story = () =>
       storyPart(storyPages(board!.story), position.exploration?.boardStep, settledQuestions(position, model!));
-    goStage(next === 'map' ? 'understand' : next === 'review' ? 'review' : story());
+    if (next === 'ideas') {
+      setDetailed(false);
+      navigate(`${unitLink(id, 'understand').slice(1)}/${KEY_IDEAS}`);
+    } else goStage(next === 'map' ? 'understand' : next === 'review' ? 'review' : story());
   };
   const switchDetail = (
     <button
@@ -897,9 +909,11 @@ function UnitView({
       </div>
       {board ? (
         <LessonTabs
+          lesson={board}
           view={view}
           passed={{
-            map: done.understand || !!position.exploration?.boardStep,
+            map: done.understand || !!position.exploration?.boardMap || !!position.exploration?.boardStep,
+            ideas: done.understand || !!position.exploration?.boardStep,
             story: done.transfer,
             review: done.review,
           }}
@@ -930,7 +944,7 @@ function UnitView({
             and concept reference below.
           </p>
         </div>
-      ) : board && (view === 'story' || (view === 'map' && !inDetail)) ? (
+      ) : board && (view === 'story' || (stage === 'understand' && !inDetail)) ? (
         <>
           <BoardLesson
             lesson={board}
@@ -941,6 +955,13 @@ function UnitView({
             position={position}
             preferences={state.preferences}
             onOpen={openView}
+            next={
+              nextLesson && {
+                href: unitLink(nextLesson.id, 'understand'),
+                number: nextLesson.objectiveIds[0],
+                title: nextLesson.title,
+              }
+            }
             onMap={(step) => setState((s) => rememberPlace(s, id, { boardMap: step }, Date.now()))}
             onStory={(step, part) => {
               setState((s) => rememberPlace(s, id, { boardStep: step }, Date.now(), part));

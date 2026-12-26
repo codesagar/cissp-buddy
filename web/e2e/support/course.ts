@@ -9,14 +9,14 @@ import type {
   TeachingModel,
 } from '../../lib/course/types';
 import type { LessonGuide } from '../../lib/course/guide';
-import type { BoardLesson } from '../../lib/board/types';
+import type { BoardLesson, MapStep } from '../../lib/board/types';
 import { splitPrompt } from '../../lib/course/questions.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { siteFile } from './env.ts';
 
 export type Kind = 'prediction' | 'transfer' | 'retry';
-export type Stage = 'Understand' | 'Predict' | 'Transfer' | 'Memory map' | 'Story' | 'Review';
+export type Stage = 'Understand' | 'Predict' | 'Transfer' | 'Memory map' | 'Key ideas' | 'Story' | 'Review';
 export type LessonContent = {
   id: string;
   title: string;
@@ -195,9 +195,18 @@ export class Lesson {
 
 /** Marked terms carry stars in the lesson files and none on the page. */
 export const plain = (text: string) => text.replace(/\*/g, '');
-/** A unit on the whiteboard: its memory map, then its story, which asks the two published questions. */
+/** A unit on the whiteboard: its memory map, its key ideas, and its story, which asks the two published questions. */
 export class Whiteboard extends Lesson {
   readonly lesson: BoardLesson;
+  /** The memory map is one page, with the key ideas behind it. Without that page, the map itself has steps. */
+  readonly onePage: boolean;
+  /** The first page of the lesson. */
+  readonly home: string;
+  /** The steps after the whole map: one idea each. */
+  readonly ideas: MapStep[];
+  readonly ideasStage: Stage;
+  /** From the memory map to the key ideas, the story and the next lesson. */
+  readonly deeper: Locator;
   readonly area: Locator;
   readonly picture: Locator;
   readonly words: Locator;
@@ -215,9 +224,14 @@ export class Whiteboard extends Lesson {
   constructor(page: Page, id: string) {
     super(page, id);
     this.lesson = boardOf(id);
+    this.onePage = !!this.lesson.page;
+    this.home = this.onePage ? 'map' : this.lesson.map.steps[0].id;
+    this.ideas = this.lesson.map.steps.slice(1);
+    this.ideasStage = this.onePage ? 'Key ideas' : 'Memory map';
     this.area = page.locator('.board');
     this.picture = this.area.locator('.board-frame').getByRole('img');
     this.words = this.area.locator('.board-words');
+    this.deeper = this.area.getByRole('navigation', { name: 'Go deeper' });
     this.next = this.area.locator('.board-next');
     this.back = this.area.getByRole('button', { name: 'Back', exact: true });
     this.dots = this.area.locator('.board-dots').getByRole('button');
@@ -229,6 +243,22 @@ export class Whiteboard extends Lesson {
   }
   /** Each page has the ID of its step. An answered question has an exclamation mark behind it. */
   expectPage = (id: string) => expect(this.area).toHaveAttribute('data-page', id);
+  /** The concept comes first: its name, what it is in plain words, and the whole map. */
+  async expectHome() {
+    const { name, idea, map } = this.lesson;
+    await this.expectStage('Memory map');
+    await this.expectPage(this.home);
+    await expect(this.area.getByRole('heading', { level: 2 })).toHaveText(name);
+    await expect(this.area).toContainText(plain(idea));
+    await expect(this.picture).toHaveAccessibleName(map.alt);
+  }
+  /** From the memory map to its first idea. */
+  async openIdeas() {
+    await this.expectPage(this.home);
+    await press(this.onePage ? this.deeper.getByRole('button', { name: /^Key ideas/ }) : this.next);
+    await this.expectPage(this.ideas[0].id);
+    await this.expectStage(this.ideasStage);
+  }
   /** The page in the story that asks a question. */
   asks(kind: 'prediction' | 'transfer') {
     const at = this.lesson.story.findIndex((step) => 'ask' in step && step.ask === kind);

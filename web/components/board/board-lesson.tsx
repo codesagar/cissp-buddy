@@ -12,6 +12,7 @@ import { isQuestion } from '../../lib/board/types.ts';
 import type { BoardLesson as Board, Picture } from '../../lib/board/types.ts';
 import { useMedia } from '../use-media.ts';
 import { BoardPicture, BoardStill, quietCorner } from './board-picture.tsx';
+import { MemoryMap } from './memory-map.tsx';
 import {
   END,
   inSight,
@@ -19,7 +20,6 @@ import {
   lastOpen,
   mapAt,
   notesOf,
-  pieces,
   settledQuestions,
   shownKey,
   storyAt,
@@ -28,44 +28,28 @@ import {
   swipeMove,
 } from './pages.ts';
 import type { Asked, Part, Touch } from './pages.ts';
+import { Mark, Marked } from './parts.tsx';
 
-export type BoardView = 'map' | 'story' | 'review';
-const viewNames: Record<BoardView, string> = { map: 'Memory map', story: 'Story', review: 'Review' };
-const views: BoardView[] = ['map', 'story', 'review'];
+/** From short to long: everything on one page, the ideas one by one, a case. Then the review. */
+export type BoardView = 'map' | 'ideas' | 'story' | 'review';
+const viewNames: Record<BoardView, string> = { map: 'Memory map', ideas: 'Key ideas', story: 'Story', review: 'Review' };
+const views: BoardView[] = ['map', 'ideas', 'story', 'review'];
 
-const marks = {
-  back: 'M20 12H5M11 6l-6 6 6 6',
-  next: 'M4 12h15M13 6l6 6-6 6',
-  again: 'M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3.5v4h-4',
-  yes: 'M5 12.5l4.5 4.5L19 7',
-  no: 'M6 6l12 12M18 6L6 18',
-};
-function Mark({ name, size = 20 }: { name: keyof typeof marks; size?: number }) {
-  return (
-    <svg className="board-mark" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d={marks[name]} />
-    </svg>
-  );
-}
-function Marked({ text }: { text: string }) {
-  return pieces(text).map((piece, i) =>
-    piece.term ? <em key={i} className="board-term">{piece.text}</em> : piece.text,
-  );
-}
-
-/** The three stages of a lesson on the board, in the place and the look of the course's own stage list. */
+/** The views of a lesson on the board, in the place and the look of the course's own stage list. */
 export function LessonTabs({
+  lesson,
   view,
   passed,
   onOpen,
 }: {
+  lesson: Pick<Board, 'page'>;
   view: BoardView;
   passed: Record<BoardView, boolean>;
   onOpen: (view: BoardView) => void;
 }) {
   return (
-    <nav className="learning-stages is-board" aria-label="Learning stages">
-      {views.map((name) => (
+    <nav className={`learning-stages is-board ${lesson.page ? 'has-page' : ''}`} aria-label="Learning stages">
+      {views.filter((name) => name !== 'ideas' || lesson.page).map((name) => (
         <button
           key={name}
           type="button"
@@ -520,7 +504,7 @@ export type BoardLessonProps = {
   lesson: Board;
   guide: LessonGuide | null;
   teaching: Pick<TeachingModel, Asked>;
-  view: 'map' | 'story';
+  view: 'map' | 'ideas' | 'story';
   /** Which half of the story the address names. */
   part: Part;
   position: UnitPosition;
@@ -531,28 +515,46 @@ export type BoardLessonProps = {
   onAnswer: (kind: Asked, option: string) => void;
   onDraft: (kind: Asked, patch: Partial<AnswerDraft>) => void;
   onShow: (kind: Asked, shown: boolean) => void;
+  /** The lesson after this one. */
+  next?: { href: string; number?: string; title: string };
 };
-/** A lesson on the whiteboard: the concept as a map, then one case as a story that asks the two published questions. */
+/** A lesson on the whiteboard: one page with everything, its ideas one by one, and a case that asks the two published questions. */
 export function BoardLesson(props: BoardLessonProps) {
-  return props.view === 'map' ? <MapView {...props} /> : <StoryView {...props} />;
+  const { lesson, view, position } = props;
+  if (view === 'map' && lesson.page)
+    return (
+      <MemoryMap
+        lesson={lesson}
+        page={lesson.page}
+        preferences={props.preferences}
+        started={!!position.exploration?.boardStep}
+        next={props.next}
+        onOpen={props.onOpen}
+      />
+    );
+  return view === 'story' ? <StoryView {...props} /> : <IdeasView {...props} />;
 }
 
-function MapView({ lesson, position, preferences, onMap, onOpen }: BoardLessonProps) {
-  const { map } = lesson;
-  const pictures = useMemo(() => map.steps.map((step) => mapPicture(map, step)), [map]);
-  const at = mapAt(map.steps, position.exploration?.boardMap),
-    step = map.steps[at],
-    last = at === map.steps.length - 1;
+/** The ideas one by one, each with a picture that moves. */
+function IdeasView({ lesson, position, preferences, onMap, onOpen }: BoardLessonProps) {
+  const { map } = lesson,
+    // The whole map has a page of its own.
+    steps = useMemo(() => (lesson.page ? map.steps.slice(1) : map.steps), [lesson, map]);
+  const pictures = useMemo(() => steps.map((step) => mapPicture(map, step)), [map, steps]);
+  const at = mapAt(steps, position.exploration?.boardMap),
+    step = steps[at],
+    last = at === steps.length - 1,
+    whole = step.id === 'all';
   return (
     <BoardPage
-      name={viewNames.map}
+      name={lesson.page ? viewNames.ideas : viewNames.map}
       id={step.id}
       picture={pictures[at]}
-      whole={at === 0}
-      dots={map.steps.map(({ id, t }) => ({ id, label: t }))}
+      whole={whole}
+      dots={steps.map(({ id, t }) => ({ id, label: t }))}
       at={at}
-      onGo={(i) => onMap(map.steps[i].id)}
-      onNext={() => (last ? onOpen('story') : onMap(map.steps[at + 1].id))}
+      onGo={(i) => onMap(steps[i].id)}
+      onNext={() => (last ? onOpen('story') : onMap(steps[at + 1].id))}
       nextLabel={!last ? undefined : position.exploration?.boardStep ? 'Back to the story' : 'Start the story'}
       preferences={preferences}
       aside={
@@ -566,8 +568,8 @@ function MapView({ lesson, position, preferences, onMap, onOpen }: BoardLessonPr
         )
       }
     >
-      <h2 tabIndex={-1}>{at === 0 ? lesson.name : step.t}</h2>
-      {at === 0 && (
+      <h2 tabIndex={-1}>{whole ? lesson.name : step.t}</h2>
+      {whole && (
         <p className="board-idea">
           <Marked text={lesson.idea} />
         </p>

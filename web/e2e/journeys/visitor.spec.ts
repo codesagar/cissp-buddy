@@ -14,9 +14,7 @@ test('a visitor opens a lesson from a link, studies it and finds it again', asyn
   const lesson = new Whiteboard(page, id);
   await lesson.expectTitle();
   await expect(page.getByRole('region', { name: card }), 'A lesson is not interrupted').toBeHidden();
-  await lesson.expectPage(lesson.lesson.map.steps[0].id);
-  await press(lesson.next);
-  await lesson.expectPage(lesson.lesson.map.steps[1].id);
+  await lesson.openIdeas();
   await lesson.toQuestion('prediction');
   const option = await lesson.answer('prediction', false);
   await press(lesson.next);

@@ -4,7 +4,7 @@ import { at, film } from '../../lib/board/motion.ts';
 import type { Moment } from '../../lib/board/motion.ts';
 import { place } from '../../lib/board/pen.ts';
 import type { Box } from '../../lib/board/pen.ts';
-import { body, caption, closeUp, cutOff, freeCorner, HEIGHT, still, WIDTH } from '../../lib/board/scene.ts';
+import { body, caption, closeUp, cutOff, freeCorner, glimpse, HEIGHT, still, WIDTH } from '../../lib/board/scene.ts';
 import type { Placed } from '../../lib/board/scene.ts';
 import type { Item, Picture } from '../../lib/board/types.ts';
 
@@ -36,7 +36,7 @@ const fade = (element: Element, share: number) => {
 function actor(layer: Element, item: Item, home: Placed | undefined, make: (props: Item) => string) {
   const all = group(layer, item.faint ? 'b-item b-faint' : 'b-item'),
     thing = group(all),
-    words = home?.label ? group(all) : null;
+    words = home?.label || home?.badge ? group(all) : null;
   all.setAttribute('data-id', item.id);
   if (home && words) words.innerHTML = caption(home);
   let props: Item | null = null,
@@ -93,6 +93,7 @@ export function BoardPicture({
   reduced,
   close,
   again = 0,
+  lit,
 }: {
   picture: Picture;
   /** Shows the finished picture at once. */
@@ -101,6 +102,8 @@ export function BoardPicture({
   close: boolean;
   /** Counts up to play the motion again. */
   again?: number;
+  /** Only these things stand out; everything else becomes a light outline. */
+  lit?: string[];
 }) {
   const board = useRef<SVGSVGElement>(null),
     layer = useRef<SVGGElement>(null),
@@ -156,6 +159,16 @@ export function BoardPicture({
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [picture, again, reduced]);
+  // While something is pointed at, the rest steps back. The finished picture and a moving one look the same here.
+  useLayoutEffect(() => {
+    if (!lit || !layer.current) return;
+    const own = new Set(lit),
+      back = [...layer.current.children].filter((item) => !own.has(item.getAttribute('data-id') || '') && !item.classList.contains('b-faint'));
+    for (const item of back) item.classList.add('b-faint');
+    return () => {
+      for (const item of back) item.classList.remove('b-faint');
+    };
+  }, [lit]);
   useLayoutEffect(() => {
     const svg = board.current;
     if (!svg) return;
@@ -197,6 +210,19 @@ export function BoardStill({ picture }: { picture: Picture }) {
   const drawing = useMemo(() => attempt(() => still(picture.items), ''), [picture]);
   return (
     <svg className="board-picture is-small" viewBox={viewBox(whole)} aria-hidden="true">
+      <g dangerouslySetInnerHTML={{ __html: drawing }} />
+    </svg>
+  );
+}
+
+/** Some things of a picture alone, as a small sign beside the words about them. */
+export function BoardGlimpse({ picture, ids }: { picture: Picture; ids: string[] }) {
+  const { view, drawing } = useMemo(
+    () => attempt(() => glimpse(picture.items, ids), { view: whole, drawing: '' }),
+    [picture, ids],
+  );
+  return (
+    <svg className="board-glimpse" viewBox={viewBox(view)} aria-hidden="true">
       <g dangerouslySetInnerHTML={{ __html: drawing }} />
     </svg>
   );

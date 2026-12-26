@@ -12,12 +12,14 @@ import {
   closeUp,
   cutOff,
   freeCorner,
+  glimpse,
   HEIGHT,
   LABEL,
   layOut,
   mapPicture,
   NOTE,
   ownBox,
+  pagePicture,
   placed,
   placing,
   still,
@@ -36,7 +38,7 @@ const lessons = readdirSync(new URL('../lib/data/board/', import.meta.url))
 const pictures = lessons.flatMap((lesson) => {
   const line = (list) => list.map((one, i) => ({ ...one, before: list[i - 1]?.picture.items || null }));
   return [
-    ...line(lesson.map.steps.map((step, i) => ({ name: `${lesson.id}, map ${step.id}`, whole: !i, picture: mapPicture(lesson.map, step) }))),
+    ...line(lesson.map.steps.map((step, i) => ({ name: `${lesson.id}, map ${step.id}`, whole: !i, picture: !i && lesson.page ? pagePicture(lesson) : mapPicture(lesson.map, step) }))),
     ...line(storyPictures(lesson).map(({ key, picture }) => ({ name: `${lesson.id}, story ${key}`, picture }))),
   ];
 });
@@ -109,8 +111,9 @@ test('labels are measured with the width table, which knows every letter in use'
   const strange = new Set();
   let labels = 0;
   for (const { picture } of pictures) {
-    for (const { label } of layOut(picture.items).at.values()) {
-      if (!label) continue;
+    for (const { label, item } of layOut(picture.items).at.values()) {
+      // The number of a key idea stands before the first line. The test after this one looks at those.
+      if (!label || item.idea) continue;
       labels += 1;
       const wide = Math.max(...label.lines.map((line) => textWidth(line, LABEL)), ...label.notes.map((line) => textWidth(line, NOTE)));
       assert.ok(Math.abs(label.box[2] - label.box[0] - wide) < 0.01);
@@ -161,6 +164,21 @@ test('a close-up keeps everything in focus, and nothing in it is cut in two', ()
       if (out.has(item.id)) faults.push(`${name}: ${item.id} is in focus and left out`);
       for (const end of [item.from, item.to]) if (typeof end === 'string' && out.has(end.split('.')[0])) faults.push(`${name}: ${item.id} leads to nothing`);
     }
+  }
+  none(faults);
+});
+
+test('the picture of a memory map carries the number of every key idea, and each idea has a small drawing of its own', () => {
+  const faults = [];
+  for (const lesson of lessons.filter(({ page }) => page)) {
+    const { items } = pagePicture(lesson),
+      numbers = items.map(({ idea }) => idea).filter(Boolean);
+    assert.deepEqual(numbers.toSorted((a, b) => a - b), lesson.page.ideas.map((_, i) => i + 1), lesson.id);
+    lesson.page.ideas.forEach((idea, i) => {
+      const { view, drawing } = glimpse(items, idea.sign || [idea.on].flat());
+      if (!/<path/.test(drawing)) faults.push(`${lesson.id}: idea ${i + 1} has no drawing`);
+      if (!view.every(Number.isFinite) || view[2] - view[0] < 20) faults.push(`${lesson.id}: idea ${i + 1} shows ${view}`);
+    });
   }
   none(faults);
 });

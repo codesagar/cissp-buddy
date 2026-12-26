@@ -30,6 +30,10 @@ export type Item = {
   arrow?: boolean | 'both';
   curve?: number;
   wash?: string;
+  /** The number of the key idea that this thing stands for on the memory map. The page fills it in. */
+  idea?: number;
+  /** Where that number stands, measured from the middle of the thing. Without it, in front of the name. */
+  number?: Point;
   /** Everything else is a prop of the drawing. */
   [prop: string]: unknown;
 };
@@ -97,6 +101,25 @@ export type QuestionStep = StoryPicture & {
   lead?: string;
   answered: StoryPicture;
 };
+/** One key idea on the memory map: its name, and what it means in one to three sentences. */
+export type KeyIdea = {
+  t: string;
+  x: string;
+  /** The thing in the picture that stands for it, or several. The first one carries the number. */
+  on: string | string[];
+  /** What the small drawing beside the words shows, if all of `on` would be too much for it. */
+  sign?: string[];
+  /** Concepts of the lesson guide that it explains. */
+  terms?: string[];
+};
+/** Everything on one page: the whole map, which is the picture of the first map step, and the words to it. */
+export type MemoryMap = {
+  ideas: KeyIdea[];
+  /** What is easily taken for something else. */
+  mix: { t: string; x: string }[];
+  /** Further terms of the lesson that are no key idea of their own, each in a line. */
+  also?: { t: string; x: string }[];
+};
 export type BoardLesson = {
   id: string;
   /** The concept in at most six words. */
@@ -104,6 +127,9 @@ export type BoardLesson = {
   /** The concept in plain words. */
   idea: string;
   why: string;
+  /** The memory map, the page that a lesson opens with. */
+  page?: MemoryMap;
+  /** The whole map with its first step, "all", is the picture of the memory map. The other steps are the key ideas, one by one. */
   map: { alt: string; items: Item[]; steps: MapStep[] };
   story: (StoryStep | QuestionStep)[];
   end: { x: string; ask: string[] };

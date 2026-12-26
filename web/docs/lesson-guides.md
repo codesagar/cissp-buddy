@@ -6,7 +6,7 @@ A guide never changes a question, its options, its ID or what counts as evidence
 
 ## The order a learner meets things
 
-**A unit** is taught on the [whiteboard](whiteboard.md): the memory map explains every term of the guide, then a story tells the case and asks the two questions. The board has its own words and pictures. From the guide it takes the reasons for every option (`why`), the hints, the plain wording of the second question (`ask`) and the words explained under a question (`words`). The guide's terms and its case are also what a board has to teach, so write the guide first.
+**A unit** is taught on the [whiteboard](whiteboard.md): the memory map explains every term of the guide, the key ideas go deeper, then a story tells the case and asks the two questions. The board has its own words and pictures. From the guide it takes the reasons for every option (`why`), the hints, the plain wording of the second question (`ask`) and the words explained under a question (`words`). The guide's terms and its case are also what a board has to teach, so write the guide first.
 
 **A cross-domain case, and the detailed view of every unit,** show the whole guide:
 

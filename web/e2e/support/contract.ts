@@ -140,7 +140,16 @@ export function boardPage(): { id: string; text: string; broken: Broken[] } {
   if (levels.some((level, i) => i && level > levels[i - 1] + 1)) fail('headings', `skip a level: ${levels.join(' ')}`);
   for (const button of area.querySelectorAll('button'))
     if (!(button.getAttribute('aria-label') || button.innerText).trim()) fail('button without a name', button.className);
-  if (area.querySelectorAll('.board-dots [aria-current="step"]').length !== 1)
+  // The memory map is one page. Its key ideas are numbered in the picture and in the list.
+  const ideas = area.querySelectorAll('.memory-ideas > li');
+  if (ideas.length) {
+    if (area.querySelectorAll('.memory-sign .board-glimpse path').length < ideas.length) fail('key ideas', 'one has no small drawing');
+    for (const [i, idea] of ideas.entries()) {
+      const box = idea.getBoundingClientRect(),
+        after = ideas[i + 1]?.getBoundingClientRect();
+      if (after && after.top > box.top && after.top < box.bottom - 1) fail('key ideas', `idea ${i + 1} lies on the next one`);
+    }
+  } else if (area.querySelectorAll('.board-dots [aria-current="step"]').length !== 1)
     fail('dots', 'do not say which page is open');
   if (/\*/.test(area.innerText)) fail('placeholder text', 'a star is left in the text');
   return { id, text: area.innerText, broken };

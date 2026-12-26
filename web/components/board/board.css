@@ -123,7 +123,48 @@
 
 /* Around the board */
 .learning-stages.is-board { grid-template-columns: repeat(3, 1fr); }
+.learning-stages.is-board.has-page { grid-template-columns: repeat(4, 1fr); }
 .course-app .board-switch { display: flex; margin: 10px 0 0; color: var(--c-muted); font-size: 15px; }
+
+/* The memory map: a lesson on one page. Narrow boards read picture, ideas, mix-ups; wide ones keep the picture
+   beside the ideas. The number in the picture and the small drawing tie the words to the place. */
+.memory-grid { display: grid; gap: 18px 24px; }
+.course-app .memory h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
+.course-app .memory .board-idea { max-width: 74ch; margin-top: 6px; font-size: 1.06rem; line-height: 1.45; }
+.memory .board-frame { background: var(--b-board); }
+.course-app .memory-walk { max-width: none; margin-top: 8px; color: var(--c-muted); font-size: 15px; line-height: 1.4; }
+.course-app .memory-ideas { display: grid; align-content: start; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.course-app .memory-ideas li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; margin: 0; padding: 7px 8px 8px 6px; border-radius: 12px; }
+.memory-ideas li.is-lit { background: color-mix(in srgb, var(--wash) 60%, var(--c-soft)); }
+.course-app .memory h3 { margin: 0; font-size: 1.02rem; line-height: 1.25; }
+.course-app .memory-ideas p { max-width: none; margin-top: 2px; font-size: 15.5px; line-height: 1.4; }
+.memory-sign { position: relative; align-self: start; width: 56px; height: 56px; padding: 3px; border: 1.5px solid var(--c-line); border-radius: 12px; background: var(--b-board); }
+.board-glimpse { display: block; width: 100%; height: 100%; }
+.board-glimpse text { font-family: var(--font-hand); font-weight: 700; }
+.memory-sign > b { position: absolute; top: -6px; left: -6px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--b-ink); color: var(--b-board); font-family: var(--font-hand); font-size: 13.5px; line-height: 1; }
+.memory-mix, .memory-also, .memory-keep { padding: 12px 16px 14px; border-radius: 14px; background: var(--c-soft); }
+.memory-keep { background: color-mix(in srgb, var(--wash) 80%, var(--c-soft)); }
+:is(.memory-mix, .memory-also) dl { margin: 6px 0 0; }
+:is(.memory-mix, .memory-also) dl > div + div { margin-top: 8px; }
+:is(.memory-mix, .memory-also) dt { font-weight: 700; font-size: 15.5px; line-height: 1.35; }
+:is(.memory-mix, .memory-also) dd { margin: 0; font-size: 15.5px; line-height: 1.4; }
+/* Each further term takes a line or two, its name first. */
+.memory-also dl { font-size: 15.5px; line-height: 1.4; }
+.memory-also :is(dt, dd) { display: inline; }
+.memory-also dt::after { content: ': '; white-space: pre; }
+.course-app .memory-keep ol { margin: 6px 0 0; padding-left: 1.3em; list-style: decimal; font-size: 15.5px; line-height: 1.4; }
+.course-app .memory-keep li { margin: 0; }
+.course-app .memory-keep li + li { margin-top: 4px; }
+.course-app .memory-again { position: absolute; top: 2px; right: 2px; width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--c-muted); }
+.course-app .memory-again[data-corner$='left'] { right: auto; left: 2px; }
+.course-app .memory-again[data-corner^='bottom'] { top: auto; bottom: 2px; }
+.course-app .memory-again:hover { background: none; color: var(--c-ink); }
+/* Deeper, or on to the next page. */
+.memory-more { display: grid; gap: 8px; margin-top: 18px; }
+.course-app .memory-more > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 16px; border-radius: 12px; font-weight: 600; line-height: 1.25; text-align: left; }
+.memory-more small { display: block; font-size: 14px; font-weight: 400; }
+.course-app .memory-more > a { border: 1px solid var(--c-line); color: inherit; text-decoration: none; }
+.course-app .memory-more > a:hover { border-color: var(--line); }
 
 @container board (max-width: 619.98px) {
   .board-view { width: calc(100% + 16px); max-width: none; margin-inline: -8px; }
@@ -134,6 +175,19 @@
 }
 /* Picture left, words right, controls always in the same place. The picture's row has a fixed height,
    so nothing on the right can move it. */
+@container board (min-width: 700px) {
+  .memory-more { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+}
+@container board (min-width: 860px) {
+  .memory-grid { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); grid-template-rows: auto auto auto auto 1fr; }
+  .memory-top { grid-column: 1 / 3; }
+  .memory-view { grid-area: 2 / 1; }
+  .memory-ideas { grid-area: 2 / 2 / 6 / 3; }
+  .memory-mix { grid-area: 3 / 1; }
+  .memory-also { grid-area: 4 / 1; }
+  .memory-keep { grid-area: 4 / 1; align-self: start; }
+  .memory-also + .memory-keep { grid-row: 5; }
+}
 @container board (min-width: 880px) {
   .board-grid {
     --view: min(calc((100cqi - 24px) * 0.61), calc((100svh - 250px) * 1.4286));

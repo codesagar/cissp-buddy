@@ -24,17 +24,13 @@ for (const right of [true, false]) {
     const start = page.getByRole('link', { name: 'Start learning' });
     const id = (await start.getAttribute('href'))!.split('/')[2];
     const lesson = new Whiteboard(page, id);
-    const { map, story, name, idea, end } = lesson.lesson;
+    const { story, end } = lesson.lesson;
     await press(start);
     await lesson.expectTitle();
-    await lesson.expectStage('Memory map');
-    // The concept comes first, in plain words.
-    await lesson.expectPage(map.steps[0].id);
-    await expect(lesson.words.getByRole('heading', { level: 2 })).toHaveText(name);
-    await expect(lesson.words).toContainText(plain(idea));
-    await expect(lesson.picture).toHaveAccessibleName(map.alt);
+    await lesson.expectHome();
 
-    await lesson.readTo(map.steps.at(-1)!.id);
+    await lesson.openIdeas();
+    await lesson.readTo(lesson.ideas.at(-1)!.id);
     await expect(lesson.next).toHaveText('Start the story');
     await press(lesson.next);
     await lesson.expectStage('Story');
@@ -69,7 +65,7 @@ for (const right of [true, false]) {
     await goTo(page, 'Today');
     await expect(page.getByRole('link', { name: 'Resume learning' })).toHaveAttribute(
       'href',
-      `#/unit/${id}`,
+      `#/unit/${id}/transfer`,
     );
   });
 }
@@ -78,21 +74,23 @@ test('a finished lesson hands over to the next one', async ({ course: page }) =>
   const lesson = new Whiteboard(page, LESSON);
   const units = manifest().units;
   const following = units[units.findIndex(({ id }) => id === LESSON) + 1];
-  const done = page.locator('.learning-stages .is-passed');
+  const done = page.locator('.learning-stages .is-passed'),
+    // Whoever is in the story has the map behind them, and the key ideas with it.
+    before = lesson.onePage ? 2 : 1;
   // Looking ahead is allowed and is not progress.
   await lesson.open('review');
   await expect(done).toHaveCount(0);
   await lesson.toQuestion('prediction');
-  await expect(done, 'The story is not done before its last question').toHaveCount(1);
+  await expect(done, 'The story is not done before its last question').toHaveCount(before);
   await lesson.answer('prediction', true);
   await lesson.readTo(lesson.asks('transfer').id);
   await lesson.answer('transfer', true);
   await lesson.readToEnd();
   await press(lesson.next);
   await lesson.expectStage('Review');
-  await expect(done).toHaveCount(2);
+  await expect(done).toHaveCount(before + 1);
   await lesson.answer('retry', true);
-  await expect(done).toHaveCount(3);
+  await expect(done).toHaveCount(before + 2);
 
   await goTo(page, 'Today');
   await expect(page.getByRole('link', { name: 'Start next lesson' })).toBeVisible();
@@ -104,8 +102,7 @@ test('a finished lesson hands over to the next one', async ({ course: page }) =>
   await press(onward);
   const next = new Whiteboard(page, following.id);
   await next.expectTitle();
-  await next.expectStage('Memory map');
-  await next.expectPage(next.lesson.map.steps[0].id);
+  await next.expectHome();
 });
 
 test('a wrong answer comes back in Practice, blank, until its retry is right', async ({
@@ -322,16 +319,22 @@ test('the full text opens without a penalty once both cases are answered', async
 test('the browser’s Back button retraces the lesson', async ({ course: page }) => {
   const start = page.getByRole('link', { name: 'Start learning' });
   const lesson = new Whiteboard(page, (await start.getAttribute('href'))!.split('/')[2]);
-  const { map, story } = lesson.lesson;
+  const { story } = lesson.lesson,
+    last = lesson.ideas.at(-1)!.id;
   await press(start);
-  await lesson.readTo(map.steps.at(-1)!.id);
+  await lesson.openIdeas();
+  await lesson.readTo(last);
   await press(lesson.next);
   await lesson.expectStage('Story');
   // Pages of one view are not places to go back to: that is what the dots and Back are for.
   await lesson.readTo(story[2].id);
   await page.goBack();
-  await lesson.expectStage('Memory map');
-  await lesson.expectPage(map.steps.at(-1)!.id);
+  await lesson.expectStage(lesson.ideasStage);
+  await lesson.expectPage(last);
+  if (lesson.onePage) {
+    await page.goBack();
+    await lesson.expectHome();
+  }
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
 });

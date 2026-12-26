@@ -45,7 +45,7 @@ test('a link to a lesson opens the lesson for anybody', async ({ page, request }
   const map = page.getByRole('region', { name: 'Memory map' });
   await expect(map.getByRole('img')).toBeVisible();
   await expect(map.getByRole('heading', { level: 2 })).toBeVisible();
-  await expect(map.getByRole('button', { name: 'Next', exact: true })).toBeEnabled();
+  await expect(map.getByRole('button', { name: /^(Next$|Key ideas)/ })).toBeEnabled();
 });
 
 test('the course outline and its lessons are published', async ({ request }) => {

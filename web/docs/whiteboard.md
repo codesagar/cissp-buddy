@@ -2,11 +2,14 @@
 
 Every unit is taught on a hand-drawn whiteboard. The 11 cross-domain cases are not: they use the guided lesson described in [lesson-guides.md](lesson-guides.md).
 
-A lesson has three parts, in this order:
+A lesson has four parts, from short to long:
 
-1. **Memory map.** The concept itself in one picture: first the whole map, then one part at a time with light motion.
-2. **Story.** One case, told step by step with Next. The two published questions interrupt it. The reason for the answer appears on the same page.
-3. **Review.** A new case and the learner's own evidence, as in every lesson.
+1. **Memory map.** The whole lesson on one page: one picture, every key idea in a few sentences, what is easily mixed up, and three questions to ask in any case. Somebody with five minutes reads this page and nothing else. A lesson always opens here.
+2. **Key ideas.** Three to five screens that go deeper, one idea each, with light motion.
+3. **Story.** One case, told step by step with Next. The two published questions interrupt it. The reason for the answer appears on the same page.
+4. **Review.** A new case and the learner's own evidence, as in every lesson.
+
+A lesson file without `page` still has the older form: its memory map has steps, the first of them the whole map, and there are no separate key ideas. Tests and checks know both.
 
 The detailed diagram, the concepts and the lab stay one press away, under “Detailed diagram and practice” on the memory map.
 
@@ -21,7 +24,8 @@ The detailed diagram, the concepts and the lab stay one press away, under “Det
 | The marker: lines, washes, words | `lib/board/pen.ts`, `lib/board/widths.ts` |
 | Where things and labels stand, the close-up for phones | `lib/board/scene.ts` |
 | Motion | `lib/board/motion.ts` |
-| The page: picture, words, question, Back and Next | `components/board/board-lesson.tsx`, `components/board/board.css` |
+| The memory map, a lesson on one page | `components/board/memory-map.tsx` |
+| The pages with steps: picture, words, question, Back and Next | `components/board/board-lesson.tsx`, `components/board/board.css` |
 | The moving picture | `components/board/board-picture.tsx` |
 | Order of pages, keys, swipes | `components/board/pages.ts` |
 | What is saved | `components/board/progress.ts` |
@@ -47,6 +51,7 @@ npm run dev                                                          # then open
 
 ```
 { "id", "name", "idea", "why",
+  "page": { "ideas": [...], "mix": [...], "also": [...] },
   "map": { "alt", "items": [...], "steps": [...] },
   "story": [...],
   "end": { "x", "ask": [three questions to ask in any case] } }
@@ -55,16 +60,25 @@ npm run dev                                                          # then open
 | Field | What it must do |
 | --- | --- |
 | `name` | The concept, at most 7 words. |
-| `idea` | 20 to 55 words: what the concept is and why it exists. |
+| `idea` | 20 to 36 words: what the concept is and why it exists. (Without `page`: up to 55.) |
 | `why` | 10 to 45 words: what goes wrong without it, as a small scene. |
 | `end.x` | 8 to 40 words to remember. |
 | `end.ask` | Three questions of 4 to 22 words that help in any new case. |
 
+**The memory map** consists of `idea`, the picture of the map step `"all"`, `page` and `end.ask`.
+
+- `page.ideas` holds 5 to 9 key ideas, `{ "t", "x", "on", "sign", "terms" }`, with at most 270 words together. `t` is the name the exam uses, `x` 8 to 42 words: what it is, then the one thing that helps in a question.
+- `on` names the things in the picture that belong to the idea. The first of them carries its number. `sign` picks what the small drawing beside the words shows, if all of `on` would be too much. `terms` lists the guide terms that the idea explains.
+- `page.mix` holds one to three pairs that people take for each other. `page.also` holds up to six further terms of the lesson, each with a line of at most 18 words. Every concept of the lesson stands somewhere on the page. With a lesson ID, the check lists those it does not name.
+- The words of the step `"all"` stand under the picture and say how to read it: where to begin, and what a line, a frame or a floor stands for.
+- The picture is one scene. Its arrangement says something true: a path, a street of houses, inside and outside. A frame for four things holds four things. A thing may set `number: [x, y]`, the place of its number measured from its middle, when the name leaves no room.
+- The page is read before both questions, `end.ask` included. It teaches the rule and never decides the case of a question.
+
 **A map step** is `{ "id", "t", "x", "terms", "focus", "add", "change", "hide", "was", "play", "alt" }`.
 
-- There are 5 to 8 steps. The first is `"all"`, the whole map, and the page shows `idea` and `why` with it. Its own words, at most 30, say only what `idea` does not: where to begin and how to read the picture. Every other step holds one thought and has its own `alt`.
-- `t` is a title of 2 to 9 words. `x` is 10 to 52 words.
-- One step teaches each term of the guide. It names the concept ID in `terms`, marks the term `*like this*` and explains it.
+- There are 4 to 6 steps. The first is `"all"`, the whole map. The others are the key ideas: each holds one thought, goes deeper than the page and has its own `alt`. `map.alt` says what the whole map shows. (Without `page`: 5 to 8 steps, and `why` stands beside the whole map.)
+- `t` is a title of 2 to 9 words. `x` is 10 to 40 words. (Without `page`: up to 52.)
+- A step that teaches a term of the guide names the concept ID in `terms`, marks the term `*like this*` and explains it. A term marked in a step must stand on the memory map, too.
 - `items` of the map are 3 to 8 named parts, better 4 to 6. Each has a `label`, which is the term, and a `note` of 2 to 6 words, so that the map alone works as a refresher.
 - `focus` lists the parts the step speaks of. Everything else becomes a light outline. `add` puts something in for this step only, `hide` takes something away, and `change` alters a part: `{"cert": {"at": [540, 150]}}`.
 - The map needs a shape of its own that fits the idea: a journey, a ring, stairs, a balance, a building, two sides. Not everything is a chain from left to right.
@@ -134,7 +148,7 @@ Nothing before a question may answer it: no title, label, tag or number on a she
 - **Color.** Drawings contain color names only. The values stand in `components/theme.css`, and once more in `lib/board/colors.ts` for pictures drawn outside the page. A test keeps the two equal. A faint thing is the same drawing with quieter values, so light, dark and faint need no second drawing.
 - **Motion.** `film(picture, before)` turns the beats into changes with a start and an end, and `at(film, time)` gives every thing's place and look at one moment. A film always ends in the finished picture. The check refuses a lesson whose beats leave something in another state.
 - **On the page.** `BoardPicture` plays the film from the picture before to the new one. Next, Back, an answer or a second press can come at any moment: the running motion stops and the new picture starts. With reduced motion, chosen here or on the device, the finished picture appears at once and there is no button to play it again.
-- **Phones.** Below 620px the board shows a close-up of what is in focus, as large as it fits. Faint things that would be cut in two are left out, and the notes stand below as a list. Only the first page shows the whole map. Back and Next stay at the lower edge.
+- **Phones.** Below 620px the board shows a close-up of what is in focus, as large as it fits. Faint things that would be cut in two are left out, and the notes stand below as a list. Only the memory map shows everything at once, with its key ideas below the picture. Back and Next stay at the lower edge.
 - **Damage.** A picture that cannot be drawn leaves its words standing. A lesson whose file does not load opens as a guided lesson.
 
 ### Add a drawing
@@ -148,7 +162,8 @@ The saved form of a learner's progress has no new parts. The board uses the same
 - One press on an option answers it and saves it. It cannot be changed afterwards.
 - “Show me the answer” saves no answer. An answer given after that is saved as assisted.
 - The place on the map, the place in the story and a shown answer stand in `position.exploration`, next to what was there: `boardMap`, `boardStep` and `boardShown:<question id>`. A step that no longer exists opens the first page of its part.
-- The address keeps the four stages of the course: `understand` is the map, `predict` and `transfer` are the story before and after the first question, `review` is the review.
+- The address keeps the four stages of the course: `understand` is the memory map, `predict` and `transfer` are the story before and after the first question, `review` is the review. The key ideas are `understand/key-ideas`.
+- An address without a stage opens the memory map. “Resume learning” names the stage somebody left, and the story goes on where it was.
 
 Step IDs are therefore remembered in saved progress. You may rename one, but whoever stopped there starts that part again.
 
@@ -157,9 +172,10 @@ Step IDs are therefore remembered in saved progress. You may rename one, but who
 Whoever wrote a lesson does not approve it. Read it in this order, and write down what you think before you open the next thing:
 
 1. **Pictures without words.** Cover the text. What seems to happen in each picture?
-2. **As a learner.** Use only what the pages say. Put the concept into your own words. Say what each term means. Answer both questions and give your reason from the pages. Note every place you had to read twice, every term used before it was explained, and every fact a question needed that no page gave.
-3. **Against the source.** Run `guide-brief.mjs`. Is every sentence, label, number and arrow true? Does it agree with the guide and with the exam's meaning of the term? Does anything before a question give its answer away?
-4. **Pictures again.** Where did a picture mislead you or say nothing? Is something cut off, crowded or too small on a phone? Play the motion: do things go where the words say, one after the other?
+2. **The memory map alone.** Read only this page. Explain every key idea, answer both questions, and name what you had to guess.
+3. **As a learner.** Use only what the pages say. Put the concept into your own words. Say what each term means. Answer both questions and give your reason from the pages. Note every place you had to read twice, every term used before it was explained, and every fact a question needed that no page gave.
+4. **Against the source.** Run `guide-brief.mjs`. Is every sentence, label, number and arrow true? Does it agree with the guide and with the exam's meaning of the term? Does anything before a question give its answer away?
+5. **Pictures again.** Where did a picture mislead you or say nothing? Is something cut off, crowded or too small on a phone? Play the motion: do things go where the words say, one after the other?
 
 Most lessons fail on truth, not on beauty. These mistakes are common:
 
@@ -178,7 +194,7 @@ Lessons are AI-written from the source lessons and AI-checked. They have not bee
 
 - `npm run board:check` runs in `content:validate`, and so in every build. It fails when a unit has no board, when a term is not taught, when words are missing or too many, when things or labels lie on each other or leave the board, when a motion does not end in the finished picture, and when words before a question match its answer. With a lesson ID it also prints what is worth a look.
 - `tests/board.test.mjs` checks every picture and every motion of every lesson: words stay on the board and in the close-up, nothing is cut in two, and no published question or answer stands in a board file. `tests/board-lesson.test.mjs` checks the order of pages, keys, swipes and what is saved.
-- `e2e/lessons.spec.ts` goes through every lesson in a real browser, at desktop and phone size. `e2e/journeys/board.spec.ts` covers arrow keys, swipes, motion, reduced motion, shown answers and the place somebody left.
+- `e2e/lessons.spec.ts` goes through every lesson in a real browser, at desktop and phone size. `e2e/journeys/board.spec.ts` covers the memory map, arrow keys, swipes, motion, reduced motion, shown answers and the place somebody left.
 - The browser tests also take pictures of three lessons in light and dark. A run on GitHub keeps them as `lesson-pictures`, and a run on your computer leaves them in `outputs/e2e/pictures`. Look at them after a change to the board.
 
 No program can tell whether a lesson is true, clear or worth remembering.
