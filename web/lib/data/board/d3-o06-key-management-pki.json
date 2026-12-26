@@ -1,9 +1,77 @@
 {
   "id": "d3-o06-key-management-pki", "name": "Certificates and keys",
-  "idea": "On a network you cannot see who you are talking to. A certificate is a digital ID card that says who somebody is. A private key, which stays secret, proves that the card is really theirs. The whole system is called public key infrastructure, or PKI.",
+  "idea": "On a network you cannot see who is at the other end. A certificate says who it is, and a private key proves it. Somebody must look after both from the first day to the last.",
   "why": "A thief who copies the private key of your bank can pass as your bank. The card still looks perfect, and people send their money to the thief.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Certificate", "on": ["cert", "pub"], "terms": ["certificate"],
+        "x": "A digital ID card. It says which name a public key belongs to. Anybody can show a copy of the card. Only the matching *private key*, which stays secret, proves that it is yours."
+      },
+      {
+        "t": "Certificate authority (CA)", "on": ["ca", "sign"], "terms": ["certificate-authority"],
+        "x": "The issuer. It finds out who is asking, then signs the certificate. The whole system of issuers, certificates, rules and checks is called *public key infrastructure* (PKI).",
+        "sign": ["ca"]
+      },
+      {
+        "t": "Trust anchor", "on": ["anchor", "c1"], "terms": ["trust-anchor"],
+        "x": "A root issuer that your system was set up to trust. Every certificate must lead back to one, through a chain of issuers. Whoever can add a root decides whom you believe.",
+        "sign": ["anchor"]
+      },
+      {
+        "t": "Certificate validation", "on": ["look", "t1", "t2", "t3", "t4", "t5"], "terms": ["certificate-validation"],
+        "x": "Five checks, every time: right name, right purpose, in date, not withdrawn, chain to a trust anchor. If one check fails, stop.", "sign": ["look"]
+      },
+      {
+        "t": "Revocation", "on": ["list", "gone"],
+        "x": "The issuer withdraws a certificate before its end date. It publishes a list (*CRL*) or answers questions about one certificate (*OCSP*). This helps only those who look.",
+        "sign": ["list", "gone"]
+      },
+      {
+        "t": "Key management", "on": ["ring", "frame"],
+        "x": "Rules for the whole *key lifecycle*: create, store, share, use, replace, withdraw, archive, destroy. For each step it says who may do it and what is recorded. No single person should control every step.",
+        "sign": ["ring"]
+      },
+      {
+        "t": "Hardware security module (HSM)", "on": ["hsm", "priv", "up"],
+        "x": "A special device that creates keys and uses them inside. The private key does not leave it in readable form, so nobody can copy it into a file.",
+        "sign": ["hsm", "priv"]
+      },
+      {
+        "t": "Key rotation", "on": ["turn", "fresh"],
+        "x": "The planned replacement of a key. First make sure that everything works with the new key, then retire the old one. A stolen key cannot wait for the next planned date."
+      },
+      {
+        "t": "Key recovery", "on": ["safe", "extra", "cab", "spare"], "terms": ["key-recovery"],
+        "x": "The approved, recorded way to get a lost key back. It is for keys that lock stored data. A key that signs gets no spare: nobody else may sign in your name.",
+        "sign": ["safe", "extra"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "Certificate or private key?",
+        "x": "The certificate is public, and everybody may have a copy. The private key is secret, and only its owner may have it. If the private key leaks, the certificate still looks normal."
+      },
+      {
+        "t": "Expired or revoked?",
+        "x": "Expired: the planned end date has passed. Revoked: the issuer withdrew it earlier. The end date stands on the certificate. A withdrawal does not, so you must ask the issuer."
+      },
+      {
+        "t": "Revocation or rotation?",
+        "x": "Revocation tells others not to believe a certificate any longer. Rotation brings a new key into use. One does not do the work of the other."
+      }
+    ],
+    "also": [
+      { "t": "CRL and OCSP", "x": "Their full names: certificate revocation list, and online certificate status protocol." },
+      { "t": "Relying party", "x": "Whoever accepts a certificate and must check it first." },
+      { "t": "Registration authority", "x": "RA: finds out who is asking, on behalf of the CA. It does not sign certificates." },
+      { "t": "Split knowledge", "x": "Two or more people each know only one part of a key, so nobody can use it alone." },
+      { "t": "Key and certificate inventory", "x": "A list with the owner, the system and the end date of each one." },
+      { "t": "Outage plan", "x": "Decide in advance what happens when a check is not possible. Never simply switch the checks off." }
+    ]
+  },
   "map": {
-    "alt": "Two servers called North and South. A stamp at the top signs a certificate for North, and an open lock hangs on the certificate. North has a private key. South looks at the certificate through a magnifier. A trust anchor stands at the top right.",
+    "alt": "Above, a stamp called certificate authority signs a certificate for a server called North. A chain leads from the stamp to an anchor called trust anchor. A line runs from North over the certificate, a magnifying glass called validation with five check marks, and a list with a cross called revocation, to a server called South. Below, in a dashed frame called key management: North’s key inside a chip called HSM, round arrows about a key called key rotation, and an open safe with a spare key, called key recovery, joined to a locked cabinet of old records.",
     "items": [
       { "id": "sign", "draw": "line", "from": "ca.bottom", "to": "cert.top", "arrow": true },
       { "id": "behind", "draw": "line", "from": "ca.right", "to": "anchor.left", "look": "dots" },
@@ -24,30 +92,58 @@
     "steps": [
       {
         "id": "all", "t": "The card says it, the key proves it",
-        "x": "North tells South whom to pay, and South must be sure that it is North. Start at the stamp: it makes North’s card. Then follow the card to South.",
-        "change": { "anchor": { "note": "" }, "cert": { "note": "" }, "ca": { "note": "" }, "key": { "note": "" }, "look": { "note": "" } },
-        "hide": ["cab", "safe", "spare"], "play": [{ "in": ["sign", "shows", "reads"] }]
-      },
-      {
-        "id": "issue", "t": "The issuer makes the card",
-        "x": "The *certificate authority*, or CA, checks that North is really North. Then it signs a *certificate*: a digital ID card with North’s name and North’s open lock, the *public key*. The seal is its signature.",
-        "alt": "The certificate authority’s stamp sealed a certificate for North, with an open lock at its corner. North has a check mark, and South and the trust anchor are pale.",
-        "terms": ["certificate-authority", "certificate"], "focus": ["ca", "cert", "sign", "north"], "hide": ["look", "key", "spare", "safe", "cab", "reads", "behind"],
-        "add": [{ "id": "ok", "draw": "yes", "at": [146, 152], "size": 1.1 }],
-        "play": [
-          { "in": ["cert", "pub"] },
-          { "pulse": "north" },
-          { "in": "ok" },
-          { "go": "ca", "to": [384, 214], "ms": 700 },
-          { "now": "cert" },
-          { "wait": 200 },
-          { "all": [{ "go": "ca", "ms": 700 }, { "in": "sign" }] }
+        "x": "Above, the card: the stamp makes it, the server North shows it, the server South checks it. Below, the key: kept inside a device, replaced on time, with a spare only for stored data.",
+        "change": {
+          "north": { "at": [92, 250], "size": 0.86 }, "south": { "at": [746, 250], "size": 0.86 }, "cert": { "at": [256, 179], "size": 0.96, "note": "" },
+          "ca": { "at": [256, 46], "size": 0.82, "label": "Certificate authority (CA)", "note": "", "wide": 204 },
+          "anchor": { "at": [532, 54], "size": 0.78, "side": "right", "note": "", "wide": 170 }, "look": { "at": [446, 184], "size": 0.95, "side": "above", "note": "" },
+          "cab": { "at": [482, 494], "size": 0.8, "label": "old records", "note": "" },
+          "safe": { "at": [694, 494], "size": 1, "open": true, "side": "below", "note": "", "wide": 200 }
+        },
+        "hide": ["behind", "key"],
+        "add": [
+          { "id": "frame", "draw": "zone", "w": 780, "h": 256, "at": [400, 427] },
+          { "id": "up", "draw": "line", "from": "north.bottom", "to": "hsm.top" },
+          { "id": "c1", "draw": "chain", "n": 5, "at": [400, 54] },
+          { "id": "t1", "draw": "yes", "at": [380, 254], "size": 0.5 },
+          { "id": "t2", "draw": "yes", "at": [407, 254], "size": 0.5 },
+          { "id": "t3", "draw": "yes", "at": [434, 254], "size": 0.5 },
+          { "id": "t4", "draw": "yes", "at": [461, 254], "size": 0.5 },
+          { "id": "t5", "draw": "yes", "at": [488, 254], "size": 0.5 },
+          { "id": "list", "draw": "records", "wash": "teal", "at": [608, 183], "size": 0.74, "label": "Revocation" },
+          { "id": "gone", "draw": "no", "on": "list", "at": [26, 32], "size": 0.8 },
+          { "id": "ring", "draw": "keyring", "wash": "violet", "at": [270, 342], "size": 0.62, "label": "Key management", "side": "right", "wide": 260 },
+          { "id": "hsm", "draw": "chip", "wash": "blue", "at": [92, 428], "size": 1.28, "label": "HSM" },
+          { "id": "priv", "draw": "key", "wash": "teal", "on": "hsm", "at": [0, 0], "size": 0.56 },
+          { "id": "turn", "draw": "arrows", "at": [284, 446], "size": 1.12, "label": "Key rotation", "wide": 200 },
+          { "id": "fresh", "draw": "key", "wash": "teal", "on": "turn", "at": [0, 0], "size": 0.62 },
+          { "id": "extra", "draw": "key", "shape": "square", "wash": "violet", "on": "safe", "at": [20, 8], "size": 0.6 }
         ],
-        "was": { "cert": { "seal": false } }
+        "play": [
+          { "all": [{ "in": "north", "ms": 340 }, { "in": "shows", "ms": 340 }, { "in": "cert", "ms": 340 }, { "in": "pub", "ms": 340 }] },
+          { "all": [{ "in": "ca", "ms": 340 }, { "in": "sign", "ms": 340 }] },
+          { "all": [{ "in": "c1", "ms": 340 }, { "in": "anchor", "ms": 340 }] },
+          {
+            "all": [
+              { "in": "reads", "ms": 340 },
+              { "in": "look", "ms": 340 },
+              { "in": "t1", "ms": 340 },
+              { "in": "t2", "ms": 340 },
+              { "in": "t3", "ms": 340 },
+              { "in": "t4", "ms": 340 },
+              { "in": "t5", "ms": 340 }
+            ]
+          },
+          { "all": [{ "in": "list", "ms": 340 }, { "in": "gone", "ms": 340 }, { "in": "south", "ms": 340 }] },
+          { "all": [{ "in": "frame", "ms": 340 }, { "in": "ring", "ms": 340 }] },
+          { "all": [{ "in": "up", "ms": 340 }, { "in": "hsm", "ms": 340 }, { "in": "priv", "ms": 340 }] },
+          { "all": [{ "in": "turn", "ms": 340 }, { "in": "fresh", "ms": 340 }] },
+          { "all": [{ "in": "cab", "ms": 340 }, { "in": "spare", "ms": 340 }, { "in": "safe", "ms": 340 }, { "in": "extra", "ms": 340 }] }
+        ]
       },
       {
         "id": "anchor", "t": "Why South believes the seal",
-        "x": "The seal helps only if South trusts the issuer. An issuer above can vouch for this CA. The chain must end at an issuer that South was set up to trust: a *trust anchor*, also called a root.",
+        "x": "South believes the seal only if it trusts the issuer. An issuer above vouches for this CA. The chain must end at an issuer that South was set up to trust: a *trust anchor*, also called a root.",
         "alt": "A chain runs from the CA’s stamp over the issuer above to the trust anchor. A check mark has come from the anchor to the CA.", "terms": ["trust-anchor"],
         "focus": ["south", "anchor", "ca", "cert", "sign"], "hide": ["look", "behind", "north", "shows", "key", "spare", "safe", "cab"],
         "play": [
@@ -68,7 +164,7 @@
       },
       {
         "id": "check", "t": "Five checks, every time",
-        "x": "South looks at five things before it relies on the card. This is *certificate validation*. A card made for email does not count for payments: wrong purpose. An issuer can also withdraw a card before its end date, so South asks about that. If one check fails, South stops.",
+        "x": "South checks five things before it relies on the card: *certificate validation*. A card made for email does not count for payments: wrong purpose. The issuer can also withdraw a card before its end date, so South asks about that.",
         "alt": "South has looked at North’s certificate through a magnifier. A list has five check marks: right name, right purpose, still in date, trusted issuer, not withdrawn.",
         "terms": ["certificate-validation"], "focus": ["south", "look", "cert", "reads"],
         "hide": ["safe", "cab", "spare", "ca", "sign", "behind", "anchor", "shows", "north", "key"],
@@ -83,7 +179,7 @@
       },
       {
         "id": "lock", "t": "South asks for proof",
-        "x": "The card is good, but anybody can show a copy of it. So South picks a secret number and snaps the lock from the card shut on it. Now nobody can read the number on its way to North. That is *encryption*.",
+        "x": "The card is good, but anybody can show a copy. So South picks a secret number. It locks the number with the open lock from the card, North’s *public key*. Now nobody can read it on its way to North.",
         "alt": "A number from South, now three stars behind a closed lock, moves along the dashed arrow toward North. North’s certificate with its open lock hangs beside South.",
         "focus": ["south", "cert", "north"], "hide": ["look", "anchor", "ca", "sign", "behind", "safe", "cab", "spare", "shows", "reads"],
         "change": { "cert": { "at": [540, 150] }, "key": { "label": "", "note": "" } },
@@ -102,7 +198,7 @@
       },
       {
         "id": "open", "t": "Only one key opens it",
-        "x": "North opens the lock with the *private key* and tells South the number. That is *decryption*. Only whoever has the key can do it, so South knows that this is North.",
+        "x": "North opens the lock with its *private key* and tells South the number: 47. Only somebody who has this key can do that. So South knows that this is North. The card says it, the key proves it.",
         "alt": "North’s key has opened the lock. The number 47 now lies readable next to South, and South has a check mark.", "focus": ["north", "key", "south"],
         "hide": ["look", "anchor", "ca", "sign", "behind", "safe", "cab", "spare", "shows", "reads", "cert", "pub"],
         "change": { "key": { "at": [236, 212], "label": "", "note": "" } },
@@ -123,7 +219,7 @@
       },
       {
         "id": "spare", "t": "Which key gets a spare",
-        "x": "Some keys lock stored data: lose the key, lose the data. *Key recovery* is the approved, recorded way to get such a key back. A key that only signs or proves who you are gets no spare: nobody else may hold it.",
+        "x": "One key locks the old records. If it is lost, they are lost too. *Key recovery* is the approved, recorded way to get it back. North’s private key only proves who North is, so it gets no spare.",
         "alt": "North’s private key has a cross: no spare. A filing cabinet called old records has an open lock with a square keyhole. A dotted line joins it to an open safe called key recovery, with a square key inside. Below is a list called who used it.",
         "terms": ["key-recovery"], "focus": ["key", "safe", "spare", "cab", "north"],
         "hide": ["look", "ca", "sign", "behind", "anchor", "south", "reads", "cert", "pub", "shows"],

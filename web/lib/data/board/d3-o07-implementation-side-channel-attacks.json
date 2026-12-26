@@ -1,9 +1,66 @@
 {
   "id": "d3-o07-implementation-side-channel-attacks", "name": "Side channels and implementation attacks",
-  "idea": "A method can be strong on paper. The product that runs it can still give secrets away: by the time it takes, by its errors, by its power use. Somebody may also disturb the device until it makes a mistake. The mathematics stays unbroken.",
+  "idea": "The mathematics of an encryption method can be strong, and the product that runs it can still give secrets away. Attackers watch how the product behaves, or they disturb it until it makes a mistake.",
   "why": "A safe has the best lock in town. But it clicks softly at every right number. A thief with good ears opens it in one evening, and the lock was never broken.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Implementation attack", "on": ["steps", "around"], "sign": ["steps"], "terms": ["implementation-attack"],
+        "x": "Goes around the mathematics of a method. The target is how the product was built and how it behaves. So an approved method alone does not prove that the product is safe."
+      },
+      {
+        "t": "Side channel", "on": ["ear", "waves"], "sign": ["ear", "waves"], "terms": ["side-channel"],
+        "x": "Information that slips out while a device works: through time, power use, *electromagnetic signals* (weak radio waves), shared memory or errors. It helps an attacker when it depends on a secret, such as a key."
+      },
+      {
+        "t": "Timing attack, constant time", "on": "watch", "terms": ["timing-attack"],
+        "x": "A timing attack works out a secret from how long something takes. A check that stops at the first mistake answers sooner. The defense is *constant time*: the work takes equally long, whatever the secret is."
+      },
+      {
+        "t": "Error handling", "on": "sheet", "terms": ["error-handling"],
+        "x": "Decides what a system says and does when something fails. Outsiders get one general message, and details go to a protected log. The system must *fail securely*: after an error it refuses and does not simply continue."
+      },
+      {
+        "t": "Fault injection", "on": "zap",
+        "x": "Somebody disturbs a device on purpose, for example with heat or a wrong clock signal, so that it makes a mistake. It may skip a check. Defenses: calculate twice and compare, and react to *tampering*, which means forbidden changes to the device."
+      },
+      {
+        "t": "Hardware security", "on": ["t6", "chip", "inkey"], "sign": ["chip", "inkey"],
+        "x": "The key stays inside a special chip or device, such as an *HSM* (hardware security module). It works with the key but never hands it out. An open test port can undo this protection."
+      },
+      {
+        "t": "Physical security", "on": ["t7", "room", "bar"], "sign": ["room", "bar", "box"],
+        "x": "Locks, guards and seals keep strangers away from the device. Whoever can touch it can measure, open or disturb it. So a device with strong encryption still needs a protected place."
+      },
+      {
+        "t": "Secure coding", "on": ["t8", "code"], "sign": ["code"],
+        "x": "Programs check every input and use tested libraries instead of home-made encryption. People review the code, install updates and control every change."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Side channel or fault injection?",
+        "x": "With a side channel, somebody only watches what comes out of a device. With fault injection, somebody acts on the device from outside and makes it fail."
+      },
+      {
+        "t": "Far away, same machine, at the device?",
+        "x": "Callers far away see times and errors. A program on the same machine can watch the *shared cache*, a fast memory that both use. Somebody at the device can measure power or disturb it."
+      },
+      {
+        "t": "Possible leak or real leak?",
+        "x": "A device uses more power at some moments. That is a possible leak and a reason to test. It is a real leak only if the power use tells something about the secret."
+      }
+    ],
+    "also": [
+      { "t": "Power analysis", "x": "Works out a secret from the power use of a device, such as a smart card." },
+      { "t": "Debug interface", "x": "A port for testing and repair. Switch it off, or let only authorized people reach it." },
+      { "t": "Secure boot", "x": "At every start, the device checks that its software is genuine and unchanged." },
+      { "t": "Tamper response", "x": "The device notices that somebody opens it and reacts, for example by erasing its keys." },
+      { "t": "Retest after changes", "x": "A new version, setting or part can bring back a leak. Earlier test results do not cover it." }
+    ]
+  },
   "map": {
-    "alt": "A server with a key in the middle. On the left, a lock stands before it, footprints go around the lock, and lightning points at the server. On the right, waves go from the server to an ear, which is connected to a stopwatch and a sheet with an error.",
+    "alt": "A server stands in a room with a barred door. On its front is a window with code, called secure coding, and a chip with a key in it, called hardware security. The room is called physical security. Left, outside, stands a closed lock, the mathematics, and footprints lead past it to the door: implementation attack. From above, a lightning bolt, fault injection, hits the server. Right, outside, waves reach an ear, called side channel, with dotted lines to a stopwatch, timing attack, and an error sheet, error handling.",
     "items": [
       { "id": "front", "draw": "line", "from": "lock.right", "to": "box.left" },
       { "id": "around", "draw": "line", "from": [244, 424], "to": [308, 364], "look": "dash", "arrow": true },
@@ -26,26 +83,37 @@
     "steps": [
       {
         "id": "all", "t": "What comes in, what slips out",
-        "x": "This service signs papers with a secret key. Start at the lock: attackers go around it. On the right is what slips out while the service works.",
-        "play": [{ "in": ["front", "around", "push"] }, { "in": ["waves"] }, { "in": ["lt", "le"] }], "change": { "watch": { "note": "" } }
-      },
-      {
-        "id": "impl", "t": "Around the mathematics, not through it",
-        "x": "The method is strong: nobody can work out the key from a signature. But a real product runs that method, on a real machine. An *implementation attack* leaves the mathematics alone. It goes after how the product was built and how it behaves.",
-        "alt": "The hooded attacker bumped into the lock called The mathematics, which stayed closed. Footprints lead around the lock, and the attacker now stands right by the server.",
-        "terms": ["implementation-attack"], "focus": ["lock", "steps", "box", "key"],
-        "add": [{ "id": "who", "draw": "face", "at": [262, 372], "unknown": true, "size": 0.8 }, { "id": "hit", "draw": "bump", "at": [84, 234], "size": 1 }],
-        "hide": ["zap", "push", "around", "waves", "ear", "watch", "sheet", "lt", "le"],
+        "x": "The server works with a secret key. Attackers walk around the lock, which stands for the mathematics. On the right is what slips out. The lightning goes in. The room and the chip protect the key.",
         "play": [
-          { "go": "who", "from": [44, 90], "to": [44, 236], "ms": 600 },
-          { "in": "hit" },
-          { "shake": "lock" },
-          { "all": [{ "go": "who", "via": [[40, 360], [90, 440], [220, 430]], "ms": 1400 }, { "in": "steps", "ms": 1400 }] }
+          { "all": [{ "in": "box" }, { "in": "code" }, { "in": "chip" }, { "in": "inkey" }, { "in": "lock" }] },
+          { "all": [{ "in": "steps" }, { "in": "around" }] },
+          { "all": [{ "in": "waves" }, { "in": "ear" }] },
+          { "all": [{ "in": "watch" }, { "in": "sheet" }, { "in": "lt", "by": "fade" }, { "in": "le", "by": "fade" }] },
+          { "in": "zap", "by": "down" },
+          { "all": [{ "in": "t6" }, { "in": "t7" }, { "in": "room" }, { "in": "bar" }, { "in": "t8" }] }
+        ],
+        "change": {
+          "box": { "at": [474, 446], "size": 1.58 }, "lock": { "at": [98, 284], "size": 1.24, "side": "above", "wide": 170 },
+          "steps": { "at": [127, 418], "size": 0.92, "label": "Implementation\nattack", "wide": 250 },
+          "around": { "from": [196, 392], "to": [197, 312], "curve": 16, "look": "dash" }, "zap": { "at": [474, 152], "size": 1.5, "side": "above", "wide": 300 },
+          "waves": { "at": [591, 278], "size": 1.1 }, "ear": { "at": [677, 278], "size": 0.96, "side": "below", "wide": 250 },
+          "watch": { "at": [679, 104], "size": 0.88, "side": "below", "wide": 250 }, "sheet": { "at": [676, 458], "size": 0.74, "side": "below", "wide": 250 }
+        },
+        "hide": ["front", "push", "key"],
+        "add": [
+          { "id": "room", "draw": "room", "gap": "left", "w": 344, "h": 316, "at": [386, 296] },
+          { "id": "bar", "draw": "bar", "w": 58, "turn": 90, "at": [214, 296] },
+          { "id": "code", "draw": "window", "shows": "code", "wash": "teal", "on": "box", "at": [-3, -44], "size": 0.86 },
+          { "id": "chip", "draw": "chip", "text": " ", "wash": "gold", "on": "box", "at": [-3, 60], "size": 1.1 },
+          { "id": "inkey", "draw": "key", "on": "chip", "at": [0, 0], "size": 0.6 },
+          { "id": "t7", "draw": "text", "text": "Physical\nsecurity", "at": [326, 178], "size": 0.96, "number": [-80, -14] },
+          { "id": "t8", "draw": "text", "text": "Secure\ncoding", "at": [326, 286], "size": 0.96, "number": [-68, -14] },
+          { "id": "t6", "draw": "text", "text": "Hardware\nsecurity", "at": [326, 390], "size": 0.96, "number": [-90, -14] }
         ]
       },
       {
         "id": "side", "t": "What slips out while it works",
-        "x": "The signed paper is the answer that the machine means to give. Other signs slip out on the side: time, power use, weak radio waves (*electromagnetic signals*), errors, traces in shared memory. When such a sign tells something about the secret, it is a *side channel*.",
+        "x": "A request goes in, and a signed paper comes out. That is the answer the server means to give. Time and errors also slip out. If they tell something about the key inside, they are a *side channel*.",
         "alt": "A request goes into the server, and a signed paper comes out. On the other side, waves slip out to an ear, which is connected to time and errors.",
         "terms": ["side-channel"], "focus": ["box", "key", "waves", "ear", "watch", "sheet", "lt", "le"], "hide": ["zap", "push", "steps", "around", "lock", "front"],
         "change": { "watch": { "label": "time", "note": "" }, "sheet": { "label": "errors", "note": "" } },
@@ -68,7 +136,7 @@
       },
       {
         "id": "time", "t": "The time gives the secret away",
-        "x": "A secret code is 742. The service compares number by number and stops at the first wrong one. 911 gets its no at once. 711 takes longer, so the 7 must be right. That is a *timing attack*. The cure: always take the same time.",
+        "x": "The secret code is 742. The service stops at the first wrong number. 911 gets a quick no after 1 ms. 711 takes 2 ms, so the 7 must be right. With *constant time*, both waits are equal.",
         "alt": "The guess 911 gets a cross under the 9 after 1 ms. The guess 711 gets a check mark under the 7 and then a cross, after 2 ms.", "terms": ["timing-attack"],
         "focus": ["watch"], "hide": ["zap", "push", "steps", "around", "lock", "front", "waves", "ear", "sheet", "lt", "le", "box", "key"],
         "change": { "watch": { "at": [640, 428], "text": "2 ms", "size": 1.25, "label": "a longer wait", "note": "", "wide": 240, "side": "below" } },
@@ -85,7 +153,7 @@
       },
       {
         "id": "error", "t": "An error that says too much",
-        "x": "“Wrong password” tells a stranger that the name is right. *Error handling* means deciding what a system says and does when something fails. Outsiders get one plain answer. The details go into a record that only your own staff can read.",
+        "x": "“Wrong password” says too much: a stranger now knows that the name is right. “Not accepted” says enough. Good *error handling* keeps the details in a record that only your own staff can read.",
         "alt": "Under the answer wrong password stands: says too much. A hooded person thinks: So the name is right! Under the answer not accepted stands: says enough. A sheet with details is for staff only.",
         "terms": ["error-handling"], "focus": ["sheet", "box"], "hide": ["zap", "push", "steps", "around", "lock", "front", "waves", "ear", "watch", "lt", "le", "key"],
         "change": {
@@ -102,7 +170,7 @@
       },
       {
         "id": "fault", "t": "A push from outside",
-        "x": "So far, somebody only watched. *Fault injection* goes the other way. Somebody disturbs the device, for example by changing the voltage of its power supply, until it makes a mistake. It may skip a check and sign anyway. Guards and locks at the device help against that.",
+        "x": "*Fault injection* does not listen, it pushes. Somebody disturbs the server until it makes a mistake. Here it skipped the check and signed anyway. So the device itself needs locks, and important results need a second check.",
         "alt": "A lightning bolt called fault injection hits the server. On a list under a warning sign, check skipped and signed anyway both have a cross.",
         "focus": ["zap", "box", "key", "push"], "hide": ["steps", "around", "lock", "front", "waves", "ear", "watch", "sheet", "lt", "le"],
         "change": { "box": { "at": [400, 460], "size": 1.7 }, "zap": { "at": [130, 300], "size": 1.7, "note": "", "side": "below" } },
@@ -115,7 +183,7 @@
       },
       {
         "id": "who", "t": "Who can get close enough?",
-        "x": "A caller far away sees times and errors. A program on the same machine can watch the memory that both use. Somebody at the device can measure its power use or disturb it. That is a reason to look, but no proof that anything leaked.",
+        "x": "The laptop far away sees only times and errors. A program on the same machine can watch the memory that both use. Somebody at the device can measure its power use or disturb it. Each place needs its own protection.",
         "alt": "A laptop far away is linked to the server with the key. A program runs inside the server, and a person with a toolbox stands at the device.",
         "focus": ["box", "key"], "hide": ["steps", "around", "lock", "front", "waves", "ear", "watch", "sheet", "lt", "le", "zap", "push"],
         "change": { "box": { "at": [420, 440], "size": 1.95 }, "key": { "at": [0, 64], "size": 1.1 } },
@@ -342,8 +410,8 @@
   "end": {
     "x": "A strong method can still give things away through how it runs. Ask who can watch it or disturb it. Measure before you call it a leak.",
     "ask": [
-      "What can be seen from outside: times, errors, power use, traces in shared memory?", "Who is close enough: far away, on the same machine, at the device?",
-      "Does the difference follow the secret, or is it only a difference?"
+      "What can somebody notice from outside, and what can they disturb?", "How close must they be: far away, on the same machine, or at the device?",
+      "What have we measured, and what do we only assume?"
     ]
   }
 }

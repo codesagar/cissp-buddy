@@ -1,73 +1,133 @@
 {
   "id": "d3-o06-cryptographic-primitives", "name": "Encryption, hash, MAC and signature",
-  "idea": "Cryptography offers a few basic tools, called primitives. Each one answers a different question. Who can read this? Was it changed? Who approved it? Trouble starts when somebody trusts a tool for something it cannot show.",
+  "idea": "Cryptography offers a few basic tools, called primitives. Each one answers a different question: who can read this, was it changed, who approved it? Trouble starts when somebody trusts a tool for something it cannot show.",
   "why": "An encrypted package arrives and opens without an error, so everybody trusts it. But the encryption only kept outsiders from reading. It never said who packed the box, and the program inside came from a stranger.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Confidentiality", "on": ["gc", "qc"], "sign": ["box"], "terms": ["confidentiality"],
+        "x": "Only the people who are allowed to read something can read it. Encryption protects this, but not on a device where the file is already open."
+      },
+      {
+        "t": "Symmetric encryption", "on": ["box", "lock", "key", "k2", "kl", "ko"], "sign": ["key", "k2"], "terms": ["symmetric-cryptography"],
+        "x": "Scrambles the content with a secret key. The same key makes it readable again. It is fast, so it fits large files. The hard part: passing this key on safely to everybody who reads. Best known: *AES*."
+      },
+      {
+        "t": "Integrity", "on": ["gi", "qi", "plan"], "sign": ["plan"], "terms": ["integrity"],
+        "x": "Nothing was changed without permission. To notice a change, the sender adds a mark: a hash, a MAC or a digital signature. If the content changes later, the mark no longer fits."
+      },
+      {
+        "t": "Hash", "on": ["finger"], "sign": ["finger"], "terms": ["hashing"],
+        "x": "A fingerprint of the content, always equally long, for example from *SHA-256*. *Hashing* is one-way: nobody can reverse it. It needs no key and hides nothing. Anybody can calculate one, so compare with a value you trust."
+      },
+      {
+        "t": "MAC", "on": ["mac", "shared", "ts"], "sign": ["mac"],
+        "x": "*Message authentication code*: a tag calculated from the content and a shared secret key. If it fits, nothing was changed, and somebody with this key made it. It does not show which person."
+      },
+      {
+        "t": "Asymmetric cryptography", "on": ["asy", "priv", "pub", "tp", "tu"], "sign": ["priv", "pub"],
+        "x": "Two matching keys: the *private key* stays with its owner, the *public key* is for everybody. It is slow, so it is used for signatures and for passing on symmetric keys. Best known: *RSA* and *ECC*."
+      },
+      {
+        "t": "Digital signature", "on": ["sig"], "sign": ["sig"], "terms": ["digital-signature"],
+        "x": "The signer’s private key signs the hash of the content. Others check it with the public key, once they know whose it is. If it fits, this key signed exactly this content."
+      },
+      {
+        "t": "Authenticity", "on": ["ga", "glass", "gq", "h1", "h2", "h3"], "sign": ["glass"],
+        "x": "A message really comes from the person or system it names. So count who could have made its mark. *Nonrepudiation* goes further: the signer cannot credibly deny the signature later. A shared key can never prove that."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Hash or MAC?",
+        "x": "Both show a change. For a hash, nobody needs a key, so an attacker can calculate a new one. For a MAC, the attacker would need the secret key."
+      },
+      {
+        "t": "MAC or signature?",
+        "x": "Whoever checks a MAC holds the same key and could have made it. Whoever checks a signature holds only the public key and could not have made it."
+      },
+      {
+        "t": "Encrypt or sign?",
+        "x": "To hide it from others: lock with the receiver’s public key, open with the receiver’s private key. To sign: use your own private key. Everybody checks with your public key."
+      }
+    ],
+    "also": [
+      { "t": "Elliptic curve cryptography", "x": "ECC: asymmetric methods that need shorter keys than RSA for the same strength." },
+      { "t": "HMAC", "x": "A widely used kind of MAC. It combines a hash method with the secret key." },
+      { "t": "Encrypt and sign", "x": "One hides the content, the other shows who signed it. Many cases need both." },
+      { "t": "Approved methods", "x": "Use published and tested methods in their proper setup. Never invent your own." },
+      { "t": "Limits of cryptography", "x": "It does not stop somebody who is allowed to open the data and misuses it." }
+    ]
+  },
   "map": {
-    "alt": "On the left, a locked parcel shows only signs: confidentiality. On the right, under integrity, three steps go up. A fingerprint called hash stands on the first, a MAC tag on the second, a stamped signature on the highest. The steps say anybody, a group, one key.",
+    "alt": "On the left, under confidentiality, a parcel is locked; two identical keys below it say locks and opens. In the middle, under integrity, a parcel called Plan has an unbroken seal. Beside it, stairs go up: a hash, a MAC tag, a signed stamp. Under the steps: ten people, three with a shared key, one signer with a private and a public key. A magnifier below asks who made it: authenticity.",
     "items": [
-      { "id": "conf", "draw": "zone", "w": 236, "h": 462, "at": [138, 315], "label": "Confidentiality", "note": "no outsider reads it", "side": "above", "wide": 236 },
       {
         "id": "integ", "draw": "zone", "w": 512, "h": 462, "at": [526, 315], "label": "Integrity", "note": "nothing changed without permission", "side": "above",
         "wide": 420
       },
-      { "id": "steps", "draw": "line", "from": [294, 530], "via": [[294, 456], [450, 456], [450, 380], [604, 380], [604, 304], [760, 304]], "to": [760, 530], "w": 6 },
-      { "id": "who", "draw": "text", "text": "Who could have made the mark?", "width": 200, "at": [392, 160] },
-      { "id": "w1", "draw": "text", "text": "anybody", "at": [372, 494] },
-      { "id": "w2", "draw": "text", "text": "a group", "at": [527, 494] },
-      { "id": "w3", "draw": "text", "text": "one key", "at": [682, 494] },
+      { "id": "steps", "draw": "line", "from": [280, 476], "via": [[280, 394], [424, 394], [424, 308], [574, 308], [574, 222], [784, 222]], "to": [784, 476], "w": 6 },
       {
-        "id": "box", "draw": "parcel", "text": "***", "at": [138, 220], "size": 1.35, "label": "Symmetric encryption", "note": "one secret key locks and opens",
+        "id": "box", "draw": "parcel", "text": "***", "at": [132, 176], "size": 1.5, "label": "Symmetric encryption", "note": "one secret key locks and opens",
         "wide": 200
       },
-      { "id": "lock", "draw": "lock", "shape": "square", "on": "box", "at": [52, 20], "size": 0.85 },
-      { "id": "key", "draw": "key", "shape": "square", "at": [138, 470], "size": 1.15 },
-      { "id": "finger", "draw": "finger", "wash": "olive", "at": [372, 414], "size": 1.05, "label": "Hash", "note": "shows a change", "side": "above", "wide": 140 },
+      { "id": "lock", "draw": "lock", "shape": "square", "on": "box", "at": [62, 32], "size": 0.95 },
+      { "id": "key", "draw": "key", "shape": "square", "at": [76, 376], "size": 1 },
+      { "id": "finger", "draw": "finger", "wash": "olive", "at": [352, 350], "size": 1.12, "label": "Hash", "note": "shows a change", "side": "above", "wide": 140 },
       {
-        "id": "mac", "draw": "tag", "text": "MAC", "wash": "gold", "at": [527, 350], "size": 1, "label": "MAC", "note": "needs the shared key", "side": "above",
+        "id": "mac", "draw": "tag", "text": "MAC", "wash": "gold", "at": [500, 280], "size": 1.08, "label": "MAC", "note": "needs the shared key", "side": "above",
         "wide": 130
       },
       {
-        "id": "sig", "draw": "approval", "text": "signed", "wash": "teal", "at": [682, 270], "size": 1.05, "label": "Digital signature", "note": "needs the private key",
+        "id": "sig", "draw": "approval", "text": "signed", "wash": "teal", "at": [679, 186], "size": 1.2, "label": "Digital signature", "note": "needs the private key",
         "side": "above", "wide": 150
       }
     ],
     "steps": [
       {
         "id": "all", "t": "One tool hides, three show a change",
-        "x": "The lock hides what is inside. The three marks on the stairs show whether it was changed. The higher the step, the fewer people could have made the mark.",
-        "change": { "finger": { "note": "" }, "mac": { "note": "" }, "sig": { "note": "" } },
-        "play": [{ "in": "finger", "by": "pop" }, { "in": "mac", "by": "pop" }, { "in": "sig", "by": "pop" }]
-      },
-      {
-        "id": "hide", "t": "The lock: only the right people read it", "terms": ["confidentiality", "symmetric-cryptography"],
-        "x": "*Confidentiality* means that only people who are allowed to read something can read it. *Symmetric encryption* scrambles the content with a secret key. The same key makes it readable again. It is fast for large files. The best-known method is *AES*, the Advanced Encryption Standard.",
-        "alt": "A locked parcel shows only three stars, and its lock is called AES. The hooded stranger on the left wonders about the stars, and the person on the right has the key.",
-        "focus": ["conf", "box", "key", "lock"], "hide": ["integ", "steps", "who", "w1", "w2", "w3", "finger", "mac", "sig"],
-        "change": {
-          "conf": { "w": 760, "at": [400, 315], "wide": 400 }, "box": { "at": [390, 290], "size": 2.1, "wide": 340 }, "lock": { "at": [84, 44], "size": 1.2 },
-          "key": { "at": [690, 205], "size": 1.2, "turn": 180 }
-        },
-        "add": [
-          { "id": "max", "draw": "person", "who": "Max", "at": [690, 520], "size": 1.25, "mood": "happy" },
-          { "id": "out", "draw": "person", "unknown": true, "at": [120, 520], "size": 1.25 },
-          { "id": "huh", "draw": "bubble", "text": "* * * ?", "tail": "left", "at": [196, 190], "size": 1 },
-          { "id": "aes", "draw": "text", "text": "AES", "at": [552, 338], "size": 1.05 }
-        ],
-        "was": { "box": { "text": "Plan" }, "lock": { "open": true } },
+        "x": "The colored words are goals. A lock hides the content. Each mark on the stairs shows a change. The people under it could have made it: anybody, a group with one key, or only the signer.",
+        "change": { "box": { "wide": 200 }, "finger": { "note": "" }, "mac": { "label": "", "note": "", "number": [-66, -36] }, "sig": { "note": "", "wide": 150 } },
         "play": [
-          { "go": "key", "via": [[300, 510], [600, 470]], "to": [566, 336] },
-          { "now": ["lock", "box"] },
-          { "in": "out", "by": "left" },
-          { "in": "huh" },
-          { "go": "key" },
-          { "in": "aes" }
+          { "all": [{ "in": "gc" }, { "in": "qc" }, { "in": "box" }, { "in": "lock" }] },
+          { "all": [{ "in": "key" }, { "in": "kl" }, { "in": "k2" }, { "in": "ko" }] },
+          { "all": [{ "in": "gi" }, { "in": "qi" }, { "in": "plan" }] },
+          { "all": [{ "in": "finger" }] },
+          { "all": [{ "in": "mac" }, { "in": "shared" }, { "in": "ts" }] },
+          { "all": [{ "in": "priv" }, { "in": "tp" }, { "in": "pub" }, { "in": "tu" }, { "in": "asy" }] },
+          { "all": [{ "in": "sig" }] },
+          { "all": [{ "in": "glass" }, { "in": "ga" }, { "in": "gq" }, { "in": "h1" }, { "in": "h2" }, { "in": "h3" }] }
+        ],
+        "hide": ["integ"],
+        "add": [
+          { "id": "gc", "draw": "text", "text": "Confidentiality", "wash": "violet", "at": [152, 34], "size": 0.96 },
+          { "id": "qc", "draw": "text", "text": "who can read it?", "at": [136, 74], "size": 0.8 },
+          { "id": "gi", "draw": "text", "text": "Integrity", "wash": "olive", "at": [420, 34], "size": 0.96 },
+          { "id": "qi", "draw": "text", "text": "was it changed?", "at": [406, 74], "size": 0.8 },
+          { "id": "plan", "draw": "parcel", "text": "Plan", "seal": true, "at": [406, 154], "size": 1.12 },
+          { "id": "k2", "draw": "key", "shape": "square", "at": [76, 444], "size": 1 },
+          { "id": "kl", "draw": "text", "text": "locks", "at": [180, 376], "size": 0.8 },
+          { "id": "ko", "draw": "text", "text": "opens", "at": [180, 444], "size": 0.8 },
+          { "id": "ground", "draw": "line", "from": [280, 476], "to": [784, 476], "w": 6 },
+          { "id": "glass", "draw": "magnifier", "mark": "ask", "wash": "teal", "at": [306, 514], "size": 0.66 },
+          { "id": "ga", "draw": "text", "text": "Authenticity", "wash": "teal", "at": [468, 520], "size": 0.96 },
+          { "id": "gq", "draw": "text", "text": "who made it?", "at": [660, 520], "size": 0.8 },
+          { "id": "h1", "draw": "headcount", "n": 10, "per": 5, "at": [352, 436], "size": 0.98 },
+          { "id": "h2", "draw": "headcount", "n": 3, "per": 3, "at": [499, 436], "size": 1.25 },
+          { "id": "shared", "draw": "key", "shape": "star", "wash": "gold", "at": [499, 342], "size": 0.9 },
+          { "id": "ts", "draw": "text", "text": "shared key", "at": [499, 386], "size": 0.8 },
+          { "id": "priv", "draw": "key", "wash": "teal", "at": [634, 258], "size": 0.9 },
+          { "id": "tp", "draw": "text", "text": "private", "at": [728, 258], "size": 0.8 },
+          { "id": "pub", "draw": "key", "wash": "blue", "at": [634, 312], "size": 0.9 },
+          { "id": "tu", "draw": "text", "text": "public", "at": [728, 312], "size": 0.8 },
+          { "id": "asy", "draw": "text", "text": "Asymmetric keys", "width": 150, "at": [694, 372], "size": 0.96, "number": [-101, -15] },
+          { "id": "h3", "draw": "headcount", "n": 1, "per": 1, "at": [679, 440], "size": 1.25 }
         ]
       },
       {
         "id": "change", "t": "A change that nobody sees", "terms": ["integrity"],
-        "x": "*Integrity* means that nothing was changed without permission. Here a stranger puts something into the parcel on its way. From outside it looks the same as before. So the sender adds a mark. If the content changes later, the mark no longer fits.",
-        "focus": ["integ"], "hide": ["conf", "box", "steps", "who", "w1", "w2", "w3", "finger", "mac", "sig", "lock", "key"],
-        "change": { "integ": { "w": 760, "at": [400, 315], "wide": 400 } },
+        "x": "A stranger puts something into the parcel on its way. To the receiver it looks fine. *Integrity* means that nothing was changed without permission. So the sender adds a mark. If the content changes later, the mark no longer fits.",
+        "focus": ["integ"], "hide": ["box", "steps", "finger", "mac", "sig", "lock", "key"], "change": { "integ": { "w": 760, "at": [400, 315], "wide": 400 } },
         "add": [
           { "id": "maker", "draw": "office", "at": [116, 504], "size": 1.3, "label": "sender" },
           { "id": "road", "draw": "line", "from": [214, 504], "to": [620, 504], "look": "dash" },
@@ -89,9 +149,8 @@
       },
       {
         "id": "hash", "t": "Hash: a fingerprint of the content", "terms": ["hashing"],
-        "x": "A *hash* is a fingerprint of the content: a short value from a method like *SHA-256*. If the content changes, the value changes. It hides nothing and needs no key: anybody can calculate it. To check, you need the right value from a trusted source.",
-        "alt": "An arrow leads from the parcel Plan to a fingerprint called hash, SHA-256. A bug has got into the parcel, and its fingerprint now gives C1 09. A cross stands between this and the right value in the book, 7F 3A.",
-        "focus": ["finger", "box"], "hide": ["conf", "integ", "steps", "who", "w1", "w2", "w3", "mac", "sig", "lock", "key"],
+        "x": "The *hash* of this plan, made with *SHA-256*, should be 7F 3A. That value comes from a trusted source. Then somebody changes the plan, and the hash becomes C1 09. The two values differ, so the change is noticed.",
+        "focus": ["finger", "box"], "hide": ["integ", "steps", "mac", "sig", "lock", "key"],
         "change": {
           "box": { "at": [130, 300], "size": 1.9, "text": "Plan", "label": "", "note": "" },
           "finger": { "at": [386, 220], "size": 1.7, "wide": 260, "label": "Hash: SHA-256" }
@@ -103,14 +162,14 @@
           { "id": "right", "draw": "notebook", "text": "7F 3A", "at": [656, 300], "size": 1.5, "label": "the right value", "note": "from a trusted source" },
           { "id": "no", "draw": "no", "at": [508, 330], "size": 1.2 }
         ],
+        "play": [{ "in": "calc" }, { "in": "finger", "by": "pop" }, { "in": "val" }, { "go": "bug2", "from": [80, 60] }, { "now": "val" }, { "in": "no" }],
         "was": { "val": { "text": "7F 3A" } },
-        "play": [{ "in": "calc" }, { "in": "finger", "by": "pop" }, { "in": "val" }, { "go": "bug2", "from": [80, 60] }, { "now": "val" }, { "in": "no" }]
+        "alt": "An arrow leads from the parcel Plan to a fingerprint called hash, SHA-256. A bug has got into the parcel, and its fingerprint now gives C1 09. A cross stands between this and the right value in the book, 7F 3A."
       },
       {
         "id": "mac", "t": "MAC: a tag from a shared key",
-        "x": "A *MAC*, or message authentication code, is a tag calculated from the content and a secret key. Several people hold the same key. If the tag fits, nothing was changed, and somebody with this key made the tag. Whoever checks it needs the key too.",
-        "alt": "Three people stand under three identical star-shaped keys. A MAC tag is tied to the parcel Plan and has a check mark.", "focus": ["mac", "box"],
-        "hide": ["conf", "integ", "steps", "who", "w1", "w2", "w3", "finger", "sig", "lock", "key"],
+        "x": "Three people hold the same secret key. With it, each of them can calculate the tag for the plan, the *MAC*. The tag fits: nothing was changed, and one of them made it. Whoever checks it needs the key too.",
+        "focus": ["mac", "box"], "hide": ["integ", "steps", "finger", "sig", "lock", "key"],
         "change": { "box": { "at": [600, 400], "size": 2, "text": "Plan", "label": "", "note": "" }, "mac": { "at": [600, 190], "size": 1.6, "wide": 260 } },
         "add": [
           { "id": "team", "draw": "crowd", "who": ["Priya", "Kai", "Dev"], "at": [180, 520], "size": 1.4 },
@@ -120,13 +179,13 @@
           { "id": "tie", "draw": "line", "from": "mac.bottom", "to": "box.top" },
           { "id": "ok", "draw": "yes", "at": [738, 190], "size": 1.2 }
         ],
-        "play": [{ "in": ["k1", "k2", "k3"], "by": "pop" }, { "go": "mac", "from": [420, 190] }, { "in": "tie" }, { "in": "ok" }]
+        "play": [{ "in": ["k1", "k2", "k3"], "by": "pop" }, { "go": "mac", "from": [420, 190] }, { "in": "tie" }, { "in": "ok" }],
+        "alt": "Three people stand under three identical star-shaped keys. A MAC tag is tied to the parcel Plan and has a check mark."
       },
       {
         "id": "sign", "t": "Signature: a mark from one private key", "terms": ["digital-signature"],
-        "x": "A *digital signature* is made with a secret *private key*. Others check it with the matching *public key*, once they know whose it is. If it fits, this key signed exactly this content. Two matching keys: that is *asymmetric cryptography*, such as *RSA* and *ECC*.",
-        "alt": "One person holds the private key, and the parcel Plan carries the stamped word signed. Another person checks it with the public key, and a check mark appears. A dotted line joins the two keys: a pair, RSA or ECC.",
-        "focus": ["sig", "box"], "hide": ["conf", "integ", "steps", "who", "w1", "w2", "w3", "finger", "mac", "lock", "key"],
+        "x": "The signer uses a secret *private key*. The receiver checks with the matching *public key* and must know whose it is. It fits, so this key signed exactly this plan. Two matching keys: *asymmetric cryptography*, such as *RSA* or *ECC*.",
+        "focus": ["sig", "box"], "hide": ["integ", "steps", "finger", "mac", "lock", "key"],
         "change": { "box": { "at": [400, 380], "size": 2, "text": "Plan", "label": "", "note": "" }, "sig": { "at": [400, 230], "size": 1.45, "wide": 260 } },
         "add": [
           { "id": "ruth", "draw": "person", "who": "Ruth", "at": [90, 520], "size": 1.25 },
@@ -144,20 +203,37 @@
           { "go": "pub", "from": "max" },
           { "in": "ok" },
           { "in": ["pair", "names"] }
-        ]
+        ],
+        "alt": "One person holds the private key, and the parcel Plan carries the stamped word signed. Another person checks it with the public key, and a check mark appears. A dotted line joins the two keys: a pair, RSA or ECC."
       },
       {
         "id": "count", "t": "Count who could have made it",
-        "x": "Go up the stairs and count. Anybody can calculate a hash. Everybody with the shared key can make the MAC tag. The signature needs one private key. To know who really made something is called *authenticity*. The lock stands apart: it only hides.",
-        "alt": "Now people stand under the steps: ten under the hash, three under the MAC tag. Under the signature lies a single key, and the locked parcel is pale.",
-        "focus": ["steps", "finger", "mac", "sig", "who", "w3"], "hide": ["w1", "w2"],
+        "x": "Go up the stairs. Anybody can calculate a hash. Everybody with the shared key can make the MAC tag. The signature needs one private key. So each step says more about who made it: *authenticity*. The lock only hides.",
+        "focus": ["steps", "finger", "mac", "sig", "box", "lock"], "hide": ["integ", "key"],
+        "change": { "box": { "label": "only hides", "note": "" }, "mac": { "label": "", "note": "" }, "finger": { "note": "" }, "sig": { "note": "", "wide": 150 } },
         "add": [
-          { "id": "h1", "draw": "headcount", "n": 10, "per": 5, "at": [372, 494], "size": 0.95 },
-          { "id": "h2", "draw": "headcount", "n": 3, "per": 3, "at": [527, 480], "size": 1.3 },
-          { "id": "h3", "draw": "key", "wash": "teal", "at": [682, 430], "size": 0.9 }
+          { "id": "ground", "draw": "line", "from": [280, 476], "to": [784, 476], "w": 6 },
+          { "id": "glass", "draw": "magnifier", "mark": "ask", "wash": "teal", "at": [306, 514], "size": 0.66 },
+          { "id": "ga", "draw": "text", "text": "Authenticity", "wash": "teal", "at": [448, 520], "size": 0.96 },
+          { "id": "gq", "draw": "text", "text": "who made it?", "at": [640, 520], "size": 0.8 },
+          { "id": "h1", "draw": "headcount", "n": 10, "per": 5, "at": [352, 436], "size": 0.98 },
+          { "id": "h2", "draw": "headcount", "n": 3, "per": 3, "at": [499, 436], "size": 1.25 },
+          { "id": "shared", "draw": "key", "shape": "star", "wash": "gold", "at": [499, 342], "size": 0.9 },
+          { "id": "ts", "draw": "text", "text": "shared key", "at": [499, 386], "size": 0.8 },
+          { "id": "priv", "draw": "key", "wash": "teal", "at": [634, 258], "size": 0.9 },
+          { "id": "tp", "draw": "text", "text": "private", "at": [728, 258], "size": 0.8 },
+          { "id": "h3", "draw": "headcount", "n": 1, "per": 1, "at": [679, 440], "size": 1.25 }
         ],
-        "play": [{ "in": "h1" }, { "pulse": "finger" }, { "in": "h2" }, { "pulse": "mac" }, { "in": "h3" }, { "pulse": "sig" }],
-        "change": { "box": { "label": "", "note": "" } }
+        "play": [
+          { "in": "h1" },
+          { "pulse": "finger" },
+          { "all": [{ "in": "shared" }, { "in": "ts" }, { "in": "h2" }] },
+          { "pulse": "mac" },
+          { "all": [{ "in": "priv" }, { "in": "tp" }, { "in": "h3" }] },
+          { "pulse": "sig" },
+          { "all": [{ "in": "glass" }, { "in": "ga" }, { "in": "gq" }] }
+        ],
+        "alt": "Small figures stand under each step of the stairs. Under the hash there are ten. Under the MAC tag there are three with one shared key. Under the signature there is one with a private key. Below, a magnifier asks: who made it? The locked parcel on the left says: only hides."
       }
     ]
   },

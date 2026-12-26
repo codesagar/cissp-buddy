@@ -13,7 +13,7 @@ A lesson file without `page` still has the older form: its memory map has steps,
 
 The four parts are tabs. They open in any order, and each shows how far it is with a color, a shape and a word:
 
-- Memory map, key ideas and story are yellow until everything in them was read, and green after that. The memory map counts as read at the end of its page, the key ideas once every screen was open, the story at its last page.
+- Memory map, key ideas and story are yellow until everything in them was read, and green after that. The memory map counts as read once its end was on the screen, the key ideas once every screen was open, the story at its last page.
 - The review is red until its question is answered. It alone finishes a lesson, so “Today” then goes on to the next one.
 
 The cross-domain cases keep their four stages in a row.

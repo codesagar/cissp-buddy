@@ -1,9 +1,69 @@
 {
   "id": "d3-o07-cryptanalytic-attack-models", "name": "Attack models: what the attacker has",
-  "idea": "Encryption turns readable data into scrambled data. Attacks on it differ in what the attacker has to work with. Some see only the scrambled data. Some also know parts of the original. Others can send in data of their own and study the replies. Such a starting point is called an attack model.",
+  "idea": "Encryption turns readable data, the *plaintext*, into scrambled data, the *ciphertext*. Attacks on it differ in what the attacker can see, know or send in. Once you know that, you can choose the defense.",
   "why": "A company says: “Everything is encrypted, so we are safe.” But its server tells every stranger exactly what is wrong with a forged message. One stranger sends thousands of them and listens.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Cryptanalysis", "on": "mag",
+        "x": "The search for weak spots in encryption: in its design or in how it is built and used. An *attack model* says what the attacker has to work with. It gives most of these attacks their name."
+      },
+      {
+        "t": "Ciphertext-only attack", "on": ["t2", "seen"], "terms": ["ciphertext-only-attack"],
+        "x": "The attacker has captured ciphertext and nothing else. With no confirmed original to compare, this is the hardest position for an attacker. So they look for patterns, which weak methods leave behind.",
+        "sign": ["seen"]
+      },
+      {
+        "t": "Frequency analysis", "on": "freq",
+        "x": "Counts how often each symbol appears. If a method only swaps letters (*substitution cipher*), a common symbol probably stands for a common letter. Modern approved encryption, used correctly, hides such patterns."
+      },
+      {
+        "t": "Known-plaintext attack", "on": ["t4", "pair", "plain"], "terms": ["known-plaintext-attack"],
+        "x": "The attacker also has some originals together with their scrambled versions. This happens easily, because many files start with the same header. A sound method keeps its key safe even then.",
+        "sign": ["pair", "plain"]
+      },
+      {
+        "t": "Chosen-ciphertext attack", "on": ["t5", "server", "sent", "reply1", "reply2"], "terms": ["chosen-ciphertext-attack"],
+        "x": "The attacker picks ciphertext, gives it to a system that decrypts, and learns from the reaction. A system that reveals something in this way, even by its response time, is a *decryption oracle*.",
+        "sign": ["server"]
+      },
+      {
+        "t": "Protocol validation", "on": "gate",
+        "x": "The system checks every message, its sender and its place in the exchange before it acts. It refuses broken or altered messages, repeated ones (*replay*) and a push to an older, weaker version (*downgrade*). Its errors give strangers no clue."
+      },
+      {
+        "t": "Brute-force attack", "on": ["ring", "one", "lock"],
+        "x": "Tries one key or password after another until one fits. All possible keys together are the *key space*. Each extra bit doubles it, so a long random key takes far too long to find.",
+        "sign": ["ring"]
+      },
+      {
+        "t": "Rate limiting", "on": "turnst",
+        "x": "Allows only a few tries in a given time. It works where each guess must pass through your system. It does not repair weak encryption."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Known or chosen?",
+        "x": "Known: the attacker has a pair but did not pick it. Chosen: they pick what goes in and study what comes out. The name follows what teaches them something new right now."
+      },
+      {
+        "t": "Chosen plaintext or chosen ciphertext?",
+        "x": "*Chosen-plaintext attack*: the attacker’s own text gets encrypted. Chosen-ciphertext attack: their own ciphertext gets decrypted. The name says what they put in."
+      },
+      {
+        "t": "Online or offline guessing?",
+        "x": "*Online* guesses go through the live system, which can refuse them. *Offline* guesses run on a stolen copy, where your limits do nothing. There, a strong secret that is slow to test helps."
+      }
+    ],
+    "also": [
+      { "t": "Authenticated encryption", "x": "Encrypts data and also detects any change, so altered ciphertext is refused before anybody uses it." },
+      { "t": "Transport encryption (TLS)", "x": "Hides data on its way. It does not decide what the program at the end accepts." },
+      { "t": "Key management", "x": "Keep keys secret, do not reuse them for other purposes, and replace them on time." },
+      { "t": "Authorized testing", "x": "Send bad, expired and repeated messages only with permission and a fixed scope, preferably not to live systems." }
+    ]
+  },
   "map": {
-    "alt": "Three broad steps lead up to a server. A hooded person stands at the bottom next to a scrambled message. On the second step, the word Hello lies on top of its scrambled version. On the top step, a scrambled message lies in front of the server, and the server gives two different replies: error 1 and error 2.",
+    "alt": "A person in a hood, the attacker, stands on the ground at the foot of three steps. Above hangs a magnifying glass called cryptanalysis. On the first step lies a scrambled message, called ciphertext-only, beside a bar chart called frequency analysis. On the second, the word Hello lies on its scrambled version, called known-plaintext. On the third, a server answers a scrambled message with error 1 and error 2, called chosen-ciphertext; a barrier in front of it is called protocol validation. On the ground, a ring of keys called brute-force attack, a turnstile called rate limiting, one key behind it, and a closed padlock.",
     "items": [
       { "id": "stairs", "draw": "line", "from": [20, 430], "via": [[236, 430], [236, 320], [476, 320], [476, 210]], "to": [784, 210] },
       { "id": "server", "draw": "server", "at": [728, 210], "size": 0.95, "wash": "blue" },
@@ -23,25 +83,43 @@
     "steps": [
       {
         "id": "all", "t": "The higher they stand, the more they can learn",
-        "x": "Start at the bottom. It is the same attacker all the way up, with more to work with on every step.", "play": [{ "in": "stairs" }]
-      },
-      {
-        "id": "scramble", "t": "Readable goes in, scrambled comes out",
-        "x": "Omar writes “Hello”. Readable data is called *plaintext*. Encryption scrambles it, and now it is *ciphertext*. The server has the key and turns it back. Attackers do not have the key, so they look for clues.",
-        "alt": "Omar’s word Hello, the plaintext, travels along an arrow and becomes three stars, the ciphertext. At the end of the arrow stands the server with a key.",
-        "focus": ["server"], "hide": ["sent", "reply1", "reply2", "spy"],
-        "add": [
-          { "id": "omar", "draw": "person", "who": "Omar", "at": [70, 206], "size": 0.88 },
-          { "id": "way", "draw": "line", "from": [130, 100], "to": [664, 100], "look": "dash", "arrow": true },
-          { "id": "p1", "draw": "packet", "text": "Hello", "wash": "olive", "at": [218, 100], "size": 1.15, "label": "plaintext" },
-          { "id": "c1", "draw": "packet", "secret": true, "wash": "violet", "at": [440, 100], "size": 1.15, "label": "ciphertext" },
-          { "id": "key", "draw": "key", "wash": "violet", "at": [728, 30], "size": 0.8 }
+        "x": "One attacker, two ways. Up the stairs, each step gives them more to work with. Along the ground, they need no clue, only many tries. The barrier and the turnstile belong to the defender.",
+        "play": [
+          { "all": [{ "in": "stairs", "ms": 340 }, { "in": "spy", "ms": 340 }, { "in": "mag", "ms": 340 }] },
+          { "all": [{ "in": "t2", "ms": 340 }, { "in": "seen", "ms": 340 }] },
+          { "all": [{ "in": "freq", "ms": 340 }] },
+          { "all": [{ "in": "t4", "ms": 340 }, { "in": "pair", "ms": 340 }, { "in": "plain", "ms": 340 }] },
+          { "all": [{ "in": "t5", "ms": 340 }, { "in": "server", "ms": 340 }, { "in": "sent", "ms": 340 }, { "in": "reply1", "ms": 340 }, { "in": "reply2", "ms": 340 }] },
+          { "all": [{ "in": "gate", "ms": 340 }] },
+          { "all": [{ "in": "ground", "ms": 340 }, { "in": "ring", "ms": 340 }, { "in": "one", "ms": 340 }, { "in": "lock", "ms": 340 }] },
+          { "all": [{ "in": "turnst", "ms": 340 }] }
         ],
-        "play": [{ "in": "way" }, { "go": "p1", "from": "omar" }, { "go": "c1", "from": "p1" }, { "pulse": "key" }]
+        "change": {
+          "stairs": { "from": [118, 358], "via": [[350, 358], [350, 280], [526, 280], [526, 200]], "to": [790, 200] }, "spy": { "at": [52, 508], "size": 0.84 },
+          "seen": { "at": [172, 330], "size": 1, "label": "", "note": "" }, "pair": { "at": [446, 252], "size": 1, "label": "", "note": "" },
+          "plain": { "at": [446, 202], "size": 1 }, "server": { "at": [744, 200], "size": 0.84 }, "sent": { "at": [576, 176], "size": 0.82, "label": "", "note": "" },
+          "reply1": { "at": [556, 82], "size": 0.76, "tail": "none" }, "reply2": { "at": [656, 82], "size": 0.76 }
+        },
+        "add": [
+          { "id": "t2", "draw": "text", "text": "Ciphertext-only", "at": [248, 381], "size": 0.9 },
+          { "id": "t4", "draw": "text", "text": "Known-plaintext", "at": [508, 304], "size": 0.9 },
+          { "id": "t5", "draw": "text", "text": "Chosen-ciphertext", "at": [664, 28], "size": 0.9 },
+          { "id": "ground", "draw": "line", "from": [14, 510], "to": [790, 510] },
+          { "id": "mag", "draw": "magnifier", "at": [164, 92], "size": 1.25, "label": "Cryptanalysis", "wide": 240 },
+          {
+            "id": "freq", "draw": "bars", "values": [2, 7, 3, 1, 4], "mark": 2, "wash": "gold", "at": [280, 322], "size": 0.52, "label": "Frequency analysis",
+            "side": "above", "wide": 150
+          },
+          { "id": "gate", "draw": "gate", "wash": "clay", "at": [656, 200], "size": 0.56, "label": "Protocol validation", "wide": 150 },
+          { "id": "ring", "draw": "keyring", "n": 5, "wash": "violet", "at": [206, 452], "size": 0.92, "label": "Brute-force attack", "wide": 260 },
+          { "id": "turnst", "draw": "turnstile", "wash": "clay", "at": [466, 508], "size": 1.05, "label": "Rate limiting", "wide": 200 },
+          { "id": "one", "draw": "key", "shape": "square", "wash": "violet", "at": [596, 440], "size": 0.8 },
+          { "id": "lock", "draw": "lock", "wash": "blue", "at": [706, 444], "size": 1.4 }
+        ]
       },
       {
         "id": "seen", "t": "Only the scrambled data", "terms": ["ciphertext-only-attack"],
-        "x": "*Ciphertext-only attack*: the attacker has captured scrambled data and nothing else. There is no original to compare it with. So they count letters and symbols and look for patterns, which old, weak methods leave behind. That is called *frequency analysis*.",
+        "x": "The attacker has captured ciphertext, but no original. One symbol comes back again and again. In a simple letter swap, it probably stands for a common letter. Counting symbols like this is called *frequency analysis*.",
         "alt": "On the lowest step, the attacker in a hood stands next to one scrambled message and thinks: That symbol again? The other steps are pale.",
         "focus": ["spy", "seen"], "hide": ["sent", "reply1", "reply2", "server"],
         "add": [
@@ -58,7 +136,7 @@
       },
       {
         "id": "known", "t": "An original to compare with", "terms": ["known-plaintext-attack"],
-        "x": "*Known-plaintext attack*: the attacker also has some originals and their scrambled versions. That is easier than it sounds, because many files begin with the same words. With a weak method, comparing the two can lead to the key.",
+        "x": "Now the attacker has “Hello” and also its scrambled version. That is a *known-plaintext attack*. If the method is weak, comparing the two can lead to the key. A modern approved method resists this.",
         "alt": "The attacker has climbed to the second step. Beside the word Hello and its scrambled version, the attacker thinks: This became that.",
         "focus": ["spy", "pair", "plain"], "hide": ["seen", "sent", "reply1", "reply2", "server"], "change": { "spy": { "at": [286, 320] } },
         "add": [{ "id": "think", "draw": "bubble", "thought": true, "text": "This became that.", "at": [330, 100], "width": 260, "tail": "left" }],
@@ -66,7 +144,7 @@
       },
       {
         "id": "chosen", "t": "Send something in and listen", "terms": ["chosen-ciphertext-attack"],
-        "x": "*Chosen-ciphertext attack*: the attacker makes up scrambled data and sends it to a system that tries to unlock it. Each reaction is a small clue. The other way round, they have their own text scrambled and compare: a *chosen-plaintext attack*.",
+        "x": "*Chosen-ciphertext attack*: the attacker sends in ciphertext of their own. The server reacts with error 1 or error 2, and each reaction is a small clue. Below, the attacker’s own text gets encrypted: a *chosen-plaintext attack*.",
         "alt": "On the top step, the attacker sent two scrambled messages to the server. The server replied with error 1 and then with error 2. Below, the other way round: a text of the attacker’s own goes in and comes out scrambled, called chosen-plaintext attack.",
         "focus": ["spy", "sent", "reply1", "reply2", "server"], "hide": ["seen", "pair", "plain"], "change": { "spy": { "at": [502, 210] } },
         "add": [
@@ -91,16 +169,8 @@
         ]
       },
       {
-        "id": "name", "t": "What teaches them something new?",
-        "x": "One attacker may have all three at once: captured data, an original and a server that answers. Which of them is teaching the attacker something new right now? That gives the attack its name.",
-        "alt": "The attacker stands below the stairs with a question mark. All three steps are in view: scrambled data, Hello with its scrambled version, and the server with two errors.",
-        "focus": ["spy", "seen", "pair", "plain", "sent", "reply1", "reply2", "server", "stairs"], "add": [{ "id": "a", "draw": "ask", "at": [560, 420], "size": 1.35 }],
-        "play": [{ "pulse": "seen" }, { "pulse": ["pair", "plain"] }, { "pulse": ["sent", "reply1", "reply2"] }, { "in": "a" }],
-        "change": { "spy": { "at": [650, 530], "size": 0.95 } }
-      },
-      {
         "id": "guess", "t": "No clue needed: try them all",
-        "x": "*Brute-force attack*: the attacker needs no clue. They try one key or password after another until one fits. A long key has so many possible values that trying them all takes far too long. A short password falls quickly.",
+        "x": "*Brute-force attack*: the attacker tries one key after another. Here there are only a few keys, so one soon opens the lock. A long key has a huge *key space*, so trying every key takes far too long.",
         "alt": "Beside the pale stairs, the attacker stands with a ring of keys in front of a padlock. Two keys did not fit. The third one did, and the padlock is open.",
         "focus": ["spy"], "hide": ["seen", "pair", "plain", "sent", "reply1", "reply2", "server"], "change": { "spy": { "at": [306, 534], "size": 0.95 } },
         "add": [
@@ -127,7 +197,7 @@
       },
       {
         "id": "fix", "t": "Take away what they learn from",
-        "x": "A modern, approved method with a long secret key, used the right way, leaves no usable pattern. That covers the lower steps. At the top, add two things: a method that notices changed messages, and a server that never tells a stranger what was wrong.",
+        "x": "On the lower steps, a modern approved method with a long secret key leaves no usable pattern. The top step needs two more things: a method that detects changed messages, and a server that gives strangers no clue.",
         "alt": "A shield stands on each of the three steps, the first one called modern method. At the top, the replies error 1 and error 2 are crossed out.",
         "focus": ["server", "reply1", "reply2", "sent"], "hide": ["spy"],
         "add": [

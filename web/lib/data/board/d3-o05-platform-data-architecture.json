@@ -1,9 +1,79 @@
 {
   "id": "d3-o05-platform-data-architecture", "name": "Trust boundaries around data",
-  "idea": "The same data can be reached in several ways: by a person at a web page, by other programs, by administrators, through a copy. A check on one way protects only that way. So find every way, and every point where somebody else takes over.",
+  "idea": "The same data can be reached in more than one way. A check on one way protects only that way. So find every way, and every point where somebody else takes over.",
   "why": "A shop checks every customer at its web page. Then a thief takes over an old program that prints address labels. It signs in to the database directly. Every order is copied, and the web page never notices.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Client security", "on": "omar",
+        "x": "The *client* is the user’s side: a laptop, a phone, a browser. It can hold data and logins, and it can be stolen. So it needs updates, protection against malware and encryption.",
+        "sign": ["omar"]
+      },
+      {
+        "t": "Trust boundary", "on": ["tb", "ring", "gate"], "terms": ["trust-boundary"],
+        "x": "A point where another person, system or level of power takes over, such as between a web page and its server. Check everything that crosses it, even from a private network.",
+        "sign": ["gate"]
+      },
+      {
+        "t": "Server security", "on": "srv",
+        "x": "The *server* does the work for many clients. Protect its room, its administrators’ logins and its updates. If it must never stop, a second server takes over during updates.",
+        "sign": ["srv"]
+      },
+      {
+        "t": "Service account management", "on": "acc", "terms": ["service-account-management"],
+        "x": "A *service account* is a login for a program, not for a person. Managing it means deciding what it may do, who owns it and when its password changes.",
+        "sign": ["acc"]
+      },
+      {
+        "t": "Least privilege", "on": ["tag", "rep", "r2"], "terms": ["least-privilege"],
+        "x": "Each person or program gets only the access its task needs. A program that prints address labels may read orders, but not delete them.", "sign": ["tag"]
+      },
+      {
+        "t": "Database security", "on": "db",
+        "x": "Limit who may read or change which records. Block input that would run as a database command (*SQL injection*). Keep logs. *Separation of duties*: no administrator controls everything alone.",
+        "sign": ["db"]
+      },
+      {
+        "t": "Copies and backups", "on": ["ring2", "copy", "kai"],
+        "x": "The checks and limits of the original do not travel into a copy. Often other people look after the copy. So it is a new trust boundary and needs its own rules.",
+        "sign": ["copy", "kai"]
+      },
+      {
+        "t": "Distributed system", "on": ["router", "net"], "terms": ["distributed-system"],
+        "x": "Several machines share work and data over a network. One can fail or fall behind while the rest carry on. If the machine that checks logins fails, the others must not let everybody in.",
+        "sign": ["router"]
+      },
+      {
+        "t": "Virtualization and management plane", "on": ["hyp", "floor", "con", "m1"],
+        "x": "The *hypervisor* runs several virtual machines on one computer and keeps them apart. The *management plane* is where administrators control them. Whoever takes over either one can reach every machine.",
+        "sign": ["con"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "Trust boundary or segmentation?",
+        "x": "A trust boundary is there whether you guard it or not. *Segmentation* is a safeguard: it divides the network and lets only the needed traffic pass between the parts."
+      },
+      {
+        "t": "Replica or backup?",
+        "x": "A *replica* follows the original all the time, so it also copies every mistake. A *backup* keeps an older state, so you can go back to it."
+      },
+      {
+        "t": "Encryption or access control?",
+        "x": "Access control decides who may open the data. Encryption makes it unreadable without the key. A thief with a valid login passes both, because the system decrypts for that login."
+      }
+    ],
+    "also": [
+      { "t": "Cryptographic system", "x": "Algorithms, keys, protocols and a way to recover, working together. Use proven ones, never your own invention." },
+      { "t": "VM escape", "x": "An attacker breaks out of one virtual machine into the hypervisor below it." },
+      { "t": "Asset inventory", "x": "The list of all systems and data, each with its owner. What is not listed gets no protection." },
+      { "t": "Availability", "x": "Data and services are there when authorized people need them." },
+      { "t": "Control selection", "x": "Choose the safeguard that stops the attack you fear, not just any good product." },
+      { "t": "Residual risk", "x": "What is left after the safeguards. Its owner must decide whether that is acceptable." }
+    ]
+  },
   "map": {
-    "alt": "Omar with a laptop sends a request along a road. A barrier stands on it, then come the API, a small card and a database called Orders. A dashed line runs around them. A second road comes down from a program called Parcels. It has a small card too, but no barrier. A third road leads out to a copy of the orders, which has a dashed line of its own. A long arrow below says that all these machines are one distributed system.",
+    "alt": "Omar with a laptop, called client, stands on the left. The line from the laptop meets a barrier at a dashed frame called trust boundary. Inside the frame the line passes a server and a badge with a gear, called service account, and ends at a database with orders. The program Parcels stands above, outside the frame. Its line carries a tag, read only, called least privilege, and enters the frame without a barrier. An arrow leads from the database to a copy in a dashed frame of its own, with another person. Server and database stand on a floor called hypervisor, and a screen called management plane has an arrow to that floor. At the bottom, a router stands on a long double arrow called distributed system.",
     "items": [
       { "id": "ring", "draw": "zone", "at": [411, 304], "wash": "clay", "w": 432, "h": 220, "label": "Trust boundary", "note": "somebody else takes over", "wide": 300 },
       { "id": "ring2", "draw": "zone", "at": [728, 320], "wash": "clay", "w": 120, "h": 188, "label": "Copy", "note": "needs its own rules", "wide": 130 },
@@ -30,14 +100,43 @@
     "steps": [
       {
         "id": "all", "t": "One place for data, several ways in",
-        "x": "Omar shops online. Omar’s requests must pass the barrier, a check. Two ways go around it: the program above, and the copy on the right. Each needs its own limit.",
-        "play": [{ "in": "r1" }, { "in": "r2" }, { "in": "r3" }]
+        "x": "A dashed frame means: here somebody else takes over. Only the laptop’s way passes the gate. The program Parcels reaches the data without it. The floor carries server and database. The long arrow joins all machines.",
+        "play": [
+          { "all": [{ "in": "ring" }, { "in": "tb" }, { "in": "gate" }, { "in": "r1" }, { "in": "srv" }] },
+          { "all": [{ "in": "acc" }] },
+          { "all": [{ "in": "rep" }, { "in": "tag" }, { "in": "r2" }] },
+          { "all": [{ "in": "db" }] },
+          { "all": [{ "in": "ring2" }, { "in": "copy" }, { "in": "kai" }, { "in": "r3" }] },
+          { "all": [{ "in": "net" }, { "in": "router" }] },
+          { "all": [{ "in": "floor" }, { "in": "hyp" }, { "in": "con" }, { "in": "m1" }] }
+        ],
+        "hide": ["sys", "sysname", "api", "k1", "k2"],
+        "change": {
+          "ring": { "at": [390, 279], "w": 476, "h": 238, "label": "" }, "ring2": { "at": [728, 279], "w": 134, "h": 238, "label": "Copy" },
+          "r1": { "from": [100, 246], "to": [402, 246] }, "r2": { "from": "rep.bottom", "via": [[578, 262]], "to": [523, 262], "arrow": true },
+          "r3": { "from": [523, 316], "to": [678, 316], "arrow": true }, "omar": { "at": [50, 302], "size": 0.85, "label": "Client" },
+          "gate": { "at": [145, 297], "size": 0.58 }, "db": { "at": [463, 345], "size": 0.92, "label": "Database", "side": "above" },
+          "rep": { "at": [578, 46], "size": 0.72 }, "copy": { "at": [728, 345], "size": 0.82 }
+        },
+        "add": [
+          { "id": "tb", "draw": "text", "text": "Trust boundary", "at": [270, 136], "size": 0.96 },
+          { "id": "floor", "draw": "room", "gap": "none", "w": 440, "h": 40, "at": [390, 366], "wash": "blue" },
+          { "id": "hyp", "draw": "text", "text": "Hypervisor", "at": [406, 366], "size": 0.96 },
+          { "id": "srv", "draw": "server", "text": "API", "wash": "blue", "at": [223, 345], "size": 0.86, "label": "Server", "side": "above" },
+          { "id": "acc", "draw": "badge", "gear": true, "wash": "plum", "at": [334, 246], "size": 0.84, "label": "Service account", "wide": 110 },
+          { "id": "tag", "draw": "tag", "text": "read only", "wash": "plum", "at": [560, 112], "size": 0.74, "label": "Least privilege", "side": "right", "wide": 120 },
+          { "id": "kai", "draw": "face", "who": "Kai", "at": [728, 204], "size": 0.66 },
+          { "id": "con", "draw": "monitor", "shows": "gear", "wash": "blue", "at": [136, 504], "size": 0.62, "label": "Management plane", "wide": 260 },
+          { "id": "m1", "draw": "line", "from": "con.right", "via": [[262, 456]], "to": [262, 394], "arrow": true },
+          { "id": "net", "draw": "line", "from": [290, 532], "to": [790, 532], "arrow": "both" },
+          { "id": "router", "draw": "router", "wash": "blue", "at": [420, 530], "size": 0.62, "label": "Distributed system", "side": "right", "wide": 300 }
+        ]
       },
       {
         "id": "system",
         "alt": "Order 8 has passed the open barrier and the API and lies at the database. The line to the copy is broken by lightning, and the copy is still at order 7.",
         "t": "Several machines share the work",
-        "x": "The first machine runs the API, a program that takes requests. The second saves Omar’s order, the third keeps a copy. Together they are a *distributed system*. One can fail while the others carry on. Here a line breaks: the shop still sells, but the copy falls behind.",
+        "x": "Omar orders online. One machine runs the API, a program that takes requests. The second saves the order, the third keeps a copy: a *distributed system*. Now a line breaks. The shop still sells, but the copy falls behind.",
         "terms": ["distributed-system"], "focus": ["sys", "sysname", "omar", "gate", "api", "db", "copy", "r1", "r3"], "hide": ["ring", "ring2", "k1", "k2", "rep", "r2"],
         "change": { "copy": { "label": "still at order 7", "wide": 130 }, "gate": { "open": true } }, "was": { "gate": { "open": false } },
         "add": [{ "id": "o8", "draw": "packet", "text": "order 8", "at": [564, 412], "wash": "gold" }, { "id": "cut", "draw": "zap", "at": [650, 300], "size": 1.1 }],
@@ -46,7 +145,7 @@
       {
         "id": "boundary", "alt": "A dashed area begins at the barrier in front of the API. The request order 9 is back above Omar, with a cross.",
         "t": "At this line, somebody else takes over",
-        "x": "Omar’s laptop can send any request. Behind the dashed line, the API decides. A point where another person, system or level of power takes over is a *trust boundary*. So the API checks: who asks, and for whose order? Order 9 is not Omar’s, so it says no.",
+        "x": "Omar’s laptop can send any request. At the dashed line, the *trust boundary*, the API takes over. It checks who asks, and for whose order. Order 9 is not Omar’s, so the answer is no.",
         "terms": ["trust-boundary"], "focus": ["ring", "omar", "gate", "api", "r1"], "hide": ["sys", "sysname", "k1", "k2", "rep", "r2"],
         "add": [{ "id": "o9", "draw": "packet", "text": "order 9?", "at": [96, 150], "wash": "gold" }, { "id": "n9", "draw": "no", "at": [200, 150] }],
         "play": [{ "go": "o9", "from": "omar", "to": [184, 318], "ms": 900 }, { "shake": "gate" }, { "wait": 300 }, { "go": "o9", "ms": 900 }, { "in": "n9" }],
@@ -56,7 +155,7 @@
         "id": "around",
         "alt": "The program Parcels has a line of its own to the database. It crosses the dashed line from above, far from the barrier and the API. It has received all orders.",
         "t": "This way has no gate",
-        "x": "The shop has another program, Parcels, which prints address labels. It crosses the same dashed line at another place, straight to the database. There, nobody asks which orders Parcels may see. So look for every way to the data, not only for the front one.",
+        "x": "Another program, Parcels, prints address labels. It crosses the dashed line at another place, straight to the database. There, nobody asks which orders it may see. So look for every way to the data, not only the front one.",
         "focus": ["ring", "rep", "r2", "db", "gate", "api"], "hide": ["sys", "sysname", "k1", "k2", "ring2", "copy", "r3"],
         "add": [
           { "id": "ask", "draw": "packet", "text": "all orders?", "at": [564, 180], "temp": true },
@@ -66,21 +165,10 @@
         "change": { "ring": { "at": [461, 304], "w": 332 }, "gate": { "at": [290, 370] }, "api": { "at": [376, 300] } }
       },
       {
-        "id": "account",
-        "alt": "Between the API and the database lies a pass: API, read, save. Below it, three ticked lines: read and save orders, owner Priya, new password on 1 March.",
-        "t": "A program signs in, too",
-        "x": "A database asks for a login, even from a program. A login that a program uses is a *service account*. *Service account management* means deciding three things: what it may do, who owns it and when its password changes.",
-        "terms": ["service-account-management"], "focus": ["api", "k1", "db"], "hide": ["sys", "sysname", "ring", "ring2", "copy", "r3", "rep", "r2", "k2"],
-        "add": [
-          { "id": "card", "draw": "checklist", "at": [384, 480], "rows": ["read and save orders", "owner: Priya", "new password: 1 Mar"], "done": ["yes", "yes", "yes"] }
-        ],
-        "was": { "card": { "done": ["", "", ""] } }, "play": [{ "go": "k1", "from": "api" }, { "pulse": "db" }, { "in": "card" }, { "now": "card" }]
-      },
-      {
         "id": "least",
         "alt": "The card of Parcels says read only. A request to read has a tick at the database. A request to delete was stopped at the card and has a cross.",
         "t": "Only what the task needs",
-        "x": "Parcels only prints labels. So its login lets it read orders, but not change or delete them. That is *least privilege*. If a thief takes over Parcels, the thief can still read. But no order can be changed or deleted this way.",
+        "x": "Parcels only prints labels. So its login lets it read orders, but not change or delete them: *least privilege*. A thief who takes over Parcels can still read. But no order can be changed or deleted this way.",
         "terms": ["least-privilege"], "focus": ["rep", "k2", "db", "r2"], "hide": ["sys", "sysname", "copy", "ring2", "r3"],
         "add": [
           { "id": "del", "draw": "packet", "text": "delete", "at": [726, 146], "wash": "clay" },
@@ -93,7 +181,7 @@
       {
         "id": "copy", "alt": "An arrow leads from the database to a copy in a dashed area of its own. An administrator stands there.",
         "t": "At the copy, everything starts again",
-        "x": "In case the database breaks, the shop keeps a copy in another place. Other people run that place. The orders travel there, but the gate, the logins and their limits stay behind. So this is a new trust boundary, and everything has to be decided again.",
+        "x": "The shop keeps a copy in another place, in case the database breaks. Other people run that place. The orders travel there, but the gate, the logins and their limits stay behind. So everything has to be decided again.",
         "focus": ["copy", "ring2", "r3", "db"], "hide": ["sys", "sysname", "rep", "k2", "r2"],
         "add": [
           { "id": "data", "draw": "packet", "text": "orders", "at": [640, 250], "temp": true, "wash": "olive" },

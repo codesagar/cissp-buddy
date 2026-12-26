@@ -5,7 +5,7 @@
   "page": {
     "ideas": [
       {
-        "t": "Traffic flows", "on": "compass", "terms": ["traffic-flows"],
+        "t": "Traffic flows", "on": ["flow", "n1", "gate", "e1"], "sign": ["n1", "gate"], "terms": ["traffic-flows"],
         "x": "Who talks to whom, and why. *North-south traffic* crosses the outer edge. *East-west traffic* moves between internal systems. A guard at the edge checks only what crosses the edge. Allow only flows that somebody needs."
       },
       {
@@ -17,12 +17,12 @@
         "x": "Radio leaves the building, so anybody near can listen or try to join. Protect the radio link, admit only known devices, and search for *rogue access points*, which nobody approved. A strong Wi-Fi password does not keep guests away from internal systems."
       },
       {
-        "t": "Network segmentation", "on": ["w1", "w2"], "sign": ["w1", "e1"], "terms": ["network-segmentation"],
+        "t": "Network segmentation", "on": "w1", "sign": ["w1", "e1"], "terms": ["network-segmentation"],
         "x": "Splits a network into sections and controls every crossing, so one break-in does not reach everything. If a router passes all traffic from one section to the next, the split protects nothing."
       },
       {
-        "t": "Micro-segmentation", "on": ["micro", "rule", "salary"], "sign": ["salary", "rule"], "terms": ["micro-segmentation"],
-        "x": "Much finer rules, placed close to each service. Example: only the payroll program may open the salary list, although other programs run in the same section."
+        "t": "Micro-segmentation", "on": ["micro", "salary", "no"], "sign": ["salary", "no"], "terms": ["micro-segmentation"],
+        "x": "Much finer rules, placed close to each service. Example: only the payroll program may open the salary list. The stock program in the same section is refused."
       },
       {
         "t": "Network planes", "on": "planes", "terms": ["network-planes"],
@@ -40,7 +40,7 @@
     "mix": [
       {
         "t": "Control or management plane?",
-        "x": "The control plane is devices working out the route for traffic. The management plane is people signing in to set up those devices."
+        "x": "Control plane: devices, or one controller, work out the route for traffic. Management plane: people sign in and change the settings of those devices."
       },
       {
         "t": "Physical or logical boundary?",
@@ -56,12 +56,12 @@
       { "t": "Four TCP/IP layers", "x": "From the bottom: link, internet, transport, application." },
       { "t": "Out-of-band management", "x": "Administrators use a separate network. *In-band* means the same network that carries the data." },
       { "t": "Zero trust", "x": "Every request is checked again, wherever it comes from. A VLAN alone is not zero trust." },
-      { "t": "Performance", "x": "*Bandwidth* is what a link could carry, *throughput* what it carries, *latency* the delay, *jitter* its changes." },
+      { "t": "Performance", "x": "*Bandwidth*: what a link could carry. *Throughput*: what it does carry. *Latency*: the delay. *Jitter*: a changing delay." },
       { "t": "Two ways to switch", "x": "*Store-and-forward* checks the whole frame first. *Cut-through* sends it on at once: faster, but damaged frames pass." }
     ]
   },
   "map": {
-    "alt": "At the top left, outside, a customer with a phone beside a Wi-Fi sign: wireless security. A gold arrow, north-south, leads down past a packet with a closed lock, called secure protocols, and through a door in the outer wall to a shop website. The packet inside can be read. A compass is called traffic flows. A blue arrow, east-west, runs through an opening in a brick wall, called network segmentation, to a stock program. Behind a second wall lies a salary list with the tag payroll only, called micro-segmentation: the payroll program gets in, the mail program gets a cross. A room above holds three layers, management, control and data, called network planes, and an SDN controller. Dotted lines lead from it to both walls. A camera between the walls is called network observability.",
+    "alt": "At the top left, outside, a customer beside a Wi-Fi sign: wireless security. A gold arrow, north-south, leads down past a packet with a closed lock, called secure protocols, and through a door in the outer wall to a shop website. The packet inside can be read. A blue arrow, east-west, runs from the shop through an opening in a brick wall, called network segmentation, to a stock program. Both arrows are called traffic flows. Behind the wall lies a salary list, called micro-segmentation: the payroll program gets in, the stock program beside it gets a cross. Above the network stand three layers, management, control and data, called network planes. A dotted arrow leads from an SDN controller to control, another one from there to the brick wall. A camera inside the network is called network observability.",
     "items": [
       { "id": "net", "draw": "zone", "solid": true, "at": [400, 390], "w": 760, "h": 312 },
       { "id": "n1", "draw": "line", "from": "cust.bottom", "to": "gate.top", "arrow": true, "wash": "gold" },
@@ -90,47 +90,42 @@
     ],
     "steps": [
       {
-        "id": "all", "t": "The door, the walls and the room above",
-        "x": "The gold arrow crosses the outer wall, the blue one stays inside. The lock ends at the door. Brick walls with openings separate three sections. The room above gives the orders, and the camera records.",
+        "id": "all", "t": "The door, the wall and the orders",
+        "x": "The gold arrow crosses the outer wall, the blue one stays inside. Moving this traffic is the data plane’s work. The lock ends at the door. Dotted: orders from above. The camera records.",
         "play": [
-          { "all": [{ "in": "compass" }, { "in": "n1" }, { "in": "n2" }, { "in": "ns2" }, { "in": "e1" }, { "in": "ew2" }] },
+          { "all": [{ "in": "flow" }, { "in": "n1" }, { "in": "n2" }, { "in": "ns2" }, { "in": "e1" }, { "in": "ew2" }] },
           { "all": [{ "go": "m1", "from": "cust" }, { "in": "lock" }, { "in": "wifi" }] },
-          { "all": [{ "in": "m2" }, { "in": "w1", "by": "down" }, { "in": "w2", "by": "down" }] },
-          { "all": [{ "in": "salary" }, { "in": "rule" }, { "in": "micro" }, { "in": "pay" }, { "in": "mail" }, { "in": "open" }, { "in": "shut" }, { "in": "no" }] },
-          { "all": [{ "in": "room" }, { "in": "planes" }] },
-          { "all": [{ "in": "sdn" }, { "in": "o1" }, { "in": "o2" }] },
+          { "all": [{ "in": "m2" }, { "in": "w1", "by": "down" }] },
+          { "all": [{ "in": "salary" }, { "in": "micro" }, { "in": "pay" }, { "in": "open" }, { "in": "shut" }, { "in": "no" }] },
+          { "all": [{ "in": "planes" }, { "in": "o1" }] },
+          { "all": [{ "in": "sdn" }, { "in": "o2" }] },
           { "in": "cam" }
         ],
-        "hide": ["db", "e2", "ew", "ns", "et", "api", "rule"],
+        "hide": ["db", "e2", "ew", "ns", "et", "api", "rule", "w2"],
         "change": {
-          "net": { "at": [400, 360], "w": 784, "h": 260 }, "cust": { "at": [46, 44], "size": 0.74 }, "n1": { "from": [56, 86], "to": [56, 180] },
-          "n2": { "from": [56, 296], "to": [56, 380] }, "gate": { "at": [56, 292], "size": 0.54, "label": "", "note": "" }, "web": { "at": [80, 436], "size": 0.72 },
-          "w1": { "at": [292, 490], "h": 260, "gaps": [196], "label": "Network segmentation", "wide": 340 },
-          "w2": { "at": [544, 490], "h": 260, "gaps": [196], "label": "", "note": "" }, "e1": { "from": "web.right", "to": "stock.left" },
-          "planes": { "at": [558, 62], "size": 0.7, "side": "below", "wide": 130 }, "cam": { "at": [408, 278], "size": 0.8, "wide": 200 }
+          "net": { "at": [400, 358], "w": 784, "h": 256 }, "cust": { "at": [56, 46], "size": 0.8 }, "n1": { "from": [56, 90], "to": [56, 180] },
+          "n2": { "from": [56, 296], "to": [56, 368] }, "gate": { "at": [56, 292], "size": 0.54, "label": "", "note": "" }, "web": { "at": [84, 425], "size": 0.77 },
+          "w1": { "at": [294, 486], "h": 256, "gaps": [194], "label": "Network segmentation", "wide": 340 }, "e1": { "from": [160, 424], "to": [344, 424] },
+          "planes": { "at": [540, 62], "size": 0.76, "side": "below", "wide": 130 }, "cam": { "at": [396, 294], "size": 0.98, "side": "right", "wide": 160 }
         },
         "add": [
-          { "id": "phone", "draw": "phone", "at": [100, 50], "size": 0.5 },
-          { "id": "wifi", "draw": "wifi", "at": [172, 42], "size": 0.76, "label": "Wireless security", "side": "right", "wide": 140 },
-          { "id": "m1", "draw": "packet", "text": "order", "secret": true, "wash": "gold", "at": [112, 134], "size": 0.84 },
+          { "id": "wifi", "draw": "wifi", "at": [146, 44], "size": 0.8, "label": "Wireless security", "side": "right", "wide": 140 },
+          { "id": "m1", "draw": "packet", "text": "order", "secret": true, "wash": "gold", "at": [116, 136], "size": 0.88 },
           { "id": "lock", "draw": "lock", "on": "m1", "at": [52, -2], "size": 0.62, "label": "Secure protocols", "side": "right", "wide": 140 },
-          { "id": "m2", "draw": "packet", "text": "order", "wash": "gold", "at": [94, 336], "size": 0.68 },
-          { "id": "compass", "draw": "compass", "at": [200, 280], "size": 0.72, "label": "Traffic flows", "wide": 110 },
-          { "id": "ns2", "draw": "text", "text": "north-south", "at": [164, 201], "size": 0.74, "wash": "gold" },
-          { "id": "ew2", "draw": "text", "text": "east-west", "at": [205, 465], "size": 0.74, "wash": "blue" },
-          { "id": "stock", "draw": "program", "text": "stock", "wash": "blue", "at": [420, 432], "size": 0.8 },
-          { "id": "pay", "draw": "program", "text": "payroll", "wash": "blue", "at": [628, 280], "size": 0.68 },
-          { "id": "open", "draw": "line", "from": [630, 322], "to": [630, 364], "arrow": true, "wash": "blue" },
-          { "id": "mail", "draw": "program", "text": "mail", "wash": "blue", "at": [740, 280], "size": 0.68 },
-          { "id": "shut", "draw": "line", "from": [742, 322], "to": [742, 364], "wash": "blue" },
-          { "id": "no", "draw": "no", "at": [742, 388], "size": 0.8 },
-          { "id": "salary", "draw": "paper", "title": "salaries", "shows": "money", "wash": "olive", "at": [646, 422], "size": 0.78 },
-          { "id": "rule", "draw": "tag", "text": "payroll only", "on": "salary", "at": [6, 34], "size": 0.72, "wash": "teal" },
-          { "id": "micro", "draw": "text", "text": "Micro-segmentation", "at": [656, 516], "size": 0.88 },
-          { "id": "room", "draw": "room", "w": 324, "h": 178, "gap": "bottom", "at": [632, 96] },
-          { "id": "sdn", "draw": "netcontrol", "at": [698, 114], "size": 0.7, "label": "SDN controller", "wide": 130 },
-          { "id": "o1", "draw": "line", "from": [500, 190], "to": [298, 224], "look": "dots" },
-          { "id": "o2", "draw": "line", "from": [604, 186], "to": [550, 224], "look": "dots" }
+          { "id": "m2", "draw": "packet", "text": "order", "wash": "gold", "at": [98, 330], "size": 0.72 },
+          { "id": "flow", "draw": "text", "text": "Traffic flows", "width": 100, "at": [206, 298], "size": 0.9 },
+          { "id": "ns2", "draw": "text", "text": "north-south", "at": [164, 201], "size": 0.78, "wash": "gold" },
+          { "id": "ew2", "draw": "text", "text": "east-west", "at": [209, 456], "size": 0.7, "wash": "blue" },
+          { "id": "stock", "draw": "program", "text": "stock", "wash": "blue", "at": [400, 424], "size": 0.86 },
+          { "id": "shut", "draw": "line", "from": [456, 424], "to": [488, 424], "wash": "blue" },
+          { "id": "no", "draw": "no", "at": [510, 424], "size": 0.84 },
+          { "id": "salary", "draw": "paper", "title": "salaries", "shows": "money", "wash": "olive", "at": [590, 422], "size": 0.84 },
+          { "id": "open", "draw": "line", "from": [678, 424], "to": [642, 424], "arrow": true, "wash": "blue" },
+          { "id": "pay", "draw": "program", "text": "payroll", "wash": "blue", "at": [732, 424], "size": 0.86 },
+          { "id": "micro", "draw": "text", "text": "Micro-segmentation", "at": [656, 512], "size": 0.88 },
+          { "id": "sdn", "draw": "netcontrol", "at": [710, 112], "size": 0.72, "label": "SDN controller", "wide": 130 },
+          { "id": "o1", "draw": "line", "from": [462, 64], "to": [308, 220], "look": "dots", "arrow": true },
+          { "id": "o2", "draw": "line", "from": [668, 86], "to": [624, 64], "look": "dots", "arrow": true }
         ]
       },
       {

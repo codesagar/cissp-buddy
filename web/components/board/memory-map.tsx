@@ -82,7 +82,11 @@ function WholePage({
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
   });
-  // The page is read once somebody has come to its end.
+  // The page is read once somebody has come to its end, or has pressed what stands there.
+  const leave = (view: 'ideas' | 'story' | 'review') => {
+    onRead('map', { all: true });
+    onOpen(view);
+  };
   useEffect(() => {
     onRead('map', {});
     if (!end.current || typeof IntersectionObserver === 'undefined') return;
@@ -101,9 +105,11 @@ function WholePage({
           </p>
         </header>
         <div className="memory-view">
-          {/* Pointing only makes the matching words stand out. Everything it shows stands in the list as well. */}
-          <div className="board-frame" onPointerOver={(e) => e.pointerType === 'mouse' && pointed(e.target)} onPointerLeave={() => setAt(null)}>
-            <BoardPicture picture={picture} reduced={reduced} close={false} again={again} lit={lit} />
+          <div className="memory-picture">
+            {/* Pointing only makes the matching words stand out. Everything it shows stands in the list as well. */}
+            <div className="board-frame" onPointerOver={(e) => e.pointerType === 'mouse' && pointed(e.target)} onPointerLeave={() => setAt(null)}>
+              <BoardPicture picture={picture} reduced={reduced} close={false} again={again} lit={lit} />
+            </div>
             {!!picture.play?.length && !reduced && (
               <button
                 type="button"
@@ -184,21 +190,21 @@ function WholePage({
         </div>
       </div>
       <nav className="memory-more" aria-label="Go on" ref={end}>
-        <button type="button" title="Key ideas (right arrow key)" onClick={() => onOpen('ideas')}>
+        <button type="button" title="Key ideas (right arrow key)" onClick={() => leave('ideas')}>
           <span>
             Key ideas
             <small>{count(screens, 'short screen')}</small>
           </span>
           <Mark name="next" />
         </button>
-        <button type="button" onClick={() => onOpen('story')}>
+        <button type="button" onClick={() => leave('story')}>
           <span>
             {started ? 'Go on with the story' : 'Story'}
             <small>One case, two questions</small>
           </span>
           <Mark name="next" />
         </button>
-        <button type="button" className={reviewed ? undefined : 'course-primary'} onClick={() => onOpen('review')}>
+        <button type="button" className={reviewed ? undefined : 'course-primary'} onClick={() => leave('review')}>
           <span>
             Review
             <small>{reviewed ? 'Done, and open for another try' : 'One new case to answer'}</small>
@@ -206,7 +212,7 @@ function WholePage({
           <Mark name="next" />
         </button>
         {next && (
-          <a href={next.href}>
+          <a href={next.href} onClick={() => onRead('map', { all: true })}>
             <span>
               Next memory map
               <small>

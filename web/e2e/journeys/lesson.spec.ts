@@ -157,6 +157,8 @@ test('a wrong answer comes back in Practice, blank, until its retry is right', a
   // A later visit asks again without showing what was answered before.
   await expectSaved(page);
   await page.reload();
+  // The menu closes when the lesson arrives, so it opens after that.
+  await lesson.expectStage('Review');
   await goTo(page, 'Practice and review');
   await press(queue);
   await expect(page.getByRole('heading', { name: 'Time to try this one again' })).toBeVisible();

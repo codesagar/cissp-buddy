@@ -1,9 +1,71 @@
 {
   "id": "d3-o07-cryptanalytic-attacks", "name": "How protection by encryption fails",
-  "idea": "Protection based on encryption can fail in three places. The method may be old and weak. The machine that runs it may show a secret while it works. Or people may be led past it, for example to the wrong server. Each failure needs its own fix.",
+  "idea": "Protection by encryption can fail in three places. The method may be weak, the machine may reveal a secret, or an attacker may go around both through people and logins. Each place needs its own fix.",
   "why": "After every incident, a company orders longer keys. But its server needs a little more time for some secrets, and somebody outside has a stopwatch. The keys were never the problem.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Ciphertext-only attack", "on": ["lens", "seen", "star"], "terms": ["ciphertext-only-attack"],
+        "x": "The attacker has only captured scrambled data, the *ciphertext*. Weak methods leave patterns in it. Counting repeated symbols is *frequency analysis*. The fix: a modern approved method."
+      },
+      {
+        "t": "Known-plaintext attack", "on": ["pair", "plain"], "terms": ["known-plaintext-attack"],
+        "x": "The attacker knows a readable message, the *plaintext*, and also has its scrambled form, for example of a standard letter. If the method is weak, comparing both can reveal the key."
+      },
+      {
+        "t": "Chosen-ciphertext attack", "on": ["sent", "err", "feed"], "sign": ["sent", "err"], "terms": ["chosen-ciphertext-attack"],
+        "x": "The attacker sends ciphertext of their own to a system that decrypts it, and learns from its behavior. The fix: refuse every bad message the same way."
+      },
+      {
+        "t": "Brute-force attack", "on": "keys",
+        "x": "Tries one key or password after another until one fits. With a long random key, this takes far too long. A login must also limit tries."
+      },
+      {
+        "t": "Timing attack, a side channel", "on": ["watch", "server"], "sign": ["watch"], "terms": ["timing-attack"],
+        "x": "A *side channel* is a clue that a machine gives while it works, such as time or power use. A timing attack measures time. The fix: *constant-time* code takes equally long for every secret."
+      },
+      {
+        "t": "Fault injection", "on": ["bolt", "server"], "sign": ["bolt"], "terms": ["fault-injection"],
+        "x": "The attacker disturbs a device, for example through its voltage, so that it skips a check or reveals a secret. Defense: guard the hardware and check its software."
+      },
+      {
+        "t": "Man-in-the-middle attack", "on": ["fake", "mask", "kai", "astray", "onward"], "sign": ["fake", "mask"],
+        "x": "Somebody sits between two sides and reads or changes their messages. Strong encryption to the wrong partner protects nothing. So the other side must prove who it is: *authentication*."
+      },
+      {
+        "t": "Pass the hash, Kerberos attack", "on": "badge",
+        "x": "*Pass the hash*: some logins accept the *hash*, a code calculated from the password. So a stolen hash is enough. *Kerberos attack*: misuse of tickets or service accounts in Kerberos, a login system that works with tickets."
+      },
+      {
+        "t": "Ransomware", "on": "locked",
+        "x": "Malware that encrypts the victim’s data and demands money, and often steals data too. It uses encryption and does not break it. The main harm is lost *availability*: nobody can work."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Timing attack or fault injection?",
+        "x": "In a timing attack, the attacker only measures a machine that works normally. In fault injection, they disturb the machine so that it makes a mistake."
+      },
+      {
+        "t": "Brute force or pass the hash?",
+        "x": "Brute force finds the password by guessing. Pass the hash uses the stolen hash as it is, so a longer password does not help. Protecting stored logins and limiting rights does."
+      },
+      {
+        "t": "Weak method or weak implementation?",
+        "x": "A weak method is unsafe on every machine: replace it. A strong method in a faulty or outdated program is a weak implementation: keep the method and repair the program."
+      }
+    ],
+    "also": [
+      { "t": "Cryptanalysis", "x": "The search for the weak spot: in the method, its use or the machine that runs it." },
+      { "t": "Implementation security", "x": "Safe code, settings and hardware around a sound method: tested libraries, updates, and a check of every input." },
+      { "t": "Ransomware defense", "x": "Few rights, separate network parts (*segmentation*), and tested backups that the attacker’s logins cannot reach." },
+      { "t": "Certificate", "x": "The digital ID of a server, confirmed by an issuer that your device trusts." },
+      { "t": "Chosen-plaintext attack", "x": "The attacker gets their own text encrypted and studies the result." },
+      { "t": "More side channels", "x": "Power use and electromagnetic signals, for example of a smart card, can also reveal a key." }
+    ]
+  },
   "map": {
-    "alt": "Three places side by side, each with a sign and a floor. The method: a hooded person holds three scrambled messages. One lies alone, one has the readable word Hello on top, one is sent on with an arrow. The machine: a server with a stopwatch beside it and a lightning bolt that hits it. The people: Kai walks to a server with a mask. A bubble above asks: stronger encryption? Only the sign of the method has a tick.",
+    "alt": "Three columns under one question: stronger encryption? Each has a box to tick. The method, ticked: a magnifying glass over scrambled data, the word Hello above its scrambled form, a ring of keys, and scrambled data that goes to a server and brings back an error. The machine, not ticked: that server, with a stopwatch above it and a lightning bolt that hits it. The people, not ticked: Kai’s message reaches the server only through another server with a mask, a stolen login card, and a laptop with a skull.",
     "items": [
       { "id": "f1", "draw": "line", "from": [14, 530], "to": [312, 530] },
       { "id": "f2", "draw": "line", "from": [342, 530], "to": [548, 530] },
@@ -43,65 +105,44 @@
     "steps": [
       {
         "id": "all", "t": "Where can it give way?",
-        "x": "“Stronger encryption!” is the usual answer. It can help with the method. It does nothing for the machine or the people.",
+        "x": "“Stronger encryption?” is a common first idea, but it helps only where the tick stands, against a weak method. The other two columns can still fail. Arrows are messages on their way to the server.",
         "change": {
-          "h1": { "done": ["yes"] }, "seen": { "at": [216, 196], "size": 1.2, "label": "", "note": "" },
-          "pair": { "at": [216, 344], "size": 1.2, "label": "", "note": "" }, "plain": { "at": [216, 287], "size": 1.2 },
-          "sent": { "at": [216, 462], "size": 1.2, "label": "", "note": "" }, "feed": { "from": [216, 462], "to": [312, 462] }, "watch": { "note": "" },
-          "bolt": { "note": "" }, "fake": { "note": "" }
+          "h1": { "at": [172, 98], "size": 0.86, "done": ["yes"] }, "h2": { "at": [460, 98], "size": 0.86 }, "h3": { "at": [688, 98], "size": 0.86 },
+          "seen": { "at": [63, 186], "size": 1.12, "label": "" }, "plain": { "at": [273, 178], "size": 1 },
+          "pair": { "at": [273, 226], "size": 1, "label": "Known-\nplaintext", "wide": 200 },
+          "sent": { "at": [226, 422], "size": 1.08, "label": "Chosen-\nciphertext", "wide": 200 }, "feed": { "from": [284, 422], "to": [357, 422] },
+          "server": { "at": [424, 452], "size": 1.2 }, "watch": { "at": [390, 192], "size": 0.84, "label": "Timing\nattack" },
+          "bolt": { "at": [487, 408], "size": 1.15, "label": "Fault\ninjection" }, "kai": { "at": [756, 310], "size": 0.7, "flip": true },
+          "astray": { "from": [720, 266], "to": [692, 266] }, "fake": { "at": [647, 310], "size": 0.8, "label": "Man-in-\nthe-middle", "side": "below", "wide": 200 }
         },
-        "add": [{ "id": "call", "draw": "bubble", "text": "Stronger encryption?", "tail": "none", "at": [412, 42], "size": 1.05, "width": 300 }],
+        "add": [
+          { "id": "d1", "draw": "line", "from": [352, 136], "to": [352, 548], "look": "dots" },
+          { "id": "d2", "draw": "line", "from": [568, 136], "to": [568, 548], "look": "dots" },
+          { "id": "lens", "draw": "magnifier", "wash": "gold", "on": "seen", "at": [36, 14], "size": 0.95, "label": "Ciphertext-\nonly" },
+          { "id": "star", "draw": "text", "text": "**", "on": "lens", "at": [-7, -6], "size": 1.5 },
+          { "id": "err", "draw": "bubble", "text": "error", "tail": "right", "at": [226, 364], "size": 0.8 },
+          { "id": "keys", "draw": "keyring", "n": 5, "wash": "violet", "at": [74, 386], "size": 1.04, "label": "Brute\nforce" },
+          { "id": "onward", "draw": "line", "from": [598, 268], "to": [490, 268], "arrow": true },
+          { "id": "badge", "draw": "badge", "who": "Kai", "wash": "plum", "at": [628, 412], "size": 0.86, "label": "Stolen\nlogin", "side": "right" },
+          { "id": "locked", "draw": "laptop", "shows": "skull", "wash": "clay", "at": [686, 514], "size": 0.56, "label": "Ransomware" },
+          { "id": "call", "draw": "bubble", "text": "Stronger encryption?", "tail": "none", "at": [400, 36], "size": 1, "width": 300 }
+        ],
         "was": { "h1": { "done": [""] } },
         "play": [
-          { "in": ["spy", "seen", "pair", "plain", "sent", "feed"] },
-          { "in": ["server", "watch", "bolt"] },
-          { "in": ["kai", "astray", "fake", "mask"] },
+          { "all": [{ "in": "server" }, { "in": "h1" }, { "in": "h2" }, { "in": "h3" }, { "in": ["d1", "d2"], "by": "fade" }] },
+          { "all": [{ "in": "seen" }, { "in": "lens" }, { "in": "star" }, { "in": "plain" }, { "in": "pair" }] },
+          { "all": [{ "in": "sent" }, { "in": "feed" }, { "in": "err" }, { "in": "keys" }] },
+          { "all": [{ "in": "watch" }, { "in": "bolt" }] },
+          { "all": [{ "in": "kai" }, { "in": "astray" }, { "in": "fake" }, { "in": "mask" }, { "in": "onward" }] },
+          { "all": [{ "in": "badge" }, { "in": "locked" }] },
           { "in": "call", "by": "pop" },
           { "now": "h1" }
-        ]
-      },
-      {
-        "id": "seen", "t": "Captured on the way", "terms": ["ciphertext-only-attack"],
-        "x": "Scrambled data is called *ciphertext*. In a *ciphertext-only attack*, somebody captures it on its way and has nothing else. The attack goes for the method: a weak one may have left a pattern behind. A modern, approved method is built not to leave one.",
-        "alt": "Under the sign the method, a scrambled message goes from Kai to the server. Below the road, a hooded person holds a copy of it and looks at it through a magnifier.",
-        "focus": ["h1", "seen", "spy", "kai", "server"],
-        "hide": ["h2", "h3", "f1", "f2", "f3", "pair", "plain", "sent", "feed", "watch", "bolt", "astray", "fake", "mask"],
-        "change": {
-          "kai": { "at": [70, 356], "pose": "still" }, "server": { "at": [700, 356], "size": 1.05 }, "spy": { "at": [226, 540], "size": 0.95 },
-          "seen": { "at": [390, 410], "size": 1.1, "label": "Ciphertext-only attack", "wide": 300 }
-        },
-        "add": [
-          { "id": "road", "draw": "line", "from": [128, 256], "to": [636, 256], "arrow": true },
-          { "id": "m", "draw": "packet", "secret": true, "wash": "violet", "at": [540, 256], "size": 1.1 },
-          { "id": "glass", "draw": "magnifier", "wash": "gold", "at": [494, 380], "size": 0.95 }
         ],
-        "play": [
-          { "in": "road" },
-          { "go": "m", "from": "kai", "to": [400, 256], "ms": 700 },
-          { "all": [{ "go": "m", "ms": 600 }, { "in": "seen", "ms": 120 }, { "go": "seen", "from": [400, 256], "ms": 600 }] },
-          { "in": "glass", "by": "right" },
-          { "pulse": "seen" }
-        ]
-      },
-      {
-        "id": "known", "t": "One message in two forms", "terms": ["known-plaintext-attack"],
-        "x": "The readable form is called *plaintext*. In a *known-plaintext attack*, the attacker already knows a message, such as a standard letter, and has its scrambled form too. This also goes for the method. If it is weak, comparing the two can reveal the key.",
-        "alt": "Under the sign the method, the hooded person stands next to the readable word Hello and its scrambled form. A dashed arrow leads from both to a key: if the method is weak.",
-        "focus": ["h1", "pair", "plain", "spy"],
-        "hide": ["h2", "h3", "f1", "f2", "f3", "seen", "sent", "feed", "server", "watch", "bolt", "kai", "astray", "fake", "mask"],
-        "change": {
-          "spy": { "at": [110, 480], "size": 1.1 }, "plain": { "at": [320, 266], "size": 1.25 },
-          "pair": { "at": [320, 326], "size": 1.25, "label": "Known-plaintext attack", "wide": 300 }
-        },
-        "add": [
-          { "id": "to", "draw": "line", "from": [404, 296], "to": [536, 296], "look": "dash", "arrow": true },
-          { "id": "key", "draw": "key", "wash": "violet", "at": [640, 296], "size": 1.5, "label": "if the method is weak", "wide": 260 }
-        ],
-        "play": [{ "go": "plain", "from": [320, 190] }, { "pulse": ["plain", "pair"] }, { "in": "to" }, { "go": "key", "from": [470, 296] }]
+        "hide": ["f1", "f2", "f3", "spy"]
       },
       {
         "id": "chosen", "t": "Feed the server and watch", "terms": ["chosen-ciphertext-attack"],
-        "x": "In a *chosen-ciphertext attack*, the attacker makes up scrambled data and feeds it to the server. It tries to unlock each piece and replies. This too goes for the method: replies that differ are hints about a message or the key.",
+        "x": "*Chosen-ciphertext attack*: the attacker sends made-up scrambled data to the server, which tries to decrypt it. One piece brings error 1, the next brings error 2. The difference is a hint about a message or the key.",
         "alt": "Under the sign the method, the hooded person sent scrambled data to the server on the right. The server answered with error 1 and then with error 2.",
         "focus": ["h1", "spy", "feed", "sent", "server"],
         "hide": ["h2", "h3", "f1", "f2", "f3", "seen", "pair", "plain", "watch", "bolt", "kai", "astray", "fake", "mask"],
@@ -126,7 +167,7 @@
       },
       {
         "id": "timing", "t": "The clock gives it away", "terms": ["timing-attack"],
-        "x": "Now the machine. Its answer is right, but the time it takes may depend on a secret, such as a key. In a *timing attack*, somebody measures this again and again and works out the secret. Such a leak is called a *side channel*.",
+        "x": "Every answer of this server is correct, but one took longer. If the time depends on a secret, such as a key, each measurement is a small clue. Many clues together can reveal the key: a *timing attack*.",
         "alt": "Under the sign the machine, five bars show the time for each answer. The colored one is taller than the others. The hooded person measures with a stopwatch, which says: longer.",
         "focus": ["h2", "server", "watch", "spy"],
         "hide": ["h1", "h3", "f1", "f2", "f3", "seen", "pair", "plain", "sent", "feed", "bolt", "kai", "astray", "fake", "mask"],
@@ -145,7 +186,7 @@
       },
       {
         "id": "fault", "t": "A push at the right moment", "terms": ["fault-injection"],
-        "x": "In *fault injection*, the attacker disturbs the machine on purpose, for example by changing its voltage for a moment. It stumbles and skips a check, or reveals something. So the machine itself needs protection, not only the data.",
+        "x": "This machine should switch on, check, then run. In *fault injection*, the attacker disturbs it for a moment, for example through its voltage. It skips the check and still runs. So the machine itself needs protection, not only the data.",
         "alt": "Under the sign the machine, the hooded person’s lightning bolt hit the server. On a list, switch on and run are ticked, but an arrow skips the line check, which stays empty.",
         "focus": ["h2", "server", "bolt", "spy"],
         "hide": ["h1", "h3", "f1", "f2", "f3", "seen", "pair", "plain", "sent", "feed", "watch", "kai", "astray", "fake", "mask"],
@@ -159,7 +200,7 @@
       },
       {
         "id": "people", "t": "Nobody touched the encryption",
-        "x": "A fake email leads Kai to a *look-alike server*. If it passes everything on to the real one, Kai notices nothing: a *man-in-the-middle attack*. Or a thief uses Kai’s stolen login. Both times the encryption works. People and logins gave way.",
+        "x": "A fake email leads Kai to a look-alike server. It passes everything on to the real one, so Kai notices nothing: a *man-in-the-middle attack*. On the right, a thief uses Kai’s stolen login. The encryption works both times.",
         "alt": "Under the sign the people, Kai’s way leads past an email on a hook to a server with a mask. An arrow goes on from there to the real server: man-in-the-middle attack. On the right, a hooded person shows the real server Kai’s stolen login.",
         "focus": ["h3", "kai", "fake", "mask", "server", "spy"],
         "hide": ["h1", "h2", "f1", "f2", "f3", "seen", "pair", "plain", "sent", "feed", "watch", "bolt", "astray"],
@@ -188,7 +229,7 @@
       },
       {
         "id": "fix", "t": "Each place has its own fix",
-        "x": "The method: use a modern, approved one, and give every bad message the same answer. The machine: guard it, and let it take the same time for every secret. The people: let the device confirm the server, and ask for more than a password.",
+        "x": "The method: use a modern approved one with long keys. The machine: guard it, and make its working time equal for every secret. The people: let the device confirm the server, and ask for more than a password.",
         "alt": "The three places again. A shield hangs in each of them, and now all three signs have a tick: the method, the machine, the people.",
         "focus": ["h1", "h2", "h3", "f1", "f2", "f3", "spy", "seen", "server", "bolt", "kai", "fake", "mask"],
         "hide": ["pair", "plain", "sent", "feed", "watch", "astray"],
