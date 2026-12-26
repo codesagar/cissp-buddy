@@ -258,6 +258,8 @@ export class Whiteboard extends Lesson {
     await press(this.onePage ? this.deeper.getByRole('button', { name: /^Key ideas/ }) : this.next);
     await this.expectPage(this.ideas[0].id);
     await this.expectStage(this.ideasStage);
+    // The memory map is long, and the button stands at its end. The next page starts at its own top.
+    await expect(this.picture).toBeInViewport({ ratio: 0.5 });
   }
   /** The page in the story that asks a question. */
   asks(kind: 'prediction' | 'transfer') {

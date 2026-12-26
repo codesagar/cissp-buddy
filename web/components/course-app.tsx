@@ -199,7 +199,9 @@ export default function CourseApp() {
   useEffect(() => {
     if (ready && !wasRenamed(route)) {
       main.current?.focus({ preventScroll: true });
-      if (route.split('/').length <= 3)
+      // A link to a concept goes to that concept. Everything else opens at its top.
+      const part = route.split('/')[3];
+      if (!part || part === KEY_IDEAS)
         window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, [route, ready]);
