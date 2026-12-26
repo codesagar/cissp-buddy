@@ -944,7 +944,7 @@ function UnitView({
             and concept reference below.
           </p>
         </div>
-      ) : board && (view === 'story' || (stage === 'understand' && !inDetail)) ? (
+      ) : board && (view === 'story' || (view !== 'review' && !inDetail)) ? (
         <>
           <BoardLesson
             lesson={board}
