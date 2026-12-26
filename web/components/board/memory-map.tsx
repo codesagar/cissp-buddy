@@ -10,15 +10,7 @@ import { Mark, Marked } from './parts.tsx';
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-/** A lesson on one page, to be read in a few minutes: the whole map, every key idea in words, and what is easily mixed up. */
-export function MemoryMap({
-  lesson,
-  page,
-  preferences,
-  started,
-  next,
-  onOpen,
-}: {
+type MemoryMapProps = {
   lesson: BoardLesson;
   page: Page;
   preferences: Pick<LearnerState['preferences'], 'reducedMotion'>;
@@ -27,15 +19,37 @@ export function MemoryMap({
   /** The lesson after this one, for somebody who goes from page to page. */
   next?: { href: string; number?: string; title: string };
   onOpen: (view: 'ideas' | 'story') => void;
-}) {
+};
+const drawn = (lesson: BoardLesson, page: Page) => {
+  const picture = pagePicture(lesson);
+  return {
+    picture,
+    corner: quietCorner(picture),
+    ideas: page.ideas.map((idea) => ({ ...idea, ids: [idea.on].flat() })),
+  };
+};
+/** A lesson on one page, to be read in a few minutes: the whole map, every key idea in words, and what is easily mixed up. */
+export function MemoryMap(props: MemoryMapProps) {
+  const { lesson, page } = props,
+    parts = useMemo(() => drawn(lesson, page), [lesson, page]);
+  return <WholePage {...props} {...parts} />;
+}
+function WholePage({
+  lesson,
+  page,
+  picture,
+  corner,
+  ideas,
+  preferences,
+  started,
+  next,
+  onOpen,
+}: MemoryMapProps & ReturnType<typeof drawn>) {
   const root = useRef<HTMLElement>(null),
     system = useMedia('(prefers-reduced-motion: reduce)'),
     reduced = preferences.reducedMotion || system;
   const [again, setAgain] = useState(0),
     [at, setAt] = useState<number | null>(null);
-  const picture = useMemo(() => pagePicture(lesson), [lesson]),
-    corner = useMemo(() => quietCorner(picture), [picture]);
-  const ideas = useMemo(() => page.ideas.map((idea) => ({ ...idea, ids: [idea.on].flat() })), [page]);
   // Everything that belongs to the idea: its things, what lies on them, and what they lie on.
   const lit = useMemo(() => {
     if (at === null) return undefined;
