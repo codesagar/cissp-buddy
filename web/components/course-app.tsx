@@ -76,7 +76,8 @@ import type { BoardLesson as Board } from '@/lib/board/types';
 import { BoardLesson, LessonTabs, MapLink } from './board/board-lesson';
 import type { BoardView } from './board/board-lesson';
 import { settledQuestions, storyPages, storyPart, tooEarly } from './board/pages';
-import { answerQuestion, draftAnswer, rememberPlace, showAnswer } from './board/progress';
+import { answerQuestion, draftAnswer, markRead, rememberPlace, showAnswer } from './board/progress';
+import type { Read, Reading } from './board/progress';
 import { docked, handheld, phone, useMedia } from './use-media';
 import { revealPart, revealStep } from '../lib/course/reveal';
 import { deviceTheme, ThemeToggle, useTheme } from './theme-toggle';
@@ -706,6 +707,13 @@ function UnitView({
       }),
     [id, setState, unit],
   );
+  const teaching = unit?.id === id ? unit.teaching : undefined;
+  const onRead = useCallback(
+    (reading: Reading, read: Read) => {
+      if (teaching) setState((s) => markRead(s, id, teaching, reading, read, Date.now()));
+    },
+    [id, setState, teaching],
+  );
   useEffect(() => {
     const key = `${manifest.releaseId}/${id}`,
       cached = lessonCache.get(key);
@@ -822,7 +830,7 @@ function UnitView({
       (!!model && rewrittenSince(position, model.prediction.id).answered),
     predict: answered(model?.prediction),
     transfer: answered(model?.transfer),
-    review: state.attempts.some((a) => a.unitId === id && a.kind === 'retry'),
+    review: lessonFinished(state, id),
   };
   const siblings: LessonLink[] = isConnection
     ? connectionCases(manifest).map((c) => ({ ...c, objectiveIds: [] }))
@@ -912,13 +920,10 @@ function UnitView({
       {board ? (
         <LessonTabs
           lesson={board}
+          teaching={model!}
           view={view}
-          passed={{
-            map: done.understand || !!position.exploration?.boardMap || !!position.exploration?.boardStep,
-            ideas: done.understand || !!position.exploration?.boardStep,
-            story: done.transfer,
-            review: done.review,
-          }}
+          position={state.units[id]}
+          reviewed={done.review}
           onOpen={openView}
         />
       ) : (
@@ -955,7 +960,9 @@ function UnitView({
             view={view}
             part={stage === 'transfer' ? 'transfer' : 'predict'}
             position={position}
+            reviewed={done.review}
             preferences={state.preferences}
+            onRead={onRead}
             onOpen={openView}
             next={
               nextLesson && {
@@ -2149,7 +2156,7 @@ function UnitReview({
         </p>
         <p>
           {!review
-            ? 'Answer a prediction or changed case to start your review schedule.'
+            ? 'Your first answer in this lesson starts your review schedule.'
             : due
               ? 'Ready to review now. Answer the question below before you look back.'
               : `Next review: ${new Date(review.dueAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}. You can practice earlier.`}

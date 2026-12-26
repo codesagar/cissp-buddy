@@ -1,9 +1,67 @@
 {
   "id": "d4-o01-architecture-and-segmentation", "name": "Secure networks: more than a front door",
-  "idea": "A network is more than its front door. Traffic arrives from outside, moves between the services inside, and carries the commands that change the network itself. Every protection covers only one stretch of the way. So it matters where it starts and where it stops.",
+  "idea": "A network needs more than a safe front door. Traffic also moves inside, and commands change the network itself. Every protection covers only one stretch, so you plan where each one starts and ends.",
   "why": "An attacker finds one mistake in the website of a shop and gets in. Nothing stands between the website and the customer data. By the evening, a stranger has all of it.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Traffic flows", "on": "compass", "terms": ["traffic-flows"],
+        "x": "Who talks to whom, and why. *North-south traffic* crosses the outer edge. *East-west traffic* moves between internal systems. A guard at the edge checks only what crosses the edge. Allow only flows that somebody needs."
+      },
+      {
+        "t": "Secure protocols", "on": "lock", "sign": ["m1", "lock"],
+        "x": "They protect traffic on its way: *TLS* for application sessions, *SSH* for remote administration, *IPsec* for traffic at the IP layer. The protection ends, or *terminates*, where the message is decrypted. What follows is a new stretch."
+      },
+      {
+        "t": "Wireless security", "on": "wifi",
+        "x": "Radio leaves the building, so anybody near can listen or try to join. Protect the radio link, admit only known devices, and search for *rogue access points*, which nobody approved. A strong Wi-Fi password does not keep guests away from internal systems."
+      },
+      {
+        "t": "Network segmentation", "on": ["w1", "w2"], "sign": ["w1", "e1"], "terms": ["network-segmentation"],
+        "x": "Splits a network into sections and controls every crossing, so one break-in does not reach everything. If a router passes all traffic from one section to the next, the split protects nothing."
+      },
+      {
+        "t": "Micro-segmentation", "on": ["micro", "rule", "salary"], "sign": ["salary", "rule"], "terms": ["micro-segmentation"],
+        "x": "Much finer rules, placed close to each service. Example: only the payroll program may open the salary list, although other programs run in the same section."
+      },
+      {
+        "t": "Network planes", "on": "planes", "terms": ["network-planes"],
+        "x": "Three kinds of work. The *data plane* moves traffic. The *control plane* decides its route. In the *management plane*, administrators change settings. Whoever gets into that one can change the other two, so it needs its own protection."
+      },
+      {
+        "t": "Software-defined networking (SDN)", "on": "sdn",
+        "x": "Moves the control plane out of each device. One central program, the *controller*, tells all devices where to send traffic. Whoever takes over the controller can redirect the whole network."
+      },
+      {
+        "t": "Network observability", "on": "cam", "terms": ["network-observability"],
+        "x": "Being able to see what the network did. The records of allowed, blocked and failed traffic are called *telemetry*. Attackers want to delete them, so protect them too."
+      }
+    ],
+    "mix": [
+      {
+        "t": "Control or management plane?",
+        "x": "The control plane is devices working out the route for traffic. The management plane is people signing in to set up those devices."
+      },
+      {
+        "t": "Physical or logical boundary?",
+        "x": "Physical: separate cables and devices. With an *air gap*, there is no connection at all. Logical: the same devices, separated by settings, such as a *VLAN*, a virtual network of its own."
+      },
+      {
+        "t": "OSI model or TCP/IP model?",
+        "x": "*OSI*: seven layers, to say where a fault or a control sits. *TCP/IP*: four layers, for the internet’s real protocols. The layers do not match one to one. Neither model protects anything."
+      }
+    ],
+    "also": [
+      { "t": "Seven OSI layers", "x": "From 1 to 7: physical, data link, network, transport, session, presentation, application." },
+      { "t": "Four TCP/IP layers", "x": "From the bottom: link, internet, transport, application." },
+      { "t": "Out-of-band management", "x": "Administrators use a separate network. *In-band* means the same network that carries the data." },
+      { "t": "Zero trust", "x": "Every request is checked again, wherever it comes from. A VLAN alone is not zero trust." },
+      { "t": "Performance", "x": "*Bandwidth* is what a link could carry, *throughput* what it carries, *latency* the delay, *jitter* its changes." },
+      { "t": "Two ways to switch", "x": "*Store-and-forward* checks the whole frame first. *Cut-through* sends it on at once: faster, but damaged frames pass." }
+    ]
+  },
   "map": {
-    "alt": "A customer at the top reaches a front door called gateway. Behind it, in one large area, stand a website, an API and a database in a row, with brick walls between them. The database has a tag that says API only. An arrow marked north-south traffic comes in from outside, one marked east-west traffic runs inside. A camera at the top right watches.",
+    "alt": "At the top left, outside, a customer with a phone beside a Wi-Fi sign: wireless security. A gold arrow, north-south, leads down past a packet with a closed lock, called secure protocols, and through a door in the outer wall to a shop website. The packet inside can be read. A compass is called traffic flows. A blue arrow, east-west, runs through an opening in a brick wall, called network segmentation, to a stock program. Behind a second wall lies a salary list with the tag payroll only, called micro-segmentation: the payroll program gets in, the mail program gets a cross. A room above holds three layers, management, control and data, called network planes, and an SDN controller. Dotted lines lead from it to both walls. A camera between the walls is called network observability.",
     "items": [
       { "id": "net", "draw": "zone", "solid": true, "at": [400, 390], "w": 760, "h": 312 },
       { "id": "n1", "draw": "line", "from": "cust.bottom", "to": "gate.top", "arrow": true, "wash": "gold" },
@@ -32,29 +90,52 @@
     ],
     "steps": [
       {
-        "id": "all", "t": "The door, the walls and the camera",
-        "x": "Start with the customer and follow the arrows inside. Brick walls stand between the services, and a camera records what passes.",
-        "play": [{ "in": ["n1", "n2"] }, { "in": ["e1", "e2"] }], "change": { "gate": { "note": "" } }, "hide": ["planes"]
-      },
-      {
-        "id": "flows", "t": "Two directions of traffic",
-        "x": "*Traffic flows* say who talks to whom, and why. *North-south* traffic crosses the outer edge: a customer orders shoes. *East-west* traffic stays inside: the website asks the *API* for the price. An API is a program that answers other programs.",
-        "alt": "An order has come from the customer through the gateway to the website, as north-south traffic. Inside, a question about the price has gone to the API, as east-west traffic.",
-        "terms": ["traffic-flows"], "focus": ["net", "cust", "gate", "web", "api", "db", "n1", "n2", "e1", "e2", "ew", "ns", "et"],
-        "hide": ["w1", "w2", "planes", "cam", "rule"],
+        "id": "all", "t": "The door, the walls and the room above",
+        "x": "The gold arrow crosses the outer wall, the blue one stays inside. The lock ends at the door. Brick walls with openings separate three sections. The room above gives the orders, and the camera records.",
+        "play": [
+          { "all": [{ "in": "compass" }, { "in": "n1" }, { "in": "n2" }, { "in": "ns2" }, { "in": "e1" }, { "in": "ew2" }] },
+          { "all": [{ "go": "m1", "from": "cust" }, { "in": "lock" }, { "in": "wifi" }] },
+          { "all": [{ "in": "m2" }, { "in": "w1", "by": "down" }, { "in": "w2", "by": "down" }] },
+          { "all": [{ "in": "salary" }, { "in": "rule" }, { "in": "micro" }, { "in": "pay" }, { "in": "mail" }, { "in": "open" }, { "in": "shut" }, { "in": "no" }] },
+          { "all": [{ "in": "room" }, { "in": "planes" }] },
+          { "all": [{ "in": "sdn" }, { "in": "o1" }, { "in": "o2" }] },
+          { "in": "cam" }
+        ],
+        "hide": ["db", "e2", "ew", "ns", "et", "api", "rule"],
         "change": {
-          "db": { "label": "database", "note": "", "at": [676, 426] }, "gate": { "note": "" }, "ew": { "from": [200, 446], "to": [560, 446] },
-          "et": { "at": [380, 486], "width": 260 }, "api": { "at": [396, 366] }
+          "net": { "at": [400, 360], "w": 784, "h": 260 }, "cust": { "at": [46, 44], "size": 0.74 }, "n1": { "from": [56, 86], "to": [56, 180] },
+          "n2": { "from": [56, 296], "to": [56, 380] }, "gate": { "at": [56, 292], "size": 0.54, "label": "", "note": "" }, "web": { "at": [80, 436], "size": 0.72 },
+          "w1": { "at": [292, 490], "h": 260, "gaps": [196], "label": "Network segmentation", "wide": 340 },
+          "w2": { "at": [544, 490], "h": 260, "gaps": [196], "label": "", "note": "" }, "e1": { "from": "web.right", "to": "stock.left" },
+          "planes": { "at": [558, 62], "size": 0.7, "side": "below", "wide": 130 }, "cam": { "at": [408, 278], "size": 0.8, "wide": 200 }
         },
         "add": [
-          { "id": "p1", "draw": "packet", "text": "order", "wash": "gold", "at": [206, 284], "size": 1 },
-          { "id": "p2", "draw": "packet", "text": "price?", "wash": "gold", "at": [262, 366], "size": 0.95 }
-        ],
-        "play": [{ "go": "p1", "from": "cust", "via": ["gate", "web"] }, { "wait": 200 }, { "go": "p2", "from": "web" }, { "pulse": "api" }]
+          { "id": "phone", "draw": "phone", "at": [100, 50], "size": 0.5 },
+          { "id": "wifi", "draw": "wifi", "at": [172, 42], "size": 0.76, "label": "Wireless security", "side": "right", "wide": 140 },
+          { "id": "m1", "draw": "packet", "text": "order", "secret": true, "wash": "gold", "at": [112, 134], "size": 0.84 },
+          { "id": "lock", "draw": "lock", "on": "m1", "at": [52, -2], "size": 0.62, "label": "Secure protocols", "side": "right", "wide": 140 },
+          { "id": "m2", "draw": "packet", "text": "order", "wash": "gold", "at": [94, 336], "size": 0.68 },
+          { "id": "compass", "draw": "compass", "at": [200, 280], "size": 0.72, "label": "Traffic flows", "wide": 110 },
+          { "id": "ns2", "draw": "text", "text": "north-south", "at": [164, 201], "size": 0.74, "wash": "gold" },
+          { "id": "ew2", "draw": "text", "text": "east-west", "at": [205, 465], "size": 0.74, "wash": "blue" },
+          { "id": "stock", "draw": "program", "text": "stock", "wash": "blue", "at": [420, 432], "size": 0.8 },
+          { "id": "pay", "draw": "program", "text": "payroll", "wash": "blue", "at": [628, 280], "size": 0.68 },
+          { "id": "open", "draw": "line", "from": [630, 322], "to": [630, 364], "arrow": true, "wash": "blue" },
+          { "id": "mail", "draw": "program", "text": "mail", "wash": "blue", "at": [740, 280], "size": 0.68 },
+          { "id": "shut", "draw": "line", "from": [742, 322], "to": [742, 364], "wash": "blue" },
+          { "id": "no", "draw": "no", "at": [742, 388], "size": 0.8 },
+          { "id": "salary", "draw": "paper", "title": "salaries", "shows": "money", "wash": "olive", "at": [646, 422], "size": 0.78 },
+          { "id": "rule", "draw": "tag", "text": "payroll only", "on": "salary", "at": [6, 34], "size": 0.72, "wash": "teal" },
+          { "id": "micro", "draw": "text", "text": "Micro-segmentation", "at": [656, 516], "size": 0.88 },
+          { "id": "room", "draw": "room", "w": 324, "h": 178, "gap": "bottom", "at": [632, 96] },
+          { "id": "sdn", "draw": "netcontrol", "at": [698, 114], "size": 0.7, "label": "SDN controller", "wide": 130 },
+          { "id": "o1", "draw": "line", "from": [500, 190], "to": [298, 224], "look": "dots" },
+          { "id": "o2", "draw": "line", "from": [604, 186], "to": [550, 224], "look": "dots" }
+        ]
       },
       {
         "id": "door", "t": "The gateway opens the message",
-        "x": "A customer’s message travels encrypted, so nobody on the way can read it. This protection is called *TLS*. The *gateway* at the edge decrypts the message, checks it and passes it on. So the customer’s TLS ends here.",
+        "x": "A customer’s message travels encrypted, so nobody on the way can read it. This protection is called *TLS*. The gateway at the edge decrypts the message, checks it and passes it on. So the customer’s TLS ends here.",
         "alt": "The customer’s encrypted packet, under a closed lock called TLS, reaches the gateway. An open lock hangs above the gateway, and a readable order goes on to the website.",
         "focus": ["gate", "cust", "web"], "hide": ["w1", "w2", "planes", "cam", "rule", "db", "api", "e1", "e2", "ew", "n1", "n2", "net", "ns", "et"],
         "change": {
@@ -78,7 +159,7 @@
       },
       {
         "id": "walls", "t": "Walls limit a break-in",
-        "x": "*Network segmentation* splits the network into sections and controls every crossing. The website may talk to the API, and to nothing else. An attacker in the website tries to reach the database directly. The wall refuses. So one break-in no longer reaches everything.",
+        "x": "*Network segmentation* controls every crossing. The website may talk to the API, a program that answers other programs, and to nothing else. An attacker in the website tries to reach the database directly. The wall refuses.",
         "alt": "The website’s request to the API gets past the first brick wall, with a check mark. A stranger in the website tries to go straight to the database and is stopped at the same wall, with a cross.",
         "terms": ["network-segmentation"], "focus": ["web", "w1", "w2", "api", "db", "net"],
         "hide": ["planes", "cam", "rule", "cust", "gate", "n1", "n2", "e1", "e2", "ew", "ns", "et"],
@@ -105,7 +186,7 @@
       },
       {
         "id": "micro", "t": "A finer rule, right at the service",
-        "x": "*Micro-segmentation* places much finer rules close to each service. Here, only the API may talk to the database. The *analytics jobs*, programs that count the sales, stand in the same section as the API. They are still refused.",
+        "x": "*Micro-segmentation* puts the rule at the service itself. Here, only the API may ask the database for all orders. The analytics jobs run in the same section as the API. They are still refused.",
         "alt": "From one section, the API and the jobs both ask the database for all orders. It has a tag saying API only. The API gets a check mark, the jobs get a cross.",
         "terms": ["micro-segmentation"], "focus": ["api", "db", "rule"],
         "hide": ["net", "w1", "w2", "planes", "cam", "cust", "gate", "n1", "n2", "e1", "e2", "ew", "web", "ns", "et"],
@@ -124,7 +205,7 @@
       },
       {
         "id": "planes", "t": "Three kinds of work in a network",
-        "x": "*Network planes* are three kinds of work. The *data plane* moves the traffic. The *control plane* decides its route. In the *management plane*, administrators change the settings. Whoever gets in there can change everything else, so it needs protection of its own.",
+        "x": "The *data plane* moves the traffic, like a truck. The *control plane* decides its route, like a signpost. In the *management plane*, administrators change the settings. Whoever gets in there can change everything else.",
         "alt": "Dotted lines lead from a stack of three layers: from management to a person with a laptop, from control to a signpost, from data to a truck called order.",
         "terms": ["network-planes"], "focus": ["planes"],
         "hide": ["net", "w1", "w2", "cam", "cust", "gate", "n1", "n2", "e1", "e2", "ew", "web", "api", "db", "rule", "ns", "et"],
@@ -138,26 +219,6 @@
           { "id": "c3", "draw": "line", "from": [400, 370], "to": "tr.left", "look": "dots" }
         ],
         "play": [{ "in": "c3" }, { "go": "tr", "from": [450, 470] }, { "in": "c2" }, { "in": "sign", "by": "down" }, { "in": "c1" }, { "in": "adm", "by": "right" }]
-      },
-      {
-        "id": "seen", "t": "Records show what happened",
-        "x": "*Network observability* means that you can see what the network did. It records which traffic was allowed, blocked or failed. These records are called *telemetry*. Without them, nobody knows that somebody tried. An attacker wants to delete them, so they need protection too.",
-        "alt": "The jobs ask the database for all orders and get a cross. A camera watches, and the locked telemetry list shows this cross and a check mark for the API.",
-        "terms": ["network-observability"], "focus": ["cam", "db", "rule"],
-        "hide": ["net", "w1", "w2", "planes", "cust", "gate", "n1", "n2", "e1", "e2", "ew", "web", "api", "ns", "et"],
-        "change": {
-          "cam": { "at": [130, 130], "size": 1.4, "label": "", "note": "", "flip": true }, "db": { "at": [440, 460], "size": 1.4, "label": "", "note": "" },
-          "rule": { "size": 1.2, "at": [0, 20] }
-        },
-        "add": [
-          { "id": "jobs", "draw": "server", "text": "jobs", "at": [80, 474], "size": 0.95, "wash": "blue" },
-          { "id": "a2", "draw": "packet", "text": "all orders", "wash": "gold", "at": [240, 384], "size": 1.05 },
-          { "id": "no", "draw": "no", "at": [318, 344], "size": 1.1 },
-          { "id": "log", "draw": "checklist", "title": "telemetry", "rows": ["API", "jobs"], "done": ["yes", "no"], "at": [650, 190], "size": 1.35 },
-          { "id": "safe", "draw": "lock", "on": "log", "at": [106, -104], "size": 0.72 }
-        ],
-        "was": { "log": { "rows": ["API"], "done": ["yes"] } },
-        "play": [{ "go": "a2", "from": "jobs" }, { "shake": "a2" }, { "in": "no" }, { "pulse": "cam" }, { "now": "log" }, { "in": "safe", "by": "pop" }]
       }
     ]
   },

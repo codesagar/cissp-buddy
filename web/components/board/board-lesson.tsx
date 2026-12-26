@@ -28,6 +28,8 @@ import {
   swipeMove,
 } from './pages.ts';
 import type { Asked, Part, Touch } from './pages.ts';
+import { readingStatus } from './progress.ts';
+import type { Read, Reading } from './progress.ts';
 import { Mark, Marked } from './parts.tsx';
 
 /** From short to long: everything on one page, the ideas one by one, a case. Then the review. */
@@ -35,32 +37,58 @@ export type BoardView = 'map' | 'ideas' | 'story' | 'review';
 const viewNames: Record<BoardView, string> = { map: 'Memory map', ideas: 'Key ideas', story: 'Story', review: 'Review' };
 const views: BoardView[] = ['map', 'ideas', 'story', 'review'];
 
-/** The views of a lesson on the board, in the place and the look of the course's own stage list. */
+const says = { done: 'Done', begun: 'Started', open: 'Not yet', due: 'Required' };
+/** A shape for each status besides its color: a check mark, a ring that fills, or an exclamation mark. */
+function TabSign({ state, share = 0 }: { state: keyof typeof says; share?: number }) {
+  return (
+    <svg className="tab-sign" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <circle className="tab-disc" cx="12" cy="12" r="10" />
+      {state === 'done' && <path d="M7 12.5l3.6 3.6L17.2 8.6" />}
+      {state === 'due' && <path d="M12 6.6v6.6M12 17.1v.1" />}
+      {share > 0 && <circle className="tab-share" cx="12" cy="12" r="5" strokeDasharray={`${(share * 10 * Math.PI).toFixed(1)} 99`} transform="rotate(-90 12 12)" />}
+    </svg>
+  );
+}
+/** The four parts of a lesson. Each opens at any time and shows how far it is. Only the review has to be done. */
 export function LessonTabs({
   lesson,
+  teaching,
   view,
-  passed,
+  position,
+  reviewed,
   onOpen,
 }: {
-  lesson: Pick<Board, 'page'>;
+  lesson: Pick<Board, 'page' | 'map'>;
+  teaching: Pick<TeachingModel, Asked>;
   view: BoardView;
-  passed: Record<BoardView, boolean>;
+  position?: UnitPosition;
+  /** The question of the review has been answered. */
+  reviewed: boolean;
   onOpen: (view: BoardView) => void;
 }) {
+  const screens = lesson.map.steps.length - 1;
   return (
-    <nav className={`learning-stages is-board ${lesson.page ? 'has-page' : ''}`} aria-label="Learning stages">
-      {views.filter((name) => name !== 'ideas' || lesson.page).map((name) => (
-        <button
-          key={name}
-          type="button"
-          onClick={() => onOpen(name)}
-          aria-current={view === name ? 'step' : undefined}
-          className={passed[name] ? 'is-passed' : undefined}
-        >
-          <span aria-hidden="true" />
-          {viewNames[name]}
-        </button>
-      ))}
+    <nav className="lesson-tabs" aria-label="Parts of the lesson">
+      {views.filter((name) => name !== 'ideas' || lesson.page).map((name) => {
+        const { state, seen } =
+          name === 'review'
+            ? { state: reviewed ? ('done' as const) : ('due' as const), seen: 0 }
+            : readingStatus(position, teaching, name);
+        // Screens that a new version of the lesson no longer has do not count.
+        const read = name === 'ideas' ? Math.min(seen, screens - 1) : 0;
+        return (
+          <button
+            key={name}
+            type="button"
+            className={`is-${state}`}
+            aria-current={view === name ? 'page' : undefined}
+            onClick={() => onOpen(name)}
+          >
+            <TabSign state={state} share={state === 'begun' ? (read ? read / screens : 0.5) : 0} />
+            <strong>{viewNames[name]}</strong> <small>{state === 'begun' && read ? `${read} of ${screens}` : says[state]}</small>
+          </button>
+        );
+      })}
     </nav>
   );
 }
@@ -511,6 +539,10 @@ export type BoardLessonProps = {
   preferences: Pick<LearnerState['preferences'], 'reducedMotion'>;
   onMap: (step: string) => void;
   onStory: (step: string, part: Part) => void;
+  /** Hears of every screen that was opened. It must stay the same function while the lesson does. */
+  onRead: (reading: Reading, read: Read) => void;
+  /** The question of the review has been answered. */
+  reviewed: boolean;
   onOpen: (view: BoardView) => void;
   onAnswer: (kind: Asked, option: string) => void;
   onDraft: (kind: Asked, patch: Partial<AnswerDraft>) => void;
@@ -528,6 +560,8 @@ export function BoardLesson(props: BoardLessonProps) {
         page={lesson.page}
         preferences={props.preferences}
         started={!!position.exploration?.boardStep}
+        reviewed={props.reviewed}
+        onRead={props.onRead}
         next={props.next}
         onOpen={props.onOpen}
       />
@@ -536,7 +570,7 @@ export function BoardLesson(props: BoardLessonProps) {
 }
 
 /** The ideas one by one, each with a picture that moves. */
-function IdeasView({ lesson, position, preferences, onMap, onOpen }: BoardLessonProps) {
+function IdeasView({ lesson, position, preferences, onMap, onRead, onOpen }: BoardLessonProps) {
   const { map } = lesson,
     // The whole map has a page of its own.
     steps = useMemo(() => (lesson.page ? map.steps.slice(1) : map.steps), [lesson, map]);
@@ -545,6 +579,9 @@ function IdeasView({ lesson, position, preferences, onMap, onOpen }: BoardLesson
     step = steps[at],
     last = at === steps.length - 1,
     whole = step.id === 'all';
+  useEffect(() => {
+    onRead('ideas', { screen: step.id, of: steps.map(({ id }) => id) });
+  }, [onRead, step.id, steps]);
   return (
     <BoardPage
       name={lesson.page ? viewNames.ideas : viewNames.map}
@@ -589,6 +626,7 @@ function StoryView({
   position,
   preferences,
   onStory,
+  onRead,
   onOpen,
   onAnswer,
   onDraft,
@@ -614,6 +652,10 @@ function StoryView({
   };
   const ending = page.id === END,
     id = kind && !waits ? `${page.id}!` : page.id;
+  // The story only goes on past an answered question, so its last page comes after all the others.
+  useEffect(() => {
+    onRead('story', { all: ending });
+  }, [onRead, ending]);
   const question =
     step && isQuestion(step)
       ? questionPage({

@@ -19,7 +19,14 @@ import {
   swipeMove,
   tooEarly,
 } from '../components/board/pages.ts';
-import { answerQuestion, draftAnswer, rememberPlace, showAnswer } from '../components/board/progress.ts';
+import {
+  answerQuestion,
+  draftAnswer,
+  markRead,
+  readingStatus,
+  rememberPlace,
+  showAnswer,
+} from '../components/board/progress.ts';
 import { themes } from '../lib/board/colors.ts';
 import { mapPicture } from '../lib/board/scene.ts';
 import {
@@ -151,6 +158,53 @@ test('places are remembered next to everything that was there', () => {
     stage: 'transfer',
     exploration: { teachingView: 'explore', boardMap: 'ends', boardStep: 'mistake' },
   });
+});
+
+const status = (state, reading) => readingStatus(state.units[id], unit.teaching, reading);
+const mark = (state, reading, what) => markRead(state, id, unit.teaching, reading, what, 5000);
+test('each part of a lesson is done once all of it was read, in any order', () => {
+  let state = emptyLearnerState();
+  for (const part of ['map', 'ideas', 'story']) assert.deepEqual(status(state, part), { state: 'open', seen: 0 });
+  const of = ['one', 'two', 'three'];
+  state = mark(state, 'ideas', { screen: 'three', of });
+  assert.deepEqual(status(state, 'ideas'), { state: 'begun', seen: 1 }, 'a jump to the last screen is one screen');
+  assert.equal(mark(state, 'ideas', { screen: 'three', of }), state, 'the same screen again saves nothing');
+  state = mark(mark(state, 'ideas', { screen: 'one', of }), 'ideas', { screen: 'two', of });
+  assert.equal(status(state, 'ideas').state, 'done');
+  state = mark(state, 'ideas', { screen: 'new', of: [...of, 'new', 'newer'] });
+  assert.equal(status(state, 'ideas').state, 'done', 'it stays done when the lesson gets another screen');
+  // Opening is not reading.
+  state = mark(state, 'map', {});
+  assert.equal(status(state, 'map').state, 'open');
+  state = mark(state, 'story', { all: false });
+  assert.equal(status(state, 'story').state, 'begun');
+  // The questions of the story do not finish what was never read.
+  const right = prediction.options.find((option) => option.correct);
+  state = answerQuestion(state, unit, prediction, 'prediction', right.id, 6000, 'one');
+  assert.equal(status(state, 'map').state, 'open');
+  state = mark(mark(state, 'map', { all: true }), 'story', { all: true });
+  assert.deepEqual([status(state, 'map').state, status(state, 'story').state], ['done', 'done']);
+  assert.equal(status(mark(state, 'story', { all: false }), 'story').state, 'done', 'reading it again undoes nothing');
+  assert.deepEqual(validateLearnerState(state), state);
+});
+
+test('what somebody learned before the lessons had tabs still counts', () => {
+  const right = (check) => check.options.find((option) => option.correct).id;
+  let state = answerQuestion(emptyLearnerState(), unit, prediction, 'prediction', right(prediction), 1000, 'one');
+  assert.deepEqual(['map', 'ideas', 'story'].map((part) => status(state, part).state), ['done', 'done', 'open']);
+  // The first thing they open keeps it, also when it is not read to the end.
+  state = mark(state, 'story', { all: false });
+  assert.deepEqual(['map', 'ideas', 'story'].map((part) => status(state, part).state), ['done', 'done', 'begun']);
+  const { transfer } = unit.teaching;
+  const both = answerQuestion(
+    answerQuestion(emptyLearnerState(), unit, prediction, 'prediction', right(prediction), 1000, 'one'),
+    unit, transfer, 'transfer', right(transfer), 2000, 'two',
+  );
+  assert.equal(status(both, 'story').state, 'done');
+  const explained = emptyLearnerState();
+  explained.units[id] = { ...newPosition(1), exploration: { workedOutcomeVisible: true } };
+  assert.equal(status(explained, 'ideas').state, 'done');
+  assert.equal(status(mark(explained, 'map', {}), 'map').state, 'done');
 });
 
 test('keys act on the board and nowhere else', () => {

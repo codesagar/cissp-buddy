@@ -1,9 +1,61 @@
 {
   "id": "d1-o07-business-continuity-requirements", "name": "Business continuity limits: MTD, RTO, RPO",
-  "idea": "When a service stops, you can lose two things: time without it, and recent data. A *business impact analysis* asks how much of each the business can bear, what the service needs, and what must come back first. The answers become limits, set before anybody buys backups.",
+  "idea": "When a service stops, a business loses working time and often recent data. First find out how much of each the business can bear. Then plan a recovery that stays inside these limits.",
   "why": "It is night, and two systems are down. Nobody ever asked which one matters more, so the team repairs the lunch menu first. By morning, callers in trouble have waited all night, and a whole day of their cases is gone.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Business continuity", "on": ["max", "desk", "pc"], "sign": ["max", "desk"],
+        "x": "The ability to keep the most important work going during a disruption. A backup alone is not enough. Continuity also needs people, places, suppliers and a *workaround*: another way to work, such as paper forms."
+      },
+      {
+        "t": "Business impact analysis (BIA)", "on": "bia",
+        "x": "It comes first, before anybody chooses a backup product. For each process it asks: how does the harm grow with time, what does the process need, who owns it? Then the business owner agrees to three limits: MTD, RTO and RPO."
+      },
+      {
+        "t": "MTD: the limit of harm", "on": ["edge", "fire", "rock"], "sign": ["edge"], "terms": ["maximum-tolerable-downtime"],
+        "x": "*Maximum tolerable downtime*: the longest outage before the harm to the business becomes unacceptable. Its other name is MAD, *maximum allowable downtime*. The business decides it, not the IT team."
+      },
+      {
+        "t": "RTO: back in time", "on": ["flag", "wait"], "sign": ["flag"], "terms": ["recovery-time-objective"],
+        "x": "*Recovery time objective*: the planned time from the stop until people can work with the service again. A running server alone is not enough. The RTO must be shorter than the MTD, so that there is time for surprises."
+      },
+      {
+        "t": "RPO: how much data", "on": ["lim", "copy", "band", "lost"], "sign": ["lim"], "terms": ["recovery-point-objective"],
+        "x": "*Recovery point objective*: how much recent data you may lose, measured in time back from the stop. It decides how often you save a copy. An RPO of one day needs a copy at least every day."
+      },
+      {
+        "t": "Recovery priority", "on": ["order", "first"], "sign": ["first"], "terms": ["recovery-priority"],
+        "x": "The order in which things come back. The harm of an outage decides it, not how popular a system is. If a process needs something else, such as the network, that comes back first."
+      },
+      {
+        "t": "External dependency", "on": ["outside", "cable"], "sign": ["outside"], "terms": ["external-dependency"],
+        "x": "Something outside your organization that the service needs, such as a phone company or a supplier. More servers of your own do not replace it. Know whom to call, plan another way, and test it together."
+      }
+    ],
+    "mix": [
+      {
+        "t": "RTO or RPO?",
+        "x": "The RTO is about waiting: time after the stop. The RPO is about lost data: time before the stop. Check each one alone, because you can keep one and break the other."
+      },
+      {
+        "t": "RTO or MTD?",
+        "x": "The RTO is your plan. The MTD is the point where the harm becomes unacceptable. If you miss the plan by a little, you may still be inside the MTD."
+      },
+      {
+        "t": "Business continuity or disaster recovery?",
+        "x": "Continuity keeps the important work going. *Disaster recovery* is one part of it: bringing the technology back after a disaster."
+      }
+    ],
+    "also": [
+      { "t": "Critical path", "x": "The chain of steps and parts that must all work before a process can deliver its result." },
+      { "t": "Single point of failure", "x": "One part without a replacement. If it fails, the whole service stops." },
+      { "t": "Service level agreement (SLA)", "x": "A supplier’s written promise, for example how fast its service comes back. Compare it with your RTO." },
+      { "t": "Recovery test", "x": "Only a test of the whole process, with people and suppliers, shows whether you can keep the limits." }
+    ]
+  },
   "map": {
-    "alt": "A road in time ends at a cliff. Max sits at a claims desk at its start, and lightning strikes at zero hours. A stopwatch with fifteen minutes hangs under a short stretch just before the lightning. A flag stands at four hours. A warning sign stands at the cliff edge at six hours. A line leads from Max to a cloud called phone lines. A lifebuoy lies at the top.",
+    "alt": "A road in time ends at a cliff, with a warning sign called MTD at the edge and a fire behind it. Lightning strikes on the road. Left of it, a colored stretch called lost data runs back to a tape, the newest copy, with a stopwatch called RPO. Right of it, a stretch called waiting runs to a flag called RTO, before the edge. On this stretch Max sits at the claims desk with a dead laptop and a sheet of paper: business continuity. A line leads up to a cloud with phone lines: external dependency. At the top, a list called business impact analysis with RPO, RTO and MTD, and a lifebuoy with an order: claims, then lunch menu.",
     "items": [
       { "id": "ground", "draw": "line", "from": [20, 400], "to": [160, 400] },
       { "id": "band", "draw": "timeline", "marks": ["", ""], "w": 18.75, "stretch": [1, 2], "wash": "olive", "at": [150.6, 400] },
@@ -31,13 +83,43 @@
     "steps": [
       {
         "id": "all", "t": "Look back, and look ahead",
-        "x": "Max takes calls for help after damage. These are *claims*. The lightning marks when this service stops. Look back from there for lost data, and ahead for the wait.",
-        "play": [{ "in": "zap" }, { "all": [{ "in": ["flag", "edge"], "by": "down" }, { "in": "lim", "by": "up" }] }], "hide": ["fire"],
-        "change": { "flag": { "note": "" }, "edge": { "note": "" }, "lim": { "note": "" }, "outside": { "note": "" }, "first": { "note": "" } }
+        "x": "The road is time. At the lightning the service stops: data is lost, the waiting begins. Max goes on with paper. The fire behind the edge is unacceptable harm. The cloud is outside your organization.",
+        "play": [
+          { "all": [{ "in": ["ground", "band"] }, { "in": "time" }, { "in": "rock" }, { "in": "zap" }] },
+          { "all": [{ "in": "max" }, { "in": "desk" }, { "in": "pc" }] },
+          { "in": "bia" },
+          { "all": [{ "in": "edge" }, { "in": "fire" }] },
+          { "all": [{ "in": "flag" }, { "in": "wait", "ms": 380 }] },
+          { "all": [{ "in": "lim" }, { "in": "copy" }, { "in": "lost", "ms": 380 }] },
+          { "all": [{ "in": "first" }, { "in": "order" }] },
+          { "all": [{ "in": "outside" }, { "in": "cable", "ms": 380 }] }
+        ],
+        "hide": ["six", "zero", "cliff"],
+        "change": {
+          "ground": { "from": [14, 424], "to": [70, 424] }, "band": { "at": [158, 424], "w": 176 },
+          "time": { "at": [459, 424], "w": 426, "marks": ["", "", ""], "spots": [0, 68.1, 100] }, "zap": { "at": [246, 378], "size": 1.1 },
+          "max": { "at": [400, 422], "size": 0.86, "mood": "calm", "hold": "paper", "label": "Business continuity", "side": "above", "wide": 160 },
+          "desk": { "at": [400, 422], "size": 0.86 }, "flag": { "at": [536, 424], "size": 1, "note": "" }, "edge": { "at": [668, 384], "wide": 140, "side": "above" },
+          "fire": { "at": [742, 486], "size": 1.2 }, "lim": { "at": [182, 366], "size": 0.86, "side": "above", "text": "", "note": "" },
+          "first": { "at": [332, 64], "size": 1, "label": "", "note": "" }, "outside": { "at": [690, 66], "size": 0.95, "side": "below", "wide": 260 },
+          "cable": { "from": "outside.bottom", "via": [[690, 202], [514, 202], [514, 386]], "to": "desk.right" }
+        },
+        "add": [
+          { "id": "rock", "draw": "line", "from": [672, 424], "to": [684, 550] },
+          {
+            "id": "bia", "draw": "checklist", "title": "BIA", "rows": ["RPO", "RTO", "MTD"], "done": ["yes", "yes", "yes"], "wash": "teal", "at": [66, 96], "size": 0.85,
+            "label": "Business impact analysis", "side": "right", "wide": 130
+          },
+          { "id": "pc", "draw": "laptop", "shows": "no", "on": "max", "at": [-72, 8], "size": 0.5 },
+          { "id": "order", "draw": "recipe", "rows": ["claims", "lunch menu"], "at": [464, 64], "size": 0.8, "label": "Recovery priority", "wide": 260 },
+          { "id": "copy", "draw": "tape", "wash": "olive", "at": [80, 384], "size": 0.62, "label": "newest copy", "side": "above", "wide": 100 },
+          { "id": "lost", "draw": "line", "from": [240, 466], "to": [74, 466], "arrow": true, "wash": "olive", "label": "lost data", "side": "below" },
+          { "id": "wait", "draw": "line", "from": [252, 466], "to": [534, 466], "arrow": true, "wash": "gold", "label": "waiting", "side": "below" }
+        ]
       },
       {
         "id": "edge", "t": "Where is the edge?",
-        "x": "Ask the business: after how long does the harm become unacceptable? Here, after six hours. This is the *maximum tolerable downtime*, or MTD. Some call it MAD, maximum allowable downtime.",
+        "x": "Max takes claims: calls for help after damage. At the lightning this service stops. Ask the business when the harm becomes unacceptable. Here it is after six hours: the *maximum tolerable downtime*, or MTD.",
         "alt": "The road runs from the lightning at zero hours past four hours to the cliff edge at six. An hourglass stands shortly before a warning sign at the edge. Fire burns below.",
         "terms": ["maximum-tolerable-downtime"], "focus": ["time", "cliff", "edge", "fire", "max", "desk", "zap", "six", "zero"],
         "hide": ["cable", "flag", "outside", "first", "lim", "band"], "change": { "time": { "stretch": [1, 3], "wash": "clay" } },
@@ -50,7 +132,7 @@
       },
       {
         "id": "flag", "t": "Plan to be back before that",
-        "x": "The *recovery time objective*, or RTO, is the planned time to get the service usable again. Here it is four hours. Two hours are left for trouble.",
+        "x": "The *recovery time objective*, or RTO, is four hours here. By then Max should be able to work again. Two hours stay spare. With a plan of six hours, one small delay would bring unacceptable harm.",
         "alt": "Priya walks along the road with a toolbox, just before the flag at four hours. An arrow marks two spare hours between the flag and the edge.",
         "terms": ["recovery-time-objective"], "focus": ["time", "cliff", "edge", "flag", "max", "desk", "zero"],
         "hide": ["cable", "zap", "six", "outside", "first", "lim", "band"], "change": { "max": { "mood": "happy" } }, "was": { "max": { "mood": "worry" } },
@@ -61,21 +143,9 @@
         "play": [{ "all": [{ "in": "priya", "by": "fade", "ms": 1 }, { "go": "priya", "from": [236, 318], "ms": 1500 }] }, { "now": "max" }, { "in": "spare" }]
       },
       {
-        "id": "late", "t": "Why not plan for six hours?", "alt": "The flag stands right at the cliff edge, at six hours. The hourglass has gone over the edge.",
-        "x": "Then the flag stands at the edge. One small delay, such as a missing part, and the wait goes over it. So the RTO must always be shorter than the MTD.",
-        "focus": ["time", "cliff", "flag", "fire", "max", "desk", "six", "zero"], "hide": ["cable", "edge", "zap", "outside", "first", "lim", "band"],
-        "change": { "fire": { "at": [712, 502], "size": 1 }, "flag": { "at": [604, 400], "note": "back by 6 h" }, "time": { "stretch": [1, 3] } },
-        "add": [{ "id": "sand", "draw": "hourglass", "turn": 20, "at": [712, 384], "size": 1.15 }],
-        "play": [
-          { "all": [{ "in": "sand", "by": "fade", "ms": 1 }, { "go": "sand", "from": [236, 340], "via": [[620, 340], [690, 326]], "ms": 2300 }] },
-          { "shake": "sand" },
-          { "pulse": "fire" }
-        ]
-      },
-      {
         "id": "back", "t": "Now look back",
         "alt": "The last hour before the stop, up close. A stopwatch with fifteen minutes stands over the last stretch. A backup tape was made ten minutes before the stop. Two sheets from before it have check marks. One sheet from after it is crossed out.",
-        "x": "The service returns with its newest backup copy. Everything after that copy is lost. The *recovery point objective*, or RPO, says how much that may be. Here it is fifteen minutes. This copy is ten minutes old, so that is good enough.",
+        "x": "The service returns with its newest copy. Everything after that copy is lost. The *recovery point objective*, or RPO, says how much that may be: here fifteen minutes. This copy is ten minutes old, so that is good enough.",
         "terms": ["recovery-point-objective"], "focus": ["lim", "zap"],
         "hide": ["ground", "band", "six", "zero", "time", "cliff", "cable", "flag", "edge", "fire", "first", "outside", "max", "desk"],
         "change": { "zap": { "at": [724, 340] }, "lim": { "at": [574, 246], "size": 1, "note": "", "side": "left" } },
@@ -106,7 +176,7 @@
       {
         "id": "outside", "t": "It also needs somebody outside",
         "alt": "A server beside the claims desk has a check mark. A call for Max stops at a cloud called phone lines, which has a cross.",
-        "x": "The server runs again, but no call reaches Max. The phone lines belong to another company, and they are down. This is an *external dependency*: something outside your organization that the service needs. Plan for it, too.",
+        "x": "The server runs again, but no call reaches Max. The phone lines belong to another company, and they are down. They are an *external dependency*: outside your organization, but needed. Plan for their outage, too.",
         "terms": ["external-dependency"], "focus": ["outside", "cable", "max", "desk"],
         "hide": ["zap", "flag", "first", "edge", "fire", "lim", "band", "time", "cliff", "six", "zero", "ground"],
         "add": [

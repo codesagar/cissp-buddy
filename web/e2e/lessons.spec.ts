@@ -87,7 +87,7 @@ async function inspect(page: Page, id: string, broken: Broken[]) {
         window.location.hash === address &&
         document.querySelector('#course-main h1')?.textContent?.includes(title) &&
         document
-          .querySelector('.learning-stages [aria-current="step"]')
+          .querySelector('.learning-stages [aria-current], .lesson-tabs [aria-current] strong')
           ?.textContent?.toLowerCase() === tab,
       [`#/unit/${id}/${stage}`, lesson.content.title, tab],
       { timeout: 4_000 },

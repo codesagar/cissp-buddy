@@ -1,9 +1,62 @@
 {
   "id": "d1-o11-supply-chain-risk", "name": "Supply chain risk",
-  "idea": "When you buy a product, you rely on its maker, on the maker’s own suppliers and on every update they send. This line of companies is your *supply chain*. Trouble at any of them can become yours. *Supply chain risk management* means: check them, put promises in a contract and keep watch.",
+  "idea": "When you buy a product, you also rely on its maker, on the maker’s suppliers and on every update. *Supply chain risk management* checks them, puts promises in a contract and keeps watch until you leave.",
   "why": "A shop buys cash registers from a famous brand. A thief breaks into the small company that builds the brand’s updates. The next morning, every register sends card numbers to the thief. The shop itself did nothing wrong.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Supplier risk", "on": ["factory", "alarm"], "terms": ["supplier-risk"],
+        "x": "The danger of relying on another company: how it works, whether it lasts, and whom it relies on. You can hand over the work, but the responsibility stays yours.",
+        "sign": ["factory", "alarm"]
+      },
+      {
+        "t": "Tampering, counterfeits, implants", "on": ["t2", "bug", "s3"],
+        "x": "*Product tampering*: somebody changes a product without permission. *Counterfeit*: a fake sold as genuine. *Malicious implant*: a hidden function, such as a back door. Buy from authorized sources and check that nothing was changed.",
+        "sign": ["bug"]
+      },
+      {
+        "t": "Third-party assessment", "on": "look", "terms": ["third-party-assessment"],
+        "x": "Checks an outside company or product by evidence, such as audits, tests and questionnaires. The more harm a failure could do, the deeper the check. A certificate counts only for what it covers."
+      },
+      {
+        "t": "Requirements and SLA", "on": "sla", "terms": ["service-level-agreement"],
+        "x": "The contract sets *minimum security requirements*, such as notice of incidents and changes. “Be secure” is too vague. The *service level agreement* (SLA) says which service you get, how it is measured and what happens if it falls short."
+      },
+      {
+        "t": "SBOM: the list of parts", "on": ["sbom", "s2", "update"], "terms": ["software-bill-of-materials"],
+        "x": "*Software bill of materials*: the software parts inside a product, like the ingredients on food. If a part has a known weakness, the list shows whether you have it. It does not prove that the product is safe.",
+        "sign": ["sbom"]
+      },
+      {
+        "t": "Continuous monitoring", "on": "watch", "terms": ["continuous-monitoring"],
+        "x": "Watch the supplier, product and service as long as you use them. A check is true only on its day. After a big change, such as a new owner, check again."
+      },
+      {
+        "t": "Silicon root of trust", "on": ["chip", "in"],
+        "x": "A small part of the chip that the device trusts first. It checks the first software at the start, and that software checks the next. It does not make everything after it safe.",
+        "sign": ["chip"]
+      },
+      {
+        "t": "PUF: a fingerprint of the chip", "on": "puf",
+        "x": "*Physically unclonable function*: tiny differences from production make every chip answer in its own way. This identifies the device, and a secret key need not be stored. A PUF can be attacked, too."
+      }
+    ],
+    "mix": [
+      {
+        "t": "PUF or root of trust?", "x": "A PUF helps to show which device it is. A root of trust helps to check which software may start. Neither replaces the other."
+      },
+      { "t": "Counterfeit or tampering?", "x": "A counterfeit was never genuine. A tampered product was genuine until somebody changed it." }
+    ],
+    "also": [
+      { "t": "Firmware integrity", "x": "*Firmware*, the software built into a device, is approved and unchanged. Digital signatures help to check this." },
+      { "t": "Provenance", "x": "Evidence of where a product or part comes from and who has handled it." },
+      { "t": "Subcontractor", "x": "A company that your supplier hires. Your contract should cover its work, too." },
+      { "t": "Exit plan", "x": "How you could leave the supplier: another source, your data back, the old access closed." },
+      { "t": "Supply chain assurance", "x": "Confidence based on evidence, from buying to leaving. One form filled in before buying is not enough." }
+    ]
+  },
   "map": {
-    "alt": "A house cut open, with three floors. On top a lit town and a small network device. Below it the supplier’s factory with an update. At the bottom the office of a company that supplies the supplier. Around the house: a camera, a magnifying glass, a tag with a part and a warning sign.",
+    "alt": "A house cut open, with three floors. On top, your town and its network device. In the middle, the supplier’s factory with a warning sign, called supplier risk, and an update. At the bottom, the office of one of its own suppliers. Arrows go up from floor to floor, and a bug sits on the lowest one, called tampering, counterfeits, implants. To the left of the house, from bottom to top: a magnifying glass called third-party assessment, a contract called requirements and SLA, a camera called continuous monitoring. To the right, a tag of the update, called SBOM, lists login 2.1, clock 4.0 and map 1.3. Above it, a chip of the device is called root of trust, and a fingerprint on it PUF.",
     "items": [
       { "id": "house", "draw": "floors", "at": [400, 544], "size": 1.25, "rows": ["your town", "the supplier", "its own suppliers"], "w": 296, "h": 120 },
       { "id": "town", "draw": "city", "at": [-70, -108], "size": 0.64, "on": "house", "wash": "gold" },
@@ -29,14 +82,40 @@
     "steps": [
       {
         "id": "all", "t": "Your town stands on other companies",
-        "x": "You bring power to the town on the top floor. Start at the bottom and follow the update up to your device.", "hide": ["sla"],
-        "play": [{ "in": "up1" }, { "pulse": "update" }, { "in": "up2" }, { "in": "string" }]
+        "x": "Start at the bottom: parts and updates go up, floor by floor, to your town. Trouble goes up the same way. On the left stands what you do about it. The chip is inside your device.",
+        "hide": ["string", "risk"],
+        "play": [
+          { "in": ["factory", "alarm"], "ms": 250 },
+          { "in": ["up1", "up2"], "ms": 300 },
+          { "all": [{ "in": ["bug", "t2"], "ms": 250 }, { "in": "s3", "ms": 400 }] },
+          { "in": ["look", "sla"], "ms": 250 },
+          { "all": [{ "in": "s2", "ms": 350 }, { "in": "sbom" }] },
+          { "in": "watch", "ms": 300 },
+          { "in": ["in", "chip", "puf"], "ms": 250 }
+        ],
+        "change": {
+          "house": { "at": [411, 550], "w": 286 }, "town": { "at": [-86, -108] }, "device": { "at": [125, -105], "size": 0.76 },
+          "factory": { "at": [-119, 48], "size": 0.54, "label": "Supplier risk", "side": "right", "wide": 100 }, "update": { "at": [126, 49], "size": 0.7 },
+          "small": { "at": [125, 206], "size": 0.5 }, "watch": { "at": [124, 52], "size": 0.92, "wide": 200 },
+          "sla": { "at": [112, 228], "size": 0.76, "title": "contract", "label": "Requirements and SLA", "side": "below", "wide": 200 },
+          "look": { "at": [112, 414], "size": 0.88, "wide": 200 }, "sbom": { "at": [706, 356], "size": 1.05, "wide": 180, "lines": ["login 2.1", "clock 4.0", "map 1.3"] }
+        },
+        "add": [
+          { "id": "alarm", "draw": "warn", "on": "factory", "at": [-20, -34], "size": 0.58 },
+          { "id": "bug", "draw": "bug", "wash": "clay", "at": [536, 427], "size": 0.5 },
+          { "id": "t2", "draw": "text", "text": "Tampering,\ncounterfeits,\nimplants", "at": [362, 491], "size": 0.82 },
+          { "id": "chip", "draw": "chip", "shows": "lock", "on": "device", "at": [142, -76], "size": 1.4, "label": "Root of trust", "side": "above", "wide": 200 },
+          { "id": "puf", "draw": "finger", "on": "device", "at": [208, -26], "size": 0.95, "label": "PUF" },
+          { "id": "in", "draw": "line", "from": [578, 184], "to": [608, 152], "look": "dots" },
+          { "id": "s2", "draw": "line", "from": [582, 340], "to": [622, 356], "look": "dots" },
+          { "id": "s3", "draw": "line", "from": [452, 470], "to": [508, 439], "look": "dots" }
+        ]
       },
       {
         "id": "risk",
         "alt": "A bug has gone up from the lowest floor, with the update, to the device on the top floor. The town is dark, with a flash of lightning. A warning sign stands beside the house.",
         "t": "Trouble below comes up", "terms": ["supplier-risk"],
-        "x": "Somebody slips harmful code into a part at the bottom. It goes up with the next update, and your town goes dark. *Supplier risk* is the danger of relying on others: how they work, whether they last and who they rely on.",
+        "x": "Somebody hides harmful code in a part at the bottom. The code goes up with the next update, and your town goes dark. This is *supplier risk*: the trouble of a company that you rely on becomes yours.",
         "focus": ["house", "risk"], "hide": ["watch", "look", "sla", "sbom", "string"],
         "add": [
           { "id": "town", "draw": "city", "at": [-70, -108], "size": 0.64, "on": "house" },
@@ -58,7 +137,7 @@
         "id": "depth",
         "alt": "A gauge shows high possible harm. The supplier has a tick. The magnifying glass is now on the lowest floor, at the office that builds the update, which has a tick too.",
         "t": "The more harm, the deeper you look", "terms": ["third-party-assessment"],
-        "x": "A *third-party assessment* checks an outside company or its product by evidence, not by its famous name. If a coffee machine fails, nobody is hurt, so one look is enough. This device can leave a town dark, so look below the supplier, too.",
+        "x": "This device can leave a whole town dark. So much possible harm needs a deep check. The *third-party assessment* asks for evidence from the supplier, and also from the supplier’s own suppliers. A famous name is no evidence.",
         "focus": ["house", "look"], "hide": ["watch", "sla", "sbom", "string", "risk"],
         "change": { "look": { "at": [426, 482], "size": 0.7, "side": "left", "wide": 170, "note": "" } },
         "add": [
@@ -72,7 +151,7 @@
         "id": "list",
         "alt": "A large tag on an update lists login 2.1, clock 4.0 and map 1.3. A megaphone calls out a weakness in clock 4.0, and a warning sign stands beside that line.",
         "t": "A list of what is inside", "terms": ["software-bill-of-materials"],
-        "x": "A *software bill of materials*, or SBOM, lists the software parts in a product, like the ingredients on a food label. When a weakness is found in one part, the list tells you if you have it. It does not prove that the product is safe.",
+        "x": "The update has a *software bill of materials*, or SBOM: a list of its software parts. A weakness in clock 4.0 becomes known. The list shows that you have this part. It does not prove that the rest is safe.",
         "focus": ["update", "sbom", "string"], "hide": ["up1", "up2", "house", "town", "device", "factory", "small", "look", "watch", "sla", "risk"],
         "change": { "update": { "on": null, "at": [180, 360], "size": 2 }, "sbom": { "at": [530, 360], "size": 1.9, "lines": ["login 2.1", "clock 4.0", "map 1.3"] } },
         "add": [
@@ -85,7 +164,7 @@
       {
         "id": "promise", "alt": "A large contract between you and the supplier. It says repair, in 5 days, or pay less.", "t": "A promise that you can measure",
         "terms": ["service-level-agreement"],
-        "x": "The *service level agreement*, or SLA, is a part of the contract. It says what service you get, how it is measured and what happens if it falls short. Here: every weakness is repaired within 5 days, or you pay less.",
+        "x": "The *service level agreement*, or SLA, is a part of the contract between you and the supplier. Here everybody can measure the promise: a weakness is repaired within 5 days, or you pay less.",
         "focus": ["sla"], "hide": ["up1", "up2", "house", "town", "device", "factory", "update", "small", "look", "watch", "sbom", "string", "risk"],
         "change": { "sla": { "at": [400, 262], "size": 2.7, "shows": "empty", "label": "", "note": "", "title": "contract" } },
         "add": [
@@ -103,8 +182,8 @@
       {
         "id": "watch",
         "alt": "A camera watches the house. A tag at the supplier’s factory says new owner. An arrow leads from the camera to the magnifying glass, which looks at the supplier again.",
-        "t": "A check is a photo of one day", "terms": ["continuous-monitoring"],
-        "x": "*Continuous monitoring* means that you keep watch for as long as you use the product. Here the supplier gets a new owner. That is a big change, so you check again. Is the risk too high now? Get it fixed, or leave.",
+        "t": "A check is true for one day", "terms": ["continuous-monitoring"],
+        "x": "*Continuous monitoring* goes on for as long as you use the product. Here the supplier gets a new owner. This is a big change, so you check again. If the risk is too high now, get it fixed or leave.",
         "focus": ["house", "watch", "look"], "hide": ["sla", "sbom", "string", "risk", "update", "up1", "up2"],
         "change": { "look": { "at": [98, 342], "label": "check again", "note": "" } },
         "add": [
@@ -356,8 +435,8 @@
   "end": {
     "x": "A supplier check is true only on the day you do it. If the company, the parts or the way updates are made have changed, check again.",
     "ask": [
-      "What stops if this product fails? That tells you how deep to check.",
-      "What has changed since the last check: the owner, the parts, the people who build the updates?", "What does the contract promise, and how could you leave?"
+      "What stops if this product fails? That tells you how deep to check.", "Where does each part come from, and what shows that nobody has changed it?",
+      "When was the last check, and which events would make you check again?"
     ]
   }
 }

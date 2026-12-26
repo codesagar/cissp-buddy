@@ -1,9 +1,75 @@
 {
   "id": "d4-o01-network-segmentation-trust-zones", "name": "Network segmentation and trust zones",
-  "idea": "A network can be divided into zones, such as one for research and one for production. That limits how far trouble can spread. But a name on a diagram stops nothing. Something on the real path has to check each request, allow or refuse it, and write it down.",
+  "idea": "Dividing a network into zones limits how far trouble can spread. But a zone on a diagram is only a plan. Something on the path must check each request, allow or refuse it, and record it.",
   "why": "One laptop catches a harmful program. If every machine can reach every other, the same program is in the order system by the evening, and nobody can buy anything.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Trust zone", "on": ["tz", "zp", "zr"], "terms": ["trust-zone"],
+        "x": "A group of systems with one stated purpose, an owner and rules about what may come in. Example: the production zone, where the daily business runs. The name alone stops nothing.",
+        "sign": ["zp", "db", "db2"]
+      },
+      {
+        "t": "Traffic flow", "on": ["tf", "pk", "priya", "f1", "f2"], "terms": ["traffic-flows"],
+        "x": "One specific journey: from which system, to which system, by which route and for what action. List all flows first. Then allow those that the work needs, and refuse the rest.",
+        "sign": ["pk"]
+      },
+      {
+        "t": "Network segmentation", "on": "wall", "terms": ["network-segmentation"],
+        "x": "Splitting a network and checking traffic where it crosses, so a problem in one part cannot move freely into another. Test it: planned traffic must pass, and everything else must stop."
+      },
+      {
+        "t": "Zero trust", "on": "gate", "terms": ["zero-trust"],
+        "x": "Checking who is asking, from what device and for what, on each request. Being on an inside network is not enough. A yes covers only this one request."
+      },
+      {
+        "t": "Micro-segmentation", "on": ["mt", "m1", "m2", "db", "db2", "t1", "t2"],
+        "x": "Rules for each single system inside a zone, not only between zones. So an attacker who holds one system does not reach its neighbors.",
+        "sign": ["m1", "db", "t1"]
+      },
+      {
+        "t": "VLAN", "on": ["sw", "c1", "c2"], "terms": ["vlan"],
+        "x": "A *virtual LAN*: a way to split one physical network into several logical ones, on the switch. Traffic can still pass between them through a router unless rules stop it.",
+        "sign": ["sw"]
+      },
+      {
+        "t": "VRF", "on": ["l2", "l1", "rt"],
+        "x": "*Virtual routing and forwarding*: one router keeps several separate route tables, as if it were several routers. A *route leak* passes routes from one table to another and can connect networks that should stay apart."
+      },
+      {
+        "t": "VPN", "on": ["vt", "tun", "home", "net"],
+        "x": "A protected tunnel through another network, between two known ends. It protects the way, not the device at its end. So a VPN login must not open the whole network.",
+        "sign": ["net", "tun"]
+      },
+      {
+        "t": "Air gap", "on": "alone",
+        "x": "No network connection to other systems at all. Malware can still arrive with something that people carry in, or through a laptop that connects both sides."
+      }
+    ],
+    "mix": [
+      {
+        "t": "VLAN or VRF?",
+        "x": "Both split shared devices into logical networks. A VLAN works on switches, at layer 2. A VRF works on routers, at layer 3, with one route table for each network."
+      },
+      {
+        "t": "Segmentation or zero trust?",
+        "x": "Segmentation limits which parts can reach each other. Zero trust judges each request, also inside one part. They work together, and neither replaces the other."
+      },
+      {
+        "t": "Physical or logical separation?",
+        "x": "An air gap is physical: there is no path. VLAN, VRF and VPN are logical: the devices or cables are shared, and settings keep the traffic apart. A wrong setting can join it again."
+      }
+    ],
+    "also": [
+      { "t": "Policy enforcement point", "x": "*PEP*: the place on the path, such as a firewall, that lets a request pass or stops it." },
+      { "t": "Broker", "x": "A go-between that carries out only approved actions for somebody else and records them." },
+      { "t": "Lateral movement", "x": "An attacker moves inside a network from one system to the next." },
+      { "t": "Fail-open or fail-closed", "x": "If the check itself breaks, *fail-open* lets everything pass, and *fail-closed* stops everything." },
+      { "t": "Too many zones", "x": "Every zone needs a purpose and an owner. Without them, more zones only bring more exceptions." }
+    ]
+  },
   "map": {
-    "alt": "Two zones side by side, research with Priya on the left and production with a database on the right. A brick wall with one turnstile stands between them. Below, both zones plug into one switch, as two separate networks.",
+    "alt": "Two dashed frames, the zones research and production, with a brick wall between them. A turnstile stands in the opening of the wall. Priya’s request for one report goes from research through it to a database in production. Each of the two databases there has a small frame of its own with a tag that says rule. Below, a blue cable from research and a green cable from production lead into one switch. A router next to it has two lists, one blue and one green. A tunnel runs from a house through a cloud to the router. On the far right, a machine stands alone, without any cable.",
     "items": [
       { "id": "zr", "draw": "zone", "at": [170, 205], "w": 312, "h": 230, "text": "Research" },
       {
@@ -30,23 +96,58 @@
     "steps": [
       {
         "id": "all", "t": "A name, a wall and a check",
-        "x": "Begin with the two dashed boxes, the zones. Then look at the wall between them and its one opening. Both zones plug into one switch below, as two separate networks.",
-        "play": [{ "in": ["f1", "f2"] }, { "in": ["c1", "c2"] }]
-      },
-      {
-        "id": "zone", "t": "A zone has a purpose and an owner",
-        "x": "A *trust zone* is a group of systems with one stated purpose. This one takes the customers’ orders. Its *owner* decides who may come in, and for what.",
-        "alt": "Production is one dashed box with a database and the words takes the orders. Its owner stands beside it with a sheet of paper.", "terms": ["trust-zone"],
-        "focus": ["zp", "db"], "hide": ["wall", "gate", "f1", "f2", "pk", "sw", "c1", "c2", "zr", "priya"],
-        "add": [
-          { "id": "own", "draw": "person", "at": [160, 398], "who": "Ruth", "hold": "paper", "size": 1.35, "wash": "plum", "label": "owner" },
-          { "id": "why", "draw": "text", "at": [430, 280], "text": "takes the orders", "width": 160, "size": 1.25 }
+        "x": "Dashed frames are zones. One journey passes the check in the wall. Blue and green are two networks on one switch. The router keeps a route list for each. The machine far right has no cable.",
+        "play": [
+          { "all": [{ "in": "tz", "ms": 380 }, { "in": "zr", "ms": 380 }, { "in": "zp", "ms": 380 }] },
+          { "all": [{ "in": "tf", "ms": 380 }, { "in": "priya", "ms": 380 }, { "in": "pk", "ms": 380 }, { "in": "f1", "ms": 380 }, { "in": "f2", "ms": 380 }] },
+          { "all": [{ "in": "wall", "ms": 380 }] },
+          { "all": [{ "in": "gate", "ms": 380 }] },
+          {
+            "all": [
+              { "in": "m1", "ms": 380 },
+              { "in": "m2", "ms": 380 },
+              { "in": "db", "ms": 380 },
+              { "in": "db2", "ms": 380 },
+              { "in": "t1", "ms": 380 },
+              { "in": "t2", "ms": 380 },
+              { "in": "mt", "ms": 380 }
+            ]
+          },
+          { "all": [{ "in": "sw", "ms": 380 }, { "in": "c1", "ms": 380 }, { "in": "c2", "ms": 380 }] },
+          { "all": [{ "in": "rt", "ms": 380 }, { "in": "l1", "ms": 380 }, { "in": "l2", "ms": 380 }, { "in": "r1", "ms": 380 }] },
+          { "all": [{ "in": "home", "ms": 380 }, { "in": "net", "ms": 380 }, { "in": "tun", "ms": 380 }, { "in": "vt", "ms": 380 }] },
+          { "all": [{ "in": "alone", "ms": 380 }] }
         ],
-        "play": [{ "in": "why" }, { "in": "own", "by": "left" }], "change": { "zp": { "at": [520, 235], "w": 440, "h": 330 }, "db": { "at": [640, 398], "size": 1.35 } }
+        "change": {
+          "zr": { "at": [125, 184], "w": 234, "h": 216 }, "zp": { "at": [488, 184], "w": 288, "h": 216, "label": "" }, "priya": { "at": [54, 286], "size": 0.82 },
+          "pk": { "at": [182, 230], "size": 0.76, "label": "" }, "f1": { "from": [108, 230], "to": [260, 230] }, "f2": { "from": [326, 230], "to": [366, 230] },
+          "wall": { "at": [293, 200], "size": 1 }, "gate": { "at": [293, 290], "size": 0.8 }, "db": { "at": [422, 238], "size": 0.72 },
+          "sw": { "at": [612, 456], "size": 1.08, "label": "VLANs" }, "c1": { "from": [176, 294], "to": [576, 402], "via": [[176, 340], [576, 340]] },
+          "c2": { "from": [620, 294], "to": [620, 402], "via": [[620, 340]] }
+        },
+        "add": [
+          { "id": "m1", "draw": "zone", "solid": true, "w": 108, "h": 124, "at": [422, 186] },
+          { "id": "m2", "draw": "zone", "solid": true, "w": 108, "h": 124, "at": [556, 186] },
+          { "id": "db2", "draw": "database", "wash": "olive", "at": [556, 238], "size": 0.72 },
+          { "id": "t1", "draw": "tag", "text": "rule", "wash": "clay", "at": [432, 128], "size": 0.66 },
+          { "id": "t2", "draw": "tag", "text": "rule", "wash": "clay", "at": [566, 128], "size": 0.66 },
+          { "id": "tz", "draw": "text", "text": "Trust zone", "at": [582, 50], "size": 0.89 },
+          { "id": "tf", "draw": "text", "text": "Traffic flow", "width": 100, "at": [192, 174], "size": 0.84 },
+          { "id": "mt", "draw": "text", "text": "Micro-segmentation", "at": [505, 269], "size": 0.8 },
+          { "id": "alone", "draw": "controller", "at": [740, 318], "size": 0.86, "label": "Air gap", "wide": 60 },
+          { "id": "home", "draw": "house", "at": [58, 462], "size": 0.76 },
+          { "id": "net", "draw": "cloud", "at": [208, 422], "size": 0.88 },
+          { "id": "tun", "draw": "tunnel", "w": 176, "h": 40, "at": [206, 432] },
+          { "id": "vt", "draw": "text", "text": "VPN", "at": [222, 494], "size": 0.89 },
+          { "id": "rt", "draw": "router", "wash": "blue", "at": [380, 456], "size": 0.95 },
+          { "id": "l1", "draw": "records", "wash": "blue", "at": [352, 508], "size": 0.5 },
+          { "id": "l2", "draw": "records", "wash": "olive", "at": [416, 508], "size": 0.5, "label": "VRF", "side": "right" },
+          { "id": "r1", "draw": "line", "from": [446, 438], "to": [530, 438] }
+        ]
       },
       {
         "id": "name", "t": "A name stops nothing",
-        "x": "On a diagram, a zone is a dashed line with a name. Say Priya’s laptop in research catches *malware*, a harmful program. Nothing on the path checks it, so it walks across the line into production.",
+        "x": "On a diagram, a zone is a dashed line with a name. Say Priya’s laptop in research catches malware, a harmful program. Nothing on the path checks the traffic, so the malware crosses the line into production.",
         "alt": "The malware, drawn as a bug, has gone from Priya’s laptop in research along a dotted line to the database in production. A warning sign hangs above it.",
         "focus": ["zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk", "sw", "c1", "c2"],
         "change": { "priya": { "mood": "worry" }, "zp": { "label": "", "note": "" } },
@@ -58,22 +159,8 @@
         "play": [{ "in": "path" }, { "all": [{ "in": "bug", "by": "fade", "ms": 1 }, { "go": "bug", "from": "priya" }] }, { "shake": "db" }, { "in": "oh" }]
       },
       {
-        "id": "wall", "t": "The wall holds the malware back",
-        "x": "*Network segmentation* means: split the network, and check the traffic where it crosses. Now the malware runs into a wall. Trouble in research can no longer move freely into production.",
-        "alt": "A brick wall with a turnstile stands between research and production. The bug from Priya’s laptop has stopped in front of it, with a cross.",
-        "terms": ["network-segmentation"], "focus": ["zr", "priya", "wall", "gate", "zp", "db"], "hide": ["f1", "f2", "pk", "sw", "c1", "c2"],
-        "change": { "priya": { "mood": "worry" }, "gate": { "label": "", "note": "" }, "zp": { "label": "", "note": "" } },
-        "add": [{ "id": "bug", "draw": "bug", "at": [270, 176], "size": 1.05 }, { "id": "hit", "draw": "no", "at": [354, 176], "size": 1.05 }],
-        "play": [
-          { "in": "wall", "by": "down" },
-          { "all": [{ "in": "bug", "by": "fade", "ms": 1 }, { "go": "bug", "from": "priya" }] },
-          { "shake": "bug" },
-          { "in": "hit" }
-        ]
-      },
-      {
         "id": "flow", "t": "One journey is allowed",
-        "x": "The wall has an opening with a checkpoint, for work that has to cross. A *traffic flow* is one specific journey: from Priya’s laptop, through this opening, to the order data, for one report. The checkpoint writes the journey down.",
+        "x": "Now a wall stands between the zones, with a checkpoint in its opening. One *traffic flow* is allowed: from Priya’s laptop, through this opening, to the order data, for one report. The checkpoint writes the journey into a log.",
         "alt": "The request for one report, called traffic flow, goes from Priya through the turnstile to the database. It gets a check mark, and a clipboard called log hangs below.",
         "terms": ["traffic-flows"], "focus": ["priya", "pk", "f1", "f2", "gate", "db"],
         "change": { "gate": { "label": "", "note": "" }, "zp": { "text": "", "label": "", "note": "" }, "wall": { "label": "", "note": "" }, "zr": { "text": "" } },
@@ -94,7 +181,7 @@
       },
       {
         "id": "ask", "t": "Asked again, every time",
-        "x": "*Zero trust* means that being inside the network proves nothing. Each request has to say who asks, from what device and for what. Today the laptop is unknown, so the answer is no.",
+        "x": "*Zero trust* means that being inside the network proves nothing. Each request has to say who asks, from what device and for what. Today Priya’s laptop is unknown, so the answer is no.",
         "alt": "At the turnstile called zero trust, Priya’s request for one report gets a cross. The list below ticks who and for what, with a cross at device: unknown.",
         "terms": ["zero-trust"], "focus": ["priya", "gate", "pk", "f1"], "hide": ["sw", "c1", "c2", "wall", "zr", "zp", "db", "f2"],
         "change": {
@@ -109,7 +196,7 @@
       },
       {
         "id": "vlan", "t": "One switch, two networks",
-        "x": "Both zones often plug into one box, a *switch*. A *VLAN* splits this one physical network into logical ones: VLAN 10 for research, VLAN 20 for production. A machine with no connection at all is separated physically, by an *air gap*.",
+        "x": "Both zones often plug into one box, a switch. A *VLAN* splits this one physical network into logical ones: VLAN 10 for research, VLAN 20 for production. The machine on the right has no connection: an *air gap*.",
         "alt": "Both zones plug into one switch with a cable each: a blue one marked VLAN 10 to research, a green one marked VLAN 20 to production. On the right is an empty space with the words air gap. Behind it stands a machine without any cable.",
         "terms": ["vlan"], "focus": ["sw", "c1", "c2", "zr", "zp", "priya", "db"], "hide": ["wall", "gate", "f1", "f2", "pk"],
         "change": {
@@ -126,7 +213,7 @@
       },
       {
         "id": "router", "t": "The router joins them again",
-        "x": "A *router* carries traffic from one VLAN to the other. Unless a *rule* stops it, everything passes, malware too. This rule is the wall, on the real cable. The check has to be here, where the traffic really crosses.",
+        "x": "A router carries traffic from one *VLAN* to the other. Unless a rule stops it, everything passes, malware too. So the check has to be here, on the cable where the traffic really crosses.",
         "alt": "A small brick wall called rule lies on the cable between the switch and a router. The bug from research has stopped in front of it, with a cross.",
         "terms": ["vlan"], "focus": ["sw", "c1", "c2", "priya", "db", "zr", "zp"], "hide": ["gate", "f1", "f2", "pk", "wall"],
         "change": { "zp": { "label": "", "note": "" }, "sw": { "label": "switch", "note": "" } },

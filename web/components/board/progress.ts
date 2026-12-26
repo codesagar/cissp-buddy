@@ -1,6 +1,6 @@
-import { emptyDraft, newPosition, recordCourseAnswer } from '../../lib/course/learner-state.ts';
+import { emptyDraft, newPosition, recordCourseAnswer, rewrittenSince } from '../../lib/course/learner-state.ts';
 import type { AnswerDraft, LearnerState, Stage, UnitPosition } from '../../lib/course/learner-state.ts';
-import type { TeachingCheck } from '../../lib/course/types.ts';
+import type { TeachingCheck, TeachingModel } from '../../lib/course/types.ts';
 import { shownKey } from './pages.ts';
 import type { Asked } from './pages.ts';
 
@@ -55,4 +55,59 @@ export function showAnswer(state: LearnerState, unitId: string, check: TeachingC
     ...position,
     exploration: { ...position.exploration, [shownKey(check.id)]: shown },
   }));
+}
+
+/** The three tabs of a lesson that are read. The review is answered, so its answers say where it stands. */
+export type Reading = 'map' | 'ideas' | 'story';
+/** What was read in each: true for all of it, the IDs of the screens so far, or false for opened and not read yet. */
+type Marks = Partial<Record<Reading, boolean | string>>;
+const readings: Reading[] = ['map', 'ideas', 'story'];
+const markKey = (reading: Reading) => `boardRead:${reading}`;
+type Questions = Pick<TeachingModel, Asked>;
+/**
+ * The marks of a lesson. Whoever learned it before it had tabs has none: the explanation then covers the memory map
+ * and the key ideas, and the second question the story. The first mark writes that down, so it stays.
+ */
+function marksOf(position: UnitPosition | undefined, teaching: Questions): Marks {
+  const saved = position?.exploration || {};
+  const marks = Object.fromEntries(readings.flatMap((name) => (markKey(name) in saved ? [[name, saved[markKey(name)]]] : [])));
+  if (!position || Object.keys(marks).length) return marks;
+  const answered = ({ id }: TeachingCheck) =>
+    !!position.checks[id]?.submittedAttemptId || rewrittenSince(position, id).answered;
+  const explained = saved.workedOutcomeVisible === true || answered(teaching.prediction);
+  return { ...(explained && { map: true, ideas: true }), ...(answered(teaching.transfer) && { story: true }) };
+}
+const seenOf = (mark: Marks[Reading]) => (typeof mark === 'string' ? mark.split(' ') : []);
+/** One screen out of the ones there are, or everything at once. Neither only opens the tab. */
+export type Read = { screen?: string; of?: string[]; all?: boolean };
+/** Notes what was read in a tab. With the last screen that was missing the tab is done, and it stays done. */
+export function markRead(
+  state: LearnerState,
+  unitId: string,
+  teaching: Questions,
+  reading: Reading,
+  read: Read,
+  now: number,
+): LearnerState {
+  const before = marksOf(state.units[unitId], teaching);
+  const known = seenOf(before[reading]),
+    seen = read.screen && !known.includes(read.screen) ? [...known, read.screen] : known;
+  const all = before[reading] === true || !!read.all || (!!read.of?.length && read.of.every((id) => seen.includes(id)));
+  const marks: Marks = { ...before, [reading]: all || seen.join(' ') || false };
+  const saved = state.units[unitId]?.exploration;
+  if (readings.every((name) => marks[name] === saved?.[markKey(name)])) return state;
+  return change(state, unitId, now, (position) => ({
+    ...position,
+    exploration: {
+      ...position.exploration,
+      ...Object.fromEntries(readings.flatMap((name) => (marks[name] === undefined ? [] : [[markKey(name), marks[name]!]]))),
+    },
+  }));
+}
+/** How far a tab is: read or answered, begun, or not yet. */
+export type TabStatus = { state: 'done' | 'begun' | 'open'; seen: number };
+export function readingStatus(position: UnitPosition | undefined, teaching: Questions, reading: Reading): TabStatus {
+  const mark = marksOf(position, teaching)[reading],
+    seen = seenOf(mark).length;
+  return { state: mark === true ? 'done' : seen || (reading === 'story' && mark === false) ? 'begun' : 'open', seen };
 }

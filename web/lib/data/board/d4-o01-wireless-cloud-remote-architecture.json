@@ -1,9 +1,67 @@
 {
   "id": "d4-o01-wireless-cloud-remote-architecture", "name": "Wireless, cloud and remote access",
-  "idea": "A company used to sit behind one outside wall. Now people join over Wi-Fi and mobile links from anywhere, and the systems run on a cloud provider’s machines. So each way in needs its own check: who comes, what they may open, and what may leave again.",
+  "idea": "Company networks used to have one outside wall. Now people join by radio from anywhere, and applications run on a cloud provider’s equipment. So each link needs a check: who comes, and what they reach.",
   "why": "A clinic checks everybody at the main way into its network. A connection that somebody set up for a test last year still leads right to the patient files. Nobody broke in. Nobody had to.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Wireless networks", "on": "air",
+        "x": "Radio goes through walls, so somebody outside the building can receive it. *Wi-Fi* (IEEE 802.11) needs strong encryption, such as *WPA3*, a check of who joins, and a separate network for guests."
+      },
+      {
+        "t": "Rogue access point detection", "on": ["look", "rogue"],
+        "x": "An *access point* is the box that sends the Wi-Fi signal. A *rogue* one was never approved. To find it, compare the boxes that are on the air with the list of approved ones."
+      },
+      {
+        "t": "Remote connectivity", "on": "tun", "terms": ["remote-connectivity"],
+        "x": "How people and devices outside the office reach company systems. A *VPN*, an encrypted tunnel, is one common way. It protects the road. It does not decide what a visitor may open at the end."
+      },
+      {
+        "t": "Brokered access path", "on": "broker", "terms": ["brokered-access-path"],
+        "x": "A route through a go-between, the *broker*. It checks the person and the device, opens only the approved system and records the session. Everything else stays closed."
+      },
+      {
+        "t": "Edge network and CDN", "on": "edge", "terms": ["edge-network"],
+        "x": "Servers placed close to users for speed. A *CDN* (content delivery network) serves copies of content and passes other requests to your own server, the *origin*. Private data must not end up among the copies."
+      },
+      {
+        "t": "Ingress and egress control", "on": ["gate", "gate2", "in1", "out1"], "terms": ["ingress-egress-control"],
+        "x": "Rules about what may enter a network (*ingress*) and what may leave it (*egress*), and the points where they are applied. Such a point judges only the traffic that reaches it.",
+        "sign": ["gate"]
+      },
+      {
+        "t": "VPC", "on": ["mine", "vpc", "web", "db"],
+        "x": "A *virtual private cloud*: your own closed-off part of a public cloud. The provider runs the equipment. The routes and access rules are your job. *Peering* is a direct link to another cloud network.",
+        "sign": ["vpc", "web", "db"]
+      },
+      {
+        "t": "Tenant boundary", "on": ["apart", "fence", "neigh"], "terms": ["tenant-boundary"],
+        "x": "The separation that keeps one cloud customer, a *tenant*, away from another customer’s data, routes and settings. It fails, for example, if a shared store of copies shows one customer’s page to another.",
+        "sign": ["fence"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "VPN or VPC?",
+        "x": "A VPN is a protected way to a network. A VPC is a network itself: your own part of a provider’s cloud. You may use a VPN to reach your VPC."
+      },
+      {
+        "t": "Rogue access point or evil twin?",
+        "x": "A rogue access point is any box that nobody approved, even one from an employee who meant well. An *evil twin* copies the name of a real Wi-Fi network to catch logins."
+      },
+      { "t": "Ingress or egress?", "x": "Ingress comes in, egress goes out. Stolen data goes out, so rules for ingress alone do not stop it." }
+    ],
+    "also": [
+      { "t": "Bluetooth", "x": "Short range, for headsets or keyboards. Devices are connected by *pairing*. Remove pairings that nobody needs." },
+      { "t": "Zigbee", "x": "Low-power *mesh* radio for sensors: devices pass messages on for others. Give them a separate network." },
+      { "t": "4G and 5G", "x": "Mobile networks of a carrier. The *SIM* identifies the subscriber. Plan for a loss of signal." },
+      { "t": "Satellite", "x": "Reaches remote places, but adds delay and depends on the provider and the weather." },
+      { "t": "SDN", "x": "*Software-defined networking*: one controller sets the routes for all devices, so one wrong rule reaches every site." },
+      { "t": "SASE", "x": "*Secure access service edge*: network, firewall, web filter and access broker as one service from the cloud." }
+    ]
+  },
   "map": {
-    "alt": "Two roads lead from the left into an area called Your VPC. One runs from the public past a small building, the other from a laptop through a tunnel and past a clerk behind a counter. A small gate stands at the end of each road. Below the VPC stands a fence, the tenant boundary.",
+    "alt": "Two roads lead from the left through a gate each into a blue area called Your VPC, with a server and a database. On the upper road, three people reach a small building, the edge network. On the lower road, a laptop on Wi-Fi enters a tunnel, remote connectivity, and comes to a clerk at a counter, the brokered access path. Two arrows beside the gates point in and out: ingress and egress. Below the laptop, a magnifying glass with a cross has found a rogue access point. Under the VPC stands a fence, the tenant boundary, and behind it the area of another customer.",
     "items": [
       { "id": "vpc", "draw": "zone", "solid": true, "wash": "blue", "at": [684, 203], "w": 212, "h": 390, "text": "Your VPC" },
       { "id": "neigh", "draw": "zone", "solid": true, "at": [684, 525], "w": 212, "h": 62, "text": "Other customer" },
@@ -33,31 +91,37 @@
     "steps": [
       {
         "id": "all", "t": "Two roads, each with a gate, and a fence",
-        "x": "The public comes along the upper road, remote workers along the lower one. Both end in your *VPC* (virtual private cloud), your own closed-off part of the cloud.",
-        "play": [{ "in": ["e1", "e2"] }, { "in": "b1" }, { "pulse": ["gate", "gate2"] }], "change": { "gate": { "note": "" } }, "hide": ["neigh"]
-      },
-      {
-        "id": "remote", "t": "A tunnel from anywhere",
-        "x": "*Remote connectivity* is how people and devices outside the office reach company systems. The first stretch is often radio, and radio goes through walls. A *VPN* (virtual private network) is an encrypted tunnel. Strangers may catch the signal, but they cannot read it.",
-        "alt": "An encrypted packet travels through a tunnel called VPN from a laptop on Wi-Fi to the server in your VPC. A stranger above the tunnel sees only three stars.",
-        "terms": ["remote-connectivity"], "focus": ["lap", "tun", "vpc", "web"],
-        "hide": ["neigh", "e1", "e2", "b1", "crowd", "edge", "broker", "gate", "gate2", "db", "fence"],
+        "x": "Remote workers take the lower road, the public the upper one. Both pass a gate with rules for in and out, and end in your own part of the cloud. Below the fence is another customer.",
         "change": {
-          "lap": { "at": [100, 452], "size": 0.85 }, "tun": { "at": [404, 396], "w": 384, "h": 96, "note": "", "side": "below", "text": "VPN" },
-          "vpc": { "at": [704, 340], "w": 172, "h": 320 }, "web": { "at": [704, 460], "size": 0.95 }
+          "crowd": { "at": [70, 150], "size": 0.68 }, "edge": { "at": [246, 150], "size": 1.08, "label": "Edge network", "wide": 260 },
+          "e1": { "from": [138, 92], "to": [178, 92] }, "e2": { "from": [316, 92], "to": [656, 92], "arrow": true },
+          "gate": { "at": [480, 140], "size": 0.72, "label": "Ingress and egress", "wide": 170 }, "gate2": { "at": [490, 366], "size": 0.72 },
+          "vpc": { "at": [689, 176], "w": 206, "h": 336, "text": "" }, "web": { "at": [704, 166], "size": 0.74 }, "db": { "at": [704, 328], "size": 0.84 },
+          "lap": { "at": [66, 366], "size": 0.62 }, "tun": { "at": [198, 318], "w": 144, "h": 70, "side": "above", "wide": 170, "label": "Remote connectivity" },
+          "broker": { "at": [362, 376], "size": 0.76, "wide": 170 }, "b1": { "from": [428, 318], "to": [656, 318] },
+          "fence": { "at": [689, 434], "size": 0.88, "label": "" }, "neigh": { "at": [689, 512], "w": 206, "h": 72 }
         },
         "add": [
-          { "id": "air", "draw": "wifi", "at": [100, 276], "size": 1 },
-          { "id": "spy", "draw": "person", "unknown": true, "at": [514, 338], "size": 1 },
-          { "id": "sees", "draw": "bubble", "text": "* * *", "tail": "right", "at": [384, 120], "size": 1.2 },
-          { "id": "note", "draw": "packet", "text": "my work", "secret": true, "wash": "olive", "at": [514, 396], "size": 1.2 }
+          { "id": "mine", "draw": "text", "text": "Your VPC", "at": [688, 34], "size": 0.9 },
+          { "id": "apart", "draw": "text", "text": "Tenant boundary", "at": [686, 455], "size": 0.8 },
+          { "id": "air", "draw": "wifi", "wash": "blue", "at": [52, 420], "size": 0.88, "label": "Wireless networks", "side": "right", "wide": 130 },
+          { "id": "rogue", "draw": "router", "wash": "clay", "at": [116, 546], "size": 0.86 },
+          { "id": "look", "draw": "magnifier", "mark": "no", "wash": "gold", "at": [214, 502], "size": 0.85, "label": "Rogue access point", "side": "right", "wide": 170 },
+          { "id": "in1", "draw": "line", "from": [444, 226], "to": [518, 226], "arrow": true },
+          { "id": "out1", "draw": "line", "from": [518, 246], "to": [444, 246], "arrow": true }
         ],
-        "was": { "note": { "secret": false } },
-        "play": [{ "in": "air" }, { "go": "note", "from": "lap", "to": [196, 396] }, { "now": "note" }, { "go": "note" }, { "in": "spy" }, { "in": "sees", "by": "pop" }]
+        "play": [
+          { "in": ["air", "lap"], "ms": 300 },
+          { "in": ["rogue", "look"], "ms": 300 },
+          { "in": ["tun", "broker"], "ms": 300 },
+          { "in": ["crowd", "e1", "edge"], "ms": 300 },
+          { "all": [{ "in": "e2" }, { "in": "gate" }, { "in": "b1" }, { "in": "gate2" }, { "in": "in1" }, { "in": "out1" }] },
+          { "all": [{ "in": "vpc" }, { "in": "mine" }, { "in": "web" }, { "in": "db" }, { "in": "fence" }, { "in": "apart" }, { "in": "neigh" }] }
+        ]
       },
       {
         "id": "rogue", "t": "The Wi-Fi has the right name",
-        "x": "A *rogue access point* is a Wi-Fi box that nobody approved. This stranger’s box uses the café’s name. A laptop joins it. The work runs through the VPN, so the stranger sees only stars. In its offices, a company has to look for unapproved boxes.",
+        "x": "Both boxes send the café’s name. The second one is a *rogue access point*: an *evil twin*, set up by a stranger. A laptop joins it. Its traffic runs through a *VPN*, so the stranger sees only stars.",
         "alt": "Two Wi-Fi boxes are both called Café. The laptop has joined the reddish one, which belongs to a stranger. Its message shows only stars. A magnifying glass with a cross has found this box.",
         "focus": ["lap"], "hide": ["vpc", "neigh", "e1", "e2", "b1", "crowd", "edge", "tun", "broker", "gate", "gate2", "web", "db", "fence"],
         "change": { "lap": { "at": [330, 520], "size": 1.05 } },
@@ -82,7 +146,7 @@
       },
       {
         "id": "broker", "t": "The clerk opens one system only",
-        "x": "A *brokered access path* leads through a go-between, a program called *access broker*. It checks the person and the device, opens only the approved system and records the visit. Everything else stays shut.",
+        "x": "A *brokered access path* leads through a program called access broker. It checks three things: the person, the laptop and the system they ask for. Then it opens this one system and records the visit.",
         "alt": "A list at the clerk’s counter ticks known person, known laptop and approved system. One arrow leads on to one database in the VPC, and two other systems are pale.",
         "terms": ["brokered-access-path"], "focus": ["lap", "broker", "db", "vpc"], "hide": ["neigh", "e1", "e2", "b1", "crowd", "edge", "tun", "gate", "gate2", "fence"],
         "change": {
@@ -100,7 +164,7 @@
       },
       {
         "id": "edge", "t": "Copies close to the users",
-        "x": "An *edge network* is a set of servers placed close to users, for speed. A *CDN* (content delivery network) is one. It gives out copies of your pages and passes other requests on to your own server, the *origin*.",
+        "x": "An *edge network* stands close to the users. Many people want the same shop page, so the *CDN* gives them a copy at once. An order is different: it goes on to the company’s own server, the *origin*.",
         "alt": "The edge network has given the people near it a copy of the shop page. Their order goes on through it to the server called origin in the VPC.",
         "terms": ["edge-network"], "focus": ["crowd", "edge", "web", "vpc"], "hide": ["neigh", "e1", "e2", "b1", "lap", "tun", "broker", "gate", "gate2", "db", "fence"],
         "change": {
@@ -117,7 +181,7 @@
       },
       {
         "id": "gate", "t": "Rules for in and rules for out",
-        "x": "*Ingress* is what comes into a network, *egress* is what leaves it. *Ingress and egress control* means rules for both, at each gate. An order may come in. A list of all names may not leave. A gate judges only what comes to it.",
+        "x": "The gate has rules for both directions. *Ingress*: an order may come in, an unknown request may not. *Egress*: a list of all names may not leave. A gate judges only what comes to it.",
         "alt": "The order is inside the VPC, with a check mark. The closed gate stops a packet called unknown from outside and all names from inside, both with a cross.",
         "terms": ["ingress-egress-control"], "focus": ["gate", "vpc", "web", "db"],
         "hide": ["neigh", "e1", "e2", "b1", "crowd", "edge", "lap", "tun", "broker", "gate2", "fence"],
@@ -148,7 +212,7 @@
       },
       {
         "id": "sase", "t": "The checks come to the users",
-        "x": "*SASE* (secure access service edge, say “sassy”) joins the network and its checks into one service from the cloud. Firewall, web filter and access broker stand near the users, not only in the head office. Each application still decides what a person may do.",
+        "x": "Without *SASE*, traffic takes the long way through the head office to be checked. With it, firewall, web filter and access broker stand in the cloud, near the users. Each application still decides what a person may do.",
         "alt": "A straight road leads from a laptop through a cloud called SASE to a server in your VPC. In the cloud, close to the laptop, stand a firewall, a filter and the clerk. A dotted line, the long way, runs through the head office, which has a firewall too. The server in the VPC has a lock of its own.",
         "focus": ["lap", "vpc", "web"], "hide": ["neigh", "e1", "e2", "b1", "crowd", "edge", "tun", "broker", "gate", "gate2", "db", "fence"],
         "change": { "lap": { "at": [88, 462], "size": 0.78 }, "vpc": { "at": [700, 340], "w": 164, "h": 380 }, "web": { "at": [700, 484], "size": 1, "shows": "lock" } },
@@ -182,24 +246,6 @@
           { "out": "work" },
           { "now": "web" }
         ]
-      },
-      {
-        "id": "tenant", "t": "The neighbors stay outside",
-        "x": "Other customers of the same cloud, called *tenants*, have their own closed-off parts next door. The *tenant boundary* keeps each one away from the data, routes and settings of the others.",
-        "alt": "A fence called tenant boundary stands between your VPC above and the other customer below. A packet from there, called show me, has stopped at the fence. The cross lies on the fence.",
-        "terms": ["tenant-boundary"], "focus": ["vpc", "fence", "neigh", "web", "db"],
-        "hide": ["e1", "e2", "b1", "crowd", "edge", "lap", "tun", "broker", "gate", "gate2"],
-        "change": {
-          "vpc": { "at": [490, 122], "w": 500, "h": 220 }, "fence": { "at": [490, 366], "size": 1.45, "note": "", "wide": 130, "label": "", "side": "left" },
-          "neigh": { "at": [490, 460], "w": 500, "h": 172 }, "web": { "at": [360, 214], "size": 0.9 }, "db": { "at": [610, 214], "size": 0.95 }
-        },
-        "add": [
-          { "id": "peek", "draw": "packet", "text": "show me", "at": [560, 398], "size": 1.1 },
-          { "id": "n1", "draw": "no", "at": [560, 312], "size": 1.35 },
-          { "id": "ndb", "draw": "database", "at": [672, 534], "size": 0.9 },
-          { "id": "tb", "draw": "text", "text": "Tenant boundary", "width": 130, "at": [212, 318] }
-        ],
-        "play": [{ "go": "peek", "from": "ndb", "to": [560, 376] }, { "shake": "peek" }, { "go": "peek", "ms": 300 }, { "in": "n1" }]
       }
     ]
   },
@@ -439,7 +485,7 @@
   "end": {
     "x": "A VPN protects the road. It does not decide what a visitor may open at the end, and it does not close the other roads.",
     "ask": [
-      "Which roads lead in, including those that are not on the plan?", "What may this person or device open at the end of the road?",
+      "Which links lead into this network, and who runs each of them?", "What may this person or device open at the end of the road?",
       "Where are the rules for coming in and going out applied?"
     ]
   }

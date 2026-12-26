@@ -1,9 +1,78 @@
 {
   "id": "d4-o01-network-protocol-routing-design", "name": "Protocols, routes and network control",
-  "idea": "Your message crosses a network that you cannot see. A protocol can lock it on the way, but every lock is opened somewhere. And somebody decides which way the traffic goes. To judge a network, find out where the lock ends and who sets the routes.",
+  "idea": "A network can look safe and still send traffic the wrong way, or protect only part of its journey. So a good design knows who receives traffic, who sets its path, and where protection ends.",
   "why": "One wrong route goes out, and every phone on a campus falls silent. There were spare switches. They had received the same wrong route.",
+  "page": {
+    "ideas": [
+      {
+        "t": "OSI model and TCP/IP model", "on": "osi",
+        "x": "*OSI* sorts network work into seven layers: 1 physical, 2 data link, 3 network, 4 transport, 5 session, 6 presentation, 7 application. Switches work on layer 2, routers on layer 3. *TCP/IP* has four: link, internet, transport, application."
+      },
+      {
+        "t": "Who receives the traffic", "on": ["rec", "zone", "siteA", "siteB", "site"],
+        "x": "*Unicast*: one receiver. *Broadcast*: everybody in the local network. *Multicast*: everybody who joined a group. *Anycast*: several sites share one address, and routing picks one of them.",
+        "sign": ["siteA", "siteB"]
+      },
+      {
+        "t": "IPv4 and IPv6", "on": ["v4", "v6"],
+        "x": "*IPv4* addresses have 32 bits, *IPv6* addresses 128. IPv6 has no broadcast and uses multicast instead. If both run side by side, every rule and every sensor must cover both.",
+        "sign": ["v6"]
+      },
+      {
+        "t": "Secure protocols", "on": ["note", "lock"], "terms": ["secure-protocols"],
+        "x": "Agreed ways to protect traffic between two ends. *TLS* covers an application session, *SSH* covers administration, and *IPsec* covers network traffic between two points."
+      },
+      {
+        "t": "Routing and the network planes", "on": ["ctl", "fA", "fB"],
+        "x": "*Routing* chooses the path between networks. The *control plane* does this, in each router or in one central *controller*. The *data plane* only passes traffic on. False routes can lead traffic around a firewall, so routers must check who sends them.",
+        "sign": ["ctl"]
+      },
+      {
+        "t": "Management plane", "on": ["mp", "kai"], "terms": ["management-plane"],
+        "x": "The tools and logins used to configure the network. Whoever controls it can change the rules that all traffic follows. So give this access to few people, and ask for a second proof besides the password (*MFA*).",
+        "sign": ["kai"]
+      },
+      {
+        "t": "Change management", "on": "change", "terms": ["change-management"],
+        "x": "Approving, testing and recording each network change, and being able to undo it if something breaks. One wrong rule can open a path that nobody planned."
+      },
+      {
+        "t": "Channel termination boundary", "on": ["site", "open"], "terms": ["channel-termination-boundary"],
+        "x": "The place where encrypted traffic is decrypted. The next stretch of network starts here, with its own protection or with none."
+      },
+      {
+        "t": "Traffic monitoring", "on": ["sensor", "s1"], "terms": ["traffic-monitoring"],
+        "x": "Watching traffic for faults, overload and odd behavior. The place of the sensor decides what it can see: it cannot read content that is still encrypted.",
+        "sign": ["sensor"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "Anycast or multicast?",
+        "x": "Both use one address for several receivers. With anycast, one of them gets the message. With multicast, every member of the group gets it."
+      },
+      {
+        "t": "Store-and-forward or cut-through?",
+        "x": "*Store-and-forward* switches wait for the whole frame and check it for errors. *Cut-through* switches send it on at once. That is faster, but damaged frames pass. Neither of them looks for attacks."
+      },
+      {
+        "t": "Protected channel or authorization?",
+        "x": "Encryption protects the traffic on its way. *Authorization* decides what somebody may do at the end. A valid VPN login alone must not let anybody configure routers."
+      }
+    ],
+    "also": [
+      { "t": "Topology", "x": "How devices and paths are arranged. Spare paths do not help if one part that all need fails." },
+      { "t": "Segmentation", "x": "Splits a network and controls which routes may connect its parts." },
+      {
+        "t": "Performance metrics",
+        "x": "*Bandwidth* is possible speed, *throughput* real speed, *latency* delay, *jitter* its changes. *Signal-to-noise ratio*: signal strength against noise."
+      },
+      { "t": "Converged protocols", "x": "Carry voice (*VoIP*) or storage (*iSCSI*) over the normal network. One fault can then stop several services." },
+      { "t": "Incident response", "x": "An organized answer to an attack, from detection to lessons learned. Save evidence before you block a route." }
+    ]
+  },
   "map": {
-    "alt": "One road runs from Jo on the left to the main server on the right. On it stand a closed lock, a switch with a signpost on top, and a small site with an open lock. Kai has a hand on the signpost. A magnifying glass below watches the road.",
+    "alt": "A network drawn as one road. On the left, Jo stands with a phone on a pile of seven blocks, the OSI layers, from 7 Application at the top to 1 Physical at the bottom. From the pile, a road with two lanes, IPv4 and IPv6, runs to the right. A scrambled message with a closed lock is on it, and a magnifying glass below watches the road. Above the road, Kai has a hand on a signpost, the routing. Over Kai hangs a change list with approved, tested and undo plan ticked. Dotted lines lead to two small sites, and the road leads to the third. All three stand in one frame called one address. At the third site the lock is open, and a question mark stands on the last stretch to the main server.",
     "items": [
       { "id": "road", "draw": "line", "from": [30, 404], "to": [776, 404] },
       { "id": "s1", "draw": "line", "from": "sensor.top", "to": [236, 408], "look": "dots" },
@@ -31,50 +100,62 @@
     "steps": [
       {
         "id": "all", "t": "One road, one lock, one signpost",
-        "x": "Start with Jo and follow the road to the main server. The signpost in the middle shows all traffic the way, and Kai has a hand on it.",
-        "play": [{ "in": "road" }, { "in": "lock", "by": "down" }, { "in": "kai", "by": "left" }, { "pulse": "ctl" }],
-        "change": { "lock": { "note": "" }, "ctl": { "label": "", "note": "" } }
-      },
-      {
-        "id": "lock", "t": "Three protocols, three jobs",
-        "x": "A *secure protocol* is an agreed way to protect traffic between two ends. A stranger on the way sees only stars. *TLS* protects a visit to an application. *SSH* protects an administrator’s work on a distant machine. *IPsec* protects network traffic between two points.",
-        "alt": "Three rows, each with a closed lock and an encrypted packet on the way. TLS lies between Jo and a website, SSH between an administrator and a server, IPsec between two office buildings.",
-        "terms": ["secure-protocols"], "focus": ["lock"], "hide": ["road", "s1", "jo", "kai", "sw1", "ctl", "site", "open", "main", "sensor"],
-        "change": { "lock": { "at": [452, 70], "size": 0.8, "label": "TLS", "note": "a visit to an application", "side": "below", "wide": 300 } },
-        "add": [
-          { "id": "a1", "draw": "face", "who": "Jo", "at": [100, 78], "size": 1.1 },
-          { "id": "b1", "draw": "website", "shows": "form", "address": "service", "at": [690, 78], "size": 0.85 },
-          { "id": "w1", "draw": "line", "from": [160, 78], "to": [416, 78] },
-          { "id": "w2", "draw": "line", "from": [488, 78], "to": [604, 78] },
-          { "id": "p1", "draw": "packet", "text": "sick note", "secret": true, "wash": "gold", "at": [284, 78], "size": 1.15 },
-          { "id": "a2", "draw": "face", "who": "Kai", "at": [100, 268], "size": 1.1 },
-          { "id": "k2", "draw": "lock", "at": [452, 258], "size": 0.8, "label": "SSH", "note": "administration" },
-          { "id": "b2", "draw": "server", "at": [690, 332], "size": 0.82 },
-          { "id": "w3", "draw": "line", "from": [160, 268], "to": [416, 268] },
-          { "id": "w4", "draw": "line", "from": [488, 268], "to": [640, 268] },
-          { "id": "p2", "draw": "packet", "text": "new route", "secret": true, "wash": "blue", "at": [284, 268], "size": 1.15 },
-          { "id": "a3", "draw": "office", "at": [100, 532], "size": 0.78 },
-          { "id": "k3", "draw": "lock", "at": [452, 446], "size": 0.8, "label": "IPsec", "note": "network traffic" },
-          { "id": "b3", "draw": "office", "at": [690, 532], "size": 0.78 },
-          { "id": "w5", "draw": "line", "from": [160, 458], "to": [416, 458] },
-          { "id": "w6", "draw": "line", "from": [488, 458], "to": [630, 458] },
-          { "id": "p3", "draw": "packet", "text": "all traffic", "secret": true, "wash": "olive", "at": [284, 458], "size": 1.15 }
-        ],
-        "was": { "p1": { "secret": false }, "p2": { "secret": false }, "p3": { "secret": false } },
+        "x": "The road has two lanes, IPv4 and IPv6. The signpost sends traffic to one of three sites that share one address. There the lock is opened. The last stretch needs protection of its own.",
         "play": [
-          { "go": "p1", "from": "a1", "ms": 600 },
-          { "now": "p1" },
-          { "in": ["a2", "b2", "w3", "w4", "k2"] },
-          { "go": "p2", "from": "a2", "ms": 600 },
-          { "now": "p2" },
-          { "in": ["a3", "b3", "w5", "w6", "k3"] },
-          { "go": "p3", "from": "a3", "ms": 600 },
-          { "now": "p3" }
+          { "all": [{ "in": "osi", "ms": 380 }, { "in": "jo", "ms": 380 }] },
+          {
+            "all": [
+              { "in": "rec", "ms": 380 },
+              { "in": "zone", "ms": 380 },
+              { "in": "siteA", "ms": 380 },
+              { "in": "siteB", "ms": 380 },
+              { "in": "site", "ms": 380 },
+              { "in": "addr", "ms": 380 }
+            ]
+          },
+          { "all": [{ "in": "road", "ms": 380 }, { "in": "edge", "ms": 380 }, { "in": "mid", "ms": 380 }, { "in": "v4", "ms": 380 }, { "in": "v6", "ms": 380 }] },
+          { "all": [{ "in": "note", "ms": 380 }, { "in": "lock", "ms": 380 }] },
+          { "all": [{ "in": "ctl", "ms": 380 }, { "in": "fA", "ms": 380 }, { "in": "fB", "ms": 380 }] },
+          { "all": [{ "in": "mp", "ms": 380 }, { "in": "kai", "ms": 380 }] },
+          { "all": [{ "in": "change", "ms": 380 }] },
+          { "all": [{ "in": "open", "ms": 380 }, { "in": "q", "ms": 380 }, { "in": "main", "ms": 380 }] },
+          { "all": [{ "in": "sensor", "ms": 380 }, { "in": "s1", "ms": 380 }] }
+        ],
+        "change": {
+          "road": { "from": [184, 440], "to": [704, 440] }, "s1": { "from": [291, 474], "to": [300, 342] }, "jo": { "at": [64, 176], "size": 0.8 },
+          "lock": { "at": [374, 362], "size": 0.66, "label": "" }, "ctl": { "at": [374, 329], "size": 0.95, "label": "Routing", "side": "above", "wide": 150 },
+          "kai": { "at": [270, 329], "size": 0.8, "label": "" }, "site": { "at": [540, 440], "size": 1.12, "wide": 140 }, "open": { "at": [0, 24], "size": 0.74 },
+          "main": { "at": [746, 440], "size": 1 }, "sensor": { "at": [272, 514], "size": 0.7, "side": "left", "wide": 130 }
+        },
+        "hide": ["sw1"],
+        "add": [
+          {
+            "id": "osi", "draw": "layers", "rows": ["7 Application", "6 Presentation", "5 Session", "4 Transport", "3 Network", "2 Data link", "1 Physical"],
+            "wash": "blue", "at": [96, 307], "size": 0.86, "label": "OSI layers", "wide": 200
+          },
+          { "id": "zone", "draw": "zone", "w": 176, "h": 356, "at": [540, 270], "text": "" },
+          { "id": "siteA", "draw": "site", "wash": "teal", "at": [546, 206], "size": 0.68 },
+          { "id": "siteB", "draw": "site", "wash": "teal", "at": [546, 296], "size": 0.68 },
+          { "id": "edge", "draw": "line", "from": [184, 328], "to": [482, 328] },
+          { "id": "mid", "draw": "line", "from": [184, 384], "to": [466, 384], "look": "dash" },
+          { "id": "fA", "draw": "line", "from": [444, 320], "to": [504, 184], "look": "dots" },
+          { "id": "fB", "draw": "line", "from": [444, 320], "to": [504, 272], "look": "dots" },
+          { "id": "v4", "draw": "packet", "text": "IPv4", "at": [251, 356], "size": 0.9, "wash": "blue" },
+          { "id": "v6", "draw": "packet", "text": "IPv6", "at": [251, 412], "size": 0.9, "wash": "blue" },
+          { "id": "note", "draw": "packet", "secret": true, "text": "note", "wash": "gold", "at": [374, 410], "size": 0.84, "label": "Secure protocol", "wide": 130 },
+          {
+            "id": "change", "draw": "checklist", "rows": ["approved", "tested", "undo plan"], "done": ["yes", "yes", "yes"], "at": [214, 53], "size": 0.68,
+            "label": "Change management", "side": "right", "wide": 150
+          },
+          { "id": "mp", "draw": "text", "text": "Management plane", "at": [290, 128], "size": 0.89 },
+          { "id": "addr", "draw": "text", "text": "one address", "at": [540, 113], "size": 0.72 },
+          { "id": "rec", "draw": "text", "text": "Receivers", "at": [728, 176], "size": 0.89 },
+          { "id": "q", "draw": "ask", "at": [662, 404], "size": 1.05 }
         ]
       },
       {
         "id": "osi", "t": "Seven floors of network work",
-        "x": "The *OSI model* sorts network work into seven layers, like floors. So a team can say where a device works, or where a fault sits. A switch works on layer 2, a router and IPsec on layer 3. Some protocols need more than one floor.",
+        "x": "The *OSI model* sorts network work into seven layers, like floors. So a team can say where a device works, or where a fault sits. A switch works on layer 2, a router and *IPsec* on layer 3.",
         "alt": "A building with seven floors, named 1 Physical at the bottom to 7 Application at the top. A cable lies on floor 1, a switch stands on floor 2, a router and the lock IPsec on floor 3, a web application on floor 7. A sick note has come down to the cable.",
         "focus": ["sw1", "lock"], "hide": ["road", "s1", "jo", "lock", "kai", "sw1", "ctl", "site", "open", "main", "sensor"],
         "add": [
@@ -103,48 +184,8 @@
         ]
       },
       {
-        "id": "end", "t": "Every lock is opened somewhere",
-        "x": "Jo’s sick note reaches a site of the student service. The site has to read the note, so it opens the lock. That place is the *channel termination boundary*. Behind it, the next stretch begins, with its own protection or with none.",
-        "alt": "The sick note has arrived at the site, a small house where the lock is open, and can be read. A question mark hangs over the road to the main server.",
-        "terms": ["channel-termination-boundary"], "focus": ["jo", "site", "open", "main", "road"], "hide": ["s1", "lock", "kai", "sw1", "ctl", "sensor"],
-        "change": {
-          "jo": { "at": [90, 420], "size": 1.3 }, "site": { "at": [404, 420], "size": 1.65 }, "open": { "size": 0.9 }, "main": { "at": [708, 420], "size": 1.3 },
-          "road": { "from": [24, 422], "to": [782, 422] }
-        },
-        "add": [
-          { "id": "name", "draw": "text", "text": "site", "at": [272, 300], "size": 1.1 },
-          { "id": "note", "draw": "packet", "text": "sick note", "wash": "gold", "at": [404, 180], "size": 1.35 },
-          { "id": "q", "draw": "ask", "at": [566, 330], "size": 1.4 }
-        ],
-        "was": { "note": { "secret": true }, "open": { "open": false } },
-        "play": [{ "go": "note", "from": "jo", "to": [240, 380] }, { "go": "note" }, { "now": "open" }, { "now": "note" }, { "in": "q" }]
-      },
-      {
-        "id": "watch", "t": "It sees the parcel, not the words",
-        "x": "*Traffic monitoring* watches what passes, to notice faults, overload and odd behavior. This sensor stands before the place where the lock is opened. So it can count and measure, but it cannot read the note.",
-        "alt": "The encrypted note with its lock stands on the road between Jo and the site. A magnifying glass called traffic monitoring watches it. A list ticks how much and how fast, but has a cross for what it says.",
-        "terms": ["traffic-monitoring"], "focus": ["sensor", "s1", "jo", "lock", "site", "road"], "hide": ["kai", "ctl", "sw1", "main", "open"],
-        "change": {
-          "jo": { "at": [90, 328], "size": 1.3 }, "lock": { "at": [380, 180], "size": 1.1, "label": "", "note": "" },
-          "site": { "at": [676, 328], "size": 1.6, "label": "site", "note": "", "side": "above" }, "road": { "from": [24, 330], "to": [782, 330] },
-          "sensor": { "at": [380, 450], "size": 1.15, "side": "left" }, "s1": { "to": [380, 336] }
-        },
-        "add": [
-          { "id": "parcel", "draw": "packet", "text": "sick note", "secret": true, "wash": "gold", "at": [380, 280], "size": 1.45 },
-          { "id": "sees", "draw": "checklist", "rows": ["how much", "how fast", "what it says"], "done": ["yes", "yes", "no"], "at": [610, 454] }
-        ],
-        "was": { "sees": { "done": [] } },
-        "play": [
-          { "all": [{ "go": "parcel", "from": [160, 280] }, { "go": "lock", "from": [160, 180] }] },
-          { "in": "s1" },
-          { "pulse": "sensor" },
-          { "in": "sees" },
-          { "now": "sees" }
-        ]
-      },
-      {
         "id": "cast", "t": "One of several, or the whole group",
-        "x": "With *anycast*, several sites share one address, and routing picks one of them. With *multicast*, a message goes out once, and everybody who joined the group gets it. A phone that did not join stays silent.",
+        "x": "With *anycast*, several sites share one address, and routing picks one of them. With *multicast*, a message goes out once, and everybody who joined the group gets it. A phone that did not join gets nothing.",
         "alt": "On the left, a sick note goes to one of three small sites. On the right, a fire drill goes out once and warns three phones. A fourth phone did not join and stays empty.",
         "focus": ["site"], "hide": ["road", "s1", "jo", "lock", "kai", "sw1", "ctl", "site", "open", "main", "sensor"],
         "add": [
@@ -179,7 +220,7 @@
       },
       {
         "id": "control", "t": "Kai’s hand on the signpost",
-        "x": "Switches only pass traffic on. One *controller*, a program, tells them all which route to take. That is *software-defined networking* (SDN). The *management plane* is the tools and logins that set up the network. Whoever controls it can change the rules that all traffic follows.",
+        "x": "Switches only pass traffic on. One *controller* tells them all which route to take. Kai’s tools and login belong to the *management plane*. Whoever has them can change the rules that all traffic follows.",
         "alt": "Kai stands beside a screen with a gear and has a hand on the signpost, the controller. It stands on a switch and has sent a route to two more switches along the road.",
         "terms": ["management-plane"], "focus": ["kai", "ctl", "sw1", "road"], "hide": ["s1", "jo", "lock", "site", "open", "main", "sensor"],
         "change": {
@@ -202,30 +243,43 @@
         ]
       },
       {
-        "id": "change", "t": "No change without a way back",
-        "x": "Kai wants a shorter route for calls. It must still pass the point that inspects traffic. *Change management* means: somebody approves this, the team tests it, a record says what changed, and the old route is kept. If calls get worse, the old route returns.",
-        "alt": "A list has four ticks: approved, tested, recorded, old route kept. A curve of the delay jumps up and falls again. The old route is back at the controller, the signpost on the switch.",
-        "terms": ["change-management"], "focus": ["ctl", "sw1", "road"], "hide": ["s1", "jo", "lock", "kai", "site", "open", "main", "sensor"],
-        "change": { "ctl": { "at": [600, 424], "size": 1.5, "note": "" }, "sw1": { "at": [600, 474], "size": 1.1 }, "road": { "from": [24, 476], "to": [782, 476] } },
+        "id": "end", "t": "Every lock is opened somewhere",
+        "x": "Jo sends an encrypted sick note to a site of the student service. The site must read the note, so it opens the lock. That place is the *channel termination boundary*. Behind it, the next stretch begins.",
+        "alt": "The sick note has arrived at the site, a small house where the lock is open, and can be read. A question mark hangs over the road to the main server.",
+        "terms": ["channel-termination-boundary"], "focus": ["jo", "site", "open", "main", "road"], "hide": ["s1", "lock", "kai", "sw1", "ctl", "sensor"],
+        "change": {
+          "jo": { "at": [90, 420], "size": 1.3 }, "site": { "at": [404, 420], "size": 1.65 }, "open": { "size": 0.9 }, "main": { "at": [708, 420], "size": 1.3 },
+          "road": { "from": [24, 422], "to": [782, 422] }
+        },
         "add": [
-          {
-            "id": "four", "draw": "checklist", "title": "change", "rows": ["approved", "tested", "recorded", "old route kept"], "done": ["yes", "yes", "yes", "yes"],
-            "at": [180, 140], "size": 1.1
-          },
-          { "id": "cv", "draw": "curve", "goes": "jump", "at": [150, 400], "size": 1.15, "label": "delay", "side": "above" },
-          { "id": "new", "draw": "packet", "text": "new route", "wash": "blue", "at": [400, 250], "size": 1.2, "temp": true },
-          { "id": "old", "draw": "packet", "text": "old route", "wash": "olive", "at": [404, 386], "size": 1.2 }
+          { "id": "name", "draw": "text", "text": "site", "at": [272, 300], "size": 1.1 },
+          { "id": "note", "draw": "packet", "text": "sick note", "wash": "gold", "at": [404, 180], "size": 1.35 },
+          { "id": "q", "draw": "ask", "at": [566, 330], "size": 1.4 }
         ],
-        "was": { "four": { "done": [] }, "cv": { "goes": "up" } },
+        "was": { "note": { "secret": true }, "open": { "open": false } },
+        "play": [{ "go": "note", "from": "jo", "to": [240, 380] }, { "go": "note" }, { "now": "open" }, { "now": "note" }, { "in": "q" }]
+      },
+      {
+        "id": "watch", "t": "It sees the parcel, not the words",
+        "x": "*Traffic monitoring* watches what passes. This sensor stands before the place where the lock is opened. It can see how much passes and how fast. It cannot read what the note says.",
+        "alt": "The encrypted note with its lock stands on the road between Jo and the site. A magnifying glass called traffic monitoring watches it. A list ticks how much and how fast, but has a cross for what it says.",
+        "terms": ["traffic-monitoring"], "focus": ["sensor", "s1", "jo", "lock", "site", "road"], "hide": ["kai", "ctl", "sw1", "main", "open"],
+        "change": {
+          "jo": { "at": [90, 328], "size": 1.3 }, "lock": { "at": [380, 180], "size": 1.1, "label": "", "note": "" },
+          "site": { "at": [676, 328], "size": 1.6, "label": "site", "note": "", "side": "above" }, "road": { "from": [24, 330], "to": [782, 330] },
+          "sensor": { "at": [380, 450], "size": 1.15, "side": "left" }, "s1": { "to": [380, 336] }
+        },
+        "add": [
+          { "id": "parcel", "draw": "packet", "text": "sick note", "secret": true, "wash": "gold", "at": [380, 280], "size": 1.45 },
+          { "id": "sees", "draw": "checklist", "rows": ["how much", "how fast", "what it says"], "done": ["yes", "yes", "no"], "at": [610, 454] }
+        ],
+        "was": { "sees": { "done": [] } },
         "play": [
-          { "in": "four" },
-          { "now": "four" },
-          { "go": "new", "from": [300, 130], "to": "ctl" },
-          { "out": "new" },
-          { "in": "cv" },
-          { "go": "old", "from": [300, 190], "to": [404, 300] },
-          { "go": "old" },
-          { "now": "cv" }
+          { "all": [{ "go": "parcel", "from": [160, 280] }, { "go": "lock", "from": [160, 180] }] },
+          { "in": "s1" },
+          { "pulse": "sensor" },
+          { "in": "sees" },
+          { "now": "sees" }
         ]
       }
     ]

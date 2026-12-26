@@ -1,9 +1,69 @@
 {
   "id": "d5-o03-federated-identity", "name": "Federated identity",
-  "idea": "With federated identity, you use your own company’s sign-in to enter another company’s service. You need no new account or password there. Your company vouches for you: in a signed message, it confirms who you are. The other side checks the message and decides what you may do.",
+  "idea": "People need services of other companies, but a new password for each is a burden and a risk. With federation, their own company confirms who they are. The service checks this and decides what to open.",
   "why": "Without it, you need a new password for every service. When you leave your job, somebody forgets one of those accounts, and it stays open. But a service that believes the wrong message lets a stranger in under your name.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Federated identity", "on": ["hands", "here", "there", "border"], "sign": ["hands"],
+        "x": "Two organizations agree to trust each other’s sign-ins. You sign in at your own company and use the service of another, without a password there."
+      },
+      {
+        "t": "Identity provider (IdP)", "on": ["stamp", "priya", "pw"], "sign": ["stamp"], "terms": ["identity-provider"],
+        "x": "The system that signs people in and vouches for them: it confirms who they are. While it is down, nobody signs in through it, so plan for that. A thief who controls it can vouch for anybody."
+      },
+      {
+        "t": "Federated assertion", "on": ["t3", "msg", "l2"], "sign": ["msg"], "terms": ["federated-assertion"],
+        "x": "The signed message from the identity provider. It says who signed in, for which service (the *audience*) and until when. Each detail is a *claim*. Send only the claims that the service needs."
+      },
+      {
+        "t": "Trust validation", "on": ["look", "n1"], "sign": ["look"], "terms": ["trust-validation"],
+        "x": "The service checks each message. Known issuer? Genuine signature? Right audience? Still in date? A single no means: refuse it. The service also refuses a *replay*, a copy of a message that was already used."
+      },
+      {
+        "t": "Relying party", "on": ["portal", "n2"], "sign": ["portal"], "terms": ["relying-party"],
+        "x": "The service that receives the message, also called *service provider* (SP). The message tells it who you are. What you may do there comes from its own rules."
+      },
+      {
+        "t": "SAML", "on": "saml", "x": "A standard for such sign-in messages, written in *XML*. It is common when staff sign in to web applications of other companies."
+      },
+      {
+        "t": "OpenID Connect (OIDC)", "on": "oidc",
+        "x": "A newer standard for signing in, built on top of OAuth. Its message is the *ID token*. It is common in web and mobile applications."
+      },
+      {
+        "t": "OAuth", "on": ["key", "app", "l4", "l5", "f1", "f2", "f3", "y1", "y2", "x3", "data"], "sign": ["key"], "terms": ["oauth"],
+        "x": "Lets an application reach some of your data without your password. *Scopes* list what it may reach, so keep them small. OAuth is *authorization*: by itself, it does not prove who signed in."
+      },
+      {
+        "t": "Identity as a Service (IDaaS)", "on": "cloud",
+        "x": "An outside company runs the identity provider for you, usually in the cloud. It does the daily work. Your organization stays responsible for the risk and for who gets access."
+      }
+    ],
+    "mix": [
+      {
+        "t": "OpenID Connect or OAuth?",
+        "x": "OpenID Connect answers: who signed in? OAuth answers: what may this application reach? For a sign-in, you need OpenID Connect or SAML."
+      },
+      {
+        "t": "Assertion or access token?",
+        "x": "The assertion lets a person into a service. The *access token* comes from OAuth: an application shows it to get data. It does not say who the person is."
+      },
+      {
+        "t": "Single sign-on or federation?",
+        "x": "*Single sign-on* (SSO) means one sign-in for many services. Federation makes this possible across the border between two organizations."
+      }
+    ],
+    "also": [
+      { "t": "On-premises, cloud, hybrid", "x": "You run the identity system yourself, a provider runs it, or you combine both and synchronize them." },
+      { "t": "Trust agreement", "x": "Says which claims are sent, who does what, and who reports an attack or an outage." },
+      { "t": "Signing key", "x": "The identity provider changes it regularly. Services must learn the new key and drop the old one." },
+      { "t": "Nonce", "x": "A random value that is used once. It ties an answer to one request and exposes old copies." },
+      { "t": "When somebody leaves", "x": "Closing the account at the identity provider stops new sign-ins. Open sessions must be ended too." }
+    ]
+  },
   "map": {
-    "alt": "A dotted line separates two companies. A person signs in on the left, a stamp signs a message, and the message crosses the line to a locked service. A magnifying glass checks it on the way.",
+    "alt": "A dotted line separates your company from another company, with a handshake on it. On the left stands Priya with a password, beside a cloud that holds a stamp, the identity provider. A signed message with the tags SAML and OIDC lies on the line. It goes on past a magnifying glass to the service, which shows a check mark. In a frame below, an application with a key called OAuth reaches two of three data folders. The third has a cross.",
     "items": [
       { "id": "border", "draw": "line", "from": [404, 242], "to": [404, 392], "look": "dots" },
       { "id": "l1", "draw": "line", "from": [128, 200], "to": [184, 172] },
@@ -33,49 +93,58 @@
     "steps": [
       {
         "id": "all", "t": "One side vouches, the other side decides",
-        "x": "Priya signs in on the left. A signed message crosses the line, and the service on the right checks it before it opens. *Next* goes through it part by part.",
-        "hide": ["l4", "l5", "f1", "f2", "f3", "key", "app"],
+        "x": "The dotted line is the border between two companies. The password stays on the left. Only the signed message crosses, as SAML or OIDC. The cloud is a third company. Below, an application reaches for data.",
+        "hide": ["idp", "l1", "l3"],
         "change": {
-          "border": { "from": [404, 338], "to": [404, 540] }, "l1": { "from": [128, 290], "to": [184, 262] }, "priya": { "at": [68, 406] }, "idp": { "at": [236, 252] },
-          "msg": { "at": [402, 250] }, "look": { "at": [530, 250] }, "portal": { "at": [690, 249] }
-        },
-        "add": [{ "id": "upper", "draw": "line", "from": [404, 14], "to": [404, 112], "look": "dots" }], "play": [{ "in": ["l1", "l2", "l3"] }]
-      },
-      {
-        "id": "home", "t": "You sign in at your own company",
-        "x": "Priya wants to use a service of another company. But the password goes only to Priya’s own company. Its *identity provider* is the system that signs people in and vouches for them. One sign-in for many services is called *single sign-on*, SSO.",
-        "alt": "Priya has signed in at the identity provider, which has a check mark. The password stays on this side of the dotted line. Three arrows lead across it to three open services of other companies: one sign-in for all.",
-        "terms": ["identity-provider"], "focus": ["priya", "idp", "l1", "here", "there", "border", "portal"],
-        "hide": ["l2", "l3", "msg", "look", "l4", "l5", "f1", "f2", "f3", "key", "app"],
-        "change": {
-          "border": { "from": [404, 14], "to": [404, 540] }, "portal": { "at": [676, 128], "size": 0.8, "label": "", "note": "", "shows": "lines" },
-          "there": { "text": "Other companies" }
+          "border": { "from": [402, 108], "to": [402, 394] }, "here": { "at": [150, 36], "size": 0.85 }, "there": { "at": [652, 36], "size": 0.85 },
+          "priya": { "at": [52, 318], "size": 0.88, "wash": "plum" }, "l2": { "from": [304, 232], "to": [346, 232], "arrow": true },
+          "msg": { "at": [402, 190], "size": 0.95, "label": "" }, "look": { "at": [538, 232], "size": 0.8, "wide": 130 },
+          "portal": { "at": [712, 226], "size": 0.88, "shows": "ok", "wide": 130 }, "f3": { "at": [70, 478], "size": 0.86 }, "f2": { "at": [196, 478], "size": 0.86 },
+          "f1": { "at": [304, 478], "size": 0.86 }, "key": { "at": [500, 476], "size": 1.1 }, "app": { "at": [700, 478], "size": 0.88 },
+          "l5": { "from": "key.left", "to": "f1.right", "arrow": true }
         },
         "add": [
-          { "id": "pw", "draw": "password", "at": [244, 390], "size": 1.15, "label": "never crosses the line", "wide": 300 },
-          { "id": "ok", "draw": "yes", "at": [180, 112], "size": 1 },
-          { "id": "w2", "draw": "website", "address": "travel", "shows": "lines", "wash": "blue", "at": [676, 256], "size": 0.8 },
-          {
-            "id": "w3", "draw": "website", "address": "training", "shows": "lines", "wash": "blue", "at": [676, 384], "size": 0.8, "label": "single sign-on (SSO)",
-            "wide": 260
-          },
-          { "id": "s1", "draw": "line", "from": [304, 160], "to": [594, 130], "arrow": true },
-          { "id": "s2", "draw": "line", "from": [304, 170], "to": [594, 252], "arrow": true },
-          { "id": "s3", "draw": "line", "from": [304, 180], "to": [594, 374], "arrow": true }
+          { "id": "cloud", "draw": "cloud", "at": [202, 210], "size": 1.06, "wash": "blue", "label": "IDaaS", "side": "above" },
+          { "id": "stamp", "draw": "seal", "on": "cloud", "at": [0, 34], "size": 0.95, "wash": "teal", "label": "Identity provider", "wide": 140 },
+          { "id": "hands", "draw": "handshake", "at": [402, 36], "size": 0.85, "wash": "gold", "label": "Federated identity", "wide": 300 },
+          { "id": "t3", "draw": "text", "text": "Federated\nassertion", "at": [568, 146], "size": 0.86 },
+          { "id": "saml", "draw": "tag", "text": "SAML", "at": [404, 284], "size": 0.9, "wash": "olive", "number": [-73, 0] },
+          { "id": "oidc", "draw": "tag", "text": "OIDC", "at": [404, 336], "size": 0.9, "wash": "olive", "number": [-73, 0] },
+          { "id": "n1", "draw": "line", "from": [460, 232], "to": "look.left" },
+          { "id": "n2", "draw": "line", "from": [584, 232], "to": [630, 232], "arrow": true },
+          { "id": "data", "draw": "zone", "w": 784, "h": 150, "at": [400, 479] },
+          { "id": "y1", "draw": "yes", "at": [40, -30], "on": "f1", "size": 0.7 },
+          { "id": "y2", "draw": "yes", "at": [40, -30], "on": "f2", "size": 0.7 },
+          { "id": "x3", "draw": "no", "at": [40, -30], "on": "f3", "size": 0.7 },
+          { "id": "pw", "draw": "password", "n": 5, "on": "priya", "at": [0, 36], "size": 0.68, "wash": "violet" }
         ],
         "play": [
-          { "all": [{ "in": "l1" }, { "in": "pw", "by": "draw", "go": "pw", "from": "priya.right", "to": "idp" }] },
-          { "pulse": "idp" },
-          { "in": "ok" },
-          { "go": "pw" },
-          { "in": ["s1", "s2", "s3"] },
-          { "now": ["portal", "w2", "w3"] }
-        ],
-        "was": { "portal": { "shows": "lock" }, "w2": { "shows": "lock" }, "w3": { "shows": "lock" } }
+          { "all": [{ "in": "here" }, { "in": "there" }, { "in": "hands" }, { "in": "border" }] },
+          { "all": [{ "in": "priya" }, { "in": "pw" }, { "in": "stamp" }] },
+          { "all": [{ "in": "l2" }, { "in": "msg" }, { "in": "t3" }] },
+          { "all": [{ "in": "n1" }, { "in": "look" }, { "in": "n2" }, { "in": "portal" }] },
+          { "in": ["saml", "oidc"] },
+          {
+            "all": [
+              { "in": "data" },
+              { "in": "app" },
+              { "in": "l4" },
+              { "in": "key" },
+              { "in": "l5" },
+              { "in": "f1" },
+              { "in": "f2" },
+              { "in": "f3" },
+              { "in": "y1" },
+              { "in": "y2" },
+              { "in": "x3" }
+            ]
+          },
+          { "in": "cloud" }
+        ]
       },
       {
         "id": "message", "t": "A signed message, not a password",
-        "x": "The identity provider signs a *federated assertion*. This message says who signed in, which service it is for (the *audience*) and when it ends. Each detail is a *claim*. Two common standards for this message are *SAML* and *OpenID Connect*.",
+        "x": "The identity provider signs a *federated assertion*. This message says who signed in, which service it is for (the *audience*) and when it ends. Each detail is a *claim*. The password is not in it.",
         "alt": "A large signed message with the name Priya. Around it are who signed in, the audience, and a clock: when it ends. The stamp, the issuer, points to it.",
         "terms": ["federated-assertion"], "focus": ["msg", "idp"],
         "hide": ["priya", "here", "there", "border", "l1", "l2", "l3", "l4", "l5", "f1", "f2", "f3", "key", "app", "look", "portal"],
@@ -98,25 +167,8 @@
         "play": [{ "in": ["c1", "who"] }, { "in": ["c2", "aud"] }, { "in": ["c3", "until"] }, { "in": "c4" }]
       },
       {
-        "id": "check", "t": "The other side checks it",
-        "x": "Anybody can write a message, so the service asks four questions. Who issued it? Is the signature genuine? Was it meant for this service? Is it still in date? This is *trust validation*.",
-        "alt": "A magnifying glass, the trust validation, stands between the signed message and the locked service. Four checks are ticked: known issuer, genuine signature, meant for us, still in date.",
-        "terms": ["trust-validation"], "focus": ["msg", "look", "portal", "l3"],
-        "hide": ["priya", "idp", "here", "there", "border", "l1", "l2", "l4", "l5", "f1", "f2", "f3", "key", "app"],
-        "change": {
-          "msg": { "at": [148, 182], "size": 1.5 }, "portal": { "at": [646, 180], "size": 1.4, "wide": 260 }, "look": { "at": [392, 180], "size": 1.35, "wide": 240 }
-        },
-        "add": [
-          {
-            "id": "four", "draw": "checklist", "rows": ["known issuer", "genuine signature", "meant for us", "still in date"], "done": ["yes", "yes", "yes", "yes"],
-            "at": [440, 446], "size": 1.08
-          }
-        ],
-        "was": { "four": { "done": [] } }, "play": [{ "in": "look", "by": "draw", "go": "look", "from": "portal", "to": "msg" }, { "go": "look" }, { "now": "four" }]
-      },
-      {
         "id": "wrong", "t": "One failed check is enough",
-        "x": "This message is genuine and was made for this service. But it ended at 10:00, and now it is 10:20. Somebody may have copied it earlier. So the service refuses it. All four answers have to be yes.",
+        "x": "This message is genuine and was made for this service. But it ended at 10:00, and now it is 10:20. Somebody may have copied it earlier. So the service refuses it. All answers must be yes.",
         "alt": "The message carries a tag, until 10:00, and the clock shows 10:20. Three checks are ticked, still in date has a cross. Another cross blocks the way to the service.",
         "focus": ["msg", "portal", "l3"], "hide": ["priya", "idp", "here", "there", "border", "l1", "l2", "l4", "l5", "f1", "f2", "f3", "key", "app", "look"],
         "change": { "msg": { "at": [148, 182], "size": 1.5 }, "portal": { "at": [646, 180], "size": 1.4, "wide": 260 } },
@@ -141,24 +193,8 @@
         ]
       },
       {
-        "id": "decide", "t": "The service keeps its own rules",
-        "x": "The service that receives the message is the *relying party*. The message tells it who you are. What you may do there comes from the service’s own rules.",
-        "alt": "The signed message has reached the service, which now shows a person instead of a lock. A list says: Priya may see repairs and order parts, but not change prices.",
-        "terms": ["relying-party"], "focus": ["msg", "portal", "l3"],
-        "hide": ["priya", "idp", "here", "there", "border", "l1", "l2", "l4", "l5", "f1", "f2", "f3", "key", "app", "look"],
-        "change": { "msg": { "at": [148, 182], "size": 1.5 }, "portal": { "at": [646, 180], "size": 1.4, "wide": 260, "shows": "face" } },
-        "add": [
-          {
-            "id": "may", "draw": "checklist", "title": "Priya may", "rows": ["see repairs", "order parts", "change prices"], "done": ["yes", "yes", "no"],
-            "at": [646, 444], "size": 1.05
-          }
-        ],
-        "was": { "portal": { "shows": "lock" }, "may": { "done": [] } },
-        "play": [{ "go": "msg", "to": [428, 182] }, { "now": "portal" }, { "go": "msg" }, { "now": "may" }]
-      },
-      {
         "id": "thief", "t": "Everything depends on one system",
-        "x": "The service trusts one signature, the one of the identity provider. If a thief breaks into that system, the thief can sign a message for anybody. It passes every check, and a stranger gets in. Trouble at one company reaches the other.",
+        "x": "The service trusts the signature of the identity provider. A thief who controls that system can sign a message for anybody. It passes every check, and a stranger gets in. Trouble at one company reaches the other.",
         "alt": "An unknown person reaches for the stamp of the identity provider. A red message for anyone crosses the dotted line, and the service of the other company shows a person.",
         "focus": ["idp", "portal", "here", "there", "border"], "hide": ["priya", "l1", "msg", "look", "l2", "l3", "l4", "l5", "f1", "f2", "f3", "key", "app"],
         "change": {

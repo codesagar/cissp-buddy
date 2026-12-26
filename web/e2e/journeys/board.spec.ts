@@ -175,12 +175,12 @@ test('the place in the map and in the story is kept, and a link to the second ha
   await lesson.expectPage(story[0].id);
   await expect(page).toHaveURL(new RegExp(`#/unit/${LESSON}/predict$`));
   await lesson.readTo(story[2].id);
-  await press(page.getByRole('navigation', { name: 'Learning stages' }).getByRole('button', { name: lesson.ideasStage }));
+  await lesson.openTab(lesson.ideasStage);
   await lesson.readTo(lesson.ideas[2].id);
   await expectSaved(page);
   await page.reload();
   await lesson.expectPage(lesson.ideas[2].id);
-  await press(page.getByRole('navigation', { name: 'Learning stages' }).getByRole('button', { name: 'Story' }));
+  await lesson.openTab('Story');
   await lesson.expectPage(story[2].id);
   await press(lesson.back);
   await lesson.expectPage(story[1].id);

@@ -70,27 +70,57 @@ for (const right of [true, false]) {
   });
 }
 
-test('a finished lesson hands over to the next one', async ({ course: page }) => {
+test('the parts of a lesson open in any order, and each shows how far it is', async ({ course: page }) => {
   const lesson = new Whiteboard(page, LESSON);
-  const units = manifest().units;
-  const following = units[units.findIndex(({ id }) => id === LESSON) + 1];
-  const done = page.locator('.learning-stages .is-passed'),
-    // Whoever is in the story has the map behind them, and the key ideas with it.
-    before = lesson.onePage ? 2 : 1;
-  // Looking ahead is allowed and is not progress.
+  const count = lesson.ideas.length;
   await lesson.open('review');
-  await expect(done).toHaveCount(0);
-  await lesson.toQuestion('prediction');
-  await expect(done, 'The story is not done before its last question').toHaveCount(before);
+  await lesson.expectTabs('Not yet', 'Not yet', 'Not yet', 'Required');
+
+  // The memory map is read at its end, not when it opens.
+  await lesson.openTab('Memory map');
+  await lesson.expectHome();
+  await lesson.expectTabs('Not yet', 'Not yet', 'Not yet', 'Required');
+  await lesson.deeper.scrollIntoViewIfNeeded();
+  await lesson.expectTabs('Done', 'Not yet', 'Not yet', 'Required');
+
+  // The key ideas are read once each of them was open, in whatever order.
+  await lesson.openTab('Key ideas');
+  await lesson.expectTabs('Done', `1 of ${count}`, 'Not yet', 'Required');
+  await press(lesson.dots.last());
+  await lesson.expectPage(lesson.ideas.at(-1)!.id);
+  await lesson.expectTabs('Done', `2 of ${count}`, 'Not yet', 'Required');
+  for (let i = 1; i < count - 1; i++) await press(lesson.dots.nth(i));
+  await lesson.expectTabs('Done', 'Done', 'Not yet', 'Required');
+
+  await lesson.openTab('Story');
+  await lesson.expectPage(lesson.lesson.story[0].id);
+  await lesson.expectTabs('Done', 'Done', 'Started', 'Required');
+  await expectSaved(page);
+  await page.reload();
+  await lesson.expectTabs('Done', 'Done', 'Started', 'Required');
+  await lesson.readTo(lesson.asks('prediction').id);
   await lesson.answer('prediction', true);
   await lesson.readTo(lesson.asks('transfer').id);
   await lesson.answer('transfer', true);
+  await lesson.expectTabs('Done', 'Done', 'Started', 'Required');
   await lesson.readToEnd();
+  await lesson.expectTabs('Done', 'Done', 'Done', 'Required');
   await press(lesson.next);
   await lesson.expectStage('Review');
-  await expect(done).toHaveCount(before + 1);
   await lesson.answer('retry', true);
-  await expect(done).toHaveCount(before + 2);
+  await lesson.expectTabs('Done', 'Done', 'Done', 'Done');
+});
+
+test('a memory map and its review are enough to go on to the next lesson', async ({ course: page }) => {
+  const lesson = new Whiteboard(page, LESSON);
+  const units = manifest().units;
+  const following = units[units.findIndex(({ id }) => id === LESSON) + 1];
+  await lesson.open();
+  await lesson.expectHome();
+  await press(lesson.deeper.getByRole('button', { name: /^Review/ }));
+  await lesson.expectStage('Review');
+  await lesson.answer('retry', true);
+  await lesson.expectTabs('Done', 'Not yet', 'Not yet', 'Done');
 
   await goTo(page, 'Today');
   await expect(page.getByRole('link', { name: 'Start next lesson' })).toBeVisible();

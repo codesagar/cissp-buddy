@@ -11,6 +11,13 @@ A lesson has four parts, from short to long:
 
 A lesson file without `page` still has the older form: its memory map has steps, the first of them the whole map, and there are no separate key ideas. Tests and checks know both.
 
+The four parts are tabs. They open in any order, and each shows how far it is with a color, a shape and a word:
+
+- Memory map, key ideas and story are yellow until everything in them was read, and green after that. The memory map counts as read at the end of its page, the key ideas once every screen was open, the story at its last page.
+- The review is red until its question is answered. It alone finishes a lesson, so “Today” then goes on to the next one.
+
+The cross-domain cases keep their four stages in a row.
+
 The detailed diagram, the concepts and the lab stay one press away, under “Detailed diagram and practice” on the memory map.
 
 ## Where things live
@@ -162,6 +169,7 @@ The saved form of a learner's progress has no new parts. The board uses the same
 - One press on an option answers it and saves it. It cannot be changed afterwards.
 - “Show me the answer” saves no answer. An answer given after that is saved as assisted.
 - The place on the map, the place in the story and a shown answer stand in `position.exploration`, next to what was there: `boardMap`, `boardStep` and `boardShown:<question id>`. A step that no longer exists opens the first page of its part.
+- What was read stands there too: `boardRead:map`, `boardRead:ideas` and `boardRead:story`. The value is `true` for all of it, the IDs of the screens so far, or `false` for opened and not read. A lesson learned before there were tabs has none of them: an explanation that was read then counts for the memory map and the key ideas, an answered second question for the story. A status never goes back.
 - The address keeps the four stages of the course: `understand` is the memory map, `predict` and `transfer` are the story before and after the first question, `review` is the review. The key ideas are `understand/key-ideas`.
 - An address without a stage opens the memory map. “Resume learning” names the stage somebody left, and the story goes on where it was.
 

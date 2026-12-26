@@ -7,6 +7,7 @@ import { useMedia } from '../use-media.ts';
 import { BoardGlimpse, BoardPicture, quietCorner } from './board-picture.tsx';
 import { inSight, keyMove } from './pages.ts';
 import { Mark, Marked } from './parts.tsx';
+import type { Read } from './progress.ts';
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
@@ -16,9 +17,12 @@ type MemoryMapProps = {
   preferences: Pick<LearnerState['preferences'], 'reducedMotion'>;
   /** They have been in the story already. */
   started: boolean;
+  /** The question of the review has been answered. */
+  reviewed: boolean;
   /** The lesson after this one, for somebody who goes from page to page. */
   next?: { href: string; number?: string; title: string };
-  onOpen: (view: 'ideas' | 'story') => void;
+  onOpen: (view: 'ideas' | 'story' | 'review') => void;
+  onRead: (reading: 'map', read: Read) => void;
 };
 const drawn = (lesson: BoardLesson, page: Page) => {
   const picture = pagePicture(lesson);
@@ -42,10 +46,13 @@ function WholePage({
   ideas,
   preferences,
   started,
+  reviewed,
   next,
   onOpen,
+  onRead,
 }: MemoryMapProps & ReturnType<typeof drawn>) {
   const root = useRef<HTMLElement>(null),
+    end = useRef<HTMLElement>(null),
     system = useMedia('(prefers-reduced-motion: reduce)'),
     reduced = preferences.reducedMotion || system;
   const [again, setAgain] = useState(0),
@@ -75,6 +82,14 @@ function WholePage({
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
   });
+  // The page is read once somebody has come to its end.
+  useEffect(() => {
+    onRead('map', {});
+    if (!end.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((seen) => seen.some((one) => one.isIntersecting) && onRead('map', { all: true }));
+    observer.observe(end.current);
+    return () => observer.disconnect();
+  }, [onRead]);
   const screens = lesson.map.steps.length - 1;
   return (
     <section className="board memory" aria-label="Memory map" data-page="map" ref={root}>
@@ -168,8 +183,8 @@ function WholePage({
           </ol>
         </div>
       </div>
-      <nav className="memory-more" aria-label="Go deeper">
-        <button type="button" className="course-primary" title="Key ideas (right arrow key)" onClick={() => onOpen('ideas')}>
+      <nav className="memory-more" aria-label="Go on" ref={end}>
+        <button type="button" title="Key ideas (right arrow key)" onClick={() => onOpen('ideas')}>
           <span>
             Key ideas
             <small>{count(screens, 'short screen')}</small>
@@ -180,6 +195,13 @@ function WholePage({
           <span>
             {started ? 'Go on with the story' : 'Story'}
             <small>One case, two questions</small>
+          </span>
+          <Mark name="next" />
+        </button>
+        <button type="button" className={reviewed ? undefined : 'course-primary'} onClick={() => onOpen('review')}>
+          <span>
+            Review
+            <small>{reviewed ? 'Done, and open for another try' : 'One new case to answer'}</small>
           </span>
           <Mark name="next" />
         </button>

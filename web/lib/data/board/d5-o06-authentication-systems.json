@@ -1,9 +1,63 @@
 {
   "id": "d5-o06-authentication-systems", "name": "Authentication systems",
-  "idea": "You connect to a company from outside. Now four jobs have to be done. Check who you are. Decide what you may reach. Write down what happened. And end the connection. All the parts that do this together are an authentication system.",
+  "idea": "Before somebody can use a company’s systems, something must check who they really are. Something must also watch the connection until it ends. No single product does this alone, so several parts work together.",
   "why": "A stranger signs in with a stolen password. Nothing limits where they go, nothing writes it down, and nothing ends the connection. A week later, somebody asks what happened. Nobody can say.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Authentication system", "on": ["sign", "sys", "wl", "wr", "gate"], "sign": ["gate"], "terms": ["authentication-system"],
+        "x": "All the parts that check a claimed identity, from the account and the sign-in to the end of the connection. It also helps people who are locked out. One part alone, such as the list of accounts, is not enough."
+      },
+      {
+        "t": "AAA: three separate jobs", "on": ["desk", "log"], "sign": ["desk"], "terms": ["aaa"],
+        "x": "*Authentication*: who is it? *Authorization*: what may they do? *Accounting*: what did they do? A central server often does all three. One job can fail while the others still work."
+      },
+      {
+        "t": "Directory service and LDAP", "on": ["dir", "ldap", "ldapn"], "sign": ["dir"], "terms": ["directory-service"],
+        "x": "The central store of accounts, their groups and whether each is enabled. It delivers facts and decides nothing. *Active Directory* is Microsoft’s. *LDAP* is the protocol for asking a directory. Protect it with TLS (*LDAPS*), because plain LDAP can be read."
+      },
+      {
+        "t": "RADIUS", "on": ["sheet", "name", "front", "env", "run"], "sign": ["sheet", "name", "front"], "terms": ["radius"],
+        "x": "Network devices, such as Wi-Fi access points, use this protocol to pass a sign-in to the AAA server. Classic RADIUS hides only the password. The rest of the message can be read."
+      },
+      {
+        "t": "TACACS+", "on": ["env2", "lk", "run2"], "sign": ["env2", "lk"],
+        "x": "The protocol for administrators of network devices. It can allow and record each single command. It hides the whole content of its messages."
+      },
+      {
+        "t": "Kerberos", "on": ["kdc", "tick"], "sign": ["tick"],
+        "x": "You sign in once and then show *tickets*, so your password never crosses the network. The *key distribution center* (KDC) issues them. All clocks must agree. Without the KDC, nobody gets a new ticket."
+      },
+      {
+        "t": "Session management", "on": "time", "terms": ["session-management"],
+        "x": "Looks after the connection once somebody is signed in. A session ends after a time limit, when nobody uses it, or early if something is wrong. Ending it early is called *revoking*."
+      },
+      {
+        "t": "False acceptance, false rejection", "on": ["who", "priya", "thief", "say"], "sign": ["thief", "priya"],
+        "x": "*False acceptance*: a stranger gets in. *False rejection*: the right person is kept out. A stricter check makes the first rarer and the second more frequent. So the possible harm decides how strict it should be."
+      }
+    ],
+    "mix": [
+      {
+        "t": "RADIUS or TACACS+?",
+        "x": "RADIUS: people who join a network. It uses UDP and combines authentication with authorization. TACACS+: administrators of network devices. It uses TCP and keeps the three AAA jobs apart."
+      },
+      { "t": "Kerberos or LDAP?", "x": "Kerberos proves who you are, with tickets. LDAP reads facts about accounts from a directory. Active Directory works with both." },
+      {
+        "t": "Authorization or accounting?", "x": "Authorization stops what is not allowed. Accounting only writes down what happened. A log has never stopped a command."
+      }
+    ],
+    "also": [
+      { "t": "Ticket-granting ticket", "x": "The first Kerberos ticket (TGT). With it, you ask the KDC for a ticket to each service." },
+      { "t": "Crossover error rate", "x": "Where false acceptance and false rejection are equally frequent (CER). A lower value is better." },
+      { "t": "Domain controller", "x": "The server that runs Active Directory. A thief who controls it controls every account in it." },
+      { "t": "Outage", "x": "Plan for a central server that is down. An outage must never open an unchecked way in." },
+      { "t": "Legacy protocol", "x": "An old protocol that protects too little. It needs extra safeguards and a date when it ends." },
+      { "t": "Risk of the account", "x": "The more harm an account can do, the stronger its check and the closer the monitoring." }
+    ]
+  },
   "map": {
-    "alt": "A wide gatehouse. Its gable carries the words Authentication system. Priya stands outside with a laptop, at an open barrier in the entrance. Inside, a messenger with an envelope walks between the barrier and a desk called AAA. A logbook lies on the desk. An hourglass and a book of accounts hang on the wall behind.",
+    "alt": "A gatehouse, open in front, with the words “Authentication system” in its gable. Outside, a stranger and Priya stand before a closed gate. A bubble above them says “I am Priya”, and below stands “Real or stranger?”. Two messengers walk from the gate to a desk marked AAA. One carries an open envelope with the name Priya on the letter: RADIUS. The other carries a locked envelope: TACACS+. A log lies on the desk. On a floor above stands a book called directory, joined to the desk by a line called LDAP. Beside it, a clerk at a counter marked KDC gives out a ticket: Kerberos. An hourglass for session management hangs above the gate.",
     "items": [
       { "id": "road", "draw": "line", "from": [16, 486], "to": [784, 486] },
       { "id": "wl", "draw": "line", "from": [142, 146], "to": [142, 330] },
@@ -28,31 +82,56 @@
     "steps": [
       {
         "id": "all", "t": "A gatehouse for the network",
-        "x": "Priya works from home. The way in is a *VPN*, a protected connection. Like at a gatehouse, the gate sends a messenger to the desk before it opens.",
-        "play": [
-          { "all": [{ "go": "run", "from": [230, 413], "to": [414, 413], "ms": 800 }, { "go": "env", "from": [226, 324], "to": [410, 324], "ms": 800 }] },
-          { "all": [{ "go": "run", "ms": 500 }, { "go": "env", "ms": 500 }] },
-          { "now": "gate" },
-          { "now": "log" },
-          { "in": "time", "by": "down" }
-        ],
-        "was": { "gate": { "open": false }, "log": { "text": "" } }
-      },
-      {
-        "id": "system", "t": "A name is only a claim", "terms": ["authentication-system"],
-        "x": "Priya sends a name and a password. So far, anybody could have typed them. The *authentication system* is all the parts that check this claim, from the gate to the desk. They also look after the connection until it ends.",
-        "alt": "Priya stands outside before the closed barrier and says: I am Priya. A question mark hangs over the barrier. Inside the gatehouse called Authentication system are the desk, the directory and the hourglass.",
-        "focus": ["priya", "gate", "sys", "sign", "wl", "wr", "road", "desk", "dir", "time"], "hide": ["run", "env", "log"],
-        "change": { "gate": { "open": false, "note": "" }, "desk": { "note": "" }, "dir": { "note": "" }, "time": { "note": "" } },
+        "x": "Think of a guarded entrance. The gate never decides alone: messengers carry its question to the desk inside. The desk looks into the directory and sends the answer back. The hourglass runs until the session ends.",
+        "change": {
+          "road": { "from": [12, 488], "to": [788, 488] }, "wl": { "from": [190, 150], "to": [190, 330] }, "wr": { "from": [785, 150], "to": [785, 488] },
+          "sys": { "from": [168, 152], "via": [[488, 20]], "to": [797, 152] }, "sign": { "at": [504, 108], "size": 0.88 },
+          "time": { "at": [238, 206], "size": 0.82, "wide": 170 }, "dir": { "at": [690, 238], "size": 0.8, "label": "Directory", "side": "above", "wide": 200 },
+          "desk": { "at": [662, 488], "size": 1.2, "label": "AAA server", "wide": 300 }, "log": { "at": [606, 362], "size": 0.6 },
+          "priya": { "at": [128, 488], "size": 0.64 }, "gate": { "at": [246, 488], "size": 0.8, "open": false, "label": "", "note": "" },
+          "run": { "at": [356, 488], "size": 0.54 }, "env": { "at": [354, 358], "size": 0.76, "label": "", "note": "" }
+        },
         "add": [
-          { "id": "say", "draw": "bubble", "text": "I am Priya", "width": 70, "tail": "down", "at": [70, 262], "size": 1 },
-          { "id": "q", "draw": "ask", "at": [232, 376], "size": 1.1 }
+          { "id": "sheet", "draw": "paper", "shows": "empty", "on": "env", "at": [0, -32], "size": 0.58, "label": "RADIUS", "side": "above", "wide": 200 },
+          { "id": "name", "draw": "text", "text": "Priya", "on": "sheet", "at": [-3, -12], "size": 0.62 },
+          { "id": "front", "draw": "envelope", "wash": "blue", "on": "env", "at": [0, 0], "size": 0.76 },
+          { "id": "thief", "draw": "person", "unknown": true, "hold": "laptop", "at": [48, 488], "size": 0.64 },
+          { "id": "say", "draw": "bubble", "text": "I am Priya", "tail": "down", "at": [90, 306], "size": 0.95 },
+          { "id": "who", "draw": "text", "text": "Real or\nstranger?", "at": [100, 522], "size": 0.86 },
+          { "id": "floor", "draw": "line", "from": [476, 284], "to": [785, 284] },
+          {
+            "id": "kdc", "draw": "counter", "who": "Ruth", "text": "KDC", "at": [528, 284], "size": 0.53, "wash": "violet", "label": "Kerberos", "side": "above",
+            "wide": 200
+          },
+          { "id": "tick", "draw": "ticket", "text": "Priya", "wash": "gold", "at": [606, 244], "size": 0.66 },
+          { "id": "ldap", "draw": "line", "from": [690, 288], "to": [690, 388] },
+          { "id": "ldapn", "draw": "text", "text": "LDAP", "at": [729, 330], "size": 0.8 },
+          { "id": "run2", "draw": "person", "who": "Kai", "hat": "cap", "pose": "walk", "at": [492, 488], "size": 0.54 },
+          { "id": "env2", "draw": "envelope", "wash": "violet", "at": [490, 358], "size": 0.76, "label": "TACACS+", "side": "above", "wide": 200 },
+          { "id": "lk", "draw": "lock", "wash": "violet", "on": "env2", "at": [0, 6], "size": 0.5 }
         ],
-        "play": [{ "in": "say", "by": "pop" }, { "shake": "gate" }, { "in": "q" }, { "in": ["desk", "dir", "time"], "by": "up" }]
+        "play": [
+          { "all": [{ "in": "sign" }, { "in": "priya" }, { "in": "thief" }, { "in": "say" }, { "in": "who" }] },
+          { "in": "gate" },
+          { "all": [{ "in": "desk" }, { "in": "log" }] },
+          { "all": [{ "in": "floor" }, { "in": "dir" }, { "in": "ldap" }, { "in": "ldapn" }] },
+          {
+            "all": [
+              { "in": "run", "by": "left" },
+              { "in": "env", "by": "left" },
+              { "in": "sheet", "by": "left" },
+              { "in": "name", "by": "left" },
+              { "in": "front", "by": "left" }
+            ]
+          },
+          { "all": [{ "in": "run2", "by": "left" }, { "in": "env2", "by": "left" }, { "in": "lk", "by": "left" }] },
+          { "all": [{ "in": "kdc" }, { "in": "tick" }] },
+          { "in": "time", "by": "down" }
+        ]
       },
       {
         "id": "fail", "t": "The check can fail in two ways",
-        "x": "Two people say “I am Priya”. If the stranger gets in, that is a *false acceptance*. If the real Priya is kept out, that is a *false rejection*. A stricter check makes the first mistake rarer, but the second one more frequent.",
+        "x": "Two people say “I am Priya”. If the stranger gets in, that is a *false acceptance*. If the real Priya is kept out, that is a *false rejection*. A stricter check changes both, in opposite directions.",
         "alt": "Two scenes, and in both somebody says I am Priya. On the left, a stranger has walked through the open gate: false acceptance. On the right, the real Priya stands before the closed gate: false rejection.",
         "focus": ["priya", "gate"], "hide": ["road", "wl", "wr", "sys", "sign", "dir", "desk", "log", "run", "env", "time"],
         "change": { "gate": { "open": true, "at": [90, 440], "size": 0.95, "label": "", "note": "" }, "priya": { "at": [492, 440], "size": 1.05, "mood": "worry" } },
@@ -78,31 +157,8 @@
         ]
       },
       {
-        "id": "aaa", "t": "Three jobs, three questions", "terms": ["aaa"],
-        "x": "The gate asks a central server. It does three of the four jobs, called *AAA*. *Authentication*: is it really Priya? *Authorization*: what may Priya do? *Accounting*: what happened? One job can fail while the others work: Priya is checked, but nobody has set limits.",
-        "alt": "Three things lie in a row on the desk called AAA. Authentication: an ID card with Priya’s face and a check mark. Authorization: a ticket that says mail only. Accounting: a logbook with the line Priya 9:02.",
-        "focus": ["desk", "log"], "hide": ["road", "wl", "wr", "sys", "sign", "dir", "priya", "gate", "run", "env", "time"],
-        "change": {
-          "desk": { "at": [400, 536], "size": 3.5, "label": "", "note": "" },
-          "log": { "at": [650, 196], "size": 1.4, "text": "Priya 9:02", "label": "Accounting", "note": "what happened?", "side": "above", "wide": 230 }
-        },
-        "add": [
-          {
-            "id": "card", "draw": "badge", "who": "Priya", "wash": "plum", "at": [148, 204], "size": 1.5, "label": "Authentication", "note": "who is it?", "side": "above",
-            "wide": 230
-          },
-          { "id": "ok", "draw": "yes", "on": "card", "at": [62, 32], "size": 0.9 },
-          {
-            "id": "pass", "draw": "ticket", "text": "mail only", "wash": "green", "at": [394, 212], "size": 1.35, "label": "Authorization", "note": "what may they do?",
-            "side": "above", "wide": 230
-          }
-        ],
-        "was": { "log": { "text": "" } },
-        "play": [{ "in": "card", "by": "pop" }, { "in": "ok" }, { "in": "pass", "by": "pop" }, { "in": "log", "by": "pop" }, { "now": "log" }]
-      },
-      {
-        "id": "radius", "t": "What the messenger hides on the way", "terms": ["radius"],
-        "x": "How does the gate ask? Many network devices use *RADIUS*, a long-used set of rules for such messages. RADIUS hides only the password. The rest can be read on the way. *TACACS+*, used for administrators of network equipment, hides the whole message.",
+        "id": "radius", "t": "What the message hides on the way", "terms": ["radius"],
+        "x": "The gate asks the server with a message. *RADIUS* hides only the password, so the name can be read on the way. *TACACS+*, used for administrators of network devices, closes the whole envelope.",
         "alt": "Two envelopes. The one called RADIUS is half open: the name Priya can be read on the letter, and only the password is hidden behind dots. The one called TACACS+ is closed with a lock.",
         "focus": ["env"], "hide": ["road", "wl", "wr", "sys", "sign", "dir", "desk", "log", "priya", "gate", "run", "time"],
         "change": { "env": { "at": [220, 350], "size": 2.5, "note": "hides only the password", "side": "below", "wide": 300 } },
@@ -129,25 +185,8 @@
         ]
       },
       {
-        "id": "directory", "t": "The server looks Priya up", "terms": ["directory-service"],
-        "x": "The *directory* is the central store of accounts. It says which group Priya belongs to and whether the account is enabled. These are facts, not a decision. And the directory cannot see who is typing.",
-        "alt": "A question, Priya?, goes from the desk called AAA to the directory, a book of accounts. Two tags stand beside the book: Priya, group sales, enabled, and Kai, group sales, disabled.",
-        "focus": ["desk", "dir"], "hide": ["road", "wl", "wr", "sys", "sign", "log", "priya", "gate", "run", "env", "time"],
-        "change": {
-          "desk": { "at": [140, 420], "size": 1.3, "note": "" },
-          "dir": { "at": [400, 270], "size": 2, "text": "accounts", "note": "facts about accounts", "side": "below" }
-        },
-        "add": [
-          { "id": "way", "draw": "line", "from": [140, 312], "via": [[140, 262]], "to": "dir.left", "arrow": true },
-          { "id": "ask", "draw": "packet", "text": "Priya?", "temp": true, "at": [240, 262], "size": 1.1 },
-          { "id": "p1", "draw": "tag", "text": "Priya", "lines": ["group: sales", "enabled"], "wash": "plum", "at": [648, 180], "size": 1.3 },
-          { "id": "p2", "draw": "tag", "text": "Kai", "lines": ["group: sales", "disabled"], "at": [648, 372], "size": 1.3 }
-        ],
-        "play": [{ "in": "way" }, { "go": "ask", "from": "desk", "to": "dir.left" }, { "out": "ask" }, { "in": ["p1", "p2"], "by": "left" }]
-      },
-      {
         "id": "open", "t": "In, but not everywhere",
-        "x": "The answer is back: Priya’s group needs mail, but not wages. So the gate opens the way to mail, and wages stay closed. The log gets a new line that says who came, when and where to. A log stops nobody. It remembers.",
+        "x": "The answer is back: Priya’s group needs mail, but not wages. So the way to mail opens, and wages stay closed. The log gets a new line with the name and the time. A log stops nobody.",
         "alt": "The gate is open. Priya’s ticket, mail only, is on the way to the mail server. The wages server has a lock. Above the gate, the logbook has the line Priya 9:02.",
         "focus": ["priya", "gate", "log"], "hide": ["road", "wl", "wr", "sys", "sign", "dir", "desk", "run", "env", "time"],
         "change": {
@@ -172,7 +211,7 @@
       },
       {
         "id": "session", "t": "No session lasts forever", "terms": ["session-management"],
-        "x": "The time from sign-in to the end is a *session*. *Session management* watches over it. A session ends when its time is up. If something is wrong, it can also be ended early. That is called *revoking* it.",
+        "x": "The time from sign-in to the end is a *session*. *Session management* watches over it. The session ends when its time is up. If something is wrong, it can be ended early, which is called *revoking* it.",
         "alt": "The ticket, mail only, has an hourglass hanging on it, the time limit. Next to it is a switch, revoking, which is off. Below, the gate in front of Priya is closed, and no line leads to the company.",
         "focus": ["priya", "gate", "time"], "hide": ["road", "wl", "wr", "sys", "sign", "dir", "desk", "log", "run", "env"],
         "change": {
@@ -436,8 +475,8 @@
   "end": {
     "x": "Checking who somebody is only starts the work. A sound system also limits what they reach, records it and can end it.",
     "ask": [
-      "Who checks the person and the device, and what may each group reach?", "Which record shows who did what?",
-      "If you disable an account now, when does its open session end?"
+      "Which of the three AAA jobs works here, and which one is missing?", "Which protocol carries the message, and what can a stranger read on the way?",
+      "How long does a yes stay valid?"
     ]
   }
 }

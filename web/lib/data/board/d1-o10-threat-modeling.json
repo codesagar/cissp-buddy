@@ -1,9 +1,74 @@
 {
   "id": "d1-o10-threat-modeling", "name": "Threat modeling",
-  "idea": "It is better to find a weak spot in a plan than in a running system. Threat modeling looks at the plan of one system and asks: how could somebody misuse this, and how could it fail? Then you change the plan while that is still easy.",
+  "idea": "It is cheaper to fix a weak spot in a plan than in a running system. Threat modeling asks early: how could somebody attack this system, how could it fail, and what do we change?",
   "why": "A web shop opens. Next day, a stranger orders in the name of somebody else, and it works. The builders had drawn every part. Nobody had looked at the drawing and asked: who could cheat here?",
+  "page": {
+    "ideas": [
+      {
+        "t": "Threat modeling", "on": "alex", "terms": ["threat-modeling"],
+        "x": "First draw the system, then find the threats, change the design, and look again. Not only developers take part. The result is a better design, not a document alone."
+      },
+      {
+        "t": "Actors and assets", "on": ["db", "shop", "jo"],
+        "x": "The *scope* says what belongs to the system. *Assets* are what you protect in it: data, services, admin accounts. *Actors* are all who touch the system: customers, admins, other programs, attackers.",
+        "sign": ["db"]
+      },
+      {
+        "t": "Data flow", "on": "order", "terms": ["data-flow"],
+        "x": "The path of data or commands from one part to another, such as from web form to database. Also draw paths that people forget, such as backups and admin access."
+      },
+      {
+        "t": "Trust boundary", "on": "zone", "terms": ["trust-boundary"],
+        "x": "A point where control or trust changes, such as where a visitor’s request enters your network. Check everything that crosses: who sends it, is it allowed?",
+        "sign": ["zone"]
+      },
+      {
+        "t": "Attack surface", "on": ["port1", "port2"],
+        "x": "All points that an attacker can reach or influence: inputs, interfaces, accounts, parts from outside. Each new point makes it larger. Remove what nobody needs."
+      },
+      {
+        "t": "Threat", "on": ["bad", "bmask", "seek"], "terms": ["threat"],
+        "x": "Something harmful that could plausibly happen here, such as a stranger who pretends to be a customer. An attack name without a place in your system says little.",
+        "sign": ["bad", "bmask"]
+      },
+      {
+        "t": "STRIDE: six kinds of threats", "on": "stride",
+        "x": "*Spoofing*: a false identity. *Tampering*: changed data. *Repudiation*: somebody denies an action, and no proof exists. *Information disclosure*: a leak. *Denial of service*: nobody can use it. *Elevation of privilege*: more rights than allowed. A full list is no proof of security."
+      },
+      {
+        "t": "Prioritize, then mitigate", "on": "gate",
+        "x": "*Risk prioritization*: the most likely and most harmful threats first. A *mitigation* makes a threat less likely or less harmful. It needs an owner and a test. An authorized person accepts the risk that is left."
+      },
+      {
+        "t": "Design review", "on": "eraser", "terms": ["design-review"],
+        "x": "Go over the design again when something important changes, such as a new sign-in system. New parts bring new paths, boundaries and threats."
+      }
+    ],
+    "mix": [
+      {
+        "t": "STRIDE or DREAD?",
+        "x": "STRIDE sorts threats into kinds: what can happen? DREAD gives them scores: what comes first? A score helps people decide, but it never decides for them."
+      },
+      {
+        "t": "Trust boundary or attack surface?",
+        "x": "A trust boundary is a line where control changes hands. The attack surface is the sum of all points that an attacker can reach."
+      },
+      {
+        "t": "Threat modeling or penetration test?",
+        "x": "Threat modeling studies the design, best before anybody builds it. A *penetration test* attacks a system that is already built."
+      }
+    ],
+    "also": [
+      { "t": "DREAD", "x": "Five scores that help to set the order: damage, reproducibility, exploitability, affected users, discoverability." },
+      { "t": "PASTA", "x": "Process for Attack Simulation and Threat Analysis: seven steps that start with business goals and simulate attacks." },
+      { "t": "LINDDUN", "x": "Finds threats to privacy, for example that data can be linked to one person." },
+      { "t": "OCTAVE", "x": "Looks at the IT risks of a whole organization. OCTAVE-S is for smaller ones." },
+      { "t": "ATASM", "x": "Architecture, Threats, Attack Surfaces, Mitigations: the name gives the order of the work." },
+      { "t": "Abuse case", "x": "A short story of how somebody misuses a normal function, such as asking twice for one refund." }
+    ]
+  },
   "map": {
-    "alt": "A blue plan of a web shop. Jo sits outside with a laptop. An order goes on a line from Jo across a dashed border to the shop server and to a database. A mask lies beside the path. Below the plan stand Alex with a pen and an eraser.",
+    "alt": "A blue sheet, the plan of a web shop. On it, Jo stands on the left with a laptop. An order goes along a line, called data flow, to a barrier called mitigation. The barrier stands on a dashed border called trust boundary. Inside are the shop server and the database with the orders, called assets. Above Jo a masked stranger, called threat, looks toward an open door and a plug on the border, called attack surface. Below the plan: Alex with a pen, called threat modeling, six boxes with the letters S T R I D E, and an eraser called design review.",
     "items": [
       { "id": "sheet", "draw": "zone", "solid": true, "wash": "blue", "w": 772, "h": 362, "at": [400, 192], "text": "plan" },
       {
@@ -27,33 +92,36 @@
     "steps": [
       {
         "id": "all", "t": "Attack the plan, not the system",
-        "x": "The blue sheet is the plan of a small web shop. Follow Jo’s order from left to right. Alex, below, goes over the plan and thinks like an attacker.",
-        "hide": ["who"], "play": [{ "in": ["l1", "l2"] }, { "in": "mask" }],
-        "change": { "alex": { "note": "", "flip": true }, "order": { "note": "" }, "zone": { "note": "" }, "mask": { "note": "" }, "eraser": { "note": "" } }
-      },
-      {
-        "id": "plan", "t": "An eraser is cheaper than a repair",
-        "x": "*Threat modeling* is a planned look at one system. How could somebody attack it? How could it fail? What do we change? In a plan, a change takes a minute. In a finished system, the same change costs weeks and money.",
-        "terms": ["threat-modeling"],
-        "alt": "Left: Alex with a pen beside a paper plan and an eraser, one coin. Right: Lee with a helmet and a toolbox beside a cabinet of servers and a stack of money.",
-        "focus": ["alex", "eraser"], "hide": ["sheet", "zone", "l1", "l2", "jo", "who", "shop", "db", "order", "mask"],
+        "x": "The blue sheet is the plan of a web shop. Follow Jo’s order to the right. Inside the dashed line you decide. The stranger looks for openings. Alex studies the plan, the eraser changes it.",
+        "hide": ["who", "mask"],
+        "play": [
+          { "in": "alex" },
+          { "in": ["jo", "shop", "db"], "ms": 300 },
+          { "in": ["l1", "l2"], "ms": 320 },
+          { "in": "order", "ms": 250 },
+          { "in": ["zone", "port1", "port2"], "ms": 300 },
+          { "all": [{ "in": ["bad", "bmask"] }, { "in": "seek" }] },
+          { "all": [{ "in": ["stride", "gate"], "ms": 300 }, { "in": "eraser" }] }
+        ],
         "change": {
-          "alex": { "at": [92, 430], "size": 1.25, "side": "below", "label": "now", "note": "", "wide": 210 },
-          "eraser": { "at": [262, 392], "label": "", "note": "", "size": 1.1 }
+          "sheet": { "h": 386, "at": [400, 201] }, "zone": { "w": 376, "h": 294, "at": [590, 206] }, "l1": { "from": [118, 320], "to": [488, 320] },
+          "l2": { "from": [610, 320], "to": [641, 320] }, "jo": { "at": [72, 386], "size": 0.76 }, "shop": { "at": [549, 342], "size": 1.12 },
+          "db": { "at": [708, 340], "size": 1.08, "label": "Assets", "side": "above" }, "order": { "at": [212, 320], "size": 0.95, "wide": 200 },
+          "alex": { "at": [56, 550], "size": 0.68, "flip": true, "wide": 130 }, "eraser": { "at": [732, 440], "size": 1, "side": "left", "wide": 110 }
         },
         "add": [
-          { "id": "draft", "draw": "paper", "title": "plan", "shows": "goal", "wash": "blue", "at": [240, 250], "size": 1.15 },
-          { "id": "mid", "draw": "line", "from": [372, 120], "to": [372, 500], "look": "dots" },
-          { "id": "rack", "draw": "rack", "at": [480, 430], "size": 1.25 },
-          { "id": "lee", "draw": "person", "who": "Lee", "hat": "helmet", "hold": "toolbox", "mood": "worry", "at": [650, 430], "size": 1.25, "label": "later" },
-          { "id": "c1", "draw": "coin", "at": [240, 110], "size": 0.9 },
-          { "id": "m1", "draw": "money", "at": [562, 104], "size": 1.1 }
-        ],
-        "play": [{ "in": "c1", "by": "down" }, { "in": ["rack", "lee"], "by": "right" }, { "in": "m1", "by": "down" }]
+          { "id": "bad", "draw": "person", "unknown": true, "at": [104, 190], "size": 0.72, "label": "Threat" },
+          { "id": "bmask", "draw": "mask", "on": "bad", "at": [0, -38], "size": 0.55 },
+          { "id": "seek", "draw": "line", "from": [158, 136], "to": [212, 136], "look": "dots", "arrow": true },
+          { "id": "port1", "draw": "door", "open": true, "wash": "gold", "at": [398, 187], "size": 0.46, "label": "Attack surface", "side": "left", "wide": 120 },
+          { "id": "port2", "draw": "plug", "wash": "gold", "at": [402, 209], "size": 0.74 },
+          { "id": "gate", "draw": "gate", "at": [408, 352], "size": 0.86, "label": "Mitigation" },
+          { "id": "stride", "draw": "cells", "rows": ["S", "T", "R", "I", "D", "E"], "cell": 44, "at": [398, 448], "size": 1, "label": "Six threat kinds", "wide": 260 }
+        ]
       },
       {
         "id": "flow", "t": "First, follow one order",
-        "x": "A *data flow* is the path of data from one part to the next. Jo fills in the order form. The order goes to the shop program, and from there into the database. Draw every stop on the way.",
+        "x": "Jo orders something in a web shop. The order goes from Jo’s form to the shop program, and from there into the database. This path is a *data flow*. Draw every stop on the way.",
         "terms": ["data-flow"], "focus": ["sheet", "jo", "l1", "shop", "l2", "db", "order"], "hide": ["who", "mask", "alex", "eraser", "zone"],
         "change": {
           "sheet": { "h": 528, "at": [400, 280] }, "zone": { "h": 350, "at": [560, 316] }, "l1": { "from": [168, 350], "to": [386, 350] },
@@ -73,7 +141,7 @@
       },
       {
         "id": "border", "t": "Then find where control changes hands",
-        "x": "Jo decides what Jo types. You decide what happens in your network. The dashed line lies between the two. It is a *trust boundary*: a point where control changes hands. Whatever comes across it needs a check.",
+        "x": "Jo decides what Jo types. You decide what happens in your network. The dashed line between the two is a *trust boundary*: a point where control changes hands. Whatever comes across it needs a check.",
         "terms": ["trust-boundary"], "focus": ["sheet", "jo", "zone", "l1"], "hide": ["who", "l2", "mask", "alex", "eraser", "order"],
         "alt": "Jo stands outside the dashed border, under the words Jo decides. The order has stopped at the border, with a question mark. Inside the border are the words you decide.",
         "change": {
@@ -91,7 +159,7 @@
       },
       {
         "id": "threat", "t": "Now ask: what could go wrong here?",
-        "x": "A *threat* is something harmful that could plausibly happen. Here, a stranger could order in Jo’s name. The shop cannot tell the difference. Orders could also be changed, be read by strangers, or come in thousands.",
+        "x": "A *threat*: a stranger could order in Jo’s name, and the shop could not tell the difference. This is *spoofing*. Orders could also be changed, be read by strangers, or come in thousands.",
         "terms": ["threat"], "alt": "A stranger with a mask stands in Jo’s place. An order with Jo’s name has crossed the dashed border and lies beside the shop server.",
         "focus": ["sheet", "zone", "l1", "shop", "who", "mask"], "hide": ["jo", "l2", "alex", "eraser", "order"],
         "change": {
@@ -115,7 +183,7 @@
       },
       {
         "id": "fix", "t": "Change the plan at this spot",
-        "x": "The plan gets a gate: first sign in, then order. The stranger is stopped before the shop. This is a *mitigation*: a safeguard that reduces this one threat. Give it an owner and a test. A threat model that changes nothing is only paper.",
+        "x": "The plan gets a gate: first sign in, then order. The stranger is stopped before the shop. This is a *mitigation*: a safeguard against this one threat. Give it an owner and a test.",
         "alt": "A barrier now stands on the dashed border. The stranger with the mask and the order stay outside.",
         "focus": ["sheet", "zone", "l1", "shop", "who", "mask"], "hide": ["jo", "l2", "alex", "eraser", "order"],
         "change": {
@@ -140,7 +208,7 @@
       },
       {
         "id": "review", "t": "A new part arrives: look again",
-        "x": "Later, another company checks the sign-ins for the shop. The old plan no longer shows what is really there. A *design review* goes over the plan again whenever something important changes. The questions are the same, but the answers may be new.",
+        "x": "Later, another company checks the sign-ins for the shop. The old plan does not show this company. A *design review* goes over the plan again after such a change. The questions stay the same, but the answers may be new.",
         "terms": ["design-review"], "alt": "A cloud called sign-in has come to the plan, with a line to the shop and a question mark. The eraser is lit.",
         "focus": ["sheet", "eraser", "shop", "zone"], "hide": ["who", "mask", "order", "l2", "alex"],
         "add": [

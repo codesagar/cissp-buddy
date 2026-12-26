@@ -221,6 +221,8 @@ export class Whiteboard extends Lesson {
   /** From the map to the detailed view and back. */
   readonly switchView: Locator;
   override readonly assisted: Locator;
+  /** The parts of the lesson, each with its status. */
+  readonly tabs: Locator;
   constructor(page: Page, id: string) {
     super(page, id);
     this.lesson = boardOf(id);
@@ -231,7 +233,7 @@ export class Whiteboard extends Lesson {
     this.area = page.locator('.board');
     this.picture = this.area.locator('.board-frame').getByRole('img');
     this.words = this.area.locator('.board-words');
-    this.deeper = this.area.getByRole('navigation', { name: 'Go deeper' });
+    this.deeper = this.area.getByRole('navigation', { name: 'Go on' });
     this.next = this.area.locator('.board-next');
     this.back = this.area.getByRole('button', { name: 'Back', exact: true });
     this.dots = this.area.locator('.board-dots').getByRole('button');
@@ -239,8 +241,14 @@ export class Whiteboard extends Lesson {
     this.result = this.area.locator('.board-feedback');
     this.recap = this.area.locator('.board-recap');
     this.switchView = page.locator('.board-switch');
+    this.tabs = page.getByRole('navigation', { name: 'Parts of the lesson' });
     this.assisted = this.area.locator('.board-question .board-small', { hasText: /assisted/i });
   }
+  tab = (stage: Stage) => this.tabs.getByRole('button', { name: stage });
+  openTab = (stage: Stage) => press(this.tab(stage));
+  override expectStage = (stage: Stage) => expect(this.tab(stage)).toHaveAttribute('aria-current', 'page');
+  /** The word on each tab, in their order. */
+  expectTabs = (...words: string[]) => expect(this.tabs.locator('small')).toHaveText(words);
   /** Each page has the ID of its step. An answered question has an exclamation mark behind it. */
   expectPage = (id: string) => expect(this.area).toHaveAttribute('data-page', id);
   /** The concept comes first: its name, what it is in plain words, and the whole map. */
