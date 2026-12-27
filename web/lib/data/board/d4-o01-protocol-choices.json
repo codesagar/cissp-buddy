@@ -1,0 +1,476 @@
+{
+  "id": "d4-o01-protocol-choices", "name": "Which protocol for which job",
+  "idea": "A protocol is what machines use to communicate over a network, often a shared standard. Some protocols protect what they carry, others leave it open. So choose by the job, and add whatever protection is missing.",
+  "why": "Nora controls the pumps of a waterworks with an old protocol. A visitor plugs a laptop into the same network and reads Nora’s password as it passes. At night, the pumps stop. No lock was broken, because there was none.",
+  "page": {
+    "ideas": [
+      {
+        "t": "IPsec VPN", "on": ["tun", "load", "hq", "branch", "j1", "j2"], "sign": ["tun"], "terms": ["ipsec"],
+        "x": "A *VPN* (virtual private network) is a tunnel across a public network, usually encrypted. *IPsec* builds it at the network layer. Choose it to join sites or whole networks."
+      },
+      {
+        "t": "TLS VPN", "on": ["tls", "browser", "desk"], "sign": ["desk"], "terms": ["tls-vpn"],
+        "x": "Runs over *TLS* (Transport Layer Security), also called *SSL VPN*. A browser alone opens chosen applications, not the whole network. An added client carries other programs. Its gateway is a *proxy* (a go-between)."
+      },
+      {
+        "t": "PPTP and L2TP", "on": ["pptp", "l2", "l2load"], "sign": ["pptp"], "terms": ["pptp", "l2tp"],
+        "x": "*PPTP* (Point-to-Point Tunneling Protocol) is old and flawed. Where possible, choose something safer. *L2TP* (Layer 2 Tunneling Protocol) encrypts nothing itself: pair it with IPsec."
+      },
+      {
+        "t": "SSH-2 replaces Telnet", "on": ["ssh", "tel", "telx"],
+        "x": "*Telnet* gives a command line on a distant machine in *cleartext*: a listener can read even the password. *SSH-2* (Secure Shell, version 2) does this job encrypted.",
+        "sign": ["ssh"]
+      },
+      {
+        "t": "TLS replaces SSL", "on": ["newtls", "fresh", "ssl", "sslx"],
+        "x": "*SSL* (Secure Sockets Layer), the forerunner of TLS, is insecure and *deprecated*: do not use it. People still say SSL when they mean TLS, so check what really runs.",
+        "sign": ["newtls", "fresh"]
+      },
+      {
+        "t": "Multilayer protocols", "on": ["stack", "pump"], "sign": ["stack"],
+        "x": "*Multilayer protocols* stack layers, each wrapped in the next, like TCP/IP. *DNP3* and *Modbus* serve *SCADA*, the control of plants and pipelines. Both began without authentication or encryption. Inside TCP/IP, their *attack surface* (ways in) can grow."
+      },
+      {
+        "t": "Converged protocols", "on": ["truck", "call", "store"],
+        "x": "Special traffic shares the ordinary IP network: storage commands as *iSCSI*, phone calls as *VoIP* (voice over IP). That saves cables, but big storage transfers can slow urgent traffic and strangers may overhear calls."
+      },
+      {
+        "t": "Segment and secure", "on": ["seg", "fw"], "sign": ["fw"],
+        "x": "*Segmentation*: a guarded network part for risky traffic. Then add what the protocol lacks: authentication, encryption or *QoS* (quality of service), which lets urgent traffic go first."
+      },
+      {
+        "t": "TCP and UDP", "on": ["tcp", "udp"],
+        "x": "*TCP* opens with a *three-way handshake* (SYN, SYN-ACK, ACK), confirms arrival and sends lost pieces again. *UDP* is *connectionless*: it just sends, which is faster but promises no delivery.",
+        "sign": ["tcp"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "IPsec or TLS VPN?",
+        "x": "Two sites or a whole network: IPsec. One application from any browser: TLS VPN. Its limit: not every program or network function works over it."
+      },
+      {
+        "t": "TCP or UDP?", "x": "Every piece must arrive, and in order: TCP. Speed matters more, and a lost piece does little harm, as in streamed sound or video: UDP."
+      },
+      {
+        "t": "Multilayer or converged?",
+        "x": "Multilayer means wrapped layers, so a filter can miss what is inside. Converged means combined with others, such as a special protocol with TCP/IP. One system can be both: Modbus carried over TCP/IP."
+      }
+    ],
+    "also": [
+      { "t": "rlogin, rsh, rcp", "x": "Old Unix tools for distant sign-in, commands and copying. They send without encryption. SSH-2 replaces them too." },
+      { "t": "SFTP", "x": "Moves files securely. Choose it over *FTP* (File Transfer Protocol), which does this job with cleartext passwords." },
+      {
+        "t": "iSCSI authentication", "x": "Prefer *Kerberos* (tickets prove identity) or *SRP* (Secure Remote Password) to *CHAP* (a shared secret answers a challenge)."
+      },
+      { "t": "Modbus with TLS", "x": "Possible since 2018. Old devices stay in use for years, so do not assume that yours have it." },
+      { "t": "InfiniBand over Ethernet", "x": "Also *RoCE*, a converged protocol. One machine reaches another’s memory directly across an Ethernet network." },
+      { "t": "Compute Express Link (CXL)", "x": "A converged protocol inside powerful computers. It links the processor to memory and other devices at high speed." }
+    ]
+  },
+  "map": {
+    "alt": "Water in the middle is the internet. A wide violet tunnel called IPsec VPN crosses it from an office building to a small branch, with a scrambled packet inside. Below it, a thin violet tunnel called TLS VPN runs from a laptop to a clerk at a counter called proxy. Below that stand a broken bridge called PPTP and a clay tunnel called L2TP with a readable packet. Right of the water are a handshake called TCP and a packet called UDP. At the bottom left, a crossed-out megaphone called Telnet points to a screen with a lock called SSH-2, and a crossed-out lock called SSL points to a new lock called TLS. A truck called converged carries a phone and a disk toward a brick wall. Behind the wall, a dashed frame called segment and secure holds three stacked layers called multilayer, Modbus, TCP and IP, and a pump called SCADA.",
+    "items": [
+      { "id": "sea", "draw": "water", "w": 316, "h": 286, "at": [400, 22] },
+      { "id": "hq", "draw": "office", "at": [80, 112], "size": 0.55 },
+      { "id": "branch", "draw": "site", "at": [720, 108], "size": 0.8 },
+      { "id": "j1", "draw": "line", "from": "hq.right", "to": "tun.left" },
+      { "id": "j2", "draw": "line", "from": "tun.right", "to": "branch.left" },
+      { "id": "tun", "draw": "tunnel", "w": 200, "h": 50, "at": [400, 62], "label": "IPsec VPN", "note": "joins whole networks", "size": 1.25 },
+      { "id": "tls", "draw": "tunnel", "w": 240, "h": 30, "at": [400, 165], "label": "TLS VPN", "note": "one application, by browser", "side": "left" },
+      { "id": "pptp", "draw": "bridge", "broken": true, "w": 500, "at": [400, 262], "size": 0.55, "label": "PPTP", "note": "old, can be broken", "side": "left" },
+      { "id": "l2", "draw": "tunnel", "wash": "clay", "w": 240, "h": 34, "at": [400, 290], "label": "L2TP", "note": "encrypts nothing itself", "side": "left" },
+      { "id": "tel", "draw": "megaphone", "at": [50, 365], "size": 0.62, "label": "Telnet", "note": "shows the password" },
+      { "id": "ssh", "draw": "monitor", "shows": "lock", "at": [186, 394], "size": 0.5, "label": "SSH-2", "note": "command line, encrypted" },
+      {
+        "id": "stack", "draw": "layers", "rows": ["Modbus", "TCP", "IP"], "at": [590, 436], "size": 0.65, "label": "Multilayer", "note": "each layer wrapped in the next"
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Four ways across, and what waits inside",
+        "x": "The water is the internet. Violet tunnels encrypt their load. The clay tunnel shows it, and the bridge is broken. Below, old tools give way to new ones, and a wall guards special traffic.",
+        "change": { "tun": { "label": "", "text": "IPsec VPN" } },
+        "add": [
+          { "id": "load", "draw": "packet", "secret": true, "on": "tun", "at": [0, 14], "size": 0.5 },
+          { "id": "browser", "draw": "laptop", "shows": "form", "at": [68, 196], "size": 0.5 },
+          { "id": "desk", "draw": "counter", "who": "Kai", "text": "proxy", "at": [722, 212], "size": 0.5 },
+          { "id": "j3", "draw": "line", "from": "tls.right", "to": "desk.left" },
+          { "id": "l2load", "draw": "packet", "text": "mail", "on": "l2", "at": [0, 0], "size": 0.5 },
+          { "id": "telx", "draw": "strike", "on": "tel", "at": [0, 0], "w": 70, "h": 56 },
+          { "id": "ssl", "draw": "lock", "at": [50, 478], "size": 0.7, "label": "SSL" },
+          { "id": "sslx", "draw": "strike", "on": "ssl", "at": [0, 0], "w": 60, "h": 66 },
+          { "id": "newtls", "draw": "lock", "at": [186, 478], "size": 0.7, "label": "TLS" },
+          { "id": "fresh", "draw": "sparkle", "on": "newtls", "at": "top-right", "size": 0.6 },
+          { "id": "tcp", "draw": "handshake", "at": [640, 262], "size": 0.7, "label": "TCP" },
+          { "id": "udp", "draw": "packet", "text": "data", "at": [745, 262], "size": 0.7, "label": "UDP" },
+          { "id": "truck", "draw": "truck", "at": [328, 484], "label": "Converged", "side": "below", "size": 0.95 },
+          { "id": "call", "draw": "phone", "shows": "lines", "on": "truck", "at": [-50, -9], "size": 0.5 },
+          { "id": "store", "draw": "drive", "on": "truck", "at": [-8, -9], "size": 0.5 },
+          { "id": "seg", "draw": "zone", "w": 294, "h": 214, "at": [643, 445], "text": "Segment and secure" },
+          { "id": "fw", "draw": "firewall", "at": [454, 548], "size": 0.8 },
+          { "id": "pump", "draw": "pump", "at": [728, 470], "size": 0.65, "label": "SCADA" },
+          { "id": "r1", "draw": "line", "from": [92, 364], "to": [136, 364], "arrow": true },
+          { "id": "r2", "draw": "line", "from": [86, 478], "to": [150, 478], "arrow": true }
+        ],
+        "play": [
+          {
+            "all": [
+              { "in": "sea", "ms": 340 },
+              { "in": "hq", "ms": 340 },
+              { "in": "branch", "ms": 340 },
+              { "in": "j1", "ms": 340 },
+              { "in": "j2", "ms": 340 },
+              { "in": "tun", "ms": 340 },
+              { "in": "load", "ms": 340 }
+            ]
+          },
+          { "all": [{ "in": "browser", "ms": 340 }, { "in": "tls", "ms": 340 }, { "in": "j3", "ms": 340 }, { "in": "desk", "ms": 340 }] },
+          { "all": [{ "in": "pptp", "ms": 340 }, { "in": "l2", "ms": 340 }, { "in": "l2load", "ms": 340 }] },
+          { "all": [{ "in": "tel", "ms": 340 }, { "in": "telx", "ms": 340 }, { "in": "r1", "ms": 340 }, { "in": "ssh", "ms": 340 }] },
+          { "all": [{ "in": "ssl", "ms": 340 }, { "in": "sslx", "ms": 340 }, { "in": "r2", "ms": 340 }, { "in": "newtls", "ms": 340 }, { "in": "fresh", "ms": 340 }] },
+          { "all": [{ "in": "seg", "ms": 340 }, { "in": "stack", "ms": 340 }, { "in": "pump", "ms": 340 }] },
+          { "all": [{ "in": "truck", "ms": 340 }, { "in": "call", "ms": 340 }, { "in": "store", "ms": 340 }] },
+          { "all": [{ "in": "fw", "ms": 340 }] },
+          { "all": [{ "in": "tcp", "ms": 340 }, { "in": "udp", "ms": 340 }] }
+        ]
+      },
+      {
+        "id": "sites", "t": "IPsec carries every kind of program",
+        "x": "*IPsec* encrypts whole packets at the network layer, below the programs. So mail, files and backups all pass through one tunnel between a head office and its branch. A listener on the way sees only scrambled signs.",
+        "alt": "An office building and a small branch building stand on two sides of the water. A violet tunnel called IPsec VPN joins them. A packet called backup waits above the office, a scrambled packet is inside the tunnel, and a packet called mail has arrived above the branch. A closed eye called a listener hangs above the tunnel.",
+        "terms": ["ipsec"], "focus": ["sea", "hq", "branch", "tun"], "hide": ["tls", "pptp", "l2", "tel", "ssh", "stack", "j1", "j2"],
+        "change": {
+          "sea": { "at": [400, 300], "w": 340, "h": 150 }, "hq": { "at": [104, 400], "size": 1, "label": "head office" },
+          "branch": { "at": [690, 400], "size": 1.25, "label": "branch" },
+          "tun": { "at": [400, 300], "w": 232, "h": 68, "size": 1.25, "label": "", "note": "", "text": "IPsec VPN" }
+        },
+        "add": [
+          { "id": "p3", "draw": "packet", "text": "backup", "at": [104, 150], "size": 0.9 },
+          { "id": "p2", "draw": "packet", "secret": true, "text": "files", "at": [400, 316], "size": 0.8 },
+          { "id": "p1", "draw": "packet", "text": "mail", "at": [690, 190], "size": 0.9 },
+          { "id": "spy", "draw": "eye", "shut": true, "at": [400, 150], "label": "a listener", "side": "above" }
+        ],
+        "was": { "p2": { "secret": false } },
+        "play": [
+          { "in": "p3" },
+          { "go": "p1", "from": "hq", "to": [236, 316], "ms": 400 },
+          { "now": "p1", "props": { "secret": true } },
+          { "go": "p1", "to": [564, 316], "ms": 700 },
+          { "now": "p1" },
+          { "go": "p1", "ms": 400 },
+          { "go": "p2", "from": "hq", "to": [236, 316], "ms": 400 },
+          { "now": "p2" },
+          { "go": "p2", "ms": 450 },
+          { "pulse": "spy" }
+        ]
+      },
+      {
+        "id": "portal", "t": "A TLS VPN hands over one application",
+        "x": "A *TLS VPN* needs only a browser. Its gateway is a *proxy*, a go-between: it fetches the chosen application and hands it over. Everything else in the network stays out of reach.",
+        "alt": "A laptop called any browser shows a page. A thin tunnel called TLS VPN leads from it to a clerk at a counter called proxy. A dotted line leads from the clerk to a window called webmail, which has a tick. A cabinet of servers called everything else has a striped bar across it.",
+        "terms": ["tls-vpn"], "focus": ["tls"], "hide": ["sea", "hq", "branch", "j1", "j2", "tun", "pptp", "l2", "tel", "ssh", "stack"],
+        "change": { "tls": { "at": [322, 290], "w": 200, "h": 46, "side": "below" } },
+        "add": [
+          { "id": "browser", "draw": "laptop", "shows": "form", "at": [100, 350], "size": 1, "label": "any browser" },
+          { "id": "desk", "draw": "counter", "who": "Kai", "text": "proxy", "at": [540, 400], "size": 1.1 },
+          { "id": "app", "draw": "window", "text": "webmail", "at": [716, 160], "size": 0.9 },
+          { "id": "fetch", "draw": "line", "from": "desk.top", "to": "app.left", "look": "dots" },
+          { "id": "appok", "draw": "yes", "at": [640, 110], "size": 0.9 },
+          { "id": "rest", "draw": "rack", "at": [716, 470], "size": 0.9, "label": "everything else", "wide": 110 },
+          { "id": "restno", "draw": "bar", "on": "rest", "at": [0, 0], "w": 130 },
+          { "id": "req", "draw": "packet", "text": "webmail?", "temp": true, "at": [322, 290], "size": 0.8 },
+          { "id": "got", "draw": "packet", "text": "webmail", "temp": true, "at": [322, 290], "size": 0.8 }
+        ],
+        "was": { "browser": { "shows": "empty" } },
+        "play": [
+          { "go": "req", "from": "browser", "to": "desk", "ms": 800 },
+          { "out": "req" },
+          { "in": "appok" },
+          { "go": "got", "from": "app", "to": "desk", "ms": 500 },
+          { "go": "got", "to": "browser", "ms": 800 },
+          { "out": "got" },
+          { "now": "browser" },
+          { "in": "restno" }
+        ]
+      },
+      {
+        "id": "old", "t": "PPTP breaks, and L2TP needs IPsec",
+        "x": "*PPTP* is old, and its password check can be broken. *L2TP* builds a tunnel but encrypts nothing itself, so a listener reads the load. Only IPsec around it locks the load.",
+        "alt": "A bridge called PPTP stands in the water, broken in the middle, under a lightning bolt. Below it, a clay tunnel called L2TP lies inside a larger violet tunnel called IPsec, with a scrambled packet in it. A closed eye called a listener is above the tunnels.",
+        "terms": ["pptp", "l2tp"], "focus": ["sea", "pptp", "l2", "tun"], "hide": ["hq", "branch", "j1", "j2", "tls", "tel", "ssh", "stack"],
+        "change": {
+          "sea": { "at": [400, 176], "w": 520, "h": 360 }, "pptp": { "at": [330, 196], "w": 380, "size": 0.9, "side": "right", "note": "" },
+          "tun": { "at": [330, 426], "w": 264, "h": 104, "size": 1.25, "label": "", "note": "", "text": "IPsec" },
+          "l2": { "at": [330, 446], "w": 250, "h": 64, "label": "", "note": "", "text": "L2TP" }
+        },
+        "add": [
+          { "id": "crack", "draw": "zap", "at": [330, 70], "size": 0.9 },
+          { "id": "l2load", "draw": "packet", "secret": true, "text": "mail", "at": [330, 458], "size": 0.6 },
+          { "id": "spy", "draw": "eye", "shut": true, "at": [330, 300], "label": "a listener", "side": "right" }
+        ],
+        "was": { "pptp": { "broken": false }, "l2load": { "secret": false }, "spy": { "shut": false } },
+        "play": [{ "in": "crack" }, { "now": "pptp" }, { "wait": 300 }, { "pulse": "spy" }, { "pulse": "l2load" }, { "in": "tun" }, { "now": "l2load" }, { "now": "spy" }]
+      },
+      {
+        "id": "clear", "t": "Telnet shows the password, SSH-2 hides it",
+        "x": "*Telnet* sends every key you press in *cleartext*. A listener on the network reads the password as it passes. *SSH-2* gives the same command line, encrypted. Now the listener gets only scrambled signs.",
+        "alt": "A megaphone called Telnet sends a packet with the words pass: sun7 along a dashed line to a server called distant machine. An ear called a listener has a speech bubble that says sun7. Below, a screen with a lock, called SSH-2, sends a scrambled packet to the same server.",
+        "focus": ["tel", "ssh"], "hide": ["sea", "hq", "branch", "j1", "j2", "tun", "tls", "pptp", "l2", "stack"],
+        "change": { "tel": { "at": [110, 130], "size": 1.3 }, "ssh": { "at": [110, 440], "size": 0.9 } },
+        "add": [
+          { "id": "box", "draw": "server", "at": [690, 400], "size": 1.3, "label": "distant machine" },
+          { "id": "w1", "draw": "line", "from": "tel.right", "to": "box.top", "look": "dash" },
+          { "id": "w2", "draw": "line", "from": "ssh.right", "to": [618, 372], "look": "dash" },
+          { "id": "pw1", "draw": "packet", "text": "pass: sun7", "at": [420, 130], "size": 0.9 },
+          { "id": "pw2", "draw": "packet", "secret": true, "at": [400, 372], "size": 0.9 },
+          { "id": "spy", "draw": "ear", "at": [400, 250], "size": 1, "label": "a listener", "side": "left" },
+          { "id": "heard", "draw": "bubble", "text": "sun7", "tail": "left", "at": [520, 240] }
+        ],
+        "play": [
+          { "in": ["w1", "w2"] },
+          { "go": "pw1", "from": "tel", "ms": 1000 },
+          { "in": "heard", "by": "pop" },
+          { "go": "pw2", "from": "ssh", "ms": 1000 },
+          { "shake": "spy" }
+        ]
+      },
+      {
+        "id": "wrapped", "t": "An old command in a new wrapper",
+        "x": "*Multilayer protocols* wrap each layer in the next. A DNP3 command now rides inside TCP/IP, on a network that many machines share. DNP3 never asks who is sending. So the valve obeys a stranger too.",
+        "alt": "A stranger with a laptop has sent a stack of three layers along a dashed arrow to a valve on a pipeline: DNP3: open on top, TCP below it, IP at the bottom. The valve is open, and a drop of water falls from it.",
+        "focus": ["stack"], "hide": ["sea", "hq", "branch", "j1", "j2", "tun", "tls", "pptp", "l2", "tel", "ssh"],
+        "change": { "stack": { "rows": ["DNP3: open", "TCP", "IP"], "at": [400, 150], "size": 0.95, "side": "below" } },
+        "add": [
+          { "id": "net", "draw": "line", "from": [200, 350], "to": [530, 350], "look": "dash", "arrow": true },
+          { "id": "who", "draw": "person", "unknown": true, "hold": "laptop", "at": [110, 470], "size": 1.3, "label": "a stranger" },
+          { "id": "valve", "draw": "valve", "is": "open", "at": [640, 350], "size": 1.1, "label": "valve on a pipeline", "wide": 170, "side": "below" },
+          { "id": "leak", "draw": "drop", "at": [764, 432], "size": 0.9 }
+        ],
+        "was": { "valve": { "is": "closed" } },
+        "play": [
+          { "in": "net" },
+          { "go": "stack", "from": "who", "to": [430, 330], "ms": 1300 },
+          { "now": "valve" },
+          { "in": "leak", "by": "down" },
+          { "go": "stack", "ms": 600 }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "shoes", "t": "Two factories, one company",
+      "x": "A shoe company has two factories. Programs of many kinds send orders, designs and machine data between the two networks all day, across the internet. Most of them run by themselves, outside any browser.",
+      "tag": ["The job", "First ask what must be reached. Here: two whole networks."],
+      "alt": "Factory A and factory B stand on two sides of water called the internet. Three packets called orders, designs and machine data hang between them.",
+      "items": [
+        { "id": "sea", "draw": "water", "w": 300, "h": 130, "at": [400, 330], "label": "the internet" },
+        { "id": "facA", "draw": "factory", "at": [130, 420], "size": 1.25, "label": "factory A" },
+        { "id": "facB", "draw": "factory", "at": [670, 420], "size": 1.25, "label": "factory B" },
+        { "id": "o1", "draw": "packet", "text": "orders", "at": [400, 110], "size": 1.1 },
+        { "id": "d1", "draw": "packet", "text": "designs", "at": [400, 190], "size": 1.1 },
+        { "id": "m1", "draw": "packet", "text": "machine data", "at": [400, 270], "size": 1.1 }
+      ],
+      "play": [{ "go": "o1", "from": "facA", "ms": 800 }, { "go": "d1", "from": "facB", "ms": 800 }, { "go": "m1", "from": "facA", "ms": 800 }]
+    },
+    {
+      "id": "pptp", "t": "An old link from gateway to gateway",
+      "x": "Each network meets the internet at one device, its *gateway*. Omar looks after both. Today the gateways join the networks with PPTP, an early kind of *VPN*, a tunnel across a public network. Its password check can be broken.",
+      "tag": ["PPTP", "An old VPN protocol. Replace it where it still runs."],
+      "alt": "Omar stands thinking, with a worried face. Two network boxes called gateway A and gateway B stand on two sides of the water. A bridge called PPTP joins them, and a warning sign hangs above it.",
+      "items": [
+        { "id": "sea", "draw": "water", "w": 270, "h": 110, "at": [459, 400] },
+        { "id": "gwA", "draw": "gatewaybox", "at": [240, 450], "size": 1.1, "label": "gateway A" },
+        { "id": "gwB", "draw": "gatewaybox", "at": [680, 450], "size": 1.1, "label": "gateway B" },
+        { "id": "pptp", "draw": "bridge", "w": 270, "at": [459, 400], "size": 1, "label": "PPTP", "side": "above" },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "worry", "pose": "think", "at": [85, 480], "size": 1.2, "label": "Omar" },
+        { "id": "old", "draw": "warn", "at": [612, 262], "size": 0.9 }
+      ],
+      "play": [{ "in": "pptp" }, { "in": "old" }]
+    },
+    {
+      "id": "priya", "t": "Priya needs one page",
+      "x": "Priya sells the shoes and travels a lot. On the road, Priya often borrows a computer that has nothing but a browser. From there, Priya needs the order page and nothing else. Today the sellers come in over PPTP, too.",
+      "tag": ["A second job", "One application for one person, from any browser."],
+      "alt": "Priya stands with a laptop and a suitcase. To the right is a browser window with the word orders, called the order page.",
+      "items": [
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "laptop", "at": [190, 470], "size": 1.4, "label": "Priya" },
+        { "id": "bag", "draw": "suitcase", "at": [350, 470], "size": 1 },
+        { "id": "app", "draw": "window", "text": "orders", "at": [610, 230], "size": 1.5, "label": "the order page" }
+      ],
+      "play": [{ "in": "priya", "by": "left" }, { "in": "app", "by": "pop" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Omar must decide. The gateways are the two devices where the factory networks meet the internet.",
+      "alt": "Omar thinks beside gateway A and gateway B. The bridge called PPTP between them is crossed out, and a question mark hangs above the water.",
+      "items": [
+        { "id": "sea", "draw": "water", "w": 270, "h": 110, "at": [459, 400] },
+        { "id": "gwA", "draw": "gatewaybox", "at": [240, 450], "size": 1.1, "label": "gateway A" },
+        { "id": "gwB", "draw": "gatewaybox", "at": [680, 450], "size": 1.1, "label": "gateway B" },
+        { "id": "pptp", "draw": "bridge", "w": 270, "at": [459, 400], "size": 1, "label": "PPTP", "side": "above" },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "worry", "pose": "think", "at": [85, 480], "size": 1.2, "label": "Omar" },
+        { "id": "gone", "draw": "strike", "on": "pptp", "at": [0, 0], "w": 250, "h": 80 },
+        { "id": "what", "draw": "ask", "at": [459, 170], "size": 1.6 }
+      ],
+      "play": [{ "in": "gone" }, { "in": "what" }],
+      "answered": {
+        "alt": "A violet tunnel called IPsec now joins gateway A and gateway B across the water. A scrambled packet is inside it, and a readable packet called orders has arrived above gateway B. Omar smiles.",
+        "keep": ["sea", "gwA", "gwB", "omar"],
+        "items": [
+          { "id": "tun", "draw": "tunnel", "w": 190, "h": 76, "size": 1.25, "at": [459, 380], "text": "IPsec" },
+          { "id": "d1", "draw": "packet", "secret": true, "text": "designs", "at": [459, 396], "size": 0.9 },
+          { "id": "o1", "draw": "packet", "text": "orders", "at": [680, 240], "size": 1 }
+        ],
+        "was": { "d1": { "secret": false } },
+        "play": [
+          { "in": "tun" },
+          { "go": "o1", "from": "gwA", "to": [322, 396], "ms": 500 },
+          { "now": "o1", "props": { "secret": true } },
+          { "go": "o1", "to": [596, 396], "ms": 900 },
+          { "now": "o1" },
+          { "go": "o1", "ms": 500 },
+          { "go": "d1", "from": "gwA", "to": [322, 396], "ms": 500 },
+          { "now": "d1" },
+          { "go": "d1", "ms": 500 }
+        ],
+        "change": { "omar": { "mood": "happy", "pose": "still" } }
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "Suppose Omar had put L2TP on both gateways and nothing else. Its name says tunneling, and it is newer than PPTP. But L2TP encrypts nothing itself. Orders and designs would cross the internet readable.",
+      "tag": ["L2TP", "It builds a tunnel and encrypts nothing. Pair it with IPsec."],
+      "alt": "A clay tunnel called L2TP joins the two gateways. Inside it, a packet shows the readable word orders. A large open eye called anybody on the way looks down at it. Omar is shocked.",
+      "items": [
+        { "id": "sea", "draw": "water", "w": 270, "h": 110, "at": [459, 400] },
+        { "id": "gwA", "draw": "gatewaybox", "at": [240, 450], "size": 1.1, "label": "gateway A" },
+        { "id": "gwB", "draw": "gatewaybox", "at": [680, 450], "size": 1.1, "label": "gateway B" },
+        { "id": "omar", "draw": "person", "who": "Omar", "mood": "shock", "pose": "shrug", "at": [85, 480], "size": 1.2, "label": "Omar" },
+        { "id": "l2", "draw": "tunnel", "wash": "clay", "w": 190, "h": 76, "size": 1.25, "at": [459, 380], "text": "L2TP" },
+        { "id": "o1", "draw": "packet", "text": "orders", "at": [459, 396], "size": 0.9 },
+        { "id": "spy", "draw": "eye", "at": [459, 170], "size": 1.5, "label": "anybody on the way", "side": "above", "wide": 260 }
+      ],
+      "play": [{ "in": "l2" }, { "go": "o1", "from": "gwA", "ms": 900 }, { "in": "spy", "by": "pop" }]
+    },
+    {
+      "id": "portal", "t": "Priya gets one page, not the network",
+      "x": "For the sellers, Omar sets up a TLS VPN. Priya opens it in any browser. Its gateway works as a proxy, a go-between: it fetches the order page and hands it over. The factory networks stay out of reach.",
+      "tag": ["TLS VPN", "Chosen applications from a browser, not the whole network."],
+      "alt": "Priya holds a laptop with a tick. A thin tunnel called TLS VPN leads to a clerk at a counter called proxy. A dotted line leads from the clerk to a window called the order page. A factory called factory network has a striped bar across it.",
+      "items": [
+        { "id": "priya", "draw": "person", "who": "Priya", "hold": "laptop", "screen": "ok", "mood": "happy", "at": [100, 470], "size": 1.25, "label": "Priya" },
+        { "id": "tls", "draw": "tunnel", "w": 150, "h": 46, "at": [285, 330], "label": "TLS VPN", "side": "above" },
+        { "id": "desk", "draw": "counter", "who": "Kai", "text": "proxy", "at": [470, 470], "size": 1.15 },
+        { "id": "app", "draw": "window", "text": "orders", "at": [690, 150], "size": 1, "label": "the order page", "wide": 210, "side": "below" },
+        { "id": "fetch", "draw": "line", "from": "desk.top", "to": "app.left", "look": "dots" },
+        { "id": "got", "draw": "packet", "text": "orders", "temp": true, "at": [330, 330], "size": 0.8 },
+        { "id": "facB", "draw": "factory", "at": [690, 470], "size": 0.9, "label": "factory network", "wide": 210, "side": "below" },
+        { "id": "shut", "draw": "bar", "on": "facB", "at": [0, 0], "w": 170 }
+      ],
+      "was": { "priya": { "screen": "", "mood": "calm" } },
+      "play": [
+        { "in": "tls" },
+        { "go": "got", "from": "app", "to": "desk", "ms": 700 },
+        { "go": "got", "to": "priya", "ms": 1100 },
+        { "out": "got" },
+        { "now": "priya" },
+        { "in": "shut" }
+      ]
+    },
+    {
+      "id": "manage", "t": "Omar’s own commands",
+      "x": "Omar steers the gateways from far away, with typed commands. Telnet would send every command and the password in cleartext, readable for anybody who listens. So Omar uses SSH-2, which gives the same command line, encrypted.",
+      "tag": ["SSH-2 replaces Telnet", "The same command line, but nobody on the way can read it."],
+      "alt": "Omar holds a laptop. A dashed line leads to gateway A, and a scrambled packet called SSH-2 travels on it. Above, a megaphone called Telnet is crossed out.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "laptop", "at": [130, 470], "size": 1.4, "label": "Omar" },
+        { "id": "gwA", "draw": "gatewaybox", "at": [680, 470], "size": 1.2, "label": "gateway A" },
+        { "id": "wire", "draw": "line", "from": "omar.right", "to": "gwA.left", "look": "dash" },
+        { "id": "tel", "draw": "megaphone", "at": [330, 130], "size": 1.3, "label": "Telnet", "side": "right" },
+        { "id": "telx", "draw": "strike", "on": "tel", "at": [0, 0], "w": 130, "h": 100 },
+        { "id": "cmd", "draw": "packet", "secret": true, "at": [420, 330], "size": 1.1, "label": "SSH-2", "side": "above" }
+      ],
+      "play": [{ "in": "telx" }, { "in": "wire" }, { "go": "cmd", "from": "omar", "ms": 900 }]
+    },
+    {
+      "id": "office", "t": "A new case: one network for everything",
+      "x": "The IPsec tunnel now joins the factories. Inside each factory, one office network holds everything: office PCs, visitors’ laptops, the pumps for the glue and their control station. The pump controllers take commands in Modbus, an old protocol without sign-in or encryption.",
+      "tag": ["Multilayer protocols", "Modbus now travels inside TCP/IP, on a network that many machines share."],
+      "alt": "A dashed frame called office network holds a screen called office PCs, a laptop called visitors’ laptops, a screen with a gear called control station and a pump called glue pumps. A packet called Modbus hangs between the control station and the pump.",
+      "items": [
+        { "id": "office", "draw": "zone", "w": 760, "h": 440, "at": [400, 290], "text": "office network" },
+        { "id": "pc", "draw": "monitor", "shows": "chart", "at": [140, 250], "size": 0.9, "label": "office PCs" },
+        { "id": "guest", "draw": "laptop", "shows": "empty", "at": [140, 430], "size": 0.9, "label": "visitors’ laptops", "wide": 240 },
+        { "id": "station", "draw": "monitor", "shows": "gear", "at": [400, 320], "size": 1, "label": "control station" },
+        { "id": "pump", "draw": "pump", "at": [660, 320], "size": 1.1, "label": "glue pumps" },
+        { "id": "cmd", "draw": "packet", "text": "Modbus", "at": [530, 180], "size": 0.9 }
+      ],
+      "play": [{ "go": "cmd", "from": "station", "to": "pump", "ms": 900 }, { "go": "cmd", "ms": 400 }]
+    },
+    {
+      "id": "audit", "t": "Lee tries one command",
+      "x": "Lee audits the network. From a visitor’s laptop, Lee sends one Modbus command: stop for a minute. A pump stops. The controllers obey any machine on the office network, not just the control station. They cannot be changed, and commands arrive on time.",
+      "tag": ["Attack surface", "Every machine that can reach the pumps is a way in."],
+      "alt": "Inside the frame called office network, Lee holds a laptop. A packet called Modbus: stop has come from Lee, and the pump called glue pumps stands still.",
+      "items": [
+        { "id": "office", "draw": "zone", "w": 760, "h": 440, "at": [400, 290], "text": "office network" },
+        { "id": "lee", "draw": "person", "who": "Lee", "hold": "laptop", "at": [130, 440], "size": 1.25, "label": "Lee" },
+        { "id": "pump", "draw": "pump", "off": true, "at": [640, 400], "size": 1.2, "label": "glue pumps" },
+        { "id": "test", "draw": "packet", "text": "Modbus: stop", "at": [400, 220], "size": 1 }
+      ],
+      "play": [{ "go": "test", "from": "lee", "to": "pump", "ms": 1100 }, { "now": "pump" }, { "go": "test", "ms": 500 }], "was": { "pump": { "off": false } }
+    },
+    {
+      "id": "q2", "ask": "transfer", "lead": "The auditor is Lee.",
+      "alt": "Lee with the laptop and the stopped pump stand inside the frame called office network. A question mark hangs between them.",
+      "keep": ["office", "lee", "pump"], "items": [{ "id": "what", "draw": "ask", "at": [400, 220], "size": 1.6 }], "play": [{ "in": "what" }],
+      "answered": {
+        "alt": "A brick wall stands at the edge of a new dashed frame called own segment. Inside it are the control station and the pump, which runs again, and a packet called Modbus between them. Lee’s packet, Modbus: stop, has stopped in front of the wall.",
+        "keep": ["lee"], "change": { "lee": { "at": [72, 470], "size": 1 } },
+        "items": [
+          { "id": "seg", "draw": "zone", "w": 326, "h": 440, "at": [627, 290], "text": "own segment" },
+          { "id": "fw", "draw": "firewall", "at": [388, 470], "size": 1.5 },
+          { "id": "station", "draw": "monitor", "shows": "gear", "at": [560, 250], "size": 0.8, "label": "control station" },
+          { "id": "pump", "draw": "pump", "at": [690, 450], "size": 1, "label": "glue pumps" },
+          { "id": "cmd", "draw": "packet", "text": "Modbus", "at": [712, 196], "size": 0.8 },
+          { "id": "test", "draw": "packet", "text": "Modbus: stop", "at": [228, 300], "size": 0.8 },
+          { "id": "stop", "draw": "bump", "at": [314, 300], "size": 1.1 }
+        ],
+        "play": [
+          { "in": ["seg", "fw"] },
+          { "go": "test", "from": "lee", "to": [240, 300], "ms": 700 },
+          { "in": "stop" },
+          { "shake": "test" },
+          { "go": "test", "ms": 300 },
+          { "go": "cmd", "from": "station", "to": "pump", "ms": 800 },
+          { "now": "pump" },
+          { "go": "cmd", "ms": 400 }
+        ],
+        "was": { "pump": { "off": true } }
+      }
+    },
+    {
+      "id": "june", "t": "The glue keeps flowing",
+      "x": "In June, a visitor plugs a laptop into a socket in the meeting room. A worm on it knocks at every machine it can reach. It never reaches the pumps. The glue keeps flowing, and the night shift packs 4,000 pairs.",
+      "tag": ["Segment and secure", "What cannot guard itself stands behind a guard."],
+      "alt": "A laptop with a skull, called a visitor’s laptop, stands on the left. A worm from it has hit a brick wall and stopped. Behind the wall, the pump runs, and a parcel of shoes called 4,000 pairs stands ready.",
+      "items": [
+        { "id": "guest", "draw": "laptop", "shows": "skull", "at": [120, 470], "size": 1.1, "label": "a visitor’s laptop" },
+        { "id": "fw", "draw": "firewall", "at": [388, 470], "size": 1.5 },
+        { "id": "worm", "draw": "virus", "at": [262, 300], "size": 1 },
+        { "id": "stop", "draw": "bump", "at": [318, 300], "size": 1.1 },
+        { "id": "pump", "draw": "pump", "at": [545, 470], "size": 1, "label": "glue pumps" },
+        { "id": "shoes", "draw": "parcel", "text": "shoes", "at": [712, 424], "size": 1.1, "label": "4,000 pairs" }
+      ],
+      "play": [{ "go": "worm", "from": "guest", "ms": 900 }, { "in": "stop" }, { "shake": "worm" }, { "in": "shoes", "by": "pop" }]
+    }
+  ],
+  "end": {
+    "x": "Join networks with IPsec, open one application with a TLS VPN, and give L2TP its IPsec. Replace cleartext tools with encrypted ones for the same job, and SSL with TLS. Old protocols on a shared network need a guarded place.",
+    "ask": [
+      "What must be reached: a whole network, one application or one machine’s command line?",
+      "What does this protocol lack: authentication, encryption or priority for urgent traffic?", "Must every piece arrive, or does speed matter more?"
+    ]
+  }
+}
