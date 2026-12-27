@@ -503,7 +503,7 @@ run(
     assert.equal(answers.length, 963);
     const importing = {
       ...marker(),
-      counts: { courseUnits: 0, courseAttempts: 909 },
+      counts: { courseUnits: 0, courseAttempts: 963 },
     };
     await assertSucceeds(setDoc(own(ownerDb, 'state/import-main'), importing));
     for (let start = 0; start < answers.length; start += 149) {
@@ -552,7 +552,7 @@ run(
     assert.equal(
       (await getDocs(collection(ownerDb, 'users/owner-test/courseAttempts')))
         .size,
-      909,
+      963,
     );
     const finish = writeBatch(ownerDb);
     finish.set(own(ownerDb, 'state/main'), mainState());

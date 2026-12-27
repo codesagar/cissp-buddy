@@ -175,7 +175,7 @@ test('visual explanation review repairs are complete and versioned', () => {
   ].filter(Boolean);
   assert.equal(
     models.filter((model) => model.learningJob).length,
-    78,
+    84,
     'every non-retain coverage row has an authored teaching job',
   );
   for (const model of models.filter((item) => item.learningJob))
