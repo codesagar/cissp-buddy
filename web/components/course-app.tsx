@@ -89,6 +89,9 @@ import { CourseLearningEvidence } from './course-learning-evidence';
 import './course-learning-evidence.css';
 import './visual.css';
 import './board/board.css';
+import './bank/bank.css';
+import { LessonPractice, PracticeQuestions } from './bank/question-bank';
+import { usePracticeOf } from './bank/use-bank';
 import { StepGlyph, UnitGlyph } from './diagram-glyph';
 import { CourseMap, StationLegend, StatusIcon } from './course-map';
 import { ConceptLens } from './concept-lens';
@@ -223,6 +226,9 @@ export default function CourseApp() {
     return () => window.removeEventListener('keydown', dismiss);
   }, [menu]);
   const [page, id, requestedStage, requestedPart] = route.split('/');
+  // The extra practice questions of one lesson. Any other address below Practice shows the Practice page.
+  const practiceUnit =
+    page === 'practice' && id === 'bank' ? manifest?.units.find((unit) => unit.id === requestedStage) : undefined;
   const currentUnit = manifest?.units.find((u) => u.id === id);
   const domain = currentUnit?.domainId || (page === 'domain' ? Number(id) : 0);
   const due = dueUnits(state, now);
@@ -344,7 +350,12 @@ export default function CourseApp() {
           <ConceptFinder manifest={ready ? manifest : null} />
           <ThemeToggle theme={theme} onChange={changeTheme} />
           {page !== 'backup' && (
-            <LearnerAccountPanel learning={learning} variant="toolbar" suggest={page !== 'unit'} />
+            // Not beside a practice question either: it would cover it, and an account does not keep those answers.
+            <LearnerAccountPanel
+              learning={learning}
+              variant="toolbar"
+              suggest={page !== 'unit' && !(page === 'practice' && id === 'bank')}
+            />
           )}
         </header>
         <main id="course-main" className="course-main" ref={main} tabIndex={-1}>
@@ -388,6 +399,12 @@ export default function CourseApp() {
               domain={page === 'domain' ? Number(id) : 0}
               now={now}
             />
+          ) : practiceUnit ? (
+            <LessonPractice
+              key={practiceUnit.id}
+              unit={practiceUnit}
+              reducedMotion={state.preferences.reducedMotion}
+            />
           ) : page === 'practice' ? (
             <CoursePractice manifest={manifest} state={state} now={now}>
               <CourseLearningEvidence
@@ -395,6 +412,7 @@ export default function CourseApp() {
                 state={state}
                 now={now}
               />
+              <PracticeQuestions manifest={manifest} />
             </CoursePractice>
           ) : page === 'backup' ? (
             <Settings
@@ -672,6 +690,7 @@ function UnitView({
     [reload, setReload] = useState(0),
     [reading, setReading] = useState(false);
   const [detailed, setDetailed] = useState(false);
+  const practice = usePracticeOf(id);
   const unit = lesson?.unit || null,
     guide = lesson?.guide || null,
     board = (unit?.teaching && lesson?.board) || null;
@@ -971,6 +990,7 @@ function UnitView({
                 title: nextLesson.title,
               }
             }
+            practice={practice}
             onMap={(step) => setState((s) => rememberPlace(s, id, { boardMap: step }, Date.now()))}
             onStory={(step, part) => {
               setState((s) => rememberPlace(s, id, { boardStep: step }, Date.now(), part));
