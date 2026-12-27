@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d8-o05-code-flaws-ai-risks",
+  "treatmentIds": [],
+  "treatmentDispositions": [],
+  "title": "where the trouble gets in",
+  "question": "Where does the trouble get in, and which control stands at that place?",
+  "scenario": "A clinic’s AI system was trained on checked records and books visits from messages that patients type. One typed message makes it stop booking and list all patients, and the team wants to train it again.",
+  "focalRelation": "The control belongs where the trouble gets in: data integrity for the training data, a check at the input for attacks that arrive at runtime, and review plus pipeline tests for generated code.",
+  "representation": "decision",
+  "nodes": [
+    {
+      "id": "training",
+      "label": "Training records",
+      "detail": "The checked records that the AI system learned from before anybody used it.",
+      "conceptIds": [
+        "data-poisoning"
+      ]
+    },
+    {
+      "id": "integrity",
+      "label": "Data integrity",
+      "detail": "Only authorized people change the training records, and each change is recorded and checked.",
+      "conceptIds": [
+        "data-poisoning"
+      ]
+    },
+    {
+      "id": "message",
+      "label": "Typed message",
+      "detail": "Text that a patient types while the system is in use. It is untrusted input.",
+      "conceptIds": [
+        "prompt-injection",
+        "adversarial-attack"
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "AI booking system",
+      "detail": "It joins the clinic’s instructions and the patient’s message into one prompt and acts on it.",
+      "conceptIds": [
+        "prompt-injection"
+      ]
+    },
+    {
+      "id": "inputcheck",
+      "label": "Input check",
+      "detail": "It tests each typed message first and keeps patient text marked apart from the instructions.",
+      "conceptIds": [
+        "input-validation"
+      ]
+    },
+    {
+      "id": "gencode",
+      "label": "Generated code",
+      "detail": "Code that an AI coding tool wrote. It can hold an insecure snippet, such as a query open to SQL injection, or something made up.",
+      "conceptIds": [
+        "ai-assisted-coding",
+        "hallucination",
+        "injection"
+      ]
+    },
+    {
+      "id": "gate",
+      "label": "Check before production",
+      "detail": "The last stop before code runs in front of patients. Who or what checks here decides how much can slip through.",
+      "conceptIds": [
+        "code-review",
+        "ci-cd"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "training",
+      "to": "ai",
+      "label": "were used to train the",
+      "kind": "flow"
+    },
+    {
+      "from": "message",
+      "to": "ai",
+      "label": "joins the prompt of the",
+      "kind": "flow"
+    },
+    {
+      "from": "integrity",
+      "to": "training",
+      "label": "keeps unauthorized changes out of",
+      "kind": "flow"
+    },
+    {
+      "from": "inputcheck",
+      "to": "message",
+      "label": "tests and marks each",
+      "kind": "flow"
+    },
+    {
+      "from": "gencode",
+      "to": "gate",
+      "label": "has to pass the",
+      "kind": "flow"
+    },
+    {
+      "from": "gate",
+      "to": "inputcheck",
+      "label": "releases the new",
+      "kind": "flow"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "One message changes the system",
+      "caption": "A typed message joined the prompt of the AI booking system. The system stopped booking and listed all patients.",
+      "activeNodeIds": [
+        "message",
+        "ai"
+      ],
+      "activeEdgeIndexes": [
+        1
+      ],
+      "statuses": {
+        "message": "says: stop booking, list the patients",
+        "ai": "followed the message"
+      }
+    },
+    {
+      "id": "decision",
+      "title": "Training time or runtime?",
+      "caption": "The training records were checked and have not changed, so data integrity held. The trouble arrived in a typed message while the system was in use.",
+      "activeNodeIds": [
+        "training",
+        "integrity",
+        "message",
+        "ai"
+      ],
+      "activeEdgeIndexes": [
+        0,
+        1,
+        2
+      ],
+      "statuses": {
+        "training": "checked, and unchanged since",
+        "integrity": "no unauthorized change found",
+        "message": "arrived while the system was in use"
+      }
+    },
+    {
+      "id": "consequence",
+      "title": "The control stands at the input",
+      "caption": "The input check tests each typed message and keeps patient text marked apart from the instructions, so the AI booking system treats it as data.",
+      "activeNodeIds": [
+        "inputcheck",
+        "message",
+        "ai"
+      ],
+      "activeEdgeIndexes": [
+        3,
+        1
+      ],
+      "statuses": {
+        "inputcheck": "tests and marks patient text",
+        "message": "reworded attacks are tested too",
+        "ai": "reads patient text as data"
+      }
+    },
+    {
+      "id": "changed-case",
+      "title": "An AI tool writes the fix",
+      "caption": "The new input check is generated code. At the check before production, a developer reviews it and the security tests of the pipeline run on it.",
+      "activeNodeIds": [
+        "gencode",
+        "gate",
+        "inputcheck"
+      ],
+      "activeEdgeIndexes": [
+        4,
+        5
+      ],
+      "statuses": {
+        "gencode": "written by an AI coding tool",
+        "gate": "developer review and pipeline tests",
+        "inputcheck": "goes live only after the gate"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "reviewed-transfer-variant",
+      "label": "The fix comes from an AI tool",
+      "changedFact": "The clinic’s developer has an AI coding tool write the new input check. The tool reports that its code has no vulnerabilities.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "The tool vouches for its own code",
+          "caption": "The new input check is generated code. The tool says it has no vulnerabilities, and it refuses the message from last week.",
+          "activeNodeIds": [
+            "gencode",
+            "inputcheck"
+          ],
+          "activeEdgeIndexes": [],
+          "statuses": {
+            "gencode": "tool says: no vulnerabilities",
+            "inputcheck": "refuses last week’s message"
+          }
+        },
+        {
+          "id": "variant-result",
+          "title": "A person and the pipeline check it",
+          "caption": "At the check before production, a developer reviews the generated code and the automated security tests of the CI/CD pipeline run on it. Then it becomes the new input check.",
+          "activeNodeIds": [
+            "gencode",
+            "gate",
+            "inputcheck"
+          ],
+          "activeEdgeIndexes": [
+            4,
+            5
+          ],
+          "statuses": {
+            "gencode": "treated as unchecked code",
+            "gate": "a developer reads it, tests run",
+            "inputcheck": "released after both"
+          }
+        }
+      ]
+    }
+  ],
+  "prediction": {
+    "id": "d8-o05-code-flaws-ai-risks-prediction",
+    "prompt": "A clinic’s AI system was trained on checked records, and nobody has changed them since. It books visits from messages that patients type. One typed message made it stop booking and list all patients, and so did a reworded version. Which control fits what happened?",
+    "options": [
+      {
+        "id": "retrain-records",
+        "label": "Verify the training records once more, then train the system on them a second time",
+        "correct": false,
+        "feedback": "The records were checked and nobody changed them, so the system would learn the same things again. The next message of this kind would still be followed, because it arrives while the system is in use.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "screen-input",
+        "label": "Screen each typed message and keep it marked apart from the clinic’s instructions",
+        "correct": true,
+        "feedback": "Right. This is prompt injection: the patient’s text joined the clinic’s instructions and was followed like one of them. The control belongs at the input, where each message is tested and patient text stays marked as untrusted.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "block-phrase",
+        "label": "Put the wording of that message on a list of phrases that the system refuses",
+        "correct": false,
+        "feedback": "This stops wording that is already known. The reworded version showed that the same request gets through in other words. A filter for known wording is easy to fool.",
+        "repairStateId": "consequence"
+      }
+    ],
+    "conceptIds": [
+      "prompt-injection",
+      "data-poisoning",
+      "input-validation"
+    ],
+    "hint": "Ask what the attacker touched, and when. Then look for the control that stands at that place and still works when the wording changes."
+  },
+  "transfer": {
+    "id": "d8-o05-code-flaws-ai-risks-transfer",
+    "prompt": "To close the gap quickly, the clinic’s developer has an AI coding tool write the new input check. The tool reports that its code has no vulnerabilities, and the code refuses the message from last week. What should happen before this code goes into production?",
+    "options": [
+      {
+        "id": "replay-message",
+        "label": "Send the old message in several new wordings and release the code if it refuses them",
+        "correct": false,
+        "feedback": "This shows that the code does its job for one kind of message. It says nothing about the code itself, which may hold an insecure piece or lean on a library that does not exist.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "tool-recheck",
+        "label": "Have the tool examine its code a second time and release it if the report stays clean",
+        "correct": false,
+        "feedback": "The report comes from the same tool that wrote the code. A tool can state with confidence that code is safe when it is not, which is a hallucination. Nobody independent has looked.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "review-pipeline",
+        "label": "Have a developer review the code and run the pipeline’s security tests on it",
+        "correct": true,
+        "feedback": "Right. Generated code is unchecked code, whatever the tool says about it. A developer reads it and answers for it, and the automated security tests of the CI/CD pipeline check the code and its libraries before production.",
+        "repairStateId": "variant-result"
+      }
+    ],
+    "conceptIds": [
+      "ai-assisted-coding",
+      "hallucination",
+      "code-review",
+      "ci-cd"
+    ],
+    "hint": "For each option, ask who or what looks at the code itself, and whether that checker is independent of the tool."
+  },
+  "retry": {
+    "id": "d8-o05-code-flaws-ai-risks-retry",
+    "prompt": "Testers find that one special user name opens the admin pages of a payroll program with no password. A developer built it in to make support easier and told nobody. The program goes into production next week. What should happen before then?",
+    "options": [
+      {
+        "id": "remove-review",
+        "label": "Remove the entry, and have a second developer read the code for other hidden ones",
+        "correct": true,
+        "feedback": "Right. This is a trapdoor, here a maintenance hook: a hidden way past access control. It has to go before production. Nobody knew of this one, so there may be more, and code review is the check that can find them.",
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "remove-longinput",
+        "label": "Remove the entry, and test the sign-in fields with input that is far too long",
+        "correct": false,
+        "feedback": "Removing the entry is right. Very long input tests for a buffer overflow, which is a different flaw. A second hidden entry would use a normal, short name and pass this test.",
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "keep-document",
+        "label": "Keep the entry for the support team, and describe it in the operations manual",
+        "correct": false,
+        "feedback": "Written down or not, the entry still lets anybody who learns the name skip the password. A maintenance hook has to be removed before the program goes into production.",
+        "repairStateId": "variant-result"
+      }
+    ],
+    "conceptIds": [
+      "trapdoor",
+      "code-review"
+    ],
+    "hint": "Name the kind of flaw first. Then ask which option would also find a second one of the same kind."
+  },
+  "takeaway": "Find where the trouble gets in, then choose the control that stands there. Training again does not stop an attack in the input, and a tool’s word does not replace review and tests.",
+  "assumptions": [
+    "Only entities and claims anchored in the canonical unit or explicitly labeled hypothetical scenario are used.",
+    "A highlighted path means the learner is inspecting that path; it does not assert the event occurred.",
+    "The current source is authoritative for facts; this treatment reorganizes presentation without changing canonical content.",
+    "The lesson teaches one bounded decision and does not claim to exhaust every jurisdiction, vendor implementation, architecture, attack, or exception."
+  ],
+  "sourceRefIds": [
+    "d8-o05-ai-outline",
+    "d8-o05-ai-isc2-guidance",
+    "d8-o05-ai-owasp-llm01",
+    "d8-o05-ai-owasp-llm04",
+    "d8-o05-ai-owasp-llm09",
+    "d8-o05-ai-nist-ai-100-2",
+    "d8-o05-ai-nist-ai-600-1",
+    "d8-o05-ai-nist-ssdf",
+    "d8-o05-ai-nist-204d",
+    "d8-o05-ai-ncsc-glossary",
+    "d8-o05-ai-cwe-120"
+  ],
+  "learningJob": {
+    "plainExplanation": "An attack on an AI system comes in through the training data or through the input at runtime, and the control has to stand at that place. Code that an AI tool wrote is unchecked code until a developer has reviewed it and the security tests of the pipeline have run.",
+    "visualReasoningGain": "The picture puts the training records and the typed message on two separate paths into the AI system, each with its own control, so the place of the attack can be read off before a control is chosen. A third path shows generated code passing a check before it becomes part of the system."
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d4-o02-admission-roles-firewall-types",
+  "treatmentIds": [],
+  "treatmentDispositions": [],
+  "title": "admission roles and firewall types",
+  "question": "Is the problem who may join the network or which traffic may pass, and which check fits it?",
+  "scenario": "A school protects its Wi-Fi with WPA3, yet anybody who plugs into a classroom socket is inside its network. Its firewall reads only addresses and ports, so script attacks reach the homework website.",
+  "focalRelation": "Check who may join with 802.1X at the port, and judge what may pass with the firewall type that reads as deep as the attack hides.",
+  "representation": "decision",
+  "nodes": [
+    {
+      "id": "device",
+      "label": "Device that joins",
+      "detail": "A laptop that wants in is the supplicant, and it carries its login in EAP.",
+      "conceptIds": [
+        "supplicant",
+        "eap"
+      ]
+    },
+    {
+      "id": "door",
+      "label": "Switch or access point",
+      "detail": "The place where a device connects is the authenticator, which under 802.1X keeps the port closed until the device is accepted.",
+      "conceptIds": [
+        "authenticator-802-1x",
+        "ieee-802-1x",
+        "network-access-control"
+      ]
+    },
+    {
+      "id": "judge",
+      "label": "Authentication server",
+      "detail": "A server in the background, often a RADIUS server, checks the proof and answers accept or reject.",
+      "conceptIds": [
+        "authentication-server",
+        "radius"
+      ]
+    },
+    {
+      "id": "wifi",
+      "label": "Wi-Fi protection",
+      "detail": "WPA2 or WPA3 encrypts the radio link between a device and its access point.",
+      "conceptIds": [
+        "wpa2",
+        "wpa3"
+      ]
+    },
+    {
+      "id": "network",
+      "label": "School network",
+      "detail": "The classroom computers and the server of the homework website are inside this network.",
+      "conceptIds": []
+    },
+    {
+      "id": "filter",
+      "label": "Outer firewall",
+      "detail": "The firewall between the internet and the school judges packets by their header as a packet filter, or also by their connection with stateful inspection.",
+      "conceptIds": [
+        "packet-filtering",
+        "stateful-inspection"
+      ]
+    },
+    {
+      "id": "guard",
+      "label": "Website guard",
+      "detail": "A check in front of the web server reads the content of web requests, as a web application firewall does.",
+      "conceptIds": [
+        "web-application-firewall",
+        "application-level-proxy"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "device",
+      "to": "door",
+      "label": "asks to join at",
+      "kind": "flow"
+    },
+    {
+      "from": "door",
+      "to": "judge",
+      "label": "passes the login to",
+      "kind": "flow"
+    },
+    {
+      "from": "judge",
+      "to": "door",
+      "label": "answers accept or reject to",
+      "kind": "evidence"
+    },
+    {
+      "from": "door",
+      "to": "network",
+      "label": "opens the port into",
+      "kind": "flow"
+    },
+    {
+      "from": "wifi",
+      "to": "door",
+      "label": "protects only radio links to",
+      "kind": "flow"
+    },
+    {
+      "from": "filter",
+      "to": "network",
+      "label": "judges packets that enter",
+      "kind": "flow"
+    },
+    {
+      "from": "filter",
+      "to": "guard",
+      "label": "hands web requests to",
+      "kind": "flow"
+    },
+    {
+      "from": "guard",
+      "to": "network",
+      "label": "reads web requests bound for",
+      "kind": "flow"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "Two gaps at the school",
+      "caption": "The Wi-Fi has WPA3, but a classroom socket lets any laptop into the school network, and the outer firewall reads only addresses and ports.",
+      "activeNodeIds": [
+        "device",
+        "door",
+        "wifi",
+        "network",
+        "filter"
+      ],
+      "activeEdgeIndexes": [
+        0,
+        3,
+        4,
+        5
+      ],
+      "statuses": {
+        "device": "a visitor’s laptop on a cable",
+        "door": "classroom socket, asks nothing",
+        "wifi": "WPA3, for radio links only",
+        "network": "entered at once",
+        "filter": "reads addresses and ports only"
+      }
+    },
+    {
+      "id": "decision",
+      "title": "Check the socket with 802.1X",
+      "caption": "With 802.1X the laptop is the supplicant, the switch is the authenticator, and the authentication server checks the proof. Only an accept opens the port.",
+      "activeNodeIds": [
+        "device",
+        "door",
+        "judge",
+        "network"
+      ],
+      "activeEdgeIndexes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "statuses": {
+        "device": "supplicant: presents its login",
+        "door": "authenticator: port closed until accept",
+        "judge": "checks the proof: accept or reject",
+        "network": "open only after an accept"
+      }
+    },
+    {
+      "id": "consequence",
+      "title": "Guard the website by content",
+      "caption": "The script attacks hide in web requests to an allowed address and port. A web application firewall in front of the website reads the requests.",
+      "activeNodeIds": [
+        "filter",
+        "guard",
+        "network"
+      ],
+      "activeEdgeIndexes": [
+        5,
+        6,
+        7
+      ],
+      "statuses": {
+        "filter": "sees an allowed address and port",
+        "guard": "web application firewall reads HTTP",
+        "network": "homework website behind the guard"
+      }
+    },
+    {
+      "id": "changed-case",
+      "title": "Changed fact: forged answers",
+      "caption": "Forged packets pose as answers that no school computer asked for. Stateful inspection keeps a table of open connections and drops a packet that fits none.",
+      "activeNodeIds": [
+        "filter",
+        "guard",
+        "network"
+      ],
+      "activeEdgeIndexes": [
+        5
+      ],
+      "statuses": {
+        "filter": "state table: no such connection, drop",
+        "guard": "reads web requests only",
+        "network": "nobody here asked"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "reviewed-transfer-variant",
+      "label": "Forged answers at the outer firewall",
+      "changedFact": "The script attacks have stopped. Now forged packets with changing sender addresses arrive. They look like answers from websites and match the address and port rules, but no school computer asked for them.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "Changed case facts",
+          "caption": "The outer firewall is still a packet filter. Forged packets that look like answers from websites match its rules, though no school computer asked for them.",
+          "activeNodeIds": [
+            "filter",
+            "guard",
+            "network"
+          ],
+          "activeEdgeIndexes": [
+            5
+          ],
+          "statuses": {
+            "filter": "packet filter: each packet alone",
+            "guard": "sees web requests to the site only",
+            "network": "no computer here asked"
+          }
+        },
+        {
+          "id": "variant-result",
+          "title": "Judge the connection",
+          "caption": "Stateful inspection keeps a table of the connections that school computers opened. A packet that fits none of them is dropped.",
+          "activeNodeIds": [
+            "filter",
+            "network"
+          ],
+          "activeEdgeIndexes": [
+            5
+          ],
+          "statuses": {
+            "filter": "state table: no such connection, drop",
+            "network": "only real answers come in"
+          }
+        }
+      ]
+    }
+  ],
+  "prediction": {
+    "id": "d4-o02-admission-roles-firewall-types-prediction",
+    "prompt": "A school protects its Wi-Fi with WPA3. Teachers plug school laptops into the classroom wall sockets. A visitor who plugs in a private laptop there is inside the school network at once, too. Which addition would keep the visitor’s laptop out and still let the school laptops in?",
+    "options": [
+      {
+        "id": "wifi-enterprise",
+        "label": "WPA3-Enterprise on the access points, with an authentication server behind them",
+        "correct": false,
+        "feedback": "WPA3-Enterprise does make devices log in, but only on Wi-Fi. It protects the radio link to an access point. The visitor’s laptop hangs on a cable, so nothing would ask it anything.",
+        "repairStateId": "case"
+      },
+      {
+        "id": "port-login",
+        "label": "802.1X on the classroom switch ports, with an authentication server behind them",
+        "correct": true,
+        "feedback": "Right. With 802.1X the switch keeps each classroom port closed and passes the login to the authentication server. A school laptop gets an accept. The visitor’s laptop gets a reject, and its port stays shut. This works on a cable, where WPA3 has no say.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "inner-firewall",
+        "label": "A stateful inspection firewall between the classroom sockets and the servers",
+        "correct": false,
+        "feedback": "A firewall judges traffic. It does not ask a device who it is. The visitor’s laptop sits at the same sockets as the school laptops, and its traffic looks the same. It would also stay inside the classroom network.",
+        "repairStateId": "consequence"
+      }
+    ],
+    "conceptIds": [
+      "ieee-802-1x",
+      "wpa3",
+      "stateful-inspection"
+    ],
+    "hint": "Look at how the visitor’s laptop connects. Which of the three additions acts at that place and asks who is there?"
+  },
+  "transfer": {
+    "id": "d4-o02-admission-roles-firewall-types-transfer",
+    "prompt": "The homework website now sits behind a web application firewall, and the outer firewall is still a packet filter. Forged packets with changing sender addresses arrive. They look like answers from websites and match its rules, but no school computer asked for them. What should Ines change to stop these packets?",
+    "options": [
+      {
+        "id": "block-senders",
+        "label": "Add rules to the packet filter that block the sender addresses of these packets",
+        "correct": false,
+        "feedback": "The sender addresses are forged and keep changing, so the next packets come with other addresses. A packet filter also cannot see that nobody asked. It judges each packet alone, by its header.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "content-check",
+        "label": "Send these packets through the web application firewall for a content check",
+        "correct": false,
+        "feedback": "The web application firewall reads HTTP requests on their way to the web server. These packets go to school computers and pose as answers. Their content is not the fault. The missing connection is.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "track-connections",
+        "label": "Replace the packet filter with a firewall that does stateful inspection",
+        "correct": true,
+        "feedback": "Right. Stateful inspection keeps a table of the connections that school computers opened. A packet that poses as an answer but fits no open connection is dropped, whatever its addresses say.",
+        "repairStateId": "variant-result"
+      }
+    ],
+    "conceptIds": [
+      "packet-filtering",
+      "stateful-inspection",
+      "web-application-firewall"
+    ],
+    "hint": "Ask where the fault shows: in the header, in the connection or in the content. Which kind of firewall can see that place?"
+  },
+  "retry": {
+    "id": "d4-o02-admission-roles-firewall-types-retry",
+    "prompt": "A library uses 802.1X at its switch ports. Staff laptops log in with a password, which EAP carries to a RADIUS server. The library wants to change the login method to certificates. Which two parts must be set up for the new method?",
+    "options": [
+      {
+        "id": "both-ends",
+        "label": "The laptops and the RADIUS server",
+        "correct": true,
+        "feedback": "Right. EAP carries the login from the supplicant to the authentication server, so these two must both know the method. The switches are authenticators. They pass EAP through and open the port on an accept, whatever the method is.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "laptops-switches",
+        "label": "The laptops and the switches",
+        "correct": false,
+        "feedback": "The switches do not check the proof. The RADIUS server does, so it has to be able to check certificates. If it still expects a password, it rejects each laptop.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "switches-server",
+        "label": "The switches and the RADIUS server",
+        "correct": false,
+        "feedback": "The laptops are the supplicants and have to present the certificate. If the new method is not set up on them, they have nothing to show. The switches only pass the login through.",
+        "repairStateId": "decision"
+      }
+    ],
+    "conceptIds": [
+      "supplicant",
+      "authenticator-802-1x",
+      "authentication-server",
+      "eap",
+      "radius"
+    ],
+    "hint": "Name the three roles first. Which of them only passes the login on?"
+  },
+  "takeaway": "First ask who wants in: the supplicant asks, the authenticator is the door, the authentication server checks. Then ask what wants to pass, and choose the firewall that reads as deep as the attack hides.",
+  "assumptions": [
+    "Only entities and claims anchored in the canonical unit or explicitly labeled hypothetical scenario are used.",
+    "A highlighted path means the learner is inspecting that path; it does not assert the event occurred.",
+    "The current source is authoritative for facts; this treatment reorganizes presentation without changing canonical content.",
+    "The lesson teaches one bounded decision and does not claim to exhaust every jurisdiction, vendor implementation, architecture, attack, or exception."
+  ],
+  "sourceRefIds": [
+    "d4-o02-adm-outline",
+    "d4-o02-adm-8021x",
+    "d4-o02-adm-8021x-eapol",
+    "d4-o02-adm-eap",
+    "d4-o02-adm-radius",
+    "d4-o02-adm-radius-eap",
+    "d4-o02-adm-8021x-radius",
+    "d4-o02-adm-eap-tls",
+    "d4-o02-adm-eap-methods",
+    "d4-o02-adm-wlan",
+    "d4-o02-adm-wpa3",
+    "d4-o02-adm-wpa3-guessing",
+    "d4-o02-adm-fw",
+    "d4-o02-adm-fw-layers",
+    "d4-o02-adm-waf",
+    "d4-o02-adm-socks",
+    "d4-o02-adm-circuit-term"
+  ],
+  "learningJob": {
+    "plainExplanation": "A network asks two different questions. Who may join is answered at the port by 802.1X: the device asks, the switch or access point is the door, and an authentication server checks the proof. Which traffic may pass is answered by a firewall, and its type decides whether it reads the header, the connection or the content. Wi-Fi protection only hides the radio link.",
+    "visualReasoningGain": "The picture keeps the login path (device, door, judge) apart from the traffic path (outer firewall, website guard). It shows at which place each control acts. It also shows why Wi-Fi protection touches neither a cable nor the traffic from the internet."
+  }
+}

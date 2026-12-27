@@ -1,0 +1,592 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d4-o01-protocol-choices",
+  "domainId": 4,
+  "objectiveIds": [
+    "4.1"
+  ],
+  "title": "Choose the protocol that fits the job",
+  "summary": "A protocol is a set of rules that machines follow to talk over a network. Some protocols protect what they carry, and some leave it open to anyone who listens. This lesson shows which protocol fits which job, which old ones to replace, and what to add when a protocol brings no protection of its own.",
+  "outcome": "Choose IPsec or a TLS VPN for a remote connection, replace PPTP, Telnet and SSL, pair L2TP with IPsec, guard special protocols that share the IP network, and pick TCP or UDP by what the data needs.",
+  "conceptIds": [
+    "ipsec",
+    "tls-vpn",
+    "l2tp",
+    "pptp",
+    "ssh",
+    "telnet",
+    "tls",
+    "ssl",
+    "multilayer-protocols",
+    "converged-protocols",
+    "iscsi",
+    "voip",
+    "tcp",
+    "udp"
+  ],
+  "prerequisites": [
+    "d4-o01-architecture-and-segmentation"
+  ],
+  "estimatedMinutes": 20,
+  "managerMindset": "Before you approve a connection, ask three things: what must be reached, what the protocol lacks, and whether every piece must arrive. Then choose the narrowest protocol that does the job, and add the missing protection around it.",
+  "sections": [
+    {
+      "id": "vpn-choice",
+      "title": "Choose the VPN by what must be reached",
+      "body": "A VPN (virtual private network) is a protected tunnel across a network you do not control, such as the internet. Four names come up on the exam. IPsec works at the network layer and protects whole IP packets, so every kind of program can use the tunnel. Choose it to join two sites through their gateways, or to give a managed laptop the whole network. A gateway is the device where a network meets the outside. A TLS VPN, still often called SSL VPN, runs over TLS. A user opens it from a browser, and its gateway acts as a proxy, a go-between that passes on only the applications chosen for that user. Choose it when a person needs one or a few applications and cannot install software. With an added client it can carry other programs too, but not every program or network function works over it. L2TP (Layer 2 Tunneling Protocol) builds a tunnel and encrypts nothing itself, so it is used together with IPsec. PPTP (Point-to-Point Tunneling Protocol) is old, and the way it checks passwords can be broken. Replace it.",
+      "keyPoints": [
+        "Whole networks or two sites: IPsec. Chosen applications from a browser: TLS VPN.",
+        "L2TP alone does not encrypt. It needs IPsec.",
+        "PPTP is old and can be broken. Replace it."
+      ],
+      "sourceRefIds": [
+        "d4-o01-pc-outline",
+        "d4-o01-pc-rfc-4301",
+        "d4-o01-pc-rfc-4303",
+        "d4-o01-pc-sp-800-77r1",
+        "d4-o01-pc-sp-800-113",
+        "d4-o01-pc-rfc-3193",
+        "d4-o01-pc-ms-2743314",
+        "d4-o01-pc-rfc-2637"
+      ]
+    },
+    {
+      "id": "replace-cleartext",
+      "title": "Replace protocols that send in the clear",
+      "body": "Cleartext means that anyone who can listen on the network can read what passes, even the password. Telnet gives a command line on a distant machine in cleartext. SSH-2 (Secure Shell, version 2) does the same job with encryption and checks that the server is the right one. The first version of SSH has serious known flaws, so use version 2. SSH also replaces the old Unix tools rlogin, rsh and rcp. To move files, choose SFTP, which runs over SSH, in place of FTP, which sends passwords and files in cleartext. SSL (Secure Sockets Layer) is the forerunner of TLS (Transport Layer Security). It is insecure and deprecated, which means officially marked as no longer to be used. The old TLS versions 1.0 and 1.1 are deprecated too. Run TLS 1.2 or 1.3. People still say SSL when they mean TLS, so check which version a system really offers. Match the replacement to the job: a command line, a file move, or a protected connection for an application.",
+      "keyPoints": [
+        "Telnet, rlogin and FTP show passwords to a listener. SSH-2 and SFTP do the same jobs encrypted.",
+        "SSL is deprecated. Run TLS 1.2 or 1.3, whatever the setting is called."
+      ],
+      "sourceRefIds": [
+        "d4-o01-pc-outline",
+        "d4-o01-pc-rfc-4253",
+        "d4-o01-pc-ir-7966",
+        "d4-o01-pc-sp-800-123",
+        "d4-o01-pc-rfc-2577",
+        "d4-o01-pc-rfc-7568",
+        "d4-o01-pc-rfc-8996",
+        "d4-o01-pc-sp-800-52r2"
+      ]
+    },
+    {
+      "id": "shared-network-exposure",
+      "title": "Guard special protocols that share the IP network",
+      "body": "A multilayer protocol works in layers, and each layer is wrapped inside the next one. This wrapping is called encapsulation. TCP/IP is the best known example. Layers make protocols flexible, and encryption can be added at one layer. But a filter that reads only the outer layer can miss what is wrapped inside. DNP3 and Modbus are protocols for SCADA (supervisory control and data acquisition), the remote control of plants, pumps and pipelines. They were built for closed plant networks, without authentication or encryption, so a controller obeys any well-formed command that reaches it. Today they travel inside TCP/IP, and anyone who can reach the network can reach them. The attack surface, the number of ways in, has grown. Converged protocols are special protocols that share the ordinary IP network with everything else. iSCSI carries storage commands, VoIP (voice over IP) carries phone calls, InfiniBand over Ethernet (RoCE) lets one machine reach another machine's memory, and Compute Express Link (CXL) connects processors with memory inside large computers. One network costs less than several. The price is that big storage transfers can slow phone calls, and that a listener on the network may capture calls or stored data. So segment and secure. Segmentation means giving this traffic its own guarded part of the network, with a firewall that lets only the needed machines in. Then add what the protocol lacks: authentication, encryption, or QoS (quality of service), which lets urgent traffic go first. For iSCSI, every product offers CHAP, which can be attacked by guessing when the channel is not encrypted. Kerberos or SRP are the stronger choices, and IPsec protects the data itself. Newer Modbus devices can run Modbus inside TLS, but old devices stay in service for many years.",
+      "keyPoints": [
+        "Old control protocols such as Modbus and DNP3 obey any command. Inside TCP/IP they need a guarded segment.",
+        "Converged means one network for storage, voice and data. It costs less, and each kind of traffic can disturb or expose the others.",
+        "Ask what the protocol lacks: authentication, encryption or priority. Add exactly that."
+      ],
+      "sourceRefIds": [
+        "d4-o01-pc-outline",
+        "d4-o01-pc-rfc-1122",
+        "d4-o01-pc-sp-800-41r1",
+        "d4-o01-pc-sp-800-82r3",
+        "d4-o01-pc-dhs-ics-2011",
+        "d4-o01-pc-modbus-2018",
+        "d4-o01-pc-rfc-7143",
+        "d4-o01-pc-rfc-3723",
+        "d4-o01-pc-sp-800-58",
+        "d4-o01-pc-rfc-2475",
+        "d4-o01-pc-rfc-5040",
+        "d4-o01-pc-ibta-roce",
+        "d4-o01-pc-cxl"
+      ]
+    },
+    {
+      "id": "tcp-or-udp",
+      "title": "Pick TCP or UDP by what the data needs",
+      "body": "Most traffic rides on one of two transport protocols. TCP (Transmission Control Protocol) first opens a connection with a three-way handshake: SYN, SYN-ACK, ACK. Then it numbers the pieces, confirms each arrival, sends lost pieces again and hands the data over in order. UDP (User Datagram Protocol) is connectionless. It sends each piece without a handshake and promises neither delivery nor order, which makes it lighter and faster. Choose TCP when every piece must arrive, as with a file, an order or a web page. Choose UDP when fresh data matters more than complete data, as in a phone call or live video, where a piece that is sent again would arrive too late to be useful. Neither of the two encrypts anything.",
+      "keyPoints": [
+        "TCP: handshake, confirmation, resending, order. UDP: none of these, and less delay.",
+        "Every piece must arrive: TCP. A late piece is useless: UDP."
+      ],
+      "sourceRefIds": [
+        "d4-o01-pc-outline",
+        "d4-o01-pc-rfc-9293",
+        "d4-o01-pc-rfc-768",
+        "d4-o01-pc-rfc-3550"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A shoe company replaces PPTP",
+      "situation": "A shoe company has two factories. Programs of many kinds exchange orders, designs and machine data between the two networks all day across the internet. Its traveling sellers need only the order page, often from borrowed computers that offer just a browser. Both connections still run on PPTP.",
+      "reasoning": "PPTP is old and can be broken, so it goes. Two whole networks must be joined, with many kinds of programs and nobody sitting at a browser: that is the job of an IPsec tunnel between the two factory gateways. L2TP would also build a tunnel, but it encrypts nothing itself and would need IPsec anyway. The sellers need one application from any browser and must not reach the factory networks: that is the job of a TLS VPN. The people who manage the gateways type their commands over SSH-2 and not over Telnet. Later an audit finds that the factory pumps obey any Modbus command from the office network. The IPsec tunnel does not help there, because it protects only the path between the two gateways. The pumps and their control station move into a segment of their own behind a firewall.",
+      "takeaway": "First ask what must be reached. Whole networks point to IPsec, single applications to a TLS VPN. A tunnel protects only the path between its two ends."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "IPsec VPN",
+      "b": "TLS VPN",
+      "difference": "IPsec joins whole networks at the network layer and needs a gateway or an installed client. A TLS VPN opens chosen applications, often from a browser alone, through a gateway that acts as a proxy."
+    },
+    {
+      "a": "L2TP",
+      "b": "PPTP",
+      "difference": "L2TP builds a tunnel without encryption and is used together with IPsec. PPTP brings its own protection, but that protection can be broken, so PPTP is replaced."
+    },
+    {
+      "a": "Multilayer protocol",
+      "b": "Converged protocol",
+      "difference": "Multilayer says how a protocol is built: in layers that wrap each other. Converged says how it is carried: a special protocol sharing the standard IP network. Modbus over TCP/IP is both."
+    },
+    {
+      "a": "TCP",
+      "b": "UDP",
+      "difference": "TCP opens a connection, confirms arrival, sends lost pieces again and keeps the order. UDP just sends, which is faster and promises nothing."
+    },
+    {
+      "a": "SSH-2",
+      "b": "SFTP",
+      "difference": "SSH-2 gives an encrypted command line on a distant machine. SFTP uses the same protection to move files."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "An encrypted tunnel between two sites protects everything on the networks it joins.",
+      "correction": "The tunnel protects traffic only between its two ends. Inside each network an open protocol such as Telnet or Modbus is as readable, and as obedient, as before."
+    },
+    {
+      "claim": "L2TP is a secure replacement for PPTP.",
+      "correction": "L2TP builds a tunnel but does not encrypt. IPsec does the protecting, so the two are used together."
+    },
+    {
+      "claim": "SSL and TLS are two names for the same thing.",
+      "correction": "TLS is the successor. Every SSL version is deprecated, and so are TLS 1.0 and 1.1. Check the version that really runs."
+    },
+    {
+      "claim": "TCP is the secure transport and UDP the insecure one.",
+      "correction": "Neither encrypts. TCP makes sure that the pieces arrive and in order, and UDP gives that up for speed."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Which VPN fits two office networks, and which fits one web application for traveling staff?",
+      "answer": "IPsec between the two gateways for the networks. A TLS VPN, opened from a browser, for the one application."
+    },
+    {
+      "prompt": "Telnet, FTP, L2TP alone and classic Modbus all lack encryption. What is done about each?",
+      "answer": "Telnet gives way to SSH-2 and FTP to SFTP. L2TP is paired with IPsec. Modbus goes into a guarded segment, or runs inside TLS where the devices can."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "A hotel puts its room phones and the nightly storage backup on one IP network. During the backup the calls break up, and a test laptop in the lobby can record a call. What does each problem need?",
+      "decisiveDetail": "Two different things are missing. The calls need priority over the storage traffic, which is quality of service. The call audio needs encryption or a voice segment of its own. One fix does not cover the other.",
+      "testedConceptIds": [
+        "converged-protocols",
+        "voip",
+        "iscsi"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "Say for each of the fourteen terms what job it does and what it protects.",
+    "connect": "Connect the layers of the OSI and TCP/IP models, segmentation from this domain, and the encryption ideas of Domain 3.",
+    "apply": "Take one network you know and list every protocol on it that sends in cleartext, with its replacement.",
+    "revisit": "In three days, explain without notes why an IPsec tunnel between two sites does not protect Telnet inside a site."
+  },
+  "visualIds": [
+    "d4-o01-protocol-choices-concept-comparison-1",
+    "d4-o01-protocol-choices-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d4-o01-pc-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objective 4.1: Secure protocols (e.g., IPSec, SSH, SSL/TLS); Implications of multilayer protocols; Converged protocols (e.g., iSCSI, VoIP, InfiniBand over Ethernet, Compute Express Link); TCP/IP model"
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-4301",
+      "sourceId": "rfc-4301-2005",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc4301",
+        "heading": "Abstract; 4.1 Definition and Scope"
+      },
+      "supports": [
+        "IPsec protects traffic at the IP layer",
+        "a security gateway uses tunnel mode"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-4303",
+      "sourceId": "rfc-4303-2005",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc4303",
+        "heading": "1. Introduction"
+      },
+      "supports": [
+        "tunnel mode protects the entire inner IP packet"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-sp-800-77r1",
+      "sourceId": "nist-sp-800-77r1-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-77r1.pdf",
+        "heading": "2.2 to 2.4, VPN definition and architectures"
+      },
+      "supports": [
+        "what a VPN is",
+        "gateway-to-gateway joins two networks",
+        "IPsec as network layer control"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-sp-800-113",
+      "sourceId": "nist-sp-800-113-2008",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-113.pdf",
+        "heading": "Executive Summary; 3.2 SSL VPN Functions"
+      },
+      "supports": [
+        "TLS VPN from a browser",
+        "the gateway proxies chosen applications",
+        "an added client for other programs",
+        "SSL and IPsec VPNs serve different needs"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-3193",
+      "sourceId": "rfc-3193-2001",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3193",
+        "heading": "1. Introduction; 2. L2TP Security Requirements"
+      },
+      "supports": [
+        "L2TP defines no tunnel protection",
+        "IPsec protects L2TP"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-ms-2743314",
+      "sourceId": "microsoft-advisory-2743314-2012",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.learn.microsoft.com/en-us/security-updates/SecurityAdvisories/2012/2743314",
+        "heading": "Executive Summary; FAQ"
+      },
+      "supports": [
+        "the password check used in PPTP VPNs can be broken"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-2637",
+      "sourceId": "rfc-2637-1999",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc2637",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "what PPTP is and how old it is"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-4253",
+      "sourceId": "rfc-4253-2006",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc4253",
+        "heading": "Abstract; 4.2 Protocol Version Exchange"
+      },
+      "supports": [
+        "SSH encrypts and authenticates the server",
+        "protocol version 2.0"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-ir-7966",
+      "sourceId": "nist-ir-7966-2015",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/ir/2015/NIST.IR.7966.pdf",
+        "heading": "3. The Basics of SSH; 3.1; 3.2"
+      },
+      "supports": [
+        "SSH replaced telnet, rsh, rlogin and rcp",
+        "earlier SSH versions have serious known vulnerabilities",
+        "SFTP builds on SSH"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-sp-800-123",
+      "sourceId": "nist-sp-800-123-2008",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-123.pdf",
+        "heading": "4.2.1 Remove or Disable Unnecessary Services; 4.2.2"
+      },
+      "supports": [
+        "Telnet does not strongly encrypt",
+        "clear text passwords can be captured"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-2577",
+      "sourceId": "rfc-2577-1999",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc2577",
+        "heading": "5. Protecting Passwords; 6. Privacy"
+      },
+      "supports": [
+        "FTP sends passwords and data unencrypted"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-7568",
+      "sourceId": "rfc-7568-2015",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc7568",
+        "heading": "Abstract; 3. Do Not Use SSL Version 3.0"
+      },
+      "supports": [
+        "SSL must not be used",
+        "TLS replaced SSL"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-8996",
+      "sourceId": "rfc-8996-2021",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc8996",
+        "heading": "Abstract; 4 and 5"
+      },
+      "supports": [
+        "TLS 1.0 and 1.1 must not be used"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-sp-800-52r2",
+      "sourceId": "nist-sp-800-52r2-2019",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-52r2.pdf",
+        "heading": "3.1 Protocol Version Support"
+      },
+      "supports": [
+        "no SSL 2.0 or 3.0",
+        "TLS 1.2 and 1.3"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-1122",
+      "sourceId": "rfc-1122-1989",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc1122",
+        "heading": "1.1.3 Internet Protocol Suite; 1.3.3 Terminology"
+      },
+      "supports": [
+        "layers of TCP/IP",
+        "each layer is encapsulated in the next"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-sp-800-41r1",
+      "sourceId": "nist-sp-800-41r1-2009",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf",
+        "heading": "2.3 Limitations of Firewall Inspection"
+      },
+      "supports": [
+        "a filter can miss wrapped traffic"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-sp-800-82r3",
+      "sourceId": "nist-sp-800-82r3-2023",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf",
+        "heading": "Executive Summary; 2.3.2 SCADA Systems; 2.3.3"
+      },
+      "supports": [
+        "what SCADA is",
+        "control protocols on IP networks are less isolated",
+        "separate control and office networks"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-dhs-ics-2011",
+      "sourceId": "dhs-ics-common-vulnerabilities-2011",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.cisa.gov/sites/default/files/recommended_practices/DHS_Common_Cybersecurity_Vulnerabilities_ICS_2010.pdf",
+        "heading": "Network protocol and segmentation findings"
+      },
+      "supports": [
+        "control protocols in plain text with weak authentication",
+        "control networks without segmentation"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-modbus-2018",
+      "sourceId": "modbus-org-security-2018",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.modbus.org/docs/Modbus-SecurityPR-10-2018.pdf",
+        "heading": "Press release of October 29, 2018"
+      },
+      "supports": [
+        "Modbus inside TLS since 2018",
+        "authentication came with the new version"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-7143",
+      "sourceId": "rfc-7143-2014",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc7143",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "iSCSI carries SCSI storage commands over TCP"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-3723",
+      "sourceId": "rfc-3723-2004",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3723",
+        "heading": "2.2 and 2.3, iSCSI security"
+      },
+      "supports": [
+        "CHAP can be attacked by guessing on an open channel",
+        "IPsec protects iSCSI data"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-sp-800-58",
+      "sourceId": "nist-sp-800-58-2005",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-58.pdf",
+        "heading": "Executive Summary; Quality of Service Issues"
+      },
+      "supports": [
+        "voice and data on one network",
+        "calls need quality of service",
+        "unencrypted calls can be captured",
+        "separate voice and data"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-2475",
+      "sourceId": "rfc-2475-1998",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc2475",
+        "heading": "1. Introduction"
+      },
+      "supports": [
+        "quality of service gives classes of traffic different treatment"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-5040",
+      "sourceId": "rfc-5040-2007",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc5040",
+        "heading": "Abstract; 1. Introduction"
+      },
+      "supports": [
+        "remote direct memory access"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-ibta-roce",
+      "sourceId": "ibta-roce",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.infinibandta.org/roce/",
+        "heading": "RoCE: RDMA over Converged Ethernet"
+      },
+      "supports": [
+        "InfiniBand over Ethernet is RoCE"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-cxl",
+      "sourceId": "cxl-consortium-about-cxl",
+      "locator": {
+        "type": "web-section",
+        "url": "https://computeexpresslink.org/about-cxl/",
+        "heading": "About CXL"
+      },
+      "supports": [
+        "what Compute Express Link connects"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-9293",
+      "sourceId": "rfc-9293-2022",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293",
+        "heading": "3.5 Establishing a Connection; 3.8 Data Communication"
+      },
+      "supports": [
+        "three-way handshake",
+        "reliable, ordered delivery with resending"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-768",
+      "sourceId": "rfc-768-1980",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc768",
+        "heading": "Introduction"
+      },
+      "supports": [
+        "UDP promises neither delivery nor duplicate protection"
+      ]
+    },
+    {
+      "id": "d4-o01-pc-rfc-3550",
+      "sourceId": "rfc-3550-2003",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3550",
+        "heading": "1. Introduction"
+      },
+      "supports": [
+        "live audio and video typically run on UDP"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [
+      {
+        "role": "AI author",
+        "name": "Claude"
+      }
+    ],
+    "lastReviewedAt": "2026-12-27",
+    "notes": "AI-written from the exam outline and public primary sources, then AI-checked. No human expert review and no exam-readiness claim."
+  }
+}

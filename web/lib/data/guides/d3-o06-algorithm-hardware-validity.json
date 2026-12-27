@@ -1,0 +1,178 @@
+{
+  "id": "d3-o06-algorithm-hardware-validity",
+  "idea": "Protecting data takes several tools, and each one has a single job. One method locks large amounts of data, another lets two sides agree on a key, and others sign. A chip inside a machine guards that machine, a separate device guards keys for many servers, and one service says whether a certificate is still good today. The wrong tool is slow or unsafe.",
+  "picture": {
+    "form": "compare",
+    "caption": "Four algorithms side by side, each with the one job it is chosen for."
+  },
+  "terms": [
+    {
+      "concept": "aes",
+      "name": "AES",
+      "means": "Advanced Encryption Standard. It is symmetric: one secret key locks and unlocks. It is fast, so it suits large amounts of data, such as a file archive."
+    },
+    {
+      "concept": "rsa",
+      "name": "RSA",
+      "means": "Asymmetric: a public key for everybody and a private key for the owner alone. It signs and encrypts small things. It rests on factoring huge numbers and needs long keys."
+    },
+    {
+      "concept": "elliptic-curve-cryptography",
+      "name": "ECC (elliptic curve cryptography)",
+      "means": "Asymmetric like RSA, and as strong with a much shorter key. A shorter key needs less computing power and less storage."
+    },
+    {
+      "concept": "diffie-hellman",
+      "name": "Diffie-Hellman",
+      "means": "Key agreement: two sides exchange public values, and each works out the same secret key. It encrypts no message and does not show who is on the other side."
+    }
+  ],
+  "case": {
+    "situation": "Lena looks after security at a clinic. Nurses sign in at doors and laptops with smart cards. A smart card is a small device with little computing power. It shows who the nurse is by signing with a private key that stays on the card. The clinic chose long RSA keys to make this strong, and now each sign-in is slow.",
+    "facts": [
+      {
+        "label": "The cards",
+        "value": "Smart cards with little computing power"
+      },
+      {
+        "label": "Today",
+        "value": "Long RSA keys, so each sign-in is slow"
+      },
+      {
+        "label": "Must stay",
+        "value": "A private key of its own on each card, and the same strength as today"
+      },
+      {
+        "label": "Who checks",
+        "value": "Doors and laptops check each signature with the public key of the card"
+      }
+    ],
+    "task": "Which change makes sign-in fast again and fits the cards best?"
+  },
+  "steps": {
+    "case": {
+      "title": "Slow cards at every door",
+      "text": "Each nurse smart card signs in at the door system and on each laptop with TPM. The card signs with its private key, and a long RSA key is heavy work for such a small device. Lena wants fast sign-in. Each card must keep a private key of its own, and the strength must stay the same."
+    },
+    "decision": {
+      "title": "Name the job, then choose",
+      "text": "The job is signing with a private key on a small device. That needs an asymmetric method. AES is out: its one secret key would sit in the door system too. A shorter RSA key would be weaker. Elliptic curve cryptography is as strong as long RSA with a much shorter key, so the nurse smart card signs quickly."
+    },
+    "consequence": {
+      "title": "Other jobs, other tools",
+      "text": "The laptops and servers have other jobs. Each laptop with TPM has a security chip that seals the file key: the key opens only while that laptop is in its known good state. The servers share the server HSM, a separate key device on the network. It keeps the AES key for the patient files and calculates with it."
+    },
+    "changed-case": {
+      "title": "When a card is lost",
+      "text": "A lost card still carries a certificate with a good date and a genuine signature. So the door system asks the validation authority about each certificate. The certificate authority has reported the withdrawal there, and the door stays shut for the lost card."
+    },
+    "variant-facts": {
+      "title": "A lost card that still looks good",
+      "text": "Three roles stand behind the certificate on a nurse smart card. The registration authority checked who the nurse is. The certificate authority signed the certificate, and yesterday it withdrew it. A third role, the validation authority, reports the status of certificates. Nothing on the lost card itself has changed: its certificate is in date until next year."
+    },
+    "variant-result": {
+      "title": "Ask about today",
+      "text": "The door system sends each certificate to the validation authority and gets an answer: good, revoked or unknown. Revoked means withdrawn early. The certificate authority reported the withdrawal there, so the answer for the lost card is revoked. The door stays shut, although the date and the signature still look fine."
+    }
+  },
+  "why": {
+    "prediction": {
+      "shorter-rsa": "A shorter RSA key makes the card faster, but it is also easier to break. The clinic would pay for the speed with strength, and the strength must stay the same.",
+      "elliptic-curve": "Right. Elliptic curve cryptography is asymmetric, so each card keeps a private key of its own. It gives the strength of the long RSA key with a much shorter key, which a small card handles quickly.",
+      "shared-aes": "AES is fast, but it is symmetric: the card and the doors would hold the same secret key. The card would have no private key of its own, and whoever takes the key from a door system could pass as the nurse."
+    },
+    "transfer": {
+      "end-date": "The end date was set when the certificate was signed, long before the card was lost. The lost card stays in date until next year, so this check would still open the door.",
+      "ask-registration": "The registration authority checks who a person is before a certificate is issued. It would confirm the nurse. The door needs to know whether this certificate was withdrawn, and whoever found the card holds it now.",
+      "ask-validation": "Right. The validation authority answers one question: is this certificate good today? The certificate authority reported the withdrawal there, so the lost card is refused although its date and signature still look fine."
+    },
+    "retry": {
+      "tpm-seal": "Right. Sealing ties the map key to the known good state of the tablet, inside its own TPM. The tablet needs no network for this, and after a change to hardware or software the key stays locked.",
+      "office-hsm": "An HSM guards keys well for many servers, but it is a separate device that must be reached over a network. The tablets start up far from any network, and the HSM cannot see what state a tablet is in.",
+      "tpm-attest": "Attestation shows the state of a tablet to another system, and it needs a connection to do so. The tablets start up without one. Attestation also only reports. It does not keep the key locked."
+    }
+  },
+  "show": {
+    "prediction": {
+      "shorter-rsa": "decision",
+      "elliptic-curve": "decision",
+      "shared-aes": "decision"
+    },
+    "transfer": {
+      "end-date": "variant-facts",
+      "ask-registration": "variant-facts",
+      "ask-validation": "variant-result"
+    },
+    "retry": {
+      "tpm-seal": null,
+      "office-hsm": null,
+      "tpm-attest": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "key pair",
+        "means": "A public key that anyone may know and a private key that only the owner holds."
+      },
+      {
+        "word": "strength",
+        "means": "How hard the protection is to break."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "certificate authority",
+        "means": "The PKI role that signs certificates and can withdraw them. PKI is the system of roles around certificates."
+      },
+      {
+        "word": "registration authority",
+        "means": "The PKI role that checks who a person is before a certificate is issued."
+      },
+      {
+        "word": "validation authority",
+        "means": "The PKI role that reports the status of certificates when it is asked."
+      },
+      {
+        "word": "withdrew",
+        "means": "Canceled it before its end date. The exam’s word for this is revoked."
+      }
+    ],
+    "retry": [
+      {
+        "word": "TPM",
+        "means": "Trusted Platform Module, the security chip built into one device."
+      },
+      {
+        "word": "HSM",
+        "means": "Hardware security module, a separate device that keeps keys for many systems."
+      }
+    ]
+  },
+  "concepts": {
+    "symmetric-cryptography": "One secret key locks and unlocks, so both sides must hold the same key. It is fast and suits large amounts of data. AES works this way.",
+    "asymmetric-cryptography": "A key pair: a public key that anyone may know and a private key that only the owner holds. Slow, so it is used to sign and to set up keys.",
+    "trusted-platform-module": "A security chip inside one device. It creates and keeps keys apart from the main processor, and its built-in endorsement key identifies that machine.",
+    "attestation": "The TPM signs the measured state of its machine, so another system can check that hardware and software are still in the known good state.",
+    "sealing": "The TPM encrypts data, usually a key, so that it opens only while the machine is in its known good state.",
+    "hardware-security-module": "A separate device that stores keys and calculates with them, so the keys stay inside it. Many servers usually share one over the network.",
+    "validation-authority": "The PKI role that reports whether a certificate is good today, which means neither expired nor revoked.",
+    "public-key-infrastructure": "The system of roles around certificates: a registration authority checks the person, a certificate authority signs and revokes, a validation authority reports the status.",
+    "certificate": "The signed ID of a public key. It says whose key it is, who signed it and until when it is meant to be good.",
+    "revocation": "The certificate authority withdraws a certificate before its end date, for example after a private key is stolen. The exam’s word is revoked."
+  },
+  "arrows": {
+    "base": {
+      "1": "checks each nurse for the",
+      "2": "signs the certificate on each",
+      "3": "signs in at the",
+      "4": "also signs in on each",
+      "5": "opens patient files guarded by the",
+      "6": "reports withdrawn certificates to the"
+    },
+    "reviewed-transfer-variant": {
+      "7": "asks about each certificate at the"
+    }
+  },
+  "takeaway": "Name the job before the tool. A method that is strong in one job can be slow or unsafe in another, and a certificate that looks good may already be withdrawn."
+}

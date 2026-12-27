@@ -496,11 +496,11 @@ run(
           });
       }
     }
-    assert.equal(checks.length, 303);
+    assert.equal(checks.length, 321);
     const answers = checks.flatMap((entry) =>
       entry.check.options.map((chosen) => ({ ...entry, chosen })),
     );
-    assert.equal(answers.length, 909);
+    assert.equal(answers.length, 963);
     const importing = {
       ...marker(),
       counts: { courseUnits: 0, courseAttempts: 909 },

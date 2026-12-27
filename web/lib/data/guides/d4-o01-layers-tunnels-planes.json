@@ -1,0 +1,189 @@
+{
+  "id": "d4-o01-layers-tunnels-planes",
+  "idea": "A network splits its work into layers, and each layer reads its own kind of address. A protection helps only at the place where the problem is. IPsec, for example, encrypts packets on their way across the internet, and its two modes hide different amounts. Which one fits depends on what an outsider must not see.",
+  "picture": {
+    "form": "parts",
+    "caption": "A packet, the protocols that protect it, and the two modes that decide how much is hidden."
+  },
+  "terms": [
+    {
+      "concept": "protocol-data-unit",
+      "name": "Packet",
+      "means": "A unit of data on its way through a network. Its IP header in front names the sender and the receiver. The content, called the payload, follows behind."
+    },
+    {
+      "concept": "ipsec",
+      "name": "IPsec",
+      "means": "A set of protocols that protects packets between two points. It works at layer 3, the layer of IP addresses."
+    },
+    {
+      "concept": "encapsulating-security-payload",
+      "name": "ESP",
+      "means": "Encapsulating Security Payload, the IPsec protocol that encrypts. It also detects changes made on the way. It runs in one of two modes."
+    },
+    {
+      "concept": "ipsec-transport-mode",
+      "name": "Transport mode",
+      "means": "ESP encrypts only the payload. The original IP header stays in front, readable, and guides the packet to its receiver."
+    },
+    {
+      "concept": "ipsec-tunnel-mode",
+      "name": "Tunnel mode",
+      "means": "ESP encrypts the whole original packet, header included, and puts a new header in front. The new header names only the two devices where the tunnel begins and ends."
+    }
+  ],
+  "case": {
+    "situation": "Nadia looks after the network of a clinic with two offices. The offices send patient data to each other over the internet. In each office the computers plug into one switch, and one firewall stands at the internet connection. The clinic will protect this traffic with IPsec and its protocol ESP. Outsiders on the internet path must not even learn which clinic computers talk to each other.",
+    "facts": [
+      {
+        "label": "The link",
+        "value": "Two offices, joined over the public internet"
+      },
+      {
+        "label": "At each office",
+        "value": "One firewall at the internet connection, and one switch for the computers"
+      },
+      {
+        "label": "Must stay hidden",
+        "value": "The content, and also which clinic computers talk to each other"
+      },
+      {
+        "label": "Who could look",
+        "value": "Anyone on the internet path, who can copy each packet that passes"
+      },
+      {
+        "label": "Where IPsec can run",
+        "value": "On the computers themselves or on the firewalls"
+      }
+    ],
+    "task": "Which IPsec setup keeps outsiders from learning which clinic computers talk to each other?"
+  },
+  "steps": {
+    "case": {
+      "title": "Follow one packet out of the office",
+      "text": "A packet leaves one of the clinic computers and reaches the office switch, which works at layer 2. It delivers frames, the data units of a local network, by MAC address, the hardware address of each device. The office firewalls work at layer 3. They read IP addresses in packets and send the packet across the internet. There an outsider on the path can copy it and read each part that is not encrypted."
+    },
+    "decision": {
+      "title": "Two modes hide different amounts",
+      "text": "IPsec with ESP encrypts the packets of the clinic computers and detects changes. In transport mode it encrypts only the payload, and the original header with the addresses of the two computers stays readable. In tunnel mode it encrypts the whole original packet and puts a new header in front, which names only the two ends of the tunnel."
+    },
+    "consequence": {
+      "title": "What the outsider can read",
+      "text": "With transport mode, the outsider on the path reads the addresses of the two computers on each packet. Tunnel mode between each pair of computers changes little, as the new header names those computers again. With tunnel mode between the office firewalls, the new header names only the firewalls. The outsider sees that the offices exchange data, and nothing more."
+    },
+    "changed-case": {
+      "title": "The attack moves inside",
+      "text": "The tunnel still protects the path between the office firewalls. The false ARP messages do not go that way. They pass only the office switch, where frames are delivered by MAC address. That is layer 2, so the control belongs on the switch. A rule on the firewalls, at layer 3, has nothing to look at."
+    },
+    "variant-facts": {
+      "title": "A laptop lies about an address",
+      "text": "A laptop is one of the clinic computers on the office switch. Its false ARP messages tell the others that the IP address of the records server belongs to the MAC address of the laptop. Nobody checks ARP messages, so the others believe it and send the traffic for the server to the laptop. The office firewalls stand at the internet connection."
+    },
+    "variant-result": {
+      "title": "Stop it where the frames pass",
+      "text": "The office switch delivers frames by MAC address, at layer 2, and it sees each ARP message from the clinic computers. A check there compares each message with a list of known addresses and refuses the false ones. The traffic for the records server reaches the server again."
+    }
+  },
+  "why": {
+    "prediction": {
+      "transport-computers": "Transport mode encrypts only the content. The original IP header stays in front and names the two computers, so anyone on the internet path can read who talks to whom.",
+      "tunnel-computers": "Tunnel mode encrypts the original header, but the new header names the two ends of the tunnel. Here the ends are the two computers, so an outsider still reads who talks to whom.",
+      "tunnel-firewalls": "Right. The whole original packet, header included, is encrypted. The new header names only the two firewalls, so an outsider learns that the offices exchange data and nothing about the computers inside."
+    },
+    "transfer": {
+      "switch-check": "Right. The false messages work with MAC addresses in frames, and the switch is the device that reads those. A check there can refuse the false messages before they redirect any traffic.",
+      "firewall-rule": "The firewall reads IP addresses in packets that cross it on the way to the internet. The laptop and the server share one switch, so their traffic does not pass the firewall at all.",
+      "port-filter": "A port filter decides which programs on the server can be reached. The false messages carry no port numbers, and the redirected traffic reaches the laptop before the server can filter anything."
+    },
+    "retry": {
+      "nfv-servers": "NFV moves a function off its own box and onto a standard server. The firm keeps its routers, and a router that runs as software would still work out its own paths.",
+      "sdn-controller": "Right. SDN separates deciding from forwarding. One controller, the control plane, sets the paths for all 40 routers, and the routers go on forwarding as the data plane.",
+      "full-mesh": "A mesh adds spare paths between the branches, at the price of many new lines. The firm keeps its lines, and each router would still decide its paths alone."
+    }
+  },
+  "show": {
+    "prediction": {
+      "transport-computers": "consequence",
+      "tunnel-computers": "consequence",
+      "tunnel-firewalls": "consequence"
+    },
+    "transfer": {
+      "switch-check": "variant-result",
+      "firewall-rule": "variant-facts",
+      "port-filter": null
+    },
+    "retry": {
+      "nfv-servers": null,
+      "sdn-controller": null,
+      "full-mesh": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "firewall",
+        "means": "A device that checks the traffic between a network and the internet and blocks what its rules forbid."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "ARP messages",
+        "means": "Messages in which a device tells the others which MAC address belongs to an IP address. Nobody checks them."
+      },
+      {
+        "word": "MAC address",
+        "means": "The hardware address of a device. It is used only inside one local network."
+      },
+      {
+        "word": "layer 4",
+        "means": "The transport layer. Its data unit, the segment, carries port numbers."
+      },
+      {
+        "word": "port filter",
+        "means": "Rules that decide which port numbers, and so which programs, on a computer can be reached."
+      }
+    ],
+    "retry": [
+      {
+        "word": "router",
+        "means": "A device that reads IP addresses and passes packets on toward their destination."
+      },
+      {
+        "word": "SDN",
+        "means": "Software-defined networking. It separates deciding where traffic goes from forwarding it."
+      },
+      {
+        "word": "NFV",
+        "means": "Network functions virtualization. A network function runs as software on standard servers, no longer on its own box."
+      },
+      {
+        "word": "full mesh",
+        "means": "A shape in which each site has a direct link to each other site."
+      }
+    ]
+  },
+  "concepts": {
+    "osi-model": "A picture of a network as seven layers, from 7 application down to 1 physical. Layer 4 reads port numbers, layer 3 IP addresses and layer 2 MAC addresses.",
+    "software-defined-networking": "Central software decides where traffic goes, for many devices at once. The devices themselves only forward.",
+    "control-plane": "The part of a network that decides where packets should go. In SDN one central controller does this.",
+    "data-plane": "The part of a network that forwards the packets, following what the control plane has decided.",
+    "network-functions-virtualization": "A network function, such as a firewall, runs as software on standard servers and no longer needs its own box.",
+    "bus-topology": "All devices share one cable. If that cable breaks, all of them lose the network.",
+    "ring-topology": "The devices form a closed loop and take turns with a token, a permit passed around. Each knows its longest wait.",
+    "star-topology": "Each device connects to one central device, such as a switch. A fault is easy to find, but the center can stop everybody.",
+    "mesh-topology": "Many direct links join the devices. Traffic has spare paths when a link fails, but the links cost more cable."
+  },
+  "arrows": {
+    "base": {
+      "1": "plug into the",
+      "2": "passes outgoing packets to the",
+      "3": "send packets past the",
+      "4": "need their packets protected by",
+      "5": "can run in",
+      "6": "can also run in",
+      "7": "shows the computers’ addresses to the",
+      "8": "shows only its two ends to the"
+    }
+  },
+  "takeaway": "A protection works only where the problem is. Ask which header an outsider can still read, and which device reads the address that an attack uses."
+}

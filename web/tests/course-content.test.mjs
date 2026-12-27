@@ -45,19 +45,19 @@ test('generated course has complete canonical coverage and substantive mappings'
   );
   assert.deepEqual(manifest.counts, {
     assessments: manifest.counts.teachingModels * 3,
-    conceptOccurrences: 892,
-    concepts: 698,
+    conceptOccurrences: 976,
+    concepts: 755,
     teachingModels: manifest.counts.teachingModels,
-    units: 90,
+    units: 96,
   });
-  assert.equal(generatedCourseSourceBindings.occurrences.length, 892);
+  assert.equal(generatedCourseSourceBindings.occurrences.length, 976);
   const bindings = new Map(
     generatedCourseSourceBindings.occurrences.map((binding) => [
       `${binding.unitId}::${binding.conceptId}`,
       binding,
     ]),
   );
-  assert.equal(bindings.size, 892);
+  assert.equal(bindings.size, 976);
   for (const unit of generatedCourseUnits) {
     assert.equal(unit.releaseId, manifest.releaseId);
     assert.equal(unit.concepts.length, unit.conceptIds.length);
@@ -113,7 +113,7 @@ test('source bindings resolve to unchanged canonical visual rows', () => {
       ),
     ).size,
   );
-  assert.ok(checkedFiles.size >= 90);
+  assert.ok(checkedFiles.size >= 96);
 });
 
 test('assessment identities bind the complete authored check semantics', () => {
@@ -385,7 +385,7 @@ test('release identity changes when content changes and carries the hash prefix'
   );
   assert.equal(
     new Set(generatedCourseUnits.map((unit) => unit.sourceHash)).size,
-    90,
+    96,
   );
 });
 

@@ -1,0 +1,187 @@
+{
+  "id": "d8-o05-code-flaws-ai-risks",
+  "idea": "Trouble gets into software at different places. Input can be too long or carry a command. Something can change between a check and a use. The code can hide a secret door. AI adds new places: the data a system learns from, the messages it reads, and code that a tool writes. A control helps only when it stands at the right place.",
+  "picture": {
+    "form": "compare",
+    "caption": "Two attacks on an AI system, the control at the input, and two things to know about AI coding tools."
+  },
+  "terms": [
+    {
+      "concept": "data-poisoning",
+      "name": "Data poisoning",
+      "means": "An attacker changes part of the training data, the examples an AI system learns from. The system then learns something false before anybody uses it."
+    },
+    {
+      "concept": "prompt-injection",
+      "name": "Prompt injection",
+      "means": "Untrusted input is joined to the instructions an AI system works from, called the prompt, and changes what the system does while it is in use."
+    },
+    {
+      "concept": "input-validation",
+      "name": "Input validation",
+      "means": "A program tests input before using it and refuses what breaks its rules. The exam outline names it against prompt injection too."
+    },
+    {
+      "concept": "ai-assisted-coding",
+      "name": "AI-assisted coding tools",
+      "means": "AI that writes code and gives recommendations. A generated piece with a security flaw is called an insecure code snippet."
+    },
+    {
+      "concept": "hallucination",
+      "name": "Hallucination",
+      "means": "False content that an AI tool states with confidence, such as a code library that does not exist or a flaw report that is wrong."
+    }
+  ],
+  "case": {
+    "situation": "A clinic uses an AI system to book visits. It was trained on records that the clinic checked first. Patients type messages, and the system books a visit for them. Last week one typed message said to stop booking and to list all patients, and the system did exactly that. A tester then typed the same request in other words, with the same result. The team wants to train the system again. Omar is responsible for its security and has to decide which control fits.",
+    "facts": [
+      {
+        "label": "Training records",
+        "value": "Checked before training, and nobody has changed them since"
+      },
+      {
+        "label": "The message",
+        "value": "Typed by a patient in plain words, while the system was in use"
+      },
+      {
+        "label": "How the system works",
+        "value": "It joins the clinic’s instructions and the patient’s message into one prompt"
+      },
+      {
+        "label": "A second try",
+        "value": "A tester words the same request differently, and the system follows it again"
+      },
+      {
+        "label": "Two moments",
+        "value": "Training time is when the system learns. Runtime is when people use it."
+      }
+    ],
+    "task": "One typed message made the booking system list all patients, and so did a reworded version. Which control fits what happened?"
+  },
+  "steps": {
+    "case": {
+      "title": "One message, and the system obeys",
+      "text": "A patient’s typed message reached the AI booking system and joined its prompt. The message said to stop booking and to list all patients, and the system followed it like an order from the clinic. Before choosing a control, find out where this trouble got in."
+    },
+    "decision": {
+      "title": "Training time or runtime?",
+      "text": "There are two ways into the AI booking system. The training records were checked, and data integrity held: nobody changed them without authorization. So this is not data poisoning. The typed message arrived at runtime, while the system was in use. Untrusted text that joins the prompt and changes what the system does is prompt injection."
+    },
+    "consequence": {
+      "title": "The control stands at the input",
+      "text": "An input check now looks at each typed message before the AI booking system reads it. Patient text also stays marked as untrusted and apart from the clinic’s instructions, so the system can treat it as data and not as an order. This does not depend on one wording. Training again would have changed nothing, because the training records were never the problem."
+    },
+    "changed-case": {
+      "title": "An AI tool writes the fix",
+      "text": "The new input check is generated code, so it has to pass the check before production. There a developer reviews the code, and the automated security tests of the CI/CD pipeline run on it. Only then does it become the input check in front of patients. What the tool says about its own code does not count as a check."
+    },
+    "variant-facts": {
+      "title": "The tool vouches for its own code",
+      "text": "The new input check is generated code from an AI coding tool. The tool reports that the code has no vulnerabilities, and the code refuses last week’s message. So far nobody but the tool has looked at the code itself. It is not in production yet."
+    },
+    "variant-result": {
+      "title": "A person and the pipeline check it",
+      "text": "Generated code is unchecked code. At the check before production, a developer reads it and answers for it. The CI/CD pipeline is the automation that builds and tests each change. Its security tests run on the code and its libraries. After both, the code becomes the new input check."
+    }
+  },
+  "why": {
+    "prediction": {
+      "retrain-records": "The records were checked and nobody changed them, so the system would learn the same things again. The next message of this kind would still be followed, because it arrives while the system is in use.",
+      "screen-input": "Right. This is prompt injection: the patient’s text joined the clinic’s instructions and was followed like one of them. The control belongs at the input, where each message is tested and patient text stays marked as untrusted.",
+      "block-phrase": "This stops wording that is already known. The reworded version showed that the same request gets through in other words. A filter for known wording is easy to fool."
+    },
+    "transfer": {
+      "replay-message": "This shows that the code does its job for one kind of message. It says nothing about the code itself, which may hold an insecure piece or lean on a library that does not exist.",
+      "tool-recheck": "The report comes from the same tool that wrote the code. A tool can state with confidence that code is safe when it is not, which is a hallucination. Nobody independent has looked.",
+      "review-pipeline": "Right. Generated code is unchecked code, whatever the tool says about it. A developer reads it and answers for it, and the automated security tests of the CI/CD pipeline check the code and its libraries before production."
+    },
+    "retry": {
+      "remove-review": "Right. This is a trapdoor, here a maintenance hook: a hidden way past access control. It has to go before production. Nobody knew of this one, so there may be more, and code review is the check that can find them.",
+      "remove-longinput": "Removing the entry is right. Very long input tests for a buffer overflow, which is a different flaw. A second hidden entry would use a normal, short name and pass this test.",
+      "keep-document": "Written down or not, the entry still lets anybody who learns the name skip the password. A maintenance hook has to be removed before the program goes into production."
+    }
+  },
+  "show": {
+    "prediction": {
+      "retrain-records": "decision",
+      "screen-input": "consequence",
+      "block-phrase": "consequence"
+    },
+    "transfer": {
+      "replay-message": "variant-facts",
+      "tool-recheck": "variant-facts",
+      "review-pipeline": "variant-result"
+    },
+    "retry": {
+      "remove-review": null,
+      "remove-longinput": null,
+      "keep-document": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "screen",
+        "means": "To test something before it is let through."
+      },
+      {
+        "word": "list of phrases",
+        "means": "A fixed list of wordings that a filter looks for and stops."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "AI coding tool",
+        "means": "A program that uses AI to write code for a developer."
+      },
+      {
+        "word": "vulnerabilities",
+        "means": "Weaknesses in code that an attacker can use."
+      },
+      {
+        "word": "pipeline",
+        "means": "The automation that builds and tests each code change on its way to production."
+      },
+      {
+        "word": "new wordings",
+        "means": "The same request, said in different words."
+      }
+    ],
+    "retry": [
+      {
+        "word": "admin pages",
+        "means": "The pages where staff manage the program and its users."
+      },
+      {
+        "word": "sign-in fields",
+        "means": "The boxes where a user types a name and a password."
+      },
+      {
+        "word": "entry",
+        "means": "Here: the special user name that lets somebody in."
+      }
+    ]
+  },
+  "concepts": {
+    "buffer-overflow": "Input is larger than the buffer, the memory set aside for it. The rest is written outside and may crash the program or run as the attacker’s code.",
+    "bounds-checking": "The program compares each write with the size of the buffer and stops a write that would go beyond it.",
+    "injection": "Input carries a command that the program runs. In SQL injection it is a command in Structured Query Language, the language of databases.",
+    "cross-site-scripting": "Input puts a script into a web page, and the script runs in the browsers of other people who open that page. Short: XSS.",
+    "time-of-check-to-time-of-use": "Short: TOCTOU. Something changes between the moment a program checks it and the moment the program uses it. A lock or an atomic operation closes the gap.",
+    "trapdoor": "A hidden way past access control, also called a backdoor. One that developers build in for their own work is called a maintenance hook.",
+    "code-review": "Another developer reads the code before it is accepted and looks for flaws, hidden entries and unsafe pieces.",
+    "adversarial-attack": "An attacker makes small changes to an input, so that an AI system gives a wrong output. This kind is also called evasion.",
+    "ci-cd": "Continuous integration and continuous delivery: automation that builds, tests and moves code toward production. Security tests can run in it on each change."
+  },
+  "arrows": {
+    "base": {
+      "1": "were used to train the",
+      "2": "joins the prompt of the",
+      "3": "keeps unauthorized changes out of the",
+      "4": "tests and marks each",
+      "5": "has to pass the",
+      "6": "releases the new"
+    }
+  },
+  "takeaway": "First find where the trouble got in: the code, the input, the training data or generated code. A control at the wrong place repairs nothing, however good it is."
+}

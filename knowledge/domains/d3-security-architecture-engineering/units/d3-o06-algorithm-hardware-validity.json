@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d3-o06-algorithm-hardware-validity",
+  "domainId": 3,
+  "objectiveIds": [
+    "3.6"
+  ],
+  "title": "Choose the algorithm, key device and certificate checker",
+  "summary": "Each cryptographic tool has one job. AES locks large amounts of data. Diffie-Hellman lets two sides agree on a key. RSA and elliptic curve cryptography sign and set up keys. A TPM guards the one machine it is built into, an HSM guards keys for many servers, and a validation authority says whether a certificate is still good today.",
+  "outcome": "Choose AES, RSA, ECC or Diffie-Hellman for a stated job, choose a TPM or an HSM for a stated need, and send a question about the current validity of a certificate to the validation authority.",
+  "conceptIds": [
+    "aes",
+    "rsa",
+    "elliptic-curve-cryptography",
+    "diffie-hellman",
+    "symmetric-cryptography",
+    "asymmetric-cryptography",
+    "trusted-platform-module",
+    "attestation",
+    "sealing",
+    "hardware-security-module",
+    "validation-authority",
+    "public-key-infrastructure",
+    "certificate",
+    "revocation"
+  ],
+  "prerequisites": [
+    "d3-o04-system-security-capabilities"
+  ],
+  "estimatedMinutes": 18,
+  "managerMindset": "Ask what the job is before you approve a tool: how much data, which device, who must be able to check, and who knows the status today. A strong tool in the wrong job is slow or unsafe.",
+  "sections": [
+    {
+      "id": "algorithm-jobs",
+      "title": "Name the job, then pick the algorithm",
+      "body": "An algorithm is a fixed calculation, and each one is built for a job. AES (Advanced Encryption Standard) is symmetric: one secret key locks and unlocks. It is fast, so it suits large amounts of data. It replaced the older standard DES, whose 56-bit key had become too short. RSA is asymmetric: a public key that anyone may know and a private key that only the owner holds. It signs, and it encrypts small things such as another key. Its strength rests on factoring, the problem of finding the prime numbers behind one huge number. Asymmetric methods are much slower than symmetric ones, so they are not used on large amounts of data. Elliptic curve cryptography (ECC) is asymmetric too. It reaches the strength of RSA with a much shorter key: a few hundred bits where RSA needs a few thousand. Short keys save computing power and storage, which matters on smart cards and other small devices. Diffie-Hellman is key agreement. Two sides exchange public values, each combines its own private key with the public key of the other side, and both arrive at the same secret key. It encrypts no message, and alone it does not show who is on the other side. With RSA, one side makes the key and sends it encrypted, which is called key transport. In practice the methods work together: an asymmetric method sets up the key, then AES encrypts the data. This is hybrid encryption.",
+      "keyPoints": [
+        "AES for much data, Diffie-Hellman to agree on a key, RSA or ECC to sign.",
+        "ECC gives the strength of RSA with a much shorter key, so it fits small devices.",
+        "Diffie-Hellman alone does not show who is there. Without added authentication a stranger can sit in the middle."
+      ],
+      "sourceRefIds": [
+        "d3-o06-ahv-outline",
+        "d3-o06-ahv-fips-197",
+        "d3-o06-ahv-sp-800-175b",
+        "d3-o06-ahv-sp-800-57",
+        "d3-o06-ahv-des-withdrawal-2004",
+        "d3-o06-ahv-des-withdrawal-2005",
+        "d3-o06-ahv-rfc-8017",
+        "d3-o06-ahv-sp-800-56b",
+        "d3-o06-ahv-sp-800-56a",
+        "d3-o06-ahv-rfc-4492",
+        "d3-o06-ahv-rfc-2631",
+        "d3-o06-ahv-rfc-2408"
+      ]
+    },
+    {
+      "id": "tpm-or-hsm",
+      "title": "TPM for one machine, HSM for shared keys",
+      "body": "A Trusted Platform Module (TPM) is a security chip inside one device. It creates and keeps keys apart from the main processor. Its built-in endorsement key is unique, so it identifies that machine. During startup the machine measures its hardware and software and stores the results in the TPM as hashes, which are fingerprints of that state. Two functions build on this. Attestation: the TPM signs the measurements, so that another system can check whether the machine is still in its known good state. Sealing: the TPM encrypts data, usually a key, so that it opens only while the machine is in that state. In any other state the data stays locked. Binding is the simpler form: data is encrypted to a key that cannot leave this TPM, whatever the state. A hardware security module (HSM) is a separate device that stores keys and calculates with them, so the keys stay inside it. Models built for high security erase their secrets when somebody tampers with them. In a data center an HSM usually stands alone, and many servers reach it over the network. Both guard keys in hardware, so the task decides. The identity or state of one machine points to the TPM. Central keys for many systems point to the HSM.",
+      "keyPoints": [
+        "Attestation reports the state of a machine to another system. Sealing keeps data locked while the state is wrong.",
+        "A TPM belongs to one machine. An HSM is a device of its own that many servers can share.",
+        "Neither replaces the other. The task decides."
+      ],
+      "sourceRefIds": [
+        "d3-o06-ahv-tcg-tpm-part-0",
+        "d3-o06-ahv-tcg-architecture",
+        "d3-o06-ahv-tcg-tpm-page",
+        "d3-o06-ahv-nist-hsm",
+        "d3-o06-ahv-fips-140-2",
+        "d3-o06-ahv-sp-1800-16"
+      ]
+    },
+    {
+      "id": "certificate-validity",
+      "title": "Ask who knows about today",
+      "body": "A certificate is the signed ID of a public key. A public key infrastructure (PKI) is the system of roles around such certificates. The registration authority (RA) checks who is asking for a certificate. The certificate authority (CA) signs the certificate and can revoke it. To revoke means to withdraw it before its end date, for example when a card is lost or a private key is stolen. A revoked certificate does not change: its signature is still genuine, and its end date still lies in the future. So anybody who relies on a certificate must ask about today. The validation authority (VA) answers that question. It reports whether a certificate is good, neither expired nor revoked. It can answer with a certificate revocation list (CRL), which names the revoked certificates, or through the Online Certificate Status Protocol (OCSP), a live question about one certificate. The VA only reports what the CA decided. In a small PKI the CA may run this service itself.",
+      "keyPoints": [
+        "The RA checks the person, the CA signs and revokes, the VA says what is valid today.",
+        "A revoked certificate still shows a good date and a genuine signature.",
+        "A CRL is a list of revoked certificates. OCSP is a live question about one certificate."
+      ],
+      "sourceRefIds": [
+        "d3-o06-ahv-outline",
+        "d3-o06-ahv-enisa-tsp",
+        "d3-o06-ahv-nist-css",
+        "d3-o06-ahv-rfc-5280",
+        "d3-o06-ahv-rfc-6960",
+        "d3-o06-ahv-rfc-5055"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Slow smart cards at a clinic",
+      "situation": "Lena looks after security at a clinic. Nurses sign in at doors and laptops with smart cards that have little computing power. Each card signs with a private key of its own, and the long RSA keys make each sign-in slow. The strength must stay the same.",
+      "reasoning": "Name the job first: signing with a private key on a small device. That needs an asymmetric method, so AES does not fit, because its one secret key would also sit in the door system. A shorter RSA key would be faster but weaker. Elliptic curve cryptography gives the strength of the long RSA key with a much shorter key, so the cards sign quickly. The other jobs at the clinic get their own tools. The TPM in each laptop seals the file key to the known good state of that laptop. The servers share one HSM that keeps the AES key for the patient files. When a card is lost, the certificate authority revokes its certificate, and the door system asks the validation authority about each card.",
+      "takeaway": "Name the job before the tool: ECC for signing on a small device, a TPM for one machine, an HSM for shared keys, the validation authority for the status today."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "RSA key transport",
+      "b": "Diffie-Hellman key agreement",
+      "difference": "With RSA, one side makes the secret key and sends it encrypted with the public key of the other side. With Diffie-Hellman, the two sides exchange public values and each calculates the secret key itself."
+    },
+    {
+      "a": "TPM",
+      "b": "HSM",
+      "difference": "A TPM is built into one machine and serves its identity and state. An HSM is a separate device that keeps keys and calculates with them for many servers, usually over the network."
+    },
+    {
+      "a": "Attestation",
+      "b": "Sealing",
+      "difference": "Attestation shows the state of a machine to another system. Sealing keeps data locked on the machine while that state is wrong."
+    },
+    {
+      "a": "Expired",
+      "b": "Revoked",
+      "difference": "An expired certificate has passed its planned end date. A revoked certificate was withdrawn early by the certificate authority, and only a status check shows it."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "A certificate with a good end date and a genuine signature is valid.",
+      "correction": "It may have been revoked yesterday. The date and the signature were fixed when it was issued, so the current status has to be asked at the validation authority."
+    },
+    {
+      "claim": "The strongest algorithm is the right one for any job.",
+      "correction": "Each algorithm has a job. RSA is strong but far too slow for a large archive, and AES is fast but gives no private key for signing."
+    },
+    {
+      "claim": "A TPM and an HSM are the same thing in two sizes.",
+      "correction": "Both guard keys in hardware, but a TPM serves the one machine it is built into and can report or check its state. An HSM is a separate device that many servers share."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Which algorithm fits each job: lock a large archive, agree on a key, sign on a small device?",
+      "answer": "AES locks the archive, Diffie-Hellman agrees on the key, and ECC signs on the small device."
+    },
+    {
+      "prompt": "One TPM function shows the state of a machine to another system. Another keeps a key locked while the state is wrong. Name them.",
+      "answer": "Attestation shows the state. Sealing keeps the key locked."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "The payment servers of a bank must all sign with one key that sits on none of them. An engineer proposes the TPM in each server. What does the task call for?",
+      "decisiveDetail": "One key shared by many servers and kept outside all of them points to a separate HSM on the network. A TPM serves only the machine it is built into.",
+      "testedConceptIds": [
+        "hardware-security-module",
+        "trusted-platform-module"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "Say the one job of AES, RSA, ECC and Diffie-Hellman, then of the TPM, the HSM and the validation authority.",
+    "connect": "Link this to the lessons on cryptographic primitives and on key management and PKI, and to the TPM in the lesson on system security capabilities.",
+    "apply": "Take one system you know and name the algorithm, the key device and the certificate check it uses for each job.",
+    "revisit": "In three days, explain from memory why a revoked certificate still looks good."
+  },
+  "visualIds": [
+    "d3-o06-algorithm-hardware-validity-concept-comparison-1",
+    "d3-o06-algorithm-hardware-validity-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d3-o06-ahv-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objective 3.6: Cryptographic life cycle (e.g., keys, algorithm selection); Cryptographic methods (e.g., symmetric, asymmetric, elliptic curves, quantum); Public key infrastructure (PKI)"
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-fips-197",
+      "sourceId": "nist-fips-197-2001",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/pubs/fips/197/final",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "AES is a block cipher with keys of 128, 192 or 256 bits"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-sp-800-175b",
+      "sourceId": "nist-sp-800-175br1-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-175Br1.pdf",
+        "heading": "Sections 3.2.1.1, 3.2.1.4, 3.3, 3.3.1.2, 3.3.2.1 and 3.3.2.2"
+      },
+      "supports": [
+        "asymmetric algorithms are much slower than symmetric ones and are not used on large amounts of data",
+        "AES was developed as a replacement for DES",
+        "RSA is used for signatures and key establishment",
+        "Diffie-Hellman is a key agreement algorithm",
+        "elliptic curve keys are considerably shorter than RSA keys"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-sp-800-57",
+      "sourceId": "nist-sp-800-57pt1r5-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-57pt1r5.pdf",
+        "heading": "Section 2.1, Glossary"
+      },
+      "supports": [
+        "definitions of symmetric-key algorithm, public-key algorithm, key agreement and key transport"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-des-withdrawal-2004",
+      "sourceId": "federal-register-des-withdrawal-2004",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.federalregister.gov/documents/2004/07/26/04-16894/announcing-proposed-withdrawal-of-federal-information-processing-standard-fips-for-the-data",
+        "heading": "Supplementary information"
+      },
+      "supports": [
+        "DES has a 56-bit key and is vulnerable to key exhaustion"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-des-withdrawal-2005",
+      "sourceId": "federal-register-des-withdrawal-2005",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.federalregister.gov/documents/2005/05/19/05-9945/announcing-approval-of-the-withdrawal-of-federal-information-processing-standard-fips-46-3-data",
+        "heading": "Summary"
+      },
+      "supports": [
+        "DES was withdrawn in 2005 and agencies are pointed to AES"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-rfc-8017",
+      "sourceId": "rfc-8017-2016",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc8017",
+        "heading": "Sections 3.1, 7 and 8"
+      },
+      "supports": [
+        "RSA has encryption and signature schemes",
+        "the RSA modulus is a product of primes",
+        "RSA encryption typically carries key material"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-sp-800-56b",
+      "sourceId": "nist-sp-800-56br2-2019",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/pubs/sp/800/56/b/r2/final",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "RSA is integer factorization cryptography"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-sp-800-56a",
+      "sourceId": "nist-sp-800-56ar3-2018",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/pubs/sp/800/56/a/r3/final",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "Diffie-Hellman and elliptic curve schemes rest on the discrete logarithm problem"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-rfc-4492",
+      "sourceId": "rfc-4492-2006",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc4492",
+        "heading": "Section 1, Introduction, and Table 1"
+      },
+      "supports": [
+        "ECC offers equivalent security with smaller key sizes",
+        "small keys save power, memory and computing cost in constrained environments"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-rfc-2631",
+      "sourceId": "rfc-2631-1999",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc2631",
+        "heading": "Abstract and Section 2"
+      },
+      "supports": [
+        "each side combines its private key with the other side’s public key and both compute the same secret"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-rfc-2408",
+      "sourceId": "rfc-2408-1998",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc2408",
+        "heading": "Sections 1.5.3 and 1.6.1"
+      },
+      "supports": [
+        "RSA key transport compared with Diffie-Hellman key generation",
+        "key exchange without authentication allows a man-in-the-middle attack"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-tcg-tpm-part-0",
+      "sourceId": "tcg-tpm-2-0-library-part-0-2025",
+      "locator": {
+        "type": "web-section",
+        "url": "https://cdn.trustedcomputinggroup.org/production/Trusted_Platform_Module_2_0_Library_Part_0_Version_184_pub_6ed586a6ab.pdf",
+        "heading": "Sections 4.3, 4.4.4.2 and 4.4.4.3"
+      },
+      "supports": [
+        "a TPM keeps state separate from its host",
+        "endorsement keys are unique to a TPM",
+        "the TPM reports platform state by quoting measured values"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-tcg-architecture",
+      "sourceId": "tcg-architecture-overview-2007",
+      "locator": {
+        "type": "web-section",
+        "url": "https://cdn.trustedcomputinggroup.org/production/TCG_1_4_Architecture_Overview_67011ef6e6.pdf",
+        "heading": "Sections 4.1.2, 4.2.4, 4.2.5, 4.2.6.1 and 4.2.6.3"
+      },
+      "supports": [
+        "definitions of attestation, binding and sealing",
+        "measurement digests are stored in the TPM"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-tcg-tpm-page",
+      "sourceId": "tcg-tpm-technology-page",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.trustedcomputinggroup.org/technologies/tpm",
+        "heading": "Trusted Platform Module (TPM)"
+      },
+      "supports": [
+        "a TPM is a tamper-resistant chip that creates and stores keys",
+        "the TPM signs platform measurements for a verifier"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-nist-hsm",
+      "sourceId": "nist-csrc-glossary-hsm",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/hardware_security_module_hsm",
+        "heading": "Hardware Security Module (HSM)"
+      },
+      "supports": [
+        "definition of hardware security module"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-fips-140-2",
+      "sourceId": "nist-fips-140-2-2001",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-2.pdf",
+        "heading": "Sections 1.3 and 1.4"
+      },
+      "supports": [
+        "tamper response circuitry erases keys at the higher security levels"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-sp-1800-16",
+      "sourceId": "nist-sp-1800-16c-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.nccoe.nist.gov/publication/1800-16/VolC/index.html",
+        "heading": "Sections 4.1 and 4.3.7"
+      },
+      "supports": [
+        "a network-attached HSM serves the servers of a data center"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-enisa-tsp",
+      "sourceId": "enisa-tsp-security-framework-2017",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.enisa.europa.eu/sites/default/files/publications/WP2016%203-2%2015%20Security%20Framework%20for%20Trust%20Service%20Providers.pdf",
+        "heading": "Section 2.2.1"
+      },
+      "supports": [
+        "definitions of registration authority, certification authority and validation authority"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-nist-css",
+      "sourceId": "nist-csrc-glossary-css",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/certificate_status_server",
+        "heading": "certificate status server (CSS)"
+      },
+      "supports": [
+        "an authority gives certificate status on behalf of the CA"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-rfc-5280",
+      "sourceId": "rfc-5280-2008",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc5280",
+        "heading": "Sections 3 and 3.3"
+      },
+      "supports": [
+        "roles of a PKI",
+        "the CA revokes a certificate before its end date",
+        "definition of a certificate revocation list"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-rfc-6960",
+      "sourceId": "rfc-6960-2013",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc6960.html",
+        "heading": "Abstract and Sections 2 and 2.2"
+      },
+      "supports": [
+        "OCSP gives the current status of one certificate",
+        "answers are good, revoked or unknown"
+      ]
+    },
+    {
+      "id": "d3-o06-ahv-rfc-5055",
+      "sourceId": "rfc-5055-2007",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc5055.html",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "a client can hand certificate validation to a trusted server"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [
+      {
+        "role": "AI author",
+        "name": "Claude"
+      }
+    ],
+    "lastReviewedAt": "2026-12-27",
+    "notes": "AI-written from the exam outline and public primary sources, then AI-checked. No human expert review and no exam-readiness claim."
+  }
+}

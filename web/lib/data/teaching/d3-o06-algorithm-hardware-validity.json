@@ -1,0 +1,495 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d3-o06-algorithm-hardware-validity",
+  "treatmentIds": [],
+  "treatmentDispositions": [],
+  "title": "algorithm key device and certificate check",
+  "question": "Which algorithm, which key device and which certificate checker fit each job at Lena’s clinic?",
+  "scenario": "Lena’s clinic: nurses sign in with smart cards that have little computing power, and long RSA keys make each sign-in slow. The laptops, the servers and the door system each have a job of their own.",
+  "focalRelation": "Name the job first: AES locks much data, Diffie-Hellman agrees on a key, RSA and ECC sign with a key pair and ECC needs much shorter keys, a TPM serves one machine, an HSM serves many servers, and the validation authority says whether a certificate is good today.",
+  "representation": "decision",
+  "nodes": [
+    {
+      "id": "card",
+      "label": "Nurse smart card",
+      "detail": "A small card with little computing power that signs in with a private key of its own.",
+      "conceptIds": [
+        "asymmetric-cryptography",
+        "rsa",
+        "elliptic-curve-cryptography"
+      ]
+    },
+    {
+      "id": "door",
+      "label": "Door system",
+      "detail": "It reads the certificate on a card, checks the signature of the card and decides whether to open.",
+      "conceptIds": [
+        "certificate"
+      ]
+    },
+    {
+      "id": "laptop",
+      "label": "Laptop with TPM",
+      "detail": "The security chip inside each laptop seals the file key to the known good state and can attest that state to another system.",
+      "conceptIds": [
+        "trusted-platform-module",
+        "sealing",
+        "attestation"
+      ]
+    },
+    {
+      "id": "hsm",
+      "label": "Server HSM",
+      "detail": "A separate key device on the network keeps the AES key for the patient files and calculates with it for all servers.",
+      "conceptIds": [
+        "hardware-security-module",
+        "aes",
+        "symmetric-cryptography"
+      ]
+    },
+    {
+      "id": "ra",
+      "label": "Registration authority",
+      "detail": "It checks who a nurse is before a certificate is issued for her card.",
+      "conceptIds": [
+        "public-key-infrastructure"
+      ]
+    },
+    {
+      "id": "ca",
+      "label": "Certificate authority",
+      "detail": "It signs the certificate for the public key of each card and can withdraw it before its end date.",
+      "conceptIds": [
+        "public-key-infrastructure",
+        "certificate",
+        "revocation"
+      ]
+    },
+    {
+      "id": "va",
+      "label": "Validation authority",
+      "detail": "It reports whether one certificate is good today, neither expired nor withdrawn.",
+      "conceptIds": [
+        "validation-authority",
+        "revocation"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "ra",
+      "to": "ca",
+      "label": "checks each nurse for the",
+      "kind": "flow"
+    },
+    {
+      "from": "ca",
+      "to": "card",
+      "label": "signs the certificate on each",
+      "kind": "flow"
+    },
+    {
+      "from": "card",
+      "to": "door",
+      "label": "signs in at the",
+      "kind": "flow"
+    },
+    {
+      "from": "card",
+      "to": "laptop",
+      "label": "also signs in on each",
+      "kind": "flow"
+    },
+    {
+      "from": "laptop",
+      "to": "hsm",
+      "label": "opens patient files guarded by the",
+      "kind": "flow"
+    },
+    {
+      "from": "ca",
+      "to": "va",
+      "label": "reports withdrawn certificates to the",
+      "kind": "evidence"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "Slow cards at the clinic",
+      "caption": "Nurses sign in at doors and laptops with smart cards. The cards have little computing power, and long RSA keys make each sign-in slow.",
+      "activeNodeIds": [
+        "card",
+        "door",
+        "laptop"
+      ],
+      "activeEdgeIndexes": [
+        2,
+        3
+      ],
+      "statuses": {
+        "card": "long RSA key, slow to sign",
+        "door": "waits for each signature",
+        "laptop": "waits for each signature"
+      }
+    },
+    {
+      "id": "decision",
+      "title": "Name the job, then choose",
+      "caption": "The job is signing with a private key on a small device. An elliptic curve key pair gives the strength of the long RSA key with a much shorter key.",
+      "activeNodeIds": [
+        "card",
+        "door"
+      ],
+      "activeEdgeIndexes": [
+        2
+      ],
+      "statuses": {
+        "card": "ECC key: same strength, much shorter",
+        "door": "checks the signature as before"
+      }
+    },
+    {
+      "id": "consequence",
+      "title": "Each other job gets its own tool",
+      "caption": "Sign-in is fast again. The TPM in each laptop seals its file key to the known good state. The servers share one HSM that keeps the AES key for the patient files.",
+      "activeNodeIds": [
+        "card",
+        "laptop",
+        "hsm"
+      ],
+      "activeEdgeIndexes": [
+        3,
+        4
+      ],
+      "statuses": {
+        "card": "fast sign-in with ECC",
+        "laptop": "TPM seals the file key to its state",
+        "hsm": "one key device for all servers"
+      }
+    },
+    {
+      "id": "changed-case",
+      "title": "Changed fact: a card is lost",
+      "caption": "A nurse loses her card, and the certificate authority withdraws its certificate. The certificate still looks good, so the door system asks the validation authority about each card it reads.",
+      "activeNodeIds": [
+        "ca",
+        "card",
+        "door",
+        "va"
+      ],
+      "activeEdgeIndexes": [
+        1,
+        2,
+        5
+      ],
+      "statuses": {
+        "ca": "withdrew the certificate of the lost card",
+        "card": "lost, certificate still in date",
+        "door": "asks before it opens",
+        "va": "answers: revoked"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "reviewed-transfer-variant",
+      "label": "A nurse loses her card",
+      "changedFact": "A nurse lost her card yesterday. The certificate authority withdrew its certificate, but the certificate stays in date until next year.",
+      "nodes": [
+        {
+          "id": "card",
+          "label": "Nurse smart card",
+          "detail": "A small card with little computing power that signs in with a private key of its own.",
+          "conceptIds": [
+            "asymmetric-cryptography",
+            "rsa",
+            "elliptic-curve-cryptography"
+          ]
+        },
+        {
+          "id": "door",
+          "label": "Door system",
+          "detail": "It reads the certificate on a card, checks the signature of the card and decides whether to open.",
+          "conceptIds": [
+            "certificate"
+          ]
+        },
+        {
+          "id": "laptop",
+          "label": "Laptop with TPM",
+          "detail": "The security chip inside each laptop seals the file key to the known good state and can attest that state to another system.",
+          "conceptIds": [
+            "trusted-platform-module",
+            "sealing",
+            "attestation"
+          ]
+        },
+        {
+          "id": "hsm",
+          "label": "Server HSM",
+          "detail": "A separate key device on the network keeps the AES key for the patient files and calculates with it for all servers.",
+          "conceptIds": [
+            "hardware-security-module",
+            "aes",
+            "symmetric-cryptography"
+          ]
+        },
+        {
+          "id": "ra",
+          "label": "Registration authority",
+          "detail": "It checks who a nurse is before a certificate is issued for her card.",
+          "conceptIds": [
+            "public-key-infrastructure"
+          ]
+        },
+        {
+          "id": "ca",
+          "label": "Certificate authority",
+          "detail": "It signs the certificate for the public key of each card and can withdraw it before its end date.",
+          "conceptIds": [
+            "public-key-infrastructure",
+            "certificate",
+            "revocation"
+          ]
+        },
+        {
+          "id": "va",
+          "label": "Validation authority",
+          "detail": "It reports whether one certificate is good today, neither expired nor withdrawn.",
+          "conceptIds": [
+            "validation-authority",
+            "revocation"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "from": "ra",
+          "to": "ca",
+          "label": "checks each nurse for the",
+          "kind": "flow"
+        },
+        {
+          "from": "ca",
+          "to": "card",
+          "label": "signs the certificate on each",
+          "kind": "flow"
+        },
+        {
+          "from": "card",
+          "to": "door",
+          "label": "signs in at the",
+          "kind": "flow"
+        },
+        {
+          "from": "card",
+          "to": "laptop",
+          "label": "also signs in on each",
+          "kind": "flow"
+        },
+        {
+          "from": "laptop",
+          "to": "hsm",
+          "label": "opens patient files guarded by the",
+          "kind": "flow"
+        },
+        {
+          "from": "ca",
+          "to": "va",
+          "label": "reports withdrawn certificates to the",
+          "kind": "evidence"
+        },
+        {
+          "from": "door",
+          "to": "va",
+          "label": "asks about each certificate at the",
+          "kind": "evidence"
+        }
+      ],
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "A lost card that still looks good",
+          "caption": "The lost card carries a certificate with a genuine signature and an end date next year. Somebody who finds the card could try the doors.",
+          "activeNodeIds": [
+            "ra",
+            "ca",
+            "card",
+            "door"
+          ],
+          "activeEdgeIndexes": [
+            0,
+            1,
+            2
+          ],
+          "statuses": {
+            "ra": "checked the nurse before issue",
+            "ca": "signed it, withdrew it yesterday",
+            "card": "lost, certificate still in date",
+            "door": "must stay shut for this card"
+          }
+        },
+        {
+          "id": "variant-result",
+          "title": "Ask about today",
+          "caption": "The door system asks the validation authority about each certificate. The certificate authority reported the withdrawal there, so the answer for the lost card is: revoked.",
+          "activeNodeIds": [
+            "ca",
+            "card",
+            "door",
+            "va"
+          ],
+          "activeEdgeIndexes": [
+            2,
+            5,
+            6
+          ],
+          "statuses": {
+            "ca": "reported the withdrawal",
+            "card": "refused at the door",
+            "door": "stays shut for the lost card",
+            "va": "answers: revoked"
+          }
+        }
+      ]
+    }
+  ],
+  "prediction": {
+    "id": "d3-o06-algorithm-hardware-validity-prediction",
+    "prompt": "Nurses at Lena’s clinic sign in with smart cards that have little computing power. Long RSA keys make each sign-in slow. Each card must keep a private key of its own, and the strength must stay the same. Which change fits the cards best?",
+    "options": [
+      {
+        "id": "shorter-rsa",
+        "label": "Give each card a shorter RSA key pair",
+        "correct": false,
+        "feedback": "A shorter RSA key makes the card faster, but it is also easier to break. The clinic would pay for the speed with strength, and the strength must stay the same.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "elliptic-curve",
+        "label": "Give each card an elliptic curve key pair",
+        "correct": true,
+        "feedback": "Right. Elliptic curve cryptography is asymmetric, so each card keeps a private key of its own. It gives the strength of the long RSA key with a much shorter key, which a small card handles quickly.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "shared-aes",
+        "label": "Give each card an AES key that the doors share",
+        "correct": false,
+        "feedback": "AES is fast, but it is symmetric: the card and the doors would hold the same secret key. The card would have no private key of its own, and whoever takes the key from a door system could pass as the nurse.",
+        "repairStateId": "decision"
+      }
+    ],
+    "conceptIds": [
+      "elliptic-curve-cryptography",
+      "rsa",
+      "aes"
+    ],
+    "hint": "Test each option twice. Does the card still hold a key that nobody else has? Is the protection still as hard to break?"
+  },
+  "transfer": {
+    "id": "d3-o06-algorithm-hardware-validity-transfer",
+    "prompt": "The cards are fast now. Yesterday a nurse lost her card, and the certificate authority withdrew its certificate. The certificate on the lost card stays in date until next year. What should the door system do to keep the lost card out?",
+    "options": [
+      {
+        "id": "end-date",
+        "label": "Compare today’s date with the end date in its certificate",
+        "correct": false,
+        "feedback": "The end date was set when the certificate was signed, long before the card was lost. The lost card stays in date until next year, so this check would still open the door.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "ask-registration",
+        "label": "Ask the registration authority about the card’s holder",
+        "correct": false,
+        "feedback": "The registration authority checks who a person is before a certificate is issued. It would confirm the nurse. The door needs to know whether this certificate was withdrawn, and whoever found the card holds it now.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "ask-validation",
+        "label": "Ask the validation authority about the card’s certificate",
+        "correct": true,
+        "feedback": "Right. The validation authority answers one question: is this certificate good today? The certificate authority reported the withdrawal there, so the lost card is refused although its date and signature still look fine.",
+        "repairStateId": "variant-result"
+      }
+    ],
+    "conceptIds": [
+      "validation-authority",
+      "public-key-infrastructure",
+      "revocation",
+      "certificate"
+    ],
+    "hint": "Nothing on the card has changed since it was issued. Which check looks at something that did change yesterday?"
+  },
+  "retry": {
+    "id": "d3-o06-algorithm-hardware-validity-retry",
+    "prompt": "Omar looks after the tablets of a land survey firm. The tablets start up far from any network. The key for the stored maps must come out only while a tablet’s hardware and software are unchanged. Which design fits the tablets?",
+    "options": [
+      {
+        "id": "tpm-seal",
+        "label": "Seal the map key with the TPM inside each tablet",
+        "correct": true,
+        "feedback": "Right. Sealing ties the map key to the known good state of the tablet, inside its own TPM. The tablet needs no network for this, and after a change to hardware or software the key stays locked.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "office-hsm",
+        "label": "Keep the map key in an HSM at the head office",
+        "correct": false,
+        "feedback": "An HSM guards keys well for many servers, but it is a separate device that must be reached over a network. The tablets start up far from any network, and the HSM cannot see what state a tablet is in.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "tpm-attest",
+        "label": "Have each tablet’s TPM attest its state to the office",
+        "correct": false,
+        "feedback": "Attestation shows the state of a tablet to another system, and it needs a connection to do so. The tablets start up without one. Attestation also only reports. It does not keep the key locked.",
+        "repairStateId": "consequence"
+      }
+    ],
+    "conceptIds": [
+      "trusted-platform-module",
+      "sealing",
+      "attestation",
+      "hardware-security-module"
+    ],
+    "hint": "Two facts decide. Where is a tablet when it starts up? And must the design lock something, or report something?"
+  },
+  "takeaway": "Name the job before the tool. AES locks much data, Diffie-Hellman agrees on a key, ECC gives the strength of RSA with shorter keys, a TPM serves one machine, an HSM serves many servers, and the validation authority answers for today.",
+  "assumptions": [
+    "Only entities and claims anchored in the canonical unit or explicitly labeled hypothetical scenario are used.",
+    "A highlighted path means the learner is inspecting that path; it does not assert the event occurred.",
+    "The current source is authoritative for facts; this treatment reorganizes presentation without changing canonical content.",
+    "The lesson teaches one bounded decision and does not claim to exhaust every jurisdiction, vendor implementation, architecture, attack, or exception."
+  ],
+  "sourceRefIds": [
+    "d3-o06-ahv-outline",
+    "d3-o06-ahv-fips-197",
+    "d3-o06-ahv-sp-800-175b",
+    "d3-o06-ahv-sp-800-57",
+    "d3-o06-ahv-des-withdrawal-2004",
+    "d3-o06-ahv-des-withdrawal-2005",
+    "d3-o06-ahv-rfc-8017",
+    "d3-o06-ahv-sp-800-56b",
+    "d3-o06-ahv-sp-800-56a",
+    "d3-o06-ahv-rfc-4492",
+    "d3-o06-ahv-rfc-2631",
+    "d3-o06-ahv-rfc-2408",
+    "d3-o06-ahv-tcg-tpm-part-0",
+    "d3-o06-ahv-tcg-architecture",
+    "d3-o06-ahv-tcg-tpm-page",
+    "d3-o06-ahv-nist-hsm",
+    "d3-o06-ahv-fips-140-2",
+    "d3-o06-ahv-sp-1800-16",
+    "d3-o06-ahv-enisa-tsp",
+    "d3-o06-ahv-nist-css",
+    "d3-o06-ahv-rfc-5280",
+    "d3-o06-ahv-rfc-6960",
+    "d3-o06-ahv-rfc-5055"
+  ],
+  "learningJob": {
+    "plainExplanation": "Each tool has one job. The small cards need an asymmetric method with short keys, which is ECC. Each laptop guards its own files with its TPM, the servers share one HSM, and the door system asks the validation authority whether a certificate is still good today.",
+    "visualReasoningGain": "The picture puts each tool at the place where it works: the key pair on the card, the TPM inside the laptop, the HSM beside the servers and the three PKI roles behind the certificate. A learner can see which box could know about a lost card."
+  }
+}

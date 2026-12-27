@@ -1,0 +1,181 @@
+{
+  "id": "d4-o02-admission-roles-firewall-types",
+  "idea": "A network needs two checks. One asks who may connect, before a device gets in. The other, the firewall, judges the traffic that wants to pass. Wi-Fi protection is a third thing: it only hides what travels through the air. People mix the three up, and then a door stays open that everybody believed was locked.",
+  "picture": {
+    "form": "parts",
+    "caption": "Three separate jobs: letting devices in, hiding radio traffic, and judging the traffic that passes."
+  },
+  "terms": [
+    {
+      "concept": "ieee-802-1x",
+      "name": "IEEE 802.1X",
+      "means": "A standard for letting devices in. The port where a device connects, such as a socket on a switch, stays closed until the device has proved who it is."
+    },
+    {
+      "concept": "authentication-server",
+      "name": "Authentication server",
+      "means": "The server in the background that checks the proof of a device and answers accept or reject. The switch or access point only passes the login on."
+    },
+    {
+      "concept": "wpa3",
+      "name": "WPA3",
+      "means": "Protection for Wi-Fi. It encrypts the radio link between a device and its access point. In its Enterprise mode every user also logs in through an authentication server."
+    },
+    {
+      "concept": "packet-filtering",
+      "name": "Packet filtering",
+      "means": "The simplest firewall type. It reads only the header of each packet, which holds addresses and ports, and it judges every packet alone."
+    },
+    {
+      "concept": "stateful-inspection",
+      "name": "Stateful inspection",
+      "means": "A firewall type that also keeps a table of open connections. A packet passes only if it fits a connection or starts an allowed one."
+    }
+  ],
+  "case": {
+    "situation": "Ines looks after the network of a school. The Wi-Fi is protected with WPA3. But every classroom has wall sockets, and whoever plugs a laptop in there is inside the school network at once. The school’s firewall toward the internet is a packet filter. Script attacks, hidden in web requests, get past it and reach the homework website. Ines may add two things.",
+    "facts": [
+      {
+        "label": "Wi-Fi",
+        "value": "Protected with WPA3, which encrypts the radio link"
+      },
+      {
+        "label": "Classroom sockets",
+        "value": "Wired to a switch. Nothing asks a laptop that plugs in who it is"
+      },
+      {
+        "label": "Who uses them",
+        "value": "Teachers, whose school laptops must reach the school’s servers. A visitor can plug in too"
+      },
+      {
+        "label": "Outer firewall",
+        "value": "A packet filter that reads only addresses and ports"
+      },
+      {
+        "label": "Homework website",
+        "value": "Hit by script attacks that hide inside web requests"
+      }
+    ],
+    "task": "What should Ines add so that a visitor’s laptop at a classroom socket stays out, while the school laptops still get in?"
+  },
+  "steps": {
+    "case": {
+      "title": "Two different gaps",
+      "text": "The device that joins is a visitor’s laptop on a cable. The switch behind the classroom socket asks nothing, so the way into the school network is open. Wi-Fi protection does not help here: WPA3 covers only radio links. The outer firewall judges packets by address and port, so it cannot see a script inside a web request."
+    },
+    "decision": {
+      "title": "Three roles close the socket",
+      "text": "Ines turns on 802.1X. The device that joins is now the supplicant and presents its login. The switch is the authenticator. It keeps the port closed and passes the login to the authentication server, a RADIUS server. The server checks the proof and answers accept or reject. Only an accept opens the port into the school network."
+    },
+    "consequence": {
+      "title": "Read the web requests",
+      "text": "The script attacks use the address and port that the outer firewall has to allow, inside connections that were opened properly. The harm hides in the content. So Ines adds a website guard: a web application firewall in front of the homework website. It reads every HTTP request and stops the scripts before they reach the school network."
+    },
+    "changed-case": {
+      "title": "When the fault is in the connection",
+      "text": "Now forged packets pose as answers from websites. Each one matches the rules of the outer firewall. A packet filter judges every packet alone, so it cannot know that nobody asked. Stateful inspection keeps a table of the connections that computers in the school network opened. A packet that fits none of them is dropped. The website guard cannot help, because these packets are not web requests."
+    },
+    "variant-facts": {
+      "title": "Answers that nobody asked for",
+      "text": "The outer firewall is still a packet filter. Forged packets arrive that look like answers from websites. Their sender addresses keep changing, yet every packet matches the rules. But no computer in the school network asked for them. The website guard still reads the web requests that go to the homework website."
+    },
+    "variant-result": {
+      "title": "Let the firewall remember connections",
+      "text": "Ines changes the outer firewall to stateful inspection. It now keeps a table of the connections that school computers opened. A real answer fits an open connection and passes. A forged one fits none and is dropped, whatever sender address it shows. Only real answers enter the school network."
+    }
+  },
+  "why": {
+    "prediction": {
+      "wifi-enterprise": "WPA3-Enterprise does make devices log in, but only on Wi-Fi. It protects the radio link to an access point. The visitor’s laptop hangs on a cable, so nothing would ask it anything.",
+      "port-login": "Right. With 802.1X the switch keeps each classroom port closed and passes the login to the authentication server. A school laptop gets an accept. The visitor’s laptop gets a reject, and its port stays shut. This works on a cable, where WPA3 has no say.",
+      "inner-firewall": "A firewall judges traffic. It does not ask a device who it is. The visitor’s laptop sits at the same sockets as the school laptops, and its traffic looks the same. It would also stay inside the classroom network."
+    },
+    "transfer": {
+      "block-senders": "The sender addresses are forged and keep changing, so the next packets come with other addresses. A packet filter also cannot see that nobody asked. It judges each packet alone, by its header.",
+      "content-check": "The web application firewall reads HTTP requests on their way to the web server. These packets go to school computers and pose as answers. Their content is not the fault. The missing connection is.",
+      "track-connections": "Right. Stateful inspection keeps a table of the connections that school computers opened. A packet that poses as an answer but fits no open connection is dropped, whatever its addresses say."
+    },
+    "retry": {
+      "both-ends": "Right. EAP carries the login from the supplicant to the authentication server, so these two must both know the method. The switches are authenticators. They pass EAP through and open the port on an accept, whatever the method is.",
+      "laptops-switches": "The switches do not check the proof. The RADIUS server does, so it has to be able to check certificates. If it still expects a password, it rejects each laptop.",
+      "switches-server": "The laptops are the supplicants and have to present the certificate. If the new method is not set up on them, they have nothing to show. The switches only pass the login through."
+    }
+  },
+  "show": {
+    "prediction": {
+      "wifi-enterprise": "case",
+      "port-login": "decision",
+      "inner-firewall": "consequence"
+    },
+    "transfer": {
+      "block-senders": "variant-facts",
+      "content-check": "variant-facts",
+      "track-connections": "variant-result"
+    },
+    "retry": {
+      "both-ends": null,
+      "laptops-switches": null,
+      "switches-server": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "access point",
+        "means": "The device that links Wi-Fi devices to the wired network."
+      },
+      {
+        "word": "switch port",
+        "means": "One socket on a switch, the box that joins the network cables. A wall socket leads to one."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "forged",
+        "means": "Faked. The packet claims a sender or a purpose that is not true."
+      },
+      {
+        "word": "web application firewall",
+        "means": "A firewall in front of a web server that reads web requests and stops attacks hidden in them."
+      }
+    ],
+    "retry": [
+      {
+        "word": "certificate",
+        "means": "A digital ID card that a trusted issuer has signed for a device or a person."
+      },
+      {
+        "word": "EAP",
+        "means": "The Extensible Authentication Protocol. It carries a login from the device to the server that checks it."
+      },
+      {
+        "word": "RADIUS server",
+        "means": "The usual kind of authentication server: a central server that checks logins for switches and access points."
+      }
+    ]
+  },
+  "concepts": {
+    "network-access-control": "Network Access Control (NAC): a device is checked before it may use the network. 802.1X is the standard way to do this at the port.",
+    "supplicant": "The device that wants to join the network, such as a laptop, with the software on it that presents the login.",
+    "authenticator-802-1x": "The switch or access point where a device connects. It keeps the port closed, passes the login on, and opens the port after an accept.",
+    "radius": "A service for central login checks. A RADIUS server is the usual authentication server that switches and access points ask.",
+    "eap": "The Extensible Authentication Protocol. It carries the login between the device and the authentication server, with a password, a token card or a certificate.",
+    "wpa2": "The older protection for Wi-Fi, still accepted. It encrypts the radio link with AES-CCMP. WEP and the first WPA are weaker and should be refused.",
+    "circuit-level-gateway": "A firewall type that checks how a connection is set up and then relays it. It does not read the data inside.",
+    "application-level-proxy": "A firewall type that stands between two sides so that they never connect directly. It reads the content of one application and passes on a copy.",
+    "web-application-firewall": "A firewall in front of a web server. It reads HTTP, the language of web requests, and stops web attacks such as script injection."
+  },
+  "arrows": {
+    "base": {
+      "1": "asks to join at the",
+      "2": "passes the login to the",
+      "3": "answers accept or reject to the",
+      "4": "opens the port into the",
+      "5": "protects only radio links to a",
+      "6": "judges packets that enter the",
+      "7": "hands web requests to the",
+      "8": "reads web requests bound for the"
+    }
+  },
+  "takeaway": "Wi-Fi protection, admission and firewalls do three different jobs. Ask first who may join and where that device connects. Then ask where the harm hides in the traffic: in the header, the connection or the content."
+}
