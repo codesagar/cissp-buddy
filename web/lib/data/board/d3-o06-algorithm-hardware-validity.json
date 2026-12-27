@@ -1,16 +1,16 @@
 {
   "id": "d3-o06-algorithm-hardware-validity", "name": "Right algorithm, right hardware, valid certificate",
-  "idea": "Each *algorithm* (step-by-step calculation) and key device has its own job. A *certificate*, the signed ID of a public key, has its own checker. Name the job first: a wrong choice can be slow.",
+  "idea": "Each *algorithm* (step-by-step calculation) and key device has its own job. A *certificate*, the signed ID of a public key, has its own checker. Name the job first: the wrong tool is slow or unsafe.",
   "why": "A clinic locks its whole X-ray archive with an *asymmetric* method, the kind with two keys. That kind is far too slow for so much data. In the morning the job is still running, and the doctors cannot open a single picture.",
   "page": {
     "ideas": [
       {
         "t": "AES: lock the data", "on": ["aes", "store", "slock"], "terms": ["aes"],
-        "x": "*Advanced Encryption Standard*: *symmetric*, so one *secret key* locks and unlocks. It is fast and suits large amounts of data. It replaced the older standard *DES*, whose key was too short."
+        "x": "*Advanced Encryption Standard*: *symmetric*, so one *secret key* locks and unlocks. It is fast and suits large amounts of data. It replaced the older *DES*, whose key was too short."
       },
       {
         "t": "RSA: sign or encrypt little", "on": ["rsa", "doc"], "terms": ["rsa"],
-        "x": "*Asymmetric*: a *public key* for everybody, a *private key* for the owner alone. It signs, and it encrypts small things. Clue: *factoring*, which means finding the two prime numbers behind a huge one."
+        "x": "*Asymmetric*: a *public key* for everybody, a *private key* for the owner alone. The private key signs: this proves who sent a message and that nobody changed it. RSA also encrypts small things. Clue: *factoring* a huge number into two prime numbers."
       },
       {
         "t": "ECC: strong with small keys", "on": ["ecc", "dev"], "terms": ["elliptic-curve-cryptography"],
@@ -18,12 +18,12 @@
       },
       {
         "t": "Diffie-Hellman: agree on a key", "on": ["dh", "sam", "alex", "swap", "k1", "k2"], "terms": ["diffie-hellman"],
-        "x": "Two sides without a shared secret work out the same secret key. Each combines its own private key with the other’s public key. This *key agreement* encrypts no message.",
+        "x": "Two sides without a shared secret work out the same secret key. Each combines its own private key with the other’s public key. This *key agreement*, also called key exchange, encrypts no message.",
         "sign": ["sam", "swap", "alex"]
       },
       {
         "t": "Trusted Platform Module (TPM)", "on": ["tpm", "pc"],
-        "x": "A security chip inside one device. It creates and keeps keys, apart from the main processor. Its built-in *endorsement key* is unique, so it identifies the machine."
+        "x": "A security chip inside one device. It creates and keeps keys, apart from the main processor. Its built-in *endorsement key* is unique and identifies the machine."
       },
       {
         "t": "Attestation: prove the state", "on": ["hash", "att"],
@@ -32,16 +32,16 @@
       },
       {
         "t": "Sealing: open in good state", "on": ["sealed"],
-        "x": "The TPM encrypts data so that it opens only while the machine is in its known good state. In any other state, the data stays locked."
+        "x": "The TPM encrypts data so it opens only while the machine is in its known good state. Otherwise it stays locked."
       },
       {
         "t": "Hardware security module (HSM)", "on": ["hsm", "s1", "s2", "net"],
-        "x": "A separate device that stores keys and calculates with them. A typical one erases its secrets when attacked. Clue: it stands alone and is often reached over the network.",
+        "x": "A separate device that stores keys and calculates with them. Many erase their secrets when attacked. Clue: it stands alone and is often reached over the network.",
         "sign": ["hsm"]
       },
       {
         "t": "Validation authority (VA)", "on": ["va", "cert", "today"],
-        "x": "Says whether a *certificate*, the signed ID of a public key, is good today: not expired, not *revoked* (withdrawn early). Part of the *public key infrastructure* (*PKI*), the system around public keys.",
+        "x": "Says whether a *certificate*, the signed ID of a public key, is good today: not expired, not *revoked* (withdrawn early). It answers with a list of revoked certificates (*CRL*) or a live reply about one (*OCSP*).",
         "sign": ["va", "today"]
       }
     ],
@@ -61,8 +61,11 @@
       { "t": "Hybrid encryption", "x": "An asymmetric method sets up the key, then a symmetric one such as AES encrypts the data." },
       { "t": "Man in the middle", "x": "Diffie-Hellman alone does not show who is there, so a stranger can step in. Add authentication." },
       { "t": "Discrete logarithm", "x": "The hard problem behind Diffie-Hellman and ECC: finding the exponent of a huge number. RSA uses factoring instead." },
-      { "t": "RA and CA", "x": "The registration authority checks who is asking. The certificate authority signs the certificate, and can withdraw it." },
-      { "t": "CRL and OCSP", "x": "Certificate revocation list: names the withdrawn ones. Online certificate status protocol: a live question about one." }
+      {
+        "t": "Public key infrastructure (PKI)",
+        "x": "The roles around certificates. The registration authority, RA, checks the person. The certificate authority, CA, signs and withdraws."
+      },
+      { "t": "CRL and OCSP", "x": "Certificate revocation list. Online certificate status protocol. Both exist because a revoked certificate looks the same as before." }
     ]
   },
   "map": {
@@ -127,12 +130,12 @@
       },
       {
         "id": "bulk", "t": "One key locks, the same key opens",
-        "x": "*AES* is *symmetric*: one *secret key* locks the archive, and the same key opens it. That is fast, even for a whole archive. But the reader needs this key too, and a stolen copy opens everything.",
+        "x": "*AES* is *symmetric*: one *secret key* locks the archive, and the same key opens it. That is fast, even for a whole archive. But the doctor’s screen needs this key too, and a stolen copy opens everything.",
         "alt": "On the left, a shelf of files with a closed padlock, and the AES key below it. An arrow leads to a screen on the right, where an X-ray lies readable. Below the screen is an identical key.",
         "terms": ["aes"], "focus": ["store", "slock", "aes"], "hide": ["doc", "rsa", "dev", "ecc", "sam", "alex", "pc", "tpm", "hsm", "va"],
         "change": { "store": { "at": [160, 330], "size": 1.5 }, "slock": { "size": 1.15 }, "aes": { "at": [160, 386], "size": 1.4 } },
         "add": [
-          { "id": "mon", "draw": "monitor", "shows": "lines", "wash": "blue", "at": [630, 330], "size": 1.2, "label": "reader" },
+          { "id": "mon", "draw": "monitor", "shows": "lines", "wash": "blue", "at": [630, 330], "size": 1.2, "label": "a doctor’s screen", "wide": 260 },
           { "id": "way", "draw": "line", "from": [268, 226], "to": [516, 226], "arrow": true },
           { "id": "aes2", "draw": "key", "wash": "violet", "at": [630, 440], "size": 1.4, "label": "the same key" },
           { "id": "xray", "draw": "packet", "text": "X-ray", "wash": "olive", "at": [392, 176], "size": 1.3 }
@@ -188,7 +191,7 @@
       },
       {
         "id": "state", "t": "Report the state, or lock on it",
-        "x": "At startup the TPM stores a *hash* of the machine’s state. Then somebody changes the software. *Attestation*: the TPM signs the new hash, and a server sees the change. *Sealing*: the disk key stays locked in this state.",
+        "x": "At every start the TPM stores a *hash*, a fingerprint of the machine’s state. Changed software gives a different hash. *Attestation*: the TPM signs this hash, and a server sees the change. *Sealing*: the TPM keeps the disk key locked.",
         "alt": "A laptop with a TPM chip has a bug on its corner. An arrow carries a fingerprint called attestation to a server, which shows a cross. Below the laptop, a drive called sealing stays locked.",
         "focus": ["pc", "tpm"], "hide": ["store", "slock", "aes", "doc", "rsa", "dev", "ecc", "sam", "alex", "hsm", "va"],
         "change": { "pc": { "at": [230, 300], "size": 1.5 }, "tpm": { "size": 0.9, "at": [0, -20] } },
@@ -205,7 +208,8 @@
             "side": "right", "wide": 260
           }
         ],
-        "was": { "s1": { "shows": "ok" } }, "play": [{ "in": "bad", "by": "pop" }, { "go": "hash", "from": "tpm", "ms": 1200 }, { "now": "s1" }, { "shake": "sealed" }]
+        "was": { "s1": { "shows": "ok" }, "sealed": { "shows": "ok" } },
+        "play": [{ "in": "bad", "by": "pop" }, { "go": "hash", "from": "tpm", "ms": 1200 }, { "now": "s1" }, { "now": "sealed" }, { "pulse": "sealed" }]
       },
       {
         "id": "many", "t": "One machine, or many servers?",
@@ -308,13 +312,13 @@
         "was": { "door": { "open": false } },
         "play": [{ "in": "x" }, { "in": "ecc", "by": "pop" }, { "go": "sig", "from": "card", "ms": 600 }, { "now": "door" }, { "in": "ok" }]
       },
-      "lead": "Mina is one of these nurses."
+      "lead": "Lena decides for Mina’s card and all the others."
     },
     {
       "id": "mistake", "t": "The tempting mistake",
       "x": "Suppose Lena had only cut the RSA keys short. Sign-in would be fast. But a short RSA key is far easier to break. A stranger could work out a nurse’s private key and sign as that nurse.",
       "tag": ["Strength", "A shorter RSA key is faster, and weaker."],
-      "alt": "A short RSA key lies broken under a lightning bolt. A stranger with a laptop stands beside it.",
+      "alt": "A short RSA key lies under a lightning bolt. Beside it stands a stranger with a laptop that shows a check mark.",
       "items": [
         { "id": "rsa", "draw": "key", "shape": "square", "wash": "gold", "at": [260, 300], "size": 1.5, "label": "short RSA key" },
         { "id": "crack", "draw": "zap", "at": [260, 180], "size": 1.3 },
@@ -390,7 +394,7 @@
       "id": "roles", "t": "Three roles behind a certificate",
       "x": "A registration authority, RA, checked who Ruth is. The certificate authority, CA, signed her certificate, and yesterday it withdrew it: *revoked*. The validation authority, VA, reports the status of certificates. These roles form the PKI, the public key infrastructure.",
       "tag": ["Public key infrastructure (PKI)", "The roles that issue, check and withdraw certificates."],
-      "alt": "Three stations. At a desk called RA, Omar looks at a passport. A stamp called CA stands above Ruth’s certificate, which is crossed out. A dotted line leads from the stamp to a counter called VA, where Dev sits.",
+      "alt": "Three stations. At a desk called RA, Omar looks at a passport. A stamp called CA stands above Ruth’s certificate, which is crossed out. On the right, Dev sits at a counter called VA.",
       "items": [
         { "id": "omar", "draw": "person", "who": "Omar", "at": [120, 400], "size": 0.95 },
         { "id": "ra", "draw": "desk", "text": "RA", "at": [120, 400], "size": 0.9, "label": "checks the person", "wide": 180 },
@@ -398,10 +402,9 @@
         { "id": "ca", "draw": "seal", "wash": "teal", "at": [400, 120], "size": 1.1, "label": "CA", "note": "signs and withdraws", "side": "left" },
         { "id": "rcert", "draw": "certificate", "text": "Ruth", "at": [400, 330], "size": 1.2 },
         { "id": "gone", "draw": "strike", "on": "rcert", "w": 160, "h": 100 },
-        { "id": "va", "draw": "counter", "who": "Dev", "text": "VA", "at": [680, 400], "size": 1, "label": "reports the status", "wide": 200 },
-        { "id": "tells", "draw": "line", "from": "ca.right", "to": "va.top", "look": "dots", "arrow": true }
+        { "id": "va", "draw": "counter", "who": "Dev", "text": "VA", "at": [680, 400], "size": 1, "label": "reports the status", "wide": 200 }
       ],
-      "play": [{ "in": ["omar", "ra", "id"] }, { "in": ["ca", "rcert"] }, { "pulse": "ca" }, { "in": "gone" }, { "in": "va" }, { "in": "tells", "by": "draw" }]
+      "play": [{ "in": ["omar", "ra", "id"] }, { "in": ["ca", "rcert"] }, { "pulse": "ca" }, { "in": "gone" }, { "in": "va" }]
     },
     {
       "id": "q2", "ask": "transfer", "alt": "A stranger holds Ruth’s lost card up to a closed door. A question mark stands above the door.",
@@ -413,23 +416,32 @@
       ],
       "play": [{ "go": "card2", "from": "finder" }, { "in": "q" }],
       "answered": {
-        "alt": "The door has sent a dashed line to the counter called VA. The answer has come back: revoked. The door is barred, and the lost card has a cross.",
+        "alt": "A stamp called CA stands above the counter called VA, and a dotted arrow leads from the stamp down to the counter. The door has sent a dashed line to the counter. The answer has come back: revoked. The door is barred, and the lost card has a cross.",
         "keep": ["door", "card2"],
         "change": { "door": { "at": [330, 480], "size": 1.25, "barred": true }, "card2": { "at": [120, 330], "size": 1, "label": "Ruth’s lost card" } },
         "items": [
           { "id": "va", "draw": "counter", "who": "Dev", "text": "VA", "at": [680, 470], "size": 1.1 },
+          { "id": "ca", "draw": "seal", "wash": "teal", "at": [680, 90], "size": 0.9, "label": "CA", "note": "reported the withdrawal", "side": "left" },
+          { "id": "tells", "draw": "line", "from": "ca.bottom", "to": "va.top", "look": "dots", "arrow": true },
           { "id": "asks", "draw": "line", "from": "door.right", "to": "va.left", "look": "dash", "label": "good today?", "side": "below" },
           { "id": "reply", "draw": "packet", "text": "revoked", "wash": "clay", "at": [510, 230], "size": 1.3 },
           { "id": "stop", "draw": "no", "at": [190, 260], "size": 1.2 }
         ],
         "was": { "door": { "barred": false } },
-        "play": [{ "in": "va" }, { "in": "asks", "by": "draw" }, { "go": "reply", "from": "va", "ms": 1100 }, { "now": "door" }, { "in": "stop" }]
+        "play": [
+          { "in": ["va", "ca"] },
+          { "in": "tells", "by": "draw" },
+          { "in": "asks", "by": "draw" },
+          { "go": "reply", "from": "va", "ms": 1100 },
+          { "now": "door" },
+          { "in": "stop" }
+        ]
       },
-      "lead": "The nurse is Ruth."
+      "lead": "This is about Ruth’s card."
     },
     {
       "id": "night", "t": "The door stays shut",
-      "x": "That night somebody holds Ruth’s card to the door of the medicine room. The door stays shut, and the stranger walks away. In the morning Ruth gets a new card and goes to work.",
+      "x": "That night somebody holds Ruth’s card to the door of the medicine room. The door asks about the certificate. The exam calls such a live question OCSP. The door stays shut, and the stranger walks away. In the morning Ruth gets a new card and goes to work.",
       "tag": ["Revoked", "Withdrawn before its end date. The card looks the same, and is refused."],
       "alt": "A stranger walks away from a barred door. On the other side Ruth smiles and holds up a new card with a sparkle.",
       "items": [
@@ -443,7 +455,7 @@
     }
   ],
   "end": {
-    "x": "AES locks the data. Diffie-Hellman agrees on the key. RSA rests on factoring, and ECC matches it with smaller keys. TPM for one machine, HSM for the network, validation authority for the certificate today.",
+    "x": "AES locks the data. Diffie-Hellman agrees on the key. RSA rests on factoring, and ECC matches it with smaller keys. A TPM for one machine, an HSM for keys that many servers share, the validation authority for the certificate today.",
     "ask": [
       "What is the job: lock much data, agree on a key, sign, or save power?", "Is this about one machine and its state, or about a separate key device on the network?",
       "Who checked the person, who signed, and who can say what is valid today?"
