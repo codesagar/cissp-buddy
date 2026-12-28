@@ -21,7 +21,7 @@ Release date: November 4, 2026. Scope: one owner learner, Google sign-in, Fireba
 
 - Live course: https://codesagar.github.io/cissp-buddy/#/today
 - Live pilot: https://codesagar.github.io/cissp-buddy/pilot/#/practice
-- Public source/default branch: https://github.com/codesagar/cissp-buddy/tree/codex/static-pages
+- Public source/default branch: https://github.com/codesagar/cissp-buddy/tree/main
 - Release commit: b8757532fe4842abc0fdfc48109ae16c14893ca9 (ordinary merge of reviewed personal-cloud branch).
 - Validation-only run: https://github.com/codesagar/cissp-buddy/actions/runs/41884160521 (success; deployment deliberately skipped).
 - Release run: https://github.com/codesagar/cissp-buddy/actions/runs/41884413046 (build and deploy success).
@@ -85,7 +85,7 @@ Refinement release receipt (November 4, 2026):
 - Release run: https://github.com/codesagar/cissp-buddy/actions/runs/41892469239 — build and Pages deployment passed, including fresh npmci, 105 normal tests and 19 cloud tests, all ten qa:final stages, and exact publication-output verification.
 - Live native Chrome smoke in an isolated Incognito profile confirmed Today’s latest evidence (new learner:0/270 unassisted,0/270 incorrect/assisted/uncertain,270/270 unanswered), compact guest account controls, and Practice’s reasoned current-check links. Live HTML and all three entry/preload scripts returned200 and included the new evidence/account code. No real sign-in or learning submission was performed for this smoke.
 - Production curriculum and learner data formats did not change. Runtime dependencies and lockfile did not change. Real-device continuity is explicitly deferred by the owner, not treated as a blocker.
-- Release tag: `cissp-buddy-learning-refinement-2026-11-04`. Source/default branch remains `codex/static-pages`. Temporary demo emulators/static QA server were stopped after acceptance; the normal dev preview remains available.
+- Release tag: `cissp-buddy-learning-refinement-2026-11-04`. The current default branch is `main`. Temporary demo emulators/static QA server were stopped after acceptance; the normal dev preview remains available.
 
 ## Minimal UI refinement — shipped
 
