@@ -1,0 +1,252 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d3-o06-shared-key-bulk-data",
+  "domainId": 3,
+  "objectiveIds": [
+    "3.6"
+  ],
+  "title": "Shared keys for bulk data",
+  "summary": "Symmetric encryption uses one secret key to lock and open bulk data. An approved mode sets the rules for processing each message and may check for changes as well.",
+  "outcome": "how a shared key turns plaintext into ciphertext, and why block, stream, mode, and work factor matter.",
+  "conceptIds": [
+    "plaintext-and-ciphertext",
+    "symmetric-cryptography",
+    "block-cipher",
+    "stream-cipher",
+    "aes",
+    "encryption-mode",
+    "cbc-mode",
+    "cbc-initialization-vector",
+    "aes-gcm",
+    "gcm-nonce",
+    "encryption-key-management"
+  ],
+  "prerequisites": [
+    "d3-o06-cryptographic-primitives"
+  ],
+  "estimatedMinutes": 15,
+  "managerMindset": "Choose an approved mode for what the record needs. Keep keys under managed access, follow that mode’s starting-value rule, and check the tag when restoring authenticated data.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "One secret protects a bulk export",
+      "body": "Plaintext is the input before encryption. Ciphertext is its encrypted output. Symmetric encryption uses the same secret key to encrypt and decrypt the data. That makes it suitable for large exports where authorized systems already have access to a shared key. Mira can encrypt the visit notes before they go to the courier. Omar can recover them using the same key through an authorized restore system. Keep access to the encryption key separate from access to the courier’s files. Plan for recovery of older encrypted records when their key is retired from new writes.",
+      "keyPoints": [
+        "The same secret key is needed for encryption and decryption.",
+        "Store and recover keys through approved managed access."
+      ],
+      "sourceRefIds": [
+        "d3-o06-shared-key-bulk-data-nist-fips-197-upd1-2023",
+        "d3-o06-shared-key-bulk-data-nist-sp-800-57-part1-r5-2020",
+        "d3-o06-shared-key-bulk-data-nist-glossary-plaintext",
+        "d3-o06-shared-key-bulk-data-nist-glossary-ciphertext"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Pick the algorithm and its mode",
+      "body": "AES is the Advanced Encryption Standard. It is a block cipher with a fixed 128-bit block size. That size is separate from the approved key lengths of 128, 192 and 256 bits. A mode of operation tells the library how to apply the block cipher to a message. A stream cipher instead uses a stream derived from a key to process data bit by bit or byte by byte. An approved authenticated construction such as ChaCha20-Poly1305 combines a stream cipher with an integrity check. Legacy RC4 is prohibited by the TLS standard. Use the mode and algorithm that your approved format and maintained library support.",
+      "keyPoints": [
+        "Block size and key length are different properties.",
+        "Choose a complete approved encryption interface instead of assembling protection from parts."
+      ],
+      "sourceRefIds": [
+        "d3-o06-shared-key-bulk-data-nist-fips-197-upd1-2023",
+        "d3-o06-shared-key-bulk-data-nist-sp-800-38a-2001",
+        "d3-o06-shared-key-bulk-data-rfc-8439-2018",
+        "d3-o06-shared-key-bulk-data-rfc-7465-2015"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Match the starting value to the mode",
+      "body": "In CBC, or Cipher Block Chaining, the initialization vector starts the first block. Later blocks use the preceding ciphertext. The CBC IV must be unpredictable. The authorized reader can use the stored IV; the IV is not the key. CBC provides confidentiality and needs separate integrity protection for the record and its starting value. Prefer authenticated encryption for a new design when it is supported. AES-GCM produces ciphertext and an authentication tag. A verified tag lets the restore system accept data that passed the integrity check. Ask the approved library to perform the complete authenticated decrypt operation before releasing plaintext.",
+      "keyPoints": [
+        "For CBC, let the approved library supply an unpredictable IV.",
+        "Use the full AES-GCM authenticated decrypt operation and honor its result."
+      ],
+      "sourceRefIds": [
+        "d3-o06-shared-key-bulk-data-nist-sp-800-38a-2001",
+        "d3-o06-shared-key-bulk-data-nist-sp-800-38d-2007"
+      ]
+    },
+    {
+      "id": "topic-4",
+      "title": "Keep nonces unique across writes",
+      "body": "A nonce is a per-message input. For GCM, the nonce must be unique for a given key. Uniqueness must hold across the systems using that key and after a restart. Follow the supported library and key service’s requirements for allocating nonces. If the writer cannot establish that its next nonce is unused with the active key, stop the writer and use a new approved key with a managed allocation process. Retain authorized access to earlier keys for recovery according to policy. Test restoration with the same protections the approved system will use.",
+      "keyPoints": [
+        "GCM requires per-key nonce uniqueness.",
+        "Stop new writes under the key if safe nonce allocation cannot be assured."
+      ],
+      "sourceRefIds": [
+        "d3-o06-shared-key-bulk-data-nist-sp-800-38d-2007",
+        "d3-o06-shared-key-bulk-data-nist-sp-800-57-part1-r5-2020"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Mira prepares the courier disk",
+      "situation": "Mira exports dental clinic records to a courier disk. Omar restores them using the same secret AES key. His existing reader accepts only the clinic’s approved CBC format with a separately verified integrity check. The writer can ask its approved library for an unpredictable IV or supply an input itself.",
+      "reasoning": "Using each record’s serial number seems convenient. But the numbers are visible and sequential. The starting value required by CBC must be unpredictable. Mira uses the approved library to generate the starting value and stores it in the backup format. Omar can read that value during an authorized restore.",
+      "takeaway": "Choose an approved mode for what the record needs. Keep keys under managed access, follow that mode’s starting-value rule, and check the tag when restoring authenticated data."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "CBC IV",
+      "b": "GCM nonce",
+      "difference": "CBC needs an unpredictable starting value. GCM needs a nonce that is unique under the key, including after restarts."
+    },
+    {
+      "a": "Encryption",
+      "b": "authentication",
+      "difference": "Encryption keeps content private. Authentication lets the authorized reader check the record before accepting it."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "The tempting number is predictable",
+      "correction": "Using each record’s serial number seems convenient. But the numbers are visible and sequential. The starting value required by CBC must be unpredictable."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Which starting value follows CBC’s requirements for each new record?",
+      "answer": "CBC needs an unpredictable initialization vector. The approved library supplies a fresh value for the record."
+    },
+    {
+      "prompt": "Which plan meets both requirements with the upgraded reader?",
+      "answer": "GCM provides confidentiality and a tag. Authenticated decryption checks that tag before the record is accepted."
+    },
+    {
+      "prompt": "What should Leah do before allowing new writes?",
+      "answer": "Starting safely under a new key avoids repeating a nonce with the previous write key. Keep controlled restore access to old records."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "Omar’s upgraded reader can use AES-GCM and the separate integrity check is no longer available. Each record still needs encryption, and the new mode must also detect changes. Which plan meets both requirements with the upgraded reader?",
+      "decisiveDetail": "The clinic uses authenticated encryption. Omar accepts a record only after the library confirms its tag. The key stays in the clinic’s managed key service.",
+      "testedConceptIds": [
+        "encryption-mode",
+        "cbc-mode",
+        "aes-gcm"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "Who may use the key to write or restore?",
+    "connect": "Does the file need both encryption and an integrity check?",
+    "apply": "What must stay unique or unpredictable for this mode?",
+    "revisit": "Choose an approved mode for what the record needs. Keep keys under managed access, follow that mode’s starting-value rule, and check the tag when restoring authenticated data."
+  },
+  "visualIds": [
+    "d3-o06-shared-key-bulk-data-concept-comparison-1",
+    "d3-o06-shared-key-bulk-data-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d3-o06-shared-key-bulk-data-nist-fips-197-upd1-2023",
+      "sourceId": "nist-fips-197-upd1-2023",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/pubs/fips/197/final",
+        "heading": "Abstract; section 6"
+      },
+      "supports": [
+        "AES block and key sizes and approved modes"
+      ]
+    },
+    {
+      "id": "d3-o06-shared-key-bulk-data-nist-sp-800-38a-2001",
+      "sourceId": "nist-sp-800-38a-2001",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf",
+        "heading": "6.2; Appendix C and D"
+      },
+      "supports": [
+        "CBC chaining, unpredictable IV and IV integrity"
+      ]
+    },
+    {
+      "id": "d3-o06-shared-key-bulk-data-nist-sp-800-38d-2007",
+      "sourceId": "nist-sp-800-38d-2007",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/pubs/sp/800/38/d/final",
+        "heading": "5.2; 7; 8"
+      },
+      "supports": [
+        "GCM authentication tag, authenticated decryption and unique IV per key"
+      ]
+    },
+    {
+      "id": "d3-o06-shared-key-bulk-data-nist-sp-800-57-part1-r5-2020",
+      "sourceId": "nist-sp-800-57-part1-r5-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+        "heading": "5.2; 6; 8"
+      },
+      "supports": [
+        "key protection, key lifetimes, backup and recovery"
+      ]
+    },
+    {
+      "id": "d3-o06-shared-key-bulk-data-nist-glossary-plaintext",
+      "sourceId": "nist-glossary-plaintext",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/plaintext",
+        "heading": "Glossary definition"
+      },
+      "supports": [
+        "plaintext is data in readable form or the input to encryption"
+      ]
+    },
+    {
+      "id": "d3-o06-shared-key-bulk-data-nist-glossary-ciphertext",
+      "sourceId": "nist-glossary-ciphertext",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/ciphertext",
+        "heading": "Glossary definition"
+      },
+      "supports": [
+        "ciphertext is the encrypted form of plaintext"
+      ]
+    },
+    {
+      "id": "d3-o06-shared-key-bulk-data-rfc-8439-2018",
+      "sourceId": "rfc-8439-2018",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc8439.html",
+        "heading": "2.4 and 2.8"
+      },
+      "supports": [
+        "a stream cipher and its standardized authenticated construction"
+      ]
+    },
+    {
+      "id": "d3-o06-shared-key-bulk-data-rfc-7465-2015",
+      "sourceId": "rfc-7465-2015",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc7465.html",
+        "heading": "2"
+      },
+      "supports": [
+        "TLS must not negotiate RC4 cipher suites"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the identified primary sources. Human subject-expert review remains outstanding."
+  }
+}

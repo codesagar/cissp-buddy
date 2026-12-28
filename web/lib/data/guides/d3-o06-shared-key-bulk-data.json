@@ -1,0 +1,151 @@
+{
+  "id": "d3-o06-shared-key-bulk-data",
+  "idea": "Symmetric encryption uses one secret key to lock and open bulk data. An approved mode sets the rules for processing each message and may check for changes as well.",
+  "picture": {
+    "form": "parts",
+    "caption": "The same key serves the encrypting and restoring systems; the mode supplies the rules."
+  },
+  "terms": [
+    {
+      "concept": "symmetric-cryptography",
+      "name": "Symmetric encryption",
+      "means": "Symmetric encryption uses the same secret key to encrypt and decrypt data."
+    },
+    {
+      "concept": "aes",
+      "name": "AES",
+      "means": "The Advanced Encryption Standard specifies a 128-bit block and permits 128-, 192-, or 256-bit keys."
+    },
+    {
+      "concept": "encryption-mode",
+      "name": "Mode of operation",
+      "means": "A mode specifies how a block cipher works on a message longer than one block."
+    },
+    {
+      "concept": "cbc-mode",
+      "name": "CBC",
+      "means": "Cipher Block Chaining uses an initialization vector for the first block and the previous ciphertext for later blocks."
+    },
+    {
+      "concept": "cbc-initialization-vector",
+      "name": "CBC initialization vector",
+      "means": "A CBC initialization vector is an unpredictable starting value used for the first block of a message."
+    }
+  ],
+  "case": {
+    "situation": "Mira exports dental clinic records to a courier disk. Omar restores them using the same secret AES key. His existing reader accepts only the clinic’s approved CBC format with a separately verified integrity check. The writer can ask its approved library for an unpredictable IV or supply an input itself.",
+    "facts": [
+      {
+        "label": "Shared key",
+        "value": "Mira and Omar use the same approved AES key."
+      },
+      {
+        "label": "Existing reader",
+        "value": "The reader accepts only approved AES-CBC records."
+      },
+      {
+        "label": "Integrity check",
+        "value": "The clinic already verifies a separate check over the record and IV."
+      }
+    ],
+    "task": "Which starting value follows CBC’s requirements for each new record?"
+  },
+  "steps": {
+    "case": {
+      "title": "Mira prepares the courier disk",
+      "text": "Mira exports dental clinic records to a courier disk. Omar restores them using the same secret AES key. His existing reader accepts only the clinic’s approved CBC format with a separately verified integrity check. The writer can ask its approved library for an unpredictable IV or supply an input itself."
+    },
+    "consequence": {
+      "title": "The tempting number is predictable",
+      "text": "Using each record’s serial number seems convenient. But the numbers are visible and sequential. The starting value required by CBC must be unpredictable."
+    },
+    "decision": {
+      "title": "The library supplies the IV",
+      "text": "Mira uses the approved library to generate the starting value and stores it in the backup format. Omar can read that value during an authorized restore."
+    },
+    "variant-facts": {
+      "title": "The new reader needs one operation",
+      "text": "The clinic replaces the separate integrity service. The upgraded reader can now use AES-GCM. The same export must detect changes using its encryption operation."
+    },
+    "variant-result": {
+      "title": "Omar checks before releasing notes",
+      "text": "The clinic uses authenticated encryption. Omar accepts a record only after the library confirms its tag. The key stays in the clinic’s managed key service."
+    }
+  },
+  "ask": {
+    "transfer": "Which plan meets both requirements with the upgraded reader?",
+    "retry": "What should Leah do before allowing new writes?"
+  },
+  "hints": {
+    "prediction": "Check what the approved mode requires of its starting value. The encryption key stays the same.",
+    "transfer": "Compare the protections each mode is designed to provide on its own. Consider what the reader must verify.",
+    "retry": "Treat new writes and old restores separately. Check which key and nonce combinations the new writes may use."
+  },
+  "why": {
+    "prediction": {
+      "library-value": "CBC needs an unpredictable initialization vector. The approved library supplies a fresh value for the record.",
+      "serial-value": "A visible sequential record number is predictable, so it does not meet the CBC starting-value rule.",
+      "earlier-value": "The first record’s already used IV is known. Reusing it does not provide an unpredictable start for the next record."
+    },
+    "transfer": {
+      "cbc-larger-key": "The key length does not add authentication to CBC. The earlier format relied on a separate integrity check.",
+      "gcm-tag-check": "GCM provides confidentiality and a tag. Authenticated decryption checks that tag before the record is accepted.",
+      "cbc-fresh-start": "A fresh unpredictable IV is required for CBC. CBC still does not supply the missing integrity check."
+    },
+    "retry": {
+      "use-current-key": "Starting allocation over under the same key could repeat an earlier nonce. The writer has no trustworthy allocation record.",
+      "change-old-format": "Changing old data does not establish which nonces the writer has already used with the current key.",
+      "replace-write-key": "Starting safely under a new key avoids repeating a nonce with the previous write key. Keep controlled restore access to old records."
+    }
+  },
+  "show": {
+    "prediction": {
+      "library-value": "decision",
+      "serial-value": null,
+      "earlier-value": null
+    },
+    "transfer": {
+      "cbc-larger-key": null,
+      "gcm-tag-check": "variant-result",
+      "cbc-fresh-start": null
+    },
+    "retry": {
+      "use-current-key": null,
+      "change-old-format": null,
+      "replace-write-key": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "IV",
+        "means": "An initialization vector is the starting value for the encryption mode."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "tag",
+        "means": "An integrity check that the authorized reader verifies."
+      },
+      {
+        "word": "IV",
+        "means": "The initialization vector starts a message in its encryption mode."
+      }
+    ],
+    "retry": [
+      {
+        "word": "nonce",
+        "means": "A per-message value used by the encryption mode."
+      }
+    ]
+  },
+  "concepts": {
+    "plaintext-and-ciphertext": "Plaintext is the original readable data. Ciphertext is the encrypted output produced from it.",
+    "block-cipher": "A block cipher such as AES processes fixed-size blocks using a secret key.",
+    "stream-cipher": "A stream cipher uses a key-derived stream to encrypt data one portion at a time.",
+    "aes-gcm": "AES in Galois/Counter Mode encrypts data and returns an authentication tag to check integrity.",
+    "gcm-nonce": "An AES-GCM nonce is a per-message input that must remain unique under the same key.",
+    "encryption-key-management": "Key management governs how a key is stored, used, replaced, recovered and eventually destroyed."
+  },
+  "takeaway": "Choose an approved mode for what the record needs. Keep keys under managed access, follow that mode’s starting-value rule, and check the tag when restoring authenticated data."
+}

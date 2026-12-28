@@ -45,19 +45,19 @@ test('generated course has complete canonical coverage and substantive mappings'
   );
   assert.deepEqual(manifest.counts, {
     assessments: manifest.counts.teachingModels * 3,
-    conceptOccurrences: 976,
-    concepts: 755,
+    conceptOccurrences: 1026,
+    concepts: 795,
     teachingModels: manifest.counts.teachingModels,
-    units: 96,
+    units: 101,
   });
-  assert.equal(generatedCourseSourceBindings.occurrences.length, 976);
+  assert.equal(generatedCourseSourceBindings.occurrences.length, 1026);
   const bindings = new Map(
     generatedCourseSourceBindings.occurrences.map((binding) => [
       `${binding.unitId}::${binding.conceptId}`,
       binding,
     ]),
   );
-  assert.equal(bindings.size, 976);
+  assert.equal(bindings.size, 1026);
   for (const unit of generatedCourseUnits) {
     assert.equal(unit.releaseId, manifest.releaseId);
     assert.equal(unit.concepts.length, unit.conceptIds.length);
@@ -113,7 +113,7 @@ test('source bindings resolve to unchanged canonical visual rows', () => {
       ),
     ).size,
   );
-  assert.ok(checkedFiles.size >= 96);
+  assert.ok(checkedFiles.size >= 101);
 });
 
 test('assessment identities bind the complete authored check semantics', () => {
@@ -175,7 +175,7 @@ test('visual explanation review repairs are complete and versioned', () => {
   ].filter(Boolean);
   assert.equal(
     models.filter((model) => model.learningJob).length,
-    84,
+    89,
     'every non-retain coverage row has an authored teaching job',
   );
   for (const model of models.filter((item) => item.learningJob))
@@ -385,7 +385,7 @@ test('release identity changes when content changes and carries the hash prefix'
   );
   assert.equal(
     new Set(generatedCourseUnits.map((unit) => unit.sourceHash)).size,
-    96,
+    101,
   );
 });
 

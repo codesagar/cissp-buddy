@@ -1,0 +1,139 @@
+{
+  "id": "d4-o01-finding-names-and-addresses",
+  "idea": "To reach a service, a device needs its IP address and transport port. Ethernet also needs the hardware address of the next local hop. Different protocols supply or translate those numbers.",
+  "picture": {
+    "form": "parts",
+    "caption": "The lease desk, name directory and local delivery path answer different questions."
+  },
+  "terms": [
+    {
+      "concept": "ipv4",
+      "name": "IPv4 address",
+      "means": "An IPv4 address identifies an interface at the network layer for delivery within or between IP networks."
+    },
+    {
+      "concept": "arp",
+      "name": "ARP",
+      "means": "Address Resolution Protocol finds the Ethernet address for an IPv4 address on the local link."
+    },
+    {
+      "concept": "dhcp",
+      "name": "DHCP",
+      "means": "Dynamic Host Configuration Protocol can lease an IPv4 address and supply a mask, router, and DNS server."
+    },
+    {
+      "concept": "dns",
+      "name": "DNS",
+      "means": "The Domain Name System looks up records by name. A and AAAA records supply IPv4 and IPv6 addresses."
+    },
+    {
+      "concept": "mac-address",
+      "name": "MAC address",
+      "means": "An Ethernet interface uses a 48-bit address for delivery of frames on its local link."
+    }
+  ],
+  "case": {
+    "situation": "Lena’s laptop has joined the print shop Ethernet network. It holds 192.168.4.20/24 from DHCP, and DNS has returned 203.0.113.40 for the paper supplier. Omar runs the shop router at 192.168.4.1. The laptop has an empty ARP cache and uses this router for remote destinations.",
+    "facts": [
+      {
+        "label": "Laptop",
+        "value": "192.168.4.20/24 on the shop Ethernet"
+      },
+      {
+        "label": "Supplier",
+        "value": "DNS returned 203.0.113.40"
+      },
+      {
+        "label": "Shop router",
+        "value": "192.168.4.1 for off-subnet traffic"
+      }
+    ],
+    "task": "Which Ethernet address should Lena’s laptop resolve before its first frame?"
+  },
+  "steps": {
+    "case": {
+      "title": "Lena opens the supplier page",
+      "text": "Lena’s laptop has joined the print shop Ethernet network. It holds 192.168.4.20/24 from DHCP, and DNS has returned 203.0.113.40 for the paper supplier. Omar runs the shop router at 192.168.4.1. The laptop has an empty ARP cache and uses this router for remote destinations."
+    },
+    "consequence": {
+      "title": "The tempting shortcut looks too far",
+      "text": "Lena could ask for the supplier’s Ethernet address. The supplier is off the local network, so that request cannot find the right next hop."
+    },
+    "decision": {
+      "title": "The frame reaches the router",
+      "text": "The laptop resolves the router’s Ethernet address and sends the first frame there. The IP destination inside is still the supplier."
+    },
+    "variant-facts": {
+      "title": "The supplier moves into the shop",
+      "text": "Now the supplier page runs on a shop computer at 192.168.4.50. Lena’s laptop keeps 192.168.4.20/24, and the router stays at 192.168.4.1."
+    },
+    "variant-result": {
+      "title": "The order stays in the shop",
+      "text": "Lena’s laptop uses the shop supplier’s Ethernet address. The frame travels within the print shop network. No outside address translation is needed."
+    }
+  },
+  "ask": {
+    "transfer": "Which interface now gets the first frame of the supplier visit?",
+    "retry": "What should the clinic check first to reach the remote printer?"
+  },
+  "hints": {
+    "prediction": "Compare the destination network with the laptop’s network. Then identify the first local delivery.",
+    "transfer": "Look at what changed in the supplier’s address. Use the same mask as before.",
+    "retry": "Identify what scope the tablet’s current address supports. Which setting changes that scope?"
+  },
+  "why": {
+    "prediction": {
+      "remote-interface": "The supplier is on another network. The laptop sends its first frame to something on the shop link.",
+      "shop-interface": "The supplier is beyond the laptop’s subnet, so the first frame goes to the default router.",
+      "resolver-interface": "The resolver supplied the supplier address. This next frame is for reaching that destination, a separate task."
+    },
+    "transfer": {
+      "send-to-router": "Both hosts share the same /24, so the first frame can go straight to the destination.",
+      "send-to-service": "The destination matches the laptop’s /24. Resolve the local supplier’s Ethernet address and send directly.",
+      "send-to-resolver": "The destination address is already known. The resolver is used for a name lookup, not for local delivery."
+    },
+    "retry": {
+      "printer-record": "The observed address is link-local. Another name answer cannot give the tablet an address it can route.",
+      "printer-pat": "The clinic needs local routing between subnets. Port translation does not make a link-local source routable.",
+      "tablet-lease": "The tablet needs a routable address and suitable network settings. Failed DHCP is one possibility to investigate."
+    }
+  },
+  "show": {
+    "prediction": {
+      "remote-interface": null,
+      "shop-interface": "decision",
+      "resolver-interface": null
+    },
+    "transfer": {
+      "send-to-router": null,
+      "send-to-service": "variant-result",
+      "send-to-resolver": null
+    },
+    "retry": {
+      "printer-record": null,
+      "printer-pat": null,
+      "tablet-lease": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "resolve",
+        "means": "Find the address that matches a known number or name."
+      }
+    ],
+    "retry": [
+      {
+        "word": "subnet",
+        "means": "A group of addresses treated as one IP network."
+      }
+    ]
+  },
+  "concepts": {
+    "transport-port-and-socket": "A transport port identifies a service endpoint. In TCP, an IP address and port name a socket.",
+    "basic-nat-and-pat": "Basic network address translation maps IP addresses. Port address translation also maps transport ports.",
+    "ipv4-link-local": "A 169.254/16 address can support local communication when a routable IPv4 address is unavailable.",
+    "dnssec": "DNS Security Extensions let a validating resolver check the origin and integrity of signed DNS data."
+  },
+  "takeaway": "Find the destination IP and service port. Decide if the next hop is local or a router, then resolve that hop’s Ethernet address."
+}

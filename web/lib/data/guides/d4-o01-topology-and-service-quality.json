@@ -1,0 +1,138 @@
+{
+  "id": "d4-o01-topology-and-service-quality",
+  "idea": "Network topology tells you which links and devices traffic depends on. Where traffic shares a link, capacity, travel time and gaps between arrivals tell you different things about service quality.",
+  "picture": {
+    "form": "parts",
+    "caption": "The cable layout, frame check and outbound queue answer three separate diagnostic questions."
+  },
+  "terms": [
+    {
+      "concept": "topology",
+      "name": "Topology",
+      "means": "Topology describes the arrangement of links and the paths traffic can take through those links."
+    },
+    {
+      "concept": "star-topology",
+      "name": "Star topology",
+      "means": "A star connects each endpoint to a common central device such as an Ethernet switch."
+    },
+    {
+      "concept": "mesh-topology",
+      "name": "Mesh topology",
+      "means": "A mesh adds links between nodes. A partial mesh connects only some pairs directly."
+    },
+    {
+      "concept": "qos",
+      "name": "QoS",
+      "means": "Quality of service gives selected traffic different handling, such as earlier access to a busy outbound link."
+    },
+    {
+      "concept": "jitter",
+      "name": "Jitter",
+      "means": "Jitter is variation in packet delay. Evenly sent packets may arrive in bursts with gaps."
+    }
+  ],
+  "case": {
+    "situation": "Mira runs the print shop. Her order desk and red press attach to the hall switch. An uplink, a cable between switches, reaches the working office switch. The blue press and outside line stay attached to the office switch. The hall switch fails. Omar can move any three hall leads to a spare.",
+    "facts": [
+      {
+        "label": "Local leads",
+        "value": "Order desk and red press both attach to the failed hall switch."
+      },
+      {
+        "label": "Office link",
+        "value": "The hall uplink reaches the office switch with the blue press and outside line."
+      },
+      {
+        "label": "Spare",
+        "value": "The spare takes three existing hall leads."
+      }
+    ],
+    "task": "Which three leads restore the order desk’s paths to both presses and outside calls?"
+  },
+  "steps": {
+    "case": {
+      "title": "Mira takes the night orders",
+      "text": "Mira runs the print shop. Her order desk and red press attach to the hall switch. An uplink, a cable between switches, reaches the working office switch. The blue press and outside line stay attached to the office switch. The hall switch fails. Omar can move any three hall leads to a spare."
+    },
+    "consequence": {
+      "title": "The tempting plan ends at a press",
+      "text": "A direct lead for the blue press sounds useful. It would bypass the office switch, which is where the outside line remains connected."
+    },
+    "decision": {
+      "title": "The spare restores the branch",
+      "text": "Omar connects the order desk, the red press and the existing uplink. The uplink reaches the office switch, so both remote services are reachable again."
+    },
+    "variant-facts": {
+      "title": "Calls and backups now meet",
+      "text": "The hall works again. Backups enter at the office switch and use the same outgoing line as Mira’s calls. They fill spare capacity on that line."
+    },
+    "variant-result": {
+      "title": "Voice goes first at the queue",
+      "text": "The office switch serves the voice queue ahead of backup packets at the shared output. Backups still use the available capacity."
+    }
+  },
+  "ask": {
+    "transfer": "Which change should Mira try to reduce outgoing voice jitter?",
+    "retry": "Which pair of modes meets those timing and error-checking requirements?"
+  },
+  "hints": {
+    "prediction": "Trace which surviving device already reaches both the blue press and the outside line.",
+    "transfer": "Find the first queue that both traffic streams use and consider the limit on playback delay.",
+    "retry": "First locate the link the frame should not cross before its error check. Then pick the later forwarding behavior."
+  },
+  "why": {
+    "prediction": {
+      "office-route": "The red press and desk regain their local path. The uplink reconnects the office services through their working switch.",
+      "outside-route": "That outside line stays on the office switch. Reaching it and the blue press both depend on the uplink.",
+      "blue-route": "The blue press stays wired to the office and the outside line would still need a path to that switch."
+    },
+    "transfer": {
+      "hall-voice": "The backups join later at the office switch, so the hall output is not where the streams compete.",
+      "receiver-wait": "That can smooth playback, but making the buffer larger conflicts with the stated limit on extra playback delay.",
+      "office-voice": "The office output is where voice waits behind the competing backups. Priority there changes the order of service."
+    },
+    "retry": {
+      "late-check": "The first switch could begin sending the damaged frame onto the protected link before the second switch checks it.",
+      "early-check": "The dock verifies the whole frame before it crosses. Sorting can then begin forwarding after reading enough header information.",
+      "same-check": "This checks in time at the dock, but sorting waits for each full frame rather than starting to forward earlier."
+    }
+  },
+  "show": {
+    "prediction": {
+      "office-route": "decision",
+      "outside-route": null,
+      "blue-route": null
+    },
+    "transfer": {
+      "hall-voice": null,
+      "receiver-wait": null,
+      "office-voice": "variant-result"
+    },
+    "retry": {
+      "late-check": null,
+      "early-check": null,
+      "same-check": null
+    }
+  },
+  "words": {
+    "retry": [
+      {
+        "word": "cut-through",
+        "means": "Begins transmitting a frame before it has arrived in full."
+      },
+      {
+        "word": "store-and-forward",
+        "means": "Receives and checks the whole frame before transmitting it."
+      }
+    ]
+  },
+  "concepts": {
+    "packet-switching": "Packet switching carries data as small units that share the same links with other traffic.",
+    "store-and-forward": "The switch receives the whole Ethernet frame and checks for errors before it starts transmitting the frame.",
+    "network-service-measures": "Capacity is what could fit, throughput is the achieved rate, and latency is the time to arrive.",
+    "cut-through-switching": "A switch starts transmitting once it has enough header information to choose the outgoing link.",
+    "buffer-playout": "A receiver can hold arriving voice packets briefly to smooth delivery to the listener."
+  },
+  "takeaway": "Trace the links that still reach the destination. Then find where traffic competes and measure the delay, variation or loss that the service actually experiences."
+}

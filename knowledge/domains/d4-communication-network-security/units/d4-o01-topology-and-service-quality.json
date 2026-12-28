@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d4-o01-topology-and-service-quality",
+  "domainId": 4,
+  "objectiveIds": [
+    "4.1"
+  ],
+  "title": "Layout, failures, and service quality",
+  "summary": "Network topology tells you which links and devices traffic depends on. Where traffic shares a link, capacity, travel time and gaps between arrivals tell you different things about service quality.",
+  "outcome": "how layout decides which failures stop work, and how delay and loss spoil a service.",
+  "conceptIds": [
+    "topology",
+    "star-topology",
+    "mesh-topology",
+    "packet-switching",
+    "store-and-forward",
+    "network-service-measures",
+    "qos",
+    "cut-through-switching",
+    "jitter",
+    "buffer-playout"
+  ],
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "managerMindset": "Trace the links that still reach the destination. Then find where traffic competes and measure the delay, variation or loss that the service actually experiences.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "Draw the links that remain usable",
+      "body": "A topology describes how the network connects. A star has spokes attached to one central switch. One broken spoke affects its endpoint. A failed center interrupts paths that rely on it. In a mesh, extra links can offer other ways to reach a destination. A partial mesh connects selected nodes by extra paths. Two active cables do not prove failover will work: the devices have to forward over a usable alternate path. Physical topology is the cable layout, while the logical topology describes where traffic can actually go. Draw both when one part is carrying work for several destinations.",
+      "keyPoints": [
+        "Mark every path that still reaches its destination.",
+        "Confirm that alternate links can forward when the first route fails."
+      ],
+      "sourceRefIds": [
+        "d4-o01-topology-and-service-quality-nist-ams-300-4-2018"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Share a link and decide when to forward",
+      "body": "Packet switching sends jobs in small units over shared links. A dedicated circuit reserves resources for a connection while it remains set up. An Ethernet switch using store-and-forward waits for the whole frame to arrive and checks its cyclic redundancy check, or CRC. The check helps catch transmission errors before the switch sends the frame onward. Cut-through can start forwarding as soon as it reads enough of the header. A damaged frame may therefore get farther before a check can reject it. Forwarding modes depend on what the device supports and where its link is busy.",
+      "keyPoints": [
+        "Store-and-forward checks the entire frame before sending it onward.",
+        "Cut-through starts earlier and may pass a damaged frame."
+      ],
+      "sourceRefIds": [
+        "d4-o01-topology-and-service-quality-rfc-1983-1996",
+        "d4-o01-topology-and-service-quality-cisco-nexus-crc-2021"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Observe the fault at the right queue",
+      "body": "Bandwidth describes a link’s capacity. Throughput describes the rate actually achieved. Latency is time to arrive, while jitter is variation in packet delay. Packets shifted later by the same amount are late together. Differing shifts can lead to clustered arrivals and gaps. Packet loss means a packet failed to arrive within the measurement threshold. A voice receiver can also discard a late packet after its playback deadline. A jitter buffer holds packets so they can play at steadier intervals. Holding them longer adds delay. Quality of service can prioritize one traffic class at a congested output. It does not increase the capacity of that output.",
+      "keyPoints": [
+        "Constant delay differs from variation in delay.",
+        "Change the outbound queue where voice and bulk data contend."
+      ],
+      "sourceRefIds": [
+        "d4-o01-topology-and-service-quality-rfc-3393-2002",
+        "d4-o01-topology-and-service-quality-rfc-7680-2016",
+        "d4-o01-topology-and-service-quality-nist-sp-800-58-2005",
+        "d4-o01-topology-and-service-quality-rfc-2475-1998"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Mira takes the night orders",
+      "situation": "Mira runs the print shop. Her order desk and red press attach to the hall switch. An uplink, a cable between switches, reaches the working office switch. The blue press and outside line stay attached to the office switch. The hall switch fails. Omar can move any three hall leads to a spare.",
+      "reasoning": "A direct lead for the blue press sounds useful. It would bypass the office switch, which is where the outside line remains connected. Omar connects the order desk, the red press and the existing uplink. The uplink reaches the office switch, so both remote services are reachable again.",
+      "takeaway": "Trace the links that still reach the destination. Then find where traffic competes and measure the delay, variation or loss that the service actually experiences."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "Fixed delay",
+      "b": "jitter",
+      "difference": "Evenly delayed packets still arrive evenly spaced. Varying delay can bunch the packets or leave gaps."
+    },
+    {
+      "a": "Cabling",
+      "b": "traffic path",
+      "difference": "The physical network shows the cables. The logical network shows which routes traffic can actually take."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "The tempting plan ends at a press",
+      "correction": "A direct lead for the blue press sounds useful. It would bypass the office switch, which is where the outside line remains connected."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Which three leads restore the order desk’s paths to both presses and outside calls?",
+      "answer": "The red press and desk regain their local path. The uplink reconnects the office services through their working switch."
+    },
+    {
+      "prompt": "Which change should Mira try to reduce outgoing voice jitter?",
+      "answer": "The office output is where voice waits behind the competing backups. Priority there changes the order of service."
+    },
+    {
+      "prompt": "Which pair of modes meets those timing and error-checking requirements?",
+      "answer": "The dock verifies the whole frame before it crosses. Sorting can then begin forwarding after reading enough header information."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "Voice leaves the hall switch and crosses the office switch. Backup traffic joins at the office switch and fills the shared outbound link. Calls have uneven gaps, and callers cannot accept extra playback delay. Which change should Mira try to reduce outgoing voice jitter?",
+      "decisiveDetail": "The office switch serves the voice queue ahead of backup packets at the shared output. Backups still use the available capacity.",
+      "testedConceptIds": [
+        "qos",
+        "jitter",
+        "buffer-playout"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "Which device or link does every usable path need?",
+    "connect": "Where do the two traffic streams first compete?",
+    "apply": "Did the packets come late, unevenly, or never?",
+    "revisit": "Trace the links that still reach the destination. Then find where traffic competes and measure the delay, variation or loss that the service actually experiences."
+  },
+  "visualIds": [
+    "d4-o01-topology-and-service-quality-concept-comparison-1",
+    "d4-o01-topology-and-service-quality-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d4-o01-topology-and-service-quality-nist-ams-300-4-2018",
+      "sourceId": "nist-ams-300-4-2018",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/ams/NIST.AMS.300-4.pdf",
+        "heading": "2.3.2 Network Topologies"
+      },
+      "supports": [
+        "star hubs, mesh paths and network redundancy"
+      ]
+    },
+    {
+      "id": "d4-o01-topology-and-service-quality-rfc-1983-1996",
+      "sourceId": "rfc-1983-1996",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc1983.html",
+        "heading": "packet switching and circuit switching"
+      },
+      "supports": [
+        "packet-switched links share capacity; circuit switching reserves a path"
+      ]
+    },
+    {
+      "id": "d4-o01-topology-and-service-quality-cisco-nexus-crc-2021",
+      "sourceId": "cisco-nexus-crc-2021",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/nx-os-software/217554-understand-cyclic-redundancy-check-crc.html",
+        "heading": "Store-and-Forward and Cut-Through forwarding modes"
+      },
+      "supports": [
+        "CRC validation timing and corrupt frame propagation"
+      ]
+    },
+    {
+      "id": "d4-o01-topology-and-service-quality-rfc-3393-2002",
+      "sourceId": "rfc-3393-2002",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3393.html",
+        "heading": "1.1 and 2.4"
+      },
+      "supports": [
+        "variation is a difference in one-way packet delay"
+      ]
+    },
+    {
+      "id": "d4-o01-topology-and-service-quality-rfc-7680-2016",
+      "sourceId": "rfc-7680-2016",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc7680.html",
+        "heading": "2.5 and 2.7"
+      },
+      "supports": [
+        "loss measurement with an explicit waiting threshold"
+      ]
+    },
+    {
+      "id": "d4-o01-topology-and-service-quality-nist-sp-800-58-2005",
+      "sourceId": "nist-sp-800-58-2005",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-58.pdf",
+        "heading": "3.1–3.5"
+      },
+      "supports": [
+        "delay, jitter, voice packet loss and playout buffering tradeoffs"
+      ]
+    },
+    {
+      "id": "d4-o01-topology-and-service-quality-rfc-2475-1998",
+      "sourceId": "rfc-2475-1998",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc2475.html",
+        "heading": "2.1 and 2.4"
+      },
+      "supports": [
+        "traffic handling is applied per hop, at the point of forwarding"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the identified primary sources. Human subject-expert review remains outstanding."
+  }
+}
