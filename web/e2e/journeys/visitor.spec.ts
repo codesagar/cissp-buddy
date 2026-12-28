@@ -70,6 +70,24 @@ test('without Google the lessons open and the card offers another try', async ({
   await expect(invitation.getByRole('button', { name: 'Sign in with Google' })).toBeEnabled();
 });
 
+test('bringing the retry button into view keeps the invitation open', async ({ page }) => {
+  await page.route('**/firebase-config.json', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<p>Blocked</p>' }),
+  );
+  await page.goto('./');
+  const invitation = page.getByRole('region', { name: card });
+  const retry = invitation.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible();
+  // The mobile browser can scroll this far while bringing the button into view for a tap.
+  await page.evaluate(async () => {
+    window.scrollTo({ top: 113, behavior: 'instant' });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  await expect(retry).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+  await expect(invitation, 'The invitation still folds away farther down the page').toBeHidden();
+});
+
 test('a learner who is signed in is not asked to sign in while the account opens', async ({
   page,
   learner,
