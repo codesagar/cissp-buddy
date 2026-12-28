@@ -31,6 +31,7 @@ The detailed diagram, the concepts and the lab stay one press away, under “Det
 | Motion | `lib/board/motion.ts` |
 | The memory map, a lesson on one page | `components/board/memory-map.tsx` |
 | The pages with steps: picture, words, question, Back and Next | `components/board/board-lesson.tsx`, `components/board/board.css` |
+| The parts of a question, shared with the [extra practice questions](question-bank.md) | `components/board/question-parts.tsx` |
 | The moving picture | `components/board/board-picture.tsx` |
 | Order of pages, keys, swipes | `components/board/pages.ts` |
 | What is saved | `components/board/progress.ts` |

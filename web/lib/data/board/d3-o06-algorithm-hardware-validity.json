@@ -1,0 +1,464 @@
+{
+  "id": "d3-o06-algorithm-hardware-validity", "name": "Right algorithm, right hardware, valid certificate",
+  "idea": "Each *algorithm* (step-by-step calculation) and key device has its own job. A *certificate*, the signed ID of a public key, has its own checker. Name the job first: the wrong tool is slow or unsafe.",
+  "why": "A clinic locks its whole X-ray archive with an *asymmetric* method, the kind with two keys. That kind is far too slow for so much data. In the morning the job is still running, and the doctors cannot open a single picture.",
+  "page": {
+    "ideas": [
+      {
+        "t": "AES: lock the data", "on": ["aes", "store", "slock"], "terms": ["aes"],
+        "x": "*Advanced Encryption Standard*: *symmetric*, so one *secret key* locks and unlocks. It is fast and suits large amounts of data. It replaced the older *DES*, whose key was too short."
+      },
+      {
+        "t": "RSA: sign or encrypt little", "on": ["rsa", "doc"], "terms": ["rsa"],
+        "x": "*Asymmetric*: a *public key* for everybody, a *private key* for the owner alone. A signature verifies the signer’s key and detects changes to the signed message. RSA also encrypts small things. Clue: *factoring* a huge number into two prime numbers."
+      },
+      {
+        "t": "ECC: strong with small keys", "on": ["ecc", "dev"], "terms": ["elliptic-curve-cryptography"],
+        "x": "*Elliptic curve cryptography*: asymmetric, as strong as RSA with a much shorter key. This saves computing power and storage. Clue: *smart cards* and small wireless devices."
+      },
+      {
+        "t": "Diffie-Hellman: agree on a key", "on": ["dh", "sam", "alex", "swap", "k1", "k2"], "terms": ["diffie-hellman"],
+        "x": "Two sides without a shared secret work out the same secret key. Each combines its own private key with the other’s public key. This *key agreement*, also called key exchange, encrypts no message.",
+        "sign": ["sam", "swap", "alex"]
+      },
+      {
+        "t": "Trusted Platform Module (TPM)", "on": ["tpm", "pc"],
+        "x": "A security chip inside one device. It creates and keeps keys, apart from the main processor. Its built-in *endorsement key* is unique and identifies the machine."
+      },
+      {
+        "t": "Attestation: prove the state", "on": ["hash", "att"],
+        "x": "The TPM lets another system check this computer: are hardware and software still in the *known good state*? The proof rests on a *hash*, a fingerprint of that state.",
+        "sign": ["hash"]
+      },
+      {
+        "t": "Sealing: open in good state", "on": ["sealed"],
+        "x": "The TPM encrypts data so it opens only while the machine is in its known good state. Otherwise it stays locked."
+      },
+      {
+        "t": "Hardware security module (HSM)", "on": ["hsm", "s1", "s2", "net"],
+        "x": "A separate device that stores keys and calculates with them. Some erase keys if they detect tampering. Clue: it stands alone and is often reached over the network.",
+        "sign": ["hsm"]
+      },
+      {
+        "t": "Validation authority (VA)", "on": ["va", "cert", "today"],
+        "x": "A *certificate* is a signed record that links a public key to an identity. A validation authority reports whether it was *revoked*, or withdrawn early. Check dates and signatures separately.",
+        "sign": ["va", "today"]
+      }
+    ],
+    "mix": [
+      {
+        "t": "RSA or Diffie-Hellman?",
+        "x": "Both can give two sides a secret key. With RSA, one side makes the key and sends it encrypted (*key transport*). With Diffie-Hellman, they exchange public keys, and each calculates the secret key itself."
+      },
+      {
+        "t": "TPM or HSM?",
+        "x": "The identity or state of one machine: TPM. A separate key device on the network: HSM. Both guard keys in hardware, so let the task decide."
+      },
+      { "t": "Attestation or sealing?", "x": "Attestation shows the state of the machine to somebody else. Sealing keeps data locked while that state is wrong." }
+    ],
+    "also": [
+      { "t": "Binding", "x": "Data is encrypted to a key that cannot leave this TPM, so only this device opens it." },
+      { "t": "Hybrid encryption", "x": "An asymmetric method sets up the key, then a symmetric one such as AES encrypts the data." },
+      { "t": "Man in the middle", "x": "Diffie-Hellman alone does not show who is there, so a stranger can step in. Add authentication." },
+      { "t": "Discrete logarithm", "x": "The hard problem behind Diffie-Hellman and ECC: finding the exponent of a huge number. RSA uses factoring instead." },
+      {
+        "t": "Public key infrastructure (PKI)",
+        "x": "The roles around certificates. The registration authority, RA, checks the person. The certificate authority, CA, signs and withdraws."
+      },
+      { "t": "CRL and OCSP", "x": "Certificate revocation list. Online certificate status protocol. Both exist because a revoked certificate looks the same as before." }
+    ]
+  },
+  "map": {
+    "alt": "At the top, four methods. A shelf with a padlock and one key: AES. A signed sheet and a long key: RSA. A small sensor and a short key: ECC. Two people with identical keys: Diffie-Hellman. Below, a dashed frame called one machine holds a laptop with a TPM chip and a locked drive called sealing. A fingerprint called attestation travels from the laptop to two servers. A cable joins the servers to a key safe called HSM. At a counter called VA, a clerk sits between a certificate and a calendar page that says today: the validation authority.",
+    "items": [
+      { "id": "store", "draw": "shelf", "wash": "olive", "at": [76, 142], "size": 0.85 },
+      { "id": "slock", "draw": "lock", "on": "store", "at": [0, 6], "size": 0.7 },
+      { "id": "aes", "draw": "key", "wash": "violet", "at": [76, 172], "size": 0.85, "label": "AES", "note": "one key, much data" },
+      { "id": "doc", "draw": "paper", "stamp": "signed", "at": [255, 62], "size": 0.75 },
+      { "id": "rsa", "draw": "key", "shape": "square", "wash": "gold", "at": [255, 158], "size": 1.35, "label": "RSA", "note": "long key, heavy work" },
+      { "id": "dev", "draw": "sensor", "at": [430, 80], "size": 0.95 },
+      { "id": "ecc", "draw": "key", "shape": "star", "wash": "teal", "at": [430, 172], "size": 0.6, "label": "ECC", "note": "as strong, short key" },
+      { "id": "sam", "draw": "person", "who": "Sam", "at": [600, 150], "size": 0.62 },
+      { "id": "alex", "draw": "person", "who": "Alex", "flip": true, "at": [728, 150], "size": 0.62 },
+      { "id": "pc", "draw": "laptop", "wash": "blue", "at": [131, 402], "size": 1 },
+      { "id": "tpm", "draw": "chip", "text": "TPM", "wash": "violet", "on": "pc", "at": [0, -13], "size": 0.6, "number": [-52, -22] },
+      { "id": "hsm", "draw": "keysafe", "wash": "violet", "at": [720, 350], "size": 0.85, "label": "HSM", "note": "apart, for many servers" },
+      {
+        "id": "va", "draw": "counter", "who": "Dev", "text": "VA", "at": [600, 512], "size": 0.72, "label": "Validation authority", "note": "is it good today?",
+        "wide": 300, "number": [-136, 91]
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Name the job, then pick the tool",
+        "x": "Top row: four methods, each with its key and its job. The dashed frame is one machine with its chip. The key safe stands apart and serves the servers. The counter answers for today.",
+        "add": [
+          { "id": "one", "draw": "zone", "text": "one machine", "at": [131, 395], "w": 238, "h": 310 },
+          { "id": "dh", "draw": "text", "text": "Diffie-Hellman", "at": [664, 216], "size": 0.8 },
+          { "id": "k1", "draw": "key", "wash": "violet", "at": [600, 176], "size": 0.6 },
+          { "id": "k2", "draw": "key", "wash": "violet", "at": [728, 176], "size": 0.6 },
+          { "id": "swap", "draw": "line", "from": "sam.right", "to": "alex.left", "look": "dots", "arrow": "both" },
+          { "id": "sealed", "draw": "drive", "shows": "lock", "wash": "olive", "at": [72, 488], "size": 0.75, "label": "Sealing", "side": "right" },
+          { "id": "att", "draw": "line", "from": [240, 312], "to": [436, 312], "arrow": true },
+          { "id": "hash", "draw": "finger", "wash": "olive", "at": [335, 281], "size": 0.75, "label": "Attestation" },
+          { "id": "s1", "draw": "server", "wash": "blue", "at": [470, 359], "size": 0.6 },
+          { "id": "s2", "draw": "server", "wash": "blue", "at": [540, 359], "size": 0.6 },
+          { "id": "net", "draw": "line", "from": "s2.right", "to": "hsm.left" },
+          { "id": "cert", "draw": "certificate", "text": "Kai", "at": [468, 452], "size": 0.7 },
+          { "id": "today", "draw": "calendar", "text": "today", "at": [726, 454], "size": 0.75 }
+        ],
+        "play": [
+          { "all": [{ "in": "store", "ms": 320 }, { "in": "slock", "ms": 320 }, { "in": "aes", "ms": 320 }] },
+          { "all": [{ "in": "doc", "ms": 320 }, { "in": "rsa", "ms": 320 }] },
+          { "all": [{ "in": "dev", "ms": 320 }, { "in": "ecc", "ms": 320 }] },
+          {
+            "all": [
+              { "in": "sam", "ms": 320 },
+              { "in": "alex", "ms": 320 },
+              { "in": "swap", "ms": 320 },
+              { "in": "k1", "ms": 320 },
+              { "in": "k2", "ms": 320 },
+              { "in": "dh", "ms": 320 }
+            ]
+          },
+          { "all": [{ "in": "one", "ms": 320 }, { "in": "pc", "ms": 320 }, { "in": "tpm", "ms": 320 }] },
+          { "all": [{ "in": "att", "ms": 320 }, { "in": "hash", "ms": 320 }, { "in": "s1", "ms": 320 }, { "in": "s2", "ms": 320 }] },
+          { "all": [{ "in": "sealed", "ms": 320 }] },
+          { "all": [{ "in": "net", "ms": 320 }, { "in": "hsm", "ms": 320 }] },
+          { "all": [{ "in": "cert", "ms": 320 }, { "in": "va", "ms": 320 }, { "in": "today", "ms": 320 }] }
+        ]
+      },
+      {
+        "id": "bulk", "t": "One key locks, the same key opens",
+        "x": "*AES* is *symmetric*: one *secret key* locks the archive, and the same key opens it. That is fast, even for a whole archive. But the doctor’s screen needs this key too, and a stolen copy opens everything.",
+        "alt": "On the left, a shelf of files with a closed padlock, and the AES key below it. An arrow leads to a screen on the right, where an X-ray lies readable. Below the screen is an identical key.",
+        "terms": ["aes"], "focus": ["store", "slock", "aes"], "hide": ["doc", "rsa", "dev", "ecc", "sam", "alex", "pc", "tpm", "hsm", "va"],
+        "change": { "store": { "at": [160, 330], "size": 1.5 }, "slock": { "size": 1.15 }, "aes": { "at": [160, 386], "size": 1.4 } },
+        "add": [
+          { "id": "mon", "draw": "monitor", "shows": "lines", "wash": "blue", "at": [630, 330], "size": 1.2, "label": "a doctor’s screen", "wide": 260 },
+          { "id": "way", "draw": "line", "from": [268, 226], "to": [516, 226], "arrow": true },
+          { "id": "aes2", "draw": "key", "wash": "violet", "at": [630, 440], "size": 1.4, "label": "the same key" },
+          { "id": "xray", "draw": "packet", "text": "X-ray", "wash": "olive", "at": [392, 176], "size": 1.3 }
+        ],
+        "was": { "slock": { "open": true }, "xray": { "secret": true } },
+        "play": [{ "now": "slock" }, { "go": "xray", "from": "store", "ms": 1200 }, { "pulse": "aes2" }, { "now": "xray" }]
+      },
+      {
+        "id": "agree", "t": "Two sides work out the same key",
+        "x": "*Diffie-Hellman* is *key agreement*. Sam and Alex each keep a private key and send a public one. Each then combines their own private key with the other’s public key. Both get the same secret key, and nobody ever sent it.",
+        "alt": "Sam and Alex each hold a private key of their own. Two parcels have crossed between them: Sam’s public key lies near Alex, and Alex’s public key lies near Sam. Above each of them hangs an identical key, joined by a dotted line called same secret key.",
+        "terms": ["diffie-hellman"], "focus": ["sam", "alex"], "hide": ["store", "slock", "aes", "doc", "rsa", "dev", "ecc", "pc", "tpm", "hsm", "va"],
+        "change": {
+          "sam": { "at": [120, 470], "size": 1.35, "hold": "key", "label": "Sam", "note": "keeps a private key" },
+          "alex": { "at": [680, 470], "size": 1.35, "hold": "key", "label": "Alex", "note": "keeps a private key" }
+        },
+        "add": [
+          { "id": "k1", "draw": "key", "wash": "violet", "at": [150, 110], "size": 1.3 },
+          { "id": "k2", "draw": "key", "wash": "violet", "at": [650, 110], "size": 1.3 },
+          { "id": "eq", "draw": "line", "from": "k1.right", "to": "k2.left", "look": "dots", "label": "same secret key" },
+          { "id": "pa", "draw": "packet", "text": "Sam’s public key", "wash": "blue", "at": [455, 225], "size": 0.9 },
+          { "id": "pb", "draw": "packet", "text": "Alex’s public key", "wash": "blue", "at": [345, 300], "size": 0.9 }
+        ],
+        "play": [
+          { "all": [{ "go": "pa", "from": "sam", "ms": 1400 }, { "go": "pb", "from": "alex", "ms": 1400 }] },
+          { "in": ["k1", "k2"], "by": "pop" },
+          { "in": "eq", "by": "draw" }
+        ]
+      },
+      {
+        "id": "short", "t": "The same strength with a shorter key",
+        "x": "*RSA* rests on *factoring* and needs a key of a few thousand bits. *ECC* is as strong with a few hundred. A long key is heavy work for a small device. A short key is light work.",
+        "alt": "A balance stands level, with RSA in one pan and ECC in the other. Below on the left lies a long key called RSA, beside an hourglass. On the right, a small sensor has a short key called ECC and a check mark.",
+        "terms": ["rsa", "elliptic-curve-cryptography"], "focus": ["rsa", "ecc", "dev"], "hide": ["store", "slock", "aes", "doc", "sam", "alex", "pc", "tpm", "hsm", "va"],
+        "change": {
+          "rsa": { "at": [190, 400], "size": 2.1, "note": "a few thousand bits" }, "ecc": { "at": [610, 452], "size": 0.9, "note": "a few hundred bits" },
+          "dev": { "at": [610, 320], "size": 1.6 }
+        },
+        "add": [
+          { "id": "bal", "draw": "scale", "tilt": "even", "left": "RSA", "right": "ECC", "at": [400, 130], "size": 1.25 },
+          { "id": "wait", "draw": "hourglass", "wash": "gold", "at": [392, 392], "size": 0.95 },
+          { "id": "fits", "draw": "yes", "at": [712, 262], "size": 1.1 }
+        ],
+        "play": [
+          { "in": "bal" },
+          { "go": "rsa", "from": [190, 400], "to": [540, 400], "ms": 700 },
+          { "shake": "dev" },
+          { "in": "wait" },
+          { "go": "rsa", "ms": 500 },
+          { "go": "ecc", "from": [520, 150], "ms": 700 },
+          { "in": "fits" }
+        ]
+      },
+      {
+        "id": "state", "t": "Report the state, or lock on it",
+        "x": "At every start the TPM stores a *hash*, a fingerprint of the machine’s state. Changed software gives a different hash. *Attestation*: the TPM signs this hash, and a server sees the change. *Sealing*: the TPM keeps the disk key locked.",
+        "alt": "A laptop with a TPM chip has a bug on its corner. An arrow carries a fingerprint called attestation to a server, which shows a cross. Below the laptop, a drive called sealing stays locked.",
+        "focus": ["pc", "tpm"], "hide": ["store", "slock", "aes", "doc", "rsa", "dev", "ecc", "sam", "alex", "hsm", "va"],
+        "change": { "pc": { "at": [230, 300], "size": 1.5 }, "tpm": { "size": 0.9, "at": [0, -20] } },
+        "add": [
+          { "id": "bad", "draw": "bug", "wash": "clay", "on": "pc", "at": "top-left", "size": 0.6 },
+          { "id": "s1", "draw": "server", "wash": "blue", "shows": "no", "at": [670, 300], "size": 1.3 },
+          { "id": "att", "draw": "line", "from": "pc.right", "to": "s1.left", "arrow": true },
+          {
+            "id": "hash", "draw": "finger", "wash": "olive", "at": [490, 150], "size": 1.1, "label": "Attestation", "note": "shows the state to others", "side": "above",
+            "wide": 300
+          },
+          {
+            "id": "sealed", "draw": "drive", "shows": "lock", "wash": "olive", "at": [150, 440], "size": 1, "label": "Sealing", "note": "locked while the state is wrong",
+            "side": "right", "wide": 260
+          }
+        ],
+        "was": { "s1": { "shows": "ok" }, "sealed": { "shows": "ok" } },
+        "play": [{ "in": "bad", "by": "pop" }, { "go": "hash", "from": "tpm", "ms": 1200 }, { "now": "s1" }, { "now": "sealed" }, { "pulse": "sealed" }]
+      },
+      {
+        "id": "many", "t": "One machine, or many servers?",
+        "x": "A TPM is built into one machine and serves only that machine. An *HSM* is a device of its own. Servers send it work over the network, and it calculates inside. The keys never leave it.",
+        "alt": "On the left, a dashed frame called one machine holds a laptop with a TPM chip. On the right, three servers are joined by cables to a key safe called HSM. A parcel called signed has come back from the key safe to the middle server.",
+        "focus": ["pc", "tpm", "hsm"], "hide": ["store", "slock", "aes", "doc", "rsa", "dev", "ecc", "sam", "alex", "va"],
+        "change": { "pc": { "at": [140, 330], "size": 1.05 }, "hsm": { "at": [680, 330], "size": 1.35 } },
+        "add": [
+          { "id": "one", "draw": "zone", "text": "one machine", "at": [140, 280], "w": 250, "h": 230 },
+          { "id": "s1", "draw": "server", "wash": "blue", "at": [390, 190], "size": 0.8 },
+          { "id": "s2", "draw": "server", "wash": "blue", "at": [390, 340], "size": 0.8 },
+          { "id": "s3", "draw": "server", "wash": "blue", "at": [390, 490], "size": 0.8 },
+          { "id": "n1", "draw": "line", "from": "s1.right", "to": "hsm.left" },
+          { "id": "net", "draw": "line", "from": "s2.right", "to": "hsm.left" },
+          { "id": "n3", "draw": "line", "from": "s3.right", "to": "hsm.left" },
+          { "id": "job", "draw": "packet", "text": "sign this", "temp": true, "at": [500, 230], "size": 1 },
+          { "id": "done", "draw": "packet", "text": "signed", "wash": "green", "at": [500, 250], "size": 1 }
+        ],
+        "play": [
+          { "in": ["n1", "net", "n3"], "by": "draw" },
+          { "go": "job", "from": "s2", "to": "hsm", "ms": 1100 },
+          { "out": "job" },
+          { "pulse": "hsm" },
+          { "go": "done", "from": "hsm", "ms": 1100 }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "slow", "t": "A slow door at the clinic",
+      "x": "Lena looks after security at a clinic. Nurses sign in at doors and laptops with a smart card, a small card with a weak chip. Mina, a nurse, holds her card to a door and waits. Every sign-in is slow.",
+      "tag": ["Name the job first", "A method that is strong in one job can be slow in another."],
+      "alt": "Mina, a nurse, holds her card up to a closed door. An hourglass stands above the door.",
+      "items": [
+        { "id": "door", "draw": "door", "at": [640, 480], "size": 1.35 },
+        { "id": "mina", "draw": "person", "who": "Mina", "wear": "cross", "pose": "reach", "mood": "flat", "at": [250, 480], "size": 1.4, "label": "Mina" },
+        { "id": "card", "draw": "badge", "who": "Mina", "wash": "plum", "at": [440, 330], "size": 1.2, "label": "smart card" },
+        { "id": "wait", "draw": "hourglass", "wash": "gold", "at": [640, 130], "size": 1.2 }
+      ],
+      "play": [{ "go": "card", "from": "mina" }, { "in": "wait", "by": "pop" }, { "pulse": "wait" }]
+    },
+    {
+      "id": "sign", "t": "The card signs, the door checks",
+      "x": "The card shows who Mina is by signing. Its *private key* never leaves the card. The door checks the signature with the card’s *public key*, which anybody may know. A pair of keys like this is *asymmetric*.",
+      "tag": ["Asymmetric", "A private key for the owner alone, a public key for everybody."],
+      "alt": "A large smart card with Mina’s face has a key below it, called private key. A signature has traveled to the door, which has a second key, called public key, and a check mark.",
+      "items": [
+        { "id": "card", "draw": "badge", "who": "Mina", "wash": "plum", "at": [170, 200], "size": 2.3 },
+        { "id": "rsa", "draw": "key", "shape": "square", "wash": "gold", "at": [170, 350], "size": 1.3, "label": "private key", "note": "stays on the card" },
+        { "id": "door", "draw": "door", "at": [660, 480], "size": 1.25 },
+        { "id": "pub", "draw": "key", "shape": "square", "at": [500, 410], "size": 1, "label": "public key", "note": "checks the signature" },
+        { "id": "sig", "draw": "signature", "text": "Mina", "at": [440, 200], "size": 1.1 },
+        { "id": "ok", "draw": "yes", "at": [660, 150], "size": 1.2 }
+      ],
+      "play": [{ "pulse": "rsa" }, { "go": "sig", "from": "card", "ms": 1200 }, { "pulse": "pub" }, { "in": "ok" }]
+    },
+    {
+      "id": "long", "t": "A long key on a small card",
+      "x": "The clinic chose RSA, with a very long key to make it strong. A long key is heavy work, and the chip on the card is weak. So every signature takes its time.",
+      "tag": ["RSA", "Asymmetric. It rests on factoring and needs long keys."],
+      "alt": "The smart card lies above a very long key, called RSA key. An hourglass stands beside the card.", "keep": ["card", "rsa"],
+      "change": { "card": { "at": [250, 170], "size": 1.7 }, "rsa": { "at": [330, 380], "size": 3.2, "label": "RSA key", "note": "long and strong, heavy work" } },
+      "items": [{ "id": "wait", "draw": "hourglass", "wash": "gold", "at": [560, 170], "size": 1.4 }], "play": [{ "in": "wait", "by": "pop" }, { "pulse": "rsa" }]
+    },
+    {
+      "id": "must", "t": "What must not change",
+      "x": "Lena wants a fast sign-in. Two things must stay. Each card keeps a private key of its own, so nobody else can sign as that nurse. And the protection stays as hard to break as it is today.",
+      "tag": ["Strength", "How hard the protection is to break."],
+      "alt": "The smart card stands beside a list. Two rows are ticked: a private key of its own, and the same strength. The third row, fast sign-in, is still open.",
+      "keep": ["card"], "change": { "card": { "at": [130, 330], "size": 1.6 } },
+      "items": [
+        {
+          "id": "list", "draw": "checklist", "title": "The new cards", "rows": ["a private key of its own", "the same strength", "fast sign-in"],
+          "done": ["yes", "yes", ""], "at": [470, 265], "size": 1.1
+        }
+      ],
+      "was": { "list": { "done": ["", "", ""] } }, "play": [{ "in": "list" }, { "now": "list" }]
+    },
+    {
+      "id": "q1", "ask": "prediction", "alt": "The smart card lies above its very long RSA key. An hourglass stands beside it, and a question mark above.",
+      "items": [
+        { "id": "card", "draw": "badge", "who": "Mina", "wash": "plum", "at": [250, 190], "size": 1.7 },
+        { "id": "rsa", "draw": "key", "shape": "square", "wash": "gold", "at": [330, 400], "size": 3.2 },
+        { "id": "wait", "draw": "hourglass", "wash": "gold", "at": [560, 190], "size": 1.4 },
+        { "id": "q", "draw": "ask", "at": [400, 70], "size": 1.4 }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "The long RSA key is crossed out. The smart card now has a short key, called elliptic curve key. Its signature has reached the door, which stands open with a check mark.",
+        "keep": ["card"], "change": { "card": { "at": [170, 280], "size": 1.7 } },
+        "items": [
+          { "id": "rsa", "draw": "key", "shape": "square", "wash": "gold", "at": [200, 90], "size": 1.9 },
+          { "id": "x", "draw": "strike", "on": "rsa", "w": 210, "h": 70 },
+          { "id": "ecc", "draw": "key", "shape": "star", "wash": "teal", "at": [170, 410], "size": 1, "label": "elliptic curve key", "note": "as strong, much shorter" },
+          { "id": "door", "draw": "door", "open": true, "at": [660, 480], "size": 1.25 },
+          { "id": "sig", "draw": "signature", "text": "Mina", "at": [440, 280], "size": 1.1 },
+          { "id": "ok", "draw": "yes", "at": [580, 170], "size": 1.3 }
+        ],
+        "was": { "door": { "open": false } },
+        "play": [{ "in": "x" }, { "in": "ecc", "by": "pop" }, { "go": "sig", "from": "card", "ms": 600 }, { "now": "door" }, { "in": "ok" }]
+      },
+      "lead": "Lena decides for Mina’s card and all the others."
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "Suppose Lena had only cut the RSA keys short. Sign-in would be fast. But a short RSA key is far easier to break. A stranger could work out a nurse’s private key and sign as that nurse.",
+      "tag": ["Strength", "A shorter RSA key is faster, and weaker."],
+      "alt": "A short RSA key lies under a lightning bolt. Beside it stands a stranger with a laptop that shows a check mark.",
+      "items": [
+        { "id": "rsa", "draw": "key", "shape": "square", "wash": "gold", "at": [260, 300], "size": 1.5, "label": "short RSA key" },
+        { "id": "crack", "draw": "zap", "at": [260, 180], "size": 1.3 },
+        { "id": "thief", "draw": "person", "unknown": true, "hold": "laptop", "screen": "ok", "flip": true, "at": [590, 480], "size": 1.4, "label": "a stranger" }
+      ],
+      "play": [{ "in": "thief", "by": "right" }, { "in": "crack", "by": "down" }, { "shake": "rsa" }]
+    },
+    {
+      "id": "right", "t": "Name the job, then choose",
+      "x": "The job is to sign on a small device. Signing needs a key pair, so AES is out: its one secret key would sit in every door too. ECC is as strong as long RSA, with a much shorter key.",
+      "tag": ["ECC", "Elliptic curve cryptography: as strong as RSA with a much shorter key."],
+      "alt": "Three keys in a row. The AES key has a cross: one key, also in the door. The long RSA key has an hourglass: strong but slow. The short ECC key has a check mark: as strong, and fast.",
+      "items": [
+        { "id": "aes", "draw": "key", "wash": "violet", "at": [130, 200], "size": 1.3, "label": "AES", "note": "one key, also in the door", "wide": 180 },
+        { "id": "n1x", "draw": "no", "at": [130, 110], "size": 1.2 },
+        { "id": "rsa", "draw": "key", "shape": "square", "wash": "gold", "at": [400, 200], "size": 2.2, "label": "RSA", "note": "strong, but slow" },
+        { "id": "wait", "draw": "hourglass", "wash": "gold", "at": [400, 90], "size": 0.9 },
+        { "id": "ecc", "draw": "key", "shape": "star", "wash": "teal", "at": [680, 200], "size": 1, "label": "ECC", "note": "as strong, and fast", "wide": 180 },
+        { "id": "ok", "draw": "yes", "at": [680, 110], "size": 1.2 },
+        { "id": "card", "draw": "badge", "who": "Mina", "wash": "plum", "at": [400, 430], "size": 1.5, "label": "the job: sign on a small card", "wide": 400 }
+      ],
+      "play": [{ "in": "n1x" }, { "in": "wait" }, { "in": "ok" }, { "go": "ecc", "from": [680, 200], "to": "card", "ms": 800 }, { "go": "ecc", "ms": 600 }]
+    },
+    {
+      "id": "laptop", "t": "The laptops: a chip seals the key",
+      "x": "The laptops have another job. Their files may open only on a laptop that nobody has changed. Each laptop has a TPM. It *seals* the file key: the key comes out only in the known good state.",
+      "tag": ["Sealing", "The TPM releases data only while the machine is in its known good state."],
+      "alt": "A laptop with a TPM chip. A fingerprint beside it has a check mark: known good state. Below, the drive called file key shows a check mark.",
+      "items": [
+        { "id": "pc", "draw": "laptop", "wash": "blue", "at": [280, 330], "size": 1.6 },
+        { "id": "tpm", "draw": "chip", "text": "TPM", "wash": "violet", "on": "pc", "at": [0, -22], "size": 0.95 },
+        { "id": "hash", "draw": "finger", "wash": "olive", "at": [590, 200], "size": 1.2, "label": "known good state", "wide": 230 },
+        { "id": "same", "draw": "yes", "at": [660, 150], "size": 1 },
+        {
+          "id": "sealed", "draw": "drive", "shows": "ok", "wash": "olive", "at": [280, 440], "size": 1, "label": "file key", "note": "sealed by the TPM", "side": "right"
+        }
+      ],
+      "was": { "sealed": { "shows": "lock" } }, "play": [{ "pulse": "tpm" }, { "in": "hash" }, { "in": "same" }, { "now": "sealed" }]
+    },
+    {
+      "id": "servers", "t": "The servers: one shared key device",
+      "x": "The servers lock the patient files with AES. All of them need the same key, well guarded. So they share one HSM, a separate device on the network. It keeps the AES key and calculates with it inside.",
+      "tag": ["HSM", "A separate key device that many servers reach over the network."],
+      "alt": "Three servers are joined by cables to a key safe called HSM. Below the servers stands a locked shelf called patient files.",
+      "items": [
+        { "id": "s1", "draw": "server", "wash": "blue", "at": [110, 230], "size": 0.9 },
+        { "id": "s2", "draw": "server", "wash": "blue", "at": [240, 230], "size": 0.9 },
+        { "id": "s3", "draw": "server", "wash": "blue", "at": [370, 230], "size": 0.9 },
+        { "id": "hsm", "draw": "keysafe", "wash": "violet", "at": [660, 372], "size": 1.45, "label": "HSM", "note": "keeps the AES key inside" },
+        { "id": "net", "draw": "line", "from": [110, 290], "to": "hsm.left" },
+        { "id": "n1", "draw": "line", "from": "s1.bottom", "to": [110, 290] },
+        { "id": "n2", "draw": "line", "from": "s2.bottom", "to": [240, 290] },
+        { "id": "n3", "draw": "line", "from": "s3.bottom", "to": [370, 290] },
+        { "id": "store", "draw": "shelf", "wash": "olive", "at": [200, 530], "size": 1.1, "label": "patient files", "side": "right" },
+        { "id": "slock", "draw": "lock", "on": "store", "at": [0, 8], "size": 0.9 }
+      ],
+      "was": { "slock": { "open": true } }, "play": [{ "in": ["n1", "n2", "n3", "net"], "by": "draw" }, { "pulse": "hsm" }, { "now": "slock" }]
+    },
+    {
+      "id": "lost", "t": "A new case: Ruth loses her card",
+      "x": "The cards are fast now. Yesterday Ruth, a nurse, lost her card. Each card carries a certificate, the signed ID of its public key. On the lost card, nothing has changed: a true signature, and an end date next year.",
+      "tag": ["Certificate", "The signed ID of a public key. It says whose key it is and until when."],
+      "alt": "Ruth, a nurse, shrugs with a worried face. Her smart card lies far from her, beside a certificate with her name and a calendar page with the end date.",
+      "items": [
+        { "id": "ruth", "draw": "person", "who": "Ruth", "wear": "cross", "pose": "shrug", "mood": "worry", "at": [140, 480], "size": 1.4, "label": "Ruth" },
+        { "id": "card2", "draw": "badge", "who": "Ruth", "wash": "plum", "at": [470, 400], "size": 1.3, "label": "the lost card" },
+        { "id": "rcert", "draw": "certificate", "text": "Ruth", "at": [470, 170], "size": 1.5, "label": "its certificate", "side": "above" },
+        { "id": "end", "draw": "calendar", "text": "next year", "at": [690, 180], "size": 1.1, "label": "end date" }
+      ],
+      "play": [{ "in": "ruth" }, { "go": "card2", "from": "ruth", "ms": 1000 }, { "in": ["rcert", "end"], "by": "pop" }]
+    },
+    {
+      "id": "roles", "t": "Three roles behind a certificate",
+      "x": "A registration authority, RA, checked who Ruth is. The certificate authority, CA, signed her certificate, and yesterday it withdrew it: *revoked*. The validation authority, VA, reports the status of certificates. These roles form the PKI, the public key infrastructure.",
+      "tag": ["Public key infrastructure (PKI)", "The roles that issue, check and withdraw certificates."],
+      "alt": "Three stations. At a desk called RA, Omar looks at a passport. A stamp called CA stands above Ruth’s certificate, which is crossed out. On the right, Dev sits at a counter called VA.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "at": [120, 400], "size": 0.95 },
+        { "id": "ra", "draw": "desk", "text": "RA", "at": [120, 400], "size": 0.9, "label": "checks the person", "wide": 180 },
+        { "id": "id", "draw": "passport", "at": [215, 250], "size": 0.7 },
+        { "id": "ca", "draw": "seal", "wash": "teal", "at": [400, 120], "size": 1.1, "label": "CA", "note": "signs and withdraws", "side": "left" },
+        { "id": "rcert", "draw": "certificate", "text": "Ruth", "at": [400, 330], "size": 1.2 },
+        { "id": "gone", "draw": "strike", "on": "rcert", "w": 160, "h": 100 },
+        { "id": "va", "draw": "counter", "who": "Dev", "text": "VA", "at": [680, 400], "size": 1, "label": "reports the status", "wide": 200 }
+      ],
+      "play": [{ "in": ["omar", "ra", "id"] }, { "in": ["ca", "rcert"] }, { "pulse": "ca" }, { "in": "gone" }, { "in": "va" }]
+    },
+    {
+      "id": "q2", "ask": "transfer", "alt": "A stranger holds Ruth’s lost card up to a closed door. A question mark stands above the door.",
+      "items": [
+        { "id": "door", "draw": "door", "at": [640, 480], "size": 1.35 },
+        { "id": "finder", "draw": "person", "unknown": true, "pose": "reach", "at": [250, 480], "size": 1.4 },
+        { "id": "card2", "draw": "badge", "who": "Ruth", "wash": "plum", "at": [440, 330], "size": 1.2, "label": "Ruth’s lost card" },
+        { "id": "q", "draw": "ask", "at": [640, 130], "size": 1.4 }
+      ],
+      "play": [{ "go": "card2", "from": "finder" }, { "in": "q" }],
+      "answered": {
+        "alt": "A stamp called CA stands above the counter called VA, and a dotted arrow leads from the stamp down to the counter. The door has sent a dashed line to the counter. The answer has come back: revoked. The door is barred, and the lost card has a cross.",
+        "keep": ["door", "card2"],
+        "change": { "door": { "at": [330, 480], "size": 1.25, "barred": true }, "card2": { "at": [120, 330], "size": 1, "label": "Ruth’s lost card" } },
+        "items": [
+          { "id": "va", "draw": "counter", "who": "Dev", "text": "VA", "at": [680, 470], "size": 1.1 },
+          { "id": "ca", "draw": "seal", "wash": "teal", "at": [680, 90], "size": 0.9, "label": "CA", "note": "reported the withdrawal", "side": "left" },
+          { "id": "tells", "draw": "line", "from": "ca.bottom", "to": "va.top", "look": "dots", "arrow": true },
+          { "id": "asks", "draw": "line", "from": "door.right", "to": "va.left", "look": "dash", "label": "good today?", "side": "below" },
+          { "id": "reply", "draw": "packet", "text": "revoked", "wash": "clay", "at": [510, 230], "size": 1.3 },
+          { "id": "stop", "draw": "no", "at": [190, 260], "size": 1.2 }
+        ],
+        "was": { "door": { "barred": false } },
+        "play": [
+          { "in": ["va", "ca"] },
+          { "in": "tells", "by": "draw" },
+          { "in": "asks", "by": "draw" },
+          { "go": "reply", "from": "va", "ms": 1100 },
+          { "now": "door" },
+          { "in": "stop" }
+        ]
+      },
+      "lead": "This is about Ruth’s card."
+    },
+    {
+      "id": "night", "t": "The door stays shut",
+      "x": "That night somebody holds Ruth’s card to the door of the medicine room. The door asks about the certificate. The exam calls such a live question OCSP. The door stays shut, and the stranger walks away. In the morning Ruth gets a new card and goes to work.",
+      "tag": ["Revoked", "Withdrawn before its end date. The card looks the same, and is refused."],
+      "alt": "A stranger walks away from a barred door. On the other side Ruth smiles and holds up a new card with a sparkle.",
+      "items": [
+        { "id": "door", "draw": "door", "barred": true, "at": [385, 480], "size": 1.35 },
+        { "id": "finder", "draw": "person", "unknown": true, "pose": "walk", "flip": true, "at": [150, 480], "size": 1.3 },
+        { "id": "ruth", "draw": "person", "who": "Ruth", "wear": "cross", "pose": "up", "mood": "happy", "at": [600, 480], "size": 1.4, "label": "Ruth" },
+        { "id": "new", "draw": "badge", "who": "Ruth", "wash": "plum", "at": [722, 215], "size": 1, "label": "new card", "side": "above" },
+        { "id": "fresh", "draw": "sparkle", "at": [772, 262], "size": 0.6 }
+      ],
+      "play": [{ "shake": "door" }, { "go": "finder", "from": [300, 480], "ms": 1200 }, { "in": "ruth", "by": "right" }, { "in": ["new", "fresh"], "by": "pop" }]
+    }
+  ],
+  "end": {
+    "x": "AES locks the data. Diffie-Hellman agrees on the key. RSA rests on factoring, and ECC matches it with smaller keys. A TPM for one machine, an HSM for keys that many servers share, the validation authority for the certificate today.",
+    "ask": [
+      "What is the job: lock much data, agree on a key, sign, or save power?", "Is this about one machine and its state, or about a separate key device on the network?",
+      "Who checked the person, who signed, and who can say what is valid today?"
+    ]
+  }
+}

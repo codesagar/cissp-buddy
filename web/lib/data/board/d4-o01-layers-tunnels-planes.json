@@ -1,0 +1,695 @@
+{
+  "id": "d4-o01-layers-tunnels-planes", "name": "Layers, tunnels, planes and shapes",
+  "idea": "A network divides its work into layers, which makes design and repair easier. Its cables form a shape. In software-defined networking, software directs the devices. First find the place of the problem, then choose the control.",
+  "why": "Priya blocks a stranger’s address at the office’s door to the internet. The attack goes on: false address messages redirect traffic inside the office, one floor below. Her rule was correct, but it stood on the wrong floor.",
+  "page": {
+    "ideas": [
+      {
+        "t": "OSI model",
+        "x": "The *OSI model* has seven layers: 7 application, 6 presentation, 5 session, 4 transport, 3 network, 2 data link, 1 physical. Sent data goes down, received data goes up.",
+        "on": ["osi"], "terms": []
+      },
+      {
+        "t": "Segment, packet, frame",
+        "x": "Each lower layer renames the data. Layer 4: *segment*. Layer 3: *packet*. Its IP header in front holds the IP addresses of sender and final receiver. Layer 2: *frame*, with hardware (*MAC*) addresses. Layer 1: *bits*.",
+        "on": ["seg", "pkt", "frm", "bits"], "sign": ["pkt"], "terms": ["protocol-data-unit"]
+      },
+      {
+        "t": "Placing protocols, devices, attacks",
+        "x": "Ask which part of delivery is involved. Port numbers identify services: layer 4, *TCP* and *UDP*. IP addresses: layer 3, *routers*. MAC addresses: layer 2, *switches* and *ARP poisoning*, false address messages that redirect traffic.",
+        "on": ["tcp", "rt", "sw"], "sign": ["rt", "sw"], "terms": []
+      },
+      {
+        "t": "IPsec with ESP",
+        "x": "*IPsec* protects traffic at layer 3. *ESP* (Encapsulating Security Payload) can encrypt data and detect changes. The mode decides how much is encrypted.",
+        "on": ["esp", "l3"], "sign": ["esp"], "terms": ["ipsec", "encapsulating-security-payload"]
+      },
+      {
+        "t": "Transport and tunnel mode",
+        "x": "*Transport mode* encrypts only the payload, the content. The original IP header stays readable and guides the packet. *Tunnel mode* encrypts the whole packet. A new header names only the tunnel’s ends, often firewalls.",
+        "on": ["load", "hdr", "tun", "outer", "ih", "ip"], "sign": ["hdr", "load"], "terms": ["ipsec-transport-mode", "ipsec-tunnel-mode"]
+      },
+      {
+        "t": "Software-defined networking (SDN)",
+        "x": "The *data plane* forwards packets. A programmable *control plane* directs many devices. Applications state their needs through *northbound APIs*, the interfaces above it.",
+        "on": ["sdn", "ctl", "api", "d1", "d2", "d3"], "sign": ["ctl"], "terms": []
+      },
+      {
+        "t": "Network functions virtualization (NFV)",
+        "x": "Turns single network devices, such as a firewall or an intrusion detection system (*IDS*), into software. The clue: a function leaves its hardware.",
+        "on": ["vfw", "fwbox"], "sign": ["vfw"], "terms": []
+      },
+      {
+        "t": "Bus and ring topology",
+        "x": "*Bus*: all share one cable. If it breaks, all stop. *Ring*: only the holder of the *token* sends, so the longest wait is known. One failed device stops it, unless a *dual ring* has a spare.",
+        "on": ["bus", "ring", "bcab", "bs1", "bs2", "bs3", "b1", "b2", "b3", "rl1", "rl2", "rl3", "rl4", "r1", "r2", "r3", "r4", "xb", "xr"],
+        "sign": ["rl1", "rl2", "rl3", "rl4", "r1", "r2", "r3", "r4", "xr"], "terms": []
+      },
+      {
+        "t": "Star and mesh topology",
+        "x": "*Star*: all devices connect to a central one. Faults are easy to find, but the center can stop everybody. *Mesh*: many direct links give spare paths, but cost more cable.",
+        "on": ["star", "mesh", "sl1", "sl2", "sl3", "sl4", "s0", "s1", "s2", "s3", "s4", "ml1", "ml2", "ml3", "ml4", "ml5", "ml6", "m1", "m2", "m3", "m4", "xs"],
+        "sign": ["sl1", "sl2", "sl3", "sl4", "s0", "s1", "s2", "s3", "s4", "xs"], "terms": []
+      }
+    ],
+    "mix": [
+      {
+        "t": "Packet or frame?",
+        "x": "A packet names the final destination by IP address, and routers pass it on. A frame uses MAC addresses and reaches only a device on the same local network."
+      },
+      {
+        "t": "Transport or tunnel mode?",
+        "x": "A laptop talks to its server, and the original header may be seen: transport. A home worker’s laptop reaches the company through a gateway, and the addresses behind it must be hidden: tunnel."
+      },
+      {
+        "t": "SDN or NFV?",
+        "x": "SDN separates deciding from forwarding. NFV separates a function from its hardware. New routes set by software: SDN. A firewall box replaced by a program: NFV."
+      }
+    ],
+    "also": [
+      { "t": "AH", "x": "*Authentication Header*, the other IPsec protocol: proves origin and detects changes, but encrypts nothing." },
+      { "t": "Security association (SA)", "x": "The agreed IPsec settings for one direction. Traffic both ways needs two." },
+      { "t": "NAT-T", "x": "Puts ESP packets inside UDP port 4500, because *NAT* changes addresses and ports, which breaks plain IPsec." },
+      { "t": "Southbound interface", "x": "Joins the SDN control plane to the devices below. *OpenFlow* was the first standard protocol for it." },
+      { "t": "Partial mesh", "x": "Only selected, usually critical, devices are fully linked. It costs less than a full mesh." },
+      { "t": "Layer 3 switch", "x": "A switch that can also route: it understands IP addresses as well as MAC addresses." }
+    ]
+  },
+  "map": {
+    "alt": "On the left stands a house with seven floors, the OSI model, from 7 application at the top to 1 physical at the bottom. On floors 4, 3 and 2 lie parcels called segment, packet and frame, and on floor 1 the word bits. Beside these floors stand the words ports: TCP, UDP, a router with the words IP: router, and a switch with the words MAC: switch. At the top, a violet lock called IPsec with ESP, layer 3, forks into two rows. Transport mode: a readable header, A to B, with scrambled content. Tunnel mode: a tunnel that holds a readable new header, X to Y, in front of two scrambled parts. In the middle, a dashed box called SDN holds a controller, the control plane, with a plug called API above it and arrows down to three devices, the data plane. Right of it, an arrow leads from a brick wall called box to a virtual machine called firewall: NFV. At the bottom right are four cable shapes: a bus with three computers on one cable, a ring of four, a star around one switch, and a mesh in which every computer is joined to every other. A cross lies on the cable of the bus, on one computer of the ring and on the switch of the star.",
+    "items": [
+      {
+        "id": "osi", "draw": "floors", "rows": ["7 application", "6 presentation", "5 session", "4 transport", "3 network", "2 data link", "1 physical"], "w": 232,
+        "h": 50, "at": [140, 550], "label": "OSI model", "note": "seven layers, seven jobs", "side": "above"
+      },
+      { "id": "sdn", "draw": "zone", "text": "SDN", "w": 304, "h": 184, "at": [423, 260], "number": [-152, -92] },
+      { "id": "esp", "draw": "lock", "wash": "violet", "at": [285, 86], "size": 0.7, "label": "IPsec with ESP", "note": "encrypts at layer 3", "side": "above" },
+      {
+        "id": "tun", "draw": "tunnel", "wash": "violet", "w": 246, "h": 50, "at": [552, 118], "label": "tunnel mode", "note": "whole packet locked", "side": "right",
+        "wide": 80
+      },
+      {
+        "id": "ctl", "draw": "netcontrol", "wash": "teal", "at": [348, 276], "size": 0.5, "label": "control plane", "note": "decides the paths", "side": "right",
+        "wide": 100
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Find the place, then choose the control",
+        "x": "Each floor is a layer. Beside it stands what reads its address. Above, one lock has two modes. In the dashed box, software directs devices. Below, four topologies, cable shapes: a cross marks what stops everybody.",
+        "change": { "osi": { "note": "" }, "esp": { "note": "" }, "tun": { "note": "" }, "ctl": { "note": "" } },
+        "add": [
+          { "id": "seg", "draw": "packet", "text": "segment", "wash": "olive", "at": [216, 378], "size": 0.55, "number": [-49, 0] },
+          { "id": "pkt", "draw": "packet", "text": "packet", "wash": "olive", "at": [216, 428], "size": 0.55 },
+          { "id": "frm", "draw": "packet", "text": "frame", "wash": "olive", "at": [216, 478], "size": 0.55 },
+          { "id": "bits", "draw": "text", "text": "bits", "at": [216, 530], "size": 0.8 },
+          { "id": "tcp", "draw": "text", "text": "ports: TCP, UDP", "at": [378, 376], "size": 0.8 },
+          { "id": "rt", "draw": "router", "wash": "blue", "at": [290, 446], "size": 0.42, "label": "IP: router", "side": "right" },
+          { "id": "sw", "draw": "switchbox", "wash": "blue", "at": [292, 486], "size": 0.42, "label": "MAC: switch", "side": "right" },
+          { "id": "l3", "draw": "text", "text": "layer 3", "at": [285, 142], "size": 0.7 },
+          { "id": "f1", "draw": "line", "from": "esp.right", "to": "hdr.left" },
+          { "id": "f2", "draw": "line", "from": "esp.right", "to": "tun.left" },
+          { "id": "hdr", "draw": "packet", "text": "A to B", "wash": "gold", "at": [478, 42], "size": 0.75 },
+          {
+            "id": "load", "draw": "packet", "text": "data", "secret": true, "wash": "olive", "at": [561, 42], "size": 0.75, "label": "transport mode", "side": "right",
+            "wide": 130
+          },
+          { "id": "outer", "draw": "packet", "text": "X to Y", "wash": "blue", "at": [478, 118], "size": 0.75 },
+          { "id": "ih", "draw": "packet", "text": "A to B", "secret": true, "wash": "gold", "at": [562, 118], "size": 0.62 },
+          { "id": "ip", "draw": "packet", "text": "data", "secret": true, "wash": "olive", "at": [628, 118], "size": 0.62 },
+          { "id": "api", "draw": "plug", "at": [376, 190], "size": 0.45, "turn": 90, "label": "API", "side": "right" },
+          { "id": "d1", "draw": "switchbox", "at": [298, 342], "size": 0.3 },
+          { "id": "d2", "draw": "switchbox", "at": [348, 342], "size": 0.3 },
+          { "id": "d3", "draw": "switchbox", "at": [398, 342], "size": 0.3, "label": "data plane", "side": "right" },
+          { "id": "c1", "draw": "line", "from": "ctl.bottom", "to": "d1.top", "arrow": true },
+          { "id": "c2", "draw": "line", "from": "ctl.bottom", "to": "d2.top", "arrow": true },
+          { "id": "c3", "draw": "line", "from": "ctl.bottom", "to": "d3.top", "arrow": true },
+          { "id": "fwbox", "draw": "firewall", "wash": "clay", "at": [621, 290], "size": 0.6, "label": "box" },
+          { "id": "nf", "draw": "line", "from": "fwbox.right", "to": "vfw.left", "arrow": true },
+          { "id": "vfw", "draw": "vm", "text": "firewall", "wash": "clay", "at": [741, 248], "size": 0.85, "label": "NFV" },
+          { "id": "bcab", "draw": "line", "from": [486, 420], "to": [562, 420] },
+          { "id": "bs1", "draw": "line", "from": [500, 388], "to": [500, 420] },
+          { "id": "bs2", "draw": "line", "from": [524, 388], "to": [524, 420] },
+          { "id": "bs3", "draw": "line", "from": [548, 388], "to": [548, 420] },
+          { "id": "b1", "draw": "monitor", "shows": "empty", "at": [500, 390], "size": 0.16 },
+          { "id": "b2", "draw": "monitor", "shows": "empty", "at": [524, 390], "size": 0.16 },
+          { "id": "b3", "draw": "monitor", "shows": "empty", "at": [548, 390], "size": 0.16 },
+          { "id": "bus", "draw": "text", "text": "bus", "at": [618, 400], "size": 0.8 },
+          { "id": "ring", "draw": "text", "text": "ring", "at": [680, 400], "size": 0.8 },
+          { "id": "rl1", "draw": "line", "from": [752, 376], "to": [776, 400], "curve": 11 },
+          { "id": "rl2", "draw": "line", "from": [776, 400], "to": [752, 424], "curve": 11 },
+          { "id": "rl3", "draw": "line", "from": [752, 424], "to": [728, 400], "curve": 11 },
+          { "id": "rl4", "draw": "line", "from": [728, 400], "to": [752, 376], "curve": 11 },
+          { "id": "r1", "draw": "monitor", "shows": "empty", "at": [752, 388], "size": 0.16 },
+          { "id": "r2", "draw": "monitor", "shows": "empty", "at": [776, 412], "size": 0.16 },
+          { "id": "r3", "draw": "monitor", "shows": "empty", "at": [752, 436], "size": 0.16 },
+          { "id": "r4", "draw": "monitor", "shows": "empty", "at": [728, 412], "size": 0.16 },
+          { "id": "sl1", "draw": "line", "from": [536, 502], "to": [513, 479] },
+          { "id": "sl2", "draw": "line", "from": [536, 502], "to": [559, 479] },
+          { "id": "sl3", "draw": "line", "from": [536, 502], "to": [513, 525] },
+          { "id": "sl4", "draw": "line", "from": [536, 502], "to": [559, 525] },
+          { "id": "s0", "draw": "switchbox", "wash": "blue", "at": [536, 509], "size": 0.28 },
+          { "id": "s1", "draw": "monitor", "shows": "empty", "at": [513, 491], "size": 0.16 },
+          { "id": "s2", "draw": "monitor", "shows": "empty", "at": [559, 491], "size": 0.16 },
+          { "id": "s3", "draw": "monitor", "shows": "empty", "at": [513, 537], "size": 0.16 },
+          { "id": "s4", "draw": "monitor", "shows": "empty", "at": [559, 537], "size": 0.16 },
+          { "id": "star", "draw": "text", "text": "star", "at": [628, 502], "size": 0.8 },
+          { "id": "mesh", "draw": "text", "text": "mesh", "at": [686, 502], "size": 0.8 },
+          { "id": "ml1", "draw": "line", "from": [741, 482], "to": [781, 482] },
+          { "id": "ml2", "draw": "line", "from": [781, 482], "to": [781, 522] },
+          { "id": "ml3", "draw": "line", "from": [781, 522], "to": [741, 522] },
+          { "id": "ml4", "draw": "line", "from": [741, 522], "to": [741, 482] },
+          { "id": "ml5", "draw": "line", "from": [741, 482], "to": [781, 522] },
+          { "id": "ml6", "draw": "line", "from": [781, 482], "to": [741, 522] },
+          { "id": "m1", "draw": "monitor", "shows": "empty", "at": [741, 494], "size": 0.16 },
+          { "id": "m2", "draw": "monitor", "shows": "empty", "at": [781, 494], "size": 0.16 },
+          { "id": "m3", "draw": "monitor", "shows": "empty", "at": [741, 534], "size": 0.16 },
+          { "id": "m4", "draw": "monitor", "shows": "empty", "at": [781, 534], "size": 0.16 },
+          { "id": "xb", "draw": "no", "at": [536, 420], "size": 0.5 },
+          { "id": "xr", "draw": "no", "on": "r2", "at": [0, 0], "size": 0.5 },
+          { "id": "xs", "draw": "no", "on": "s0", "at": [0, 0], "size": 0.5 }
+        ],
+        "play": [
+          { "in": "osi", "ms": 340 },
+          { "all": [{ "in": "seg", "ms": 340 }, { "in": "pkt", "ms": 340 }, { "in": "frm", "ms": 340 }, { "in": "bits", "ms": 340 }] },
+          { "all": [{ "in": "tcp", "ms": 340 }, { "in": "rt", "ms": 340 }, { "in": "sw", "ms": 340 }] },
+          { "all": [{ "in": "esp", "ms": 340 }, { "in": "l3", "ms": 340 }] },
+          {
+            "all": [
+              { "in": "f1", "ms": 340 },
+              { "in": "f2", "ms": 340 },
+              { "in": "hdr", "ms": 340 },
+              { "in": "load", "ms": 340 },
+              { "in": "outer", "ms": 340 },
+              { "in": "tun", "ms": 340 },
+              { "in": "ih", "ms": 340 },
+              { "in": "ip", "ms": 340 }
+            ]
+          },
+          {
+            "all": [
+              { "in": "sdn", "ms": 340 },
+              { "in": "api", "ms": 340 },
+              { "in": "ctl", "ms": 340 },
+              { "in": "c1", "ms": 340 },
+              { "in": "c2", "ms": 340 },
+              { "in": "c3", "ms": 340 },
+              { "in": "d1", "ms": 340 },
+              { "in": "d2", "ms": 340 },
+              { "in": "d3", "ms": 340 }
+            ]
+          },
+          { "all": [{ "in": "fwbox", "ms": 340 }, { "in": "nf", "ms": 340 }, { "in": "vfw", "ms": 340 }] },
+          {
+            "all": [
+              { "in": "bcab", "ms": 340 },
+              { "in": "bs1", "ms": 340 },
+              { "in": "bs2", "ms": 340 },
+              { "in": "bs3", "ms": 340 },
+              { "in": "b1", "ms": 340 },
+              { "in": "b2", "ms": 340 },
+              { "in": "b3", "ms": 340 },
+              { "in": "bus", "ms": 340 },
+              { "in": "ring", "ms": 340 },
+              { "in": "rl1", "ms": 340 },
+              { "in": "rl2", "ms": 340 },
+              { "in": "rl3", "ms": 340 },
+              { "in": "rl4", "ms": 340 },
+              { "in": "r1", "ms": 340 },
+              { "in": "r2", "ms": 340 },
+              { "in": "r3", "ms": 340 },
+              { "in": "r4", "ms": 340 },
+              { "in": "xb", "ms": 340 },
+              { "in": "xr", "ms": 340 }
+            ]
+          },
+          {
+            "all": [
+              { "in": "sl1", "ms": 340 },
+              { "in": "sl2", "ms": 340 },
+              { "in": "sl3", "ms": 340 },
+              { "in": "sl4", "ms": 340 },
+              { "in": "s0", "ms": 340 },
+              { "in": "s1", "ms": 340 },
+              { "in": "s2", "ms": 340 },
+              { "in": "s3", "ms": 340 },
+              { "in": "s4", "ms": 340 },
+              { "in": "star", "ms": 340 },
+              { "in": "mesh", "ms": 340 },
+              { "in": "ml1", "ms": 340 },
+              { "in": "ml2", "ms": 340 },
+              { "in": "ml3", "ms": 340 },
+              { "in": "ml4", "ms": 340 },
+              { "in": "ml5", "ms": 340 },
+              { "in": "ml6", "ms": 340 },
+              { "in": "m1", "ms": 340 },
+              { "in": "m2", "ms": 340 },
+              { "in": "m3", "ms": 340 },
+              { "in": "m4", "ms": 340 },
+              { "in": "xs", "ms": 340 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wrap", "t": "Each floor wraps the data again",
+        "x": "A message is sent, so it goes down the floors. Floor 4 makes it a *segment* with port numbers. Floor 3 makes a *packet* with IP addresses. Floor 2 makes a *frame* with MAC addresses. Floor 1 sends bits.",
+        "alt": "The house with seven floors. A message came from a laptop to the top floor and went down. On floor 4 lies a parcel called segment with a tag port number, on floor 3 a packet with a tag IP address, on floor 2 a frame with a tag MAC address, on floor 1 the word bits. An arrow leaves floor 1 as the cable.",
+        "terms": ["protocol-data-unit"], "focus": ["osi"], "hide": ["sdn", "esp", "tun", "ctl"],
+        "change": { "osi": { "at": [200, 550], "w": 300, "h": 62, "label": "", "note": "" } },
+        "add": [
+          { "id": "seg", "draw": "packet", "text": "segment", "wash": "olive", "at": [285, 340], "size": 0.8 },
+          { "id": "pkt", "draw": "packet", "text": "packet", "wash": "olive", "at": [285, 402], "size": 0.8 },
+          { "id": "frm", "draw": "packet", "text": "frame", "wash": "olive", "at": [285, 464], "size": 0.8 },
+          { "id": "bits", "draw": "text", "text": "bits", "at": [285, 526], "size": 1 },
+          { "id": "a4", "draw": "tag", "text": "port number", "wash": "gold", "at": [462, 340], "size": 0.8 },
+          { "id": "a3", "draw": "tag", "text": "IP address", "wash": "gold", "at": [462, 402], "size": 0.8 },
+          { "id": "a2", "draw": "tag", "text": "MAC address", "wash": "gold", "at": [462, 464], "size": 0.8 },
+          { "id": "from", "draw": "laptop", "shows": "mail", "at": [640, 210], "size": 0.85, "label": "sends a message", "side": "below" },
+          { "id": "come", "draw": "line", "from": [560, 150], "to": [356, 150], "arrow": true },
+          { "id": "wire", "draw": "line", "from": [356, 526], "to": [770, 526], "arrow": true, "label": "cable", "side": "above" },
+          { "id": "msg", "draw": "packet", "text": "message", "temp": true, "at": [285, 526], "size": 0.8 }
+        ],
+        "play": [
+          { "in": "come", "by": "draw", "ms": 250 },
+          { "go": "msg", "from": "from", "to": [285, 150], "ms": 450 },
+          { "go": "msg", "to": [285, 340], "ms": 450 },
+          { "all": [{ "in": ["seg", "a4"], "ms": 300 }, { "go": "msg", "to": [285, 402], "ms": 400 }] },
+          { "all": [{ "in": ["pkt", "a3"], "ms": 300 }, { "go": "msg", "to": [285, 464], "ms": 400 }] },
+          { "all": [{ "in": ["frm", "a2"], "ms": 300 }, { "go": "msg", "ms": 400 }] },
+          { "all": [{ "in": "bits", "ms": 250 }, { "out": "msg", "ms": 250 }] },
+          { "in": "wire", "by": "draw", "ms": 350 }
+        ]
+      },
+      {
+        "id": "reads", "t": "Place a thing by the address it reads",
+        "x": "TCP and UDP use port numbers: layer 4. A router reads IP addresses: layer 3. A switch reads MAC addresses: layer 2. A false local address record can send a frame to the wrong device.",
+        "alt": "The same house with the three address tags beside floors 4, 3 and 2. The words TCP, UDP have moved beside the tag port number, a router beside the tag IP address and a switch beside the tag MAC address.",
+        "focus": ["osi"], "hide": ["sdn", "esp", "tun", "ctl"], "change": { "osi": { "at": [200, 550], "w": 300, "h": 62, "label": "", "note": "" } },
+        "add": [
+          { "id": "seg", "draw": "packet", "text": "segment", "wash": "olive", "at": [285, 340], "size": 0.8 },
+          { "id": "pkt", "draw": "packet", "text": "packet", "wash": "olive", "at": [285, 402], "size": 0.8 },
+          { "id": "frm", "draw": "packet", "text": "frame", "wash": "olive", "at": [285, 464], "size": 0.8 },
+          { "id": "bits", "draw": "text", "text": "bits", "at": [285, 526], "size": 1 },
+          { "id": "a4", "draw": "tag", "text": "port number", "wash": "gold", "at": [462, 340], "size": 0.8 },
+          { "id": "a3", "draw": "tag", "text": "IP address", "wash": "gold", "at": [462, 402], "size": 0.8 },
+          { "id": "a2", "draw": "tag", "text": "MAC address", "wash": "gold", "at": [462, 464], "size": 0.8 },
+          { "id": "tcp", "draw": "text", "text": "TCP, UDP", "at": [640, 340], "size": 1 },
+          { "id": "rt", "draw": "router", "wash": "blue", "at": [610, 432], "size": 0.62, "label": "router", "side": "right" },
+          { "id": "sw", "draw": "switchbox", "wash": "blue", "at": [616, 482], "size": 0.75, "label": "switch", "side": "right" }
+        ],
+        "play": [
+          { "pulse": "a4", "ms": 300 },
+          { "go": "tcp", "from": [700, 120], "ms": 600 },
+          { "pulse": "a3", "ms": 300 },
+          { "go": "rt", "from": [700, 120], "ms": 600 },
+          { "pulse": "a2", "ms": 300 },
+          { "go": "sw", "from": [700, 120], "ms": 600 }
+        ]
+      },
+      {
+        "id": "transport", "t": "Transport mode locks only the content",
+        "x": "Laptop A talks to server B. The IP header in front of the packet names both. In *transport mode*, *ESP* encrypts only the payload, the content. The header stays readable, so anybody on the way sees who talks to whom.",
+        "alt": "A laptop called A on the right and a server called B on the left, joined by a dashed line. Above the line, a packet in two parts travels toward B. The header, A to B, is readable. The content is scrambled, and a violet lock hangs above it. An eye below looks at the header.",
+        "terms": ["ipsec-transport-mode", "encapsulating-security-payload"], "focus": ["esp"], "hide": ["osi", "sdn", "tun", "ctl"],
+        "change": { "esp": { "at": [468, 122], "size": 0.85, "label": "ESP", "note": "", "side": "right" } },
+        "add": [
+          { "id": "way", "draw": "line", "from": "la.left", "to": "sb.right", "look": "dash" },
+          { "id": "sb", "draw": "server", "at": [80, 450], "size": 0.9, "label": "B" },
+          { "id": "la", "draw": "laptop", "at": [700, 440], "size": 0.8, "label": "A" },
+          { "id": "hdr", "draw": "packet", "text": "A to B", "wash": "gold", "at": [330, 210], "size": 1.35, "label": "IP header", "note": "stays readable" },
+          { "id": "load", "draw": "packet", "text": "data", "secret": true, "wash": "olive", "at": [468, 210], "size": 1.35, "label": "payload", "note": "encrypted" },
+          { "id": "see", "draw": "line", "from": "eye", "to": [330, 310], "look": "dots" },
+          { "id": "eye", "draw": "eye", "at": [330, 500], "size": 0.9, "label": "anybody on the way", "side": "right", "wide": 320 }
+        ],
+        "was": { "load": { "secret": false } },
+        "play": [
+          { "all": [{ "go": "hdr", "from": "la", "to": [470, 210], "ms": 500 }, { "go": "load", "from": "la", "to": [608, 210], "ms": 500 }] },
+          { "go": "esp", "from": [608, 30], "to": [608, 122], "ms": 400 },
+          { "now": "load", "ms": 300 },
+          { "all": [{ "go": "hdr", "ms": 600 }, { "go": "load", "ms": 600 }, { "go": "esp", "ms": 600 }] },
+          { "in": ["eye", "see"], "ms": 400 }
+        ]
+      },
+      {
+        "id": "tunnel", "t": "Tunnel mode locks the whole packet",
+        "x": "In *tunnel mode*, ESP encrypts the whole original packet, header included. A new header goes in front. It names only the two ends of the tunnel, X and Y. On the way, anybody reads the new header and nothing else.",
+        "alt": "A wide violet tunnel runs between a pin called X on the right and a pin called Y on the left. Inside it lie three parts. In front, a readable new header, X to Y. Behind it, the old header and the content, both scrambled, with a violet lock above them. An eye below looks at the new header.",
+        "terms": ["ipsec-tunnel-mode"], "focus": ["tun", "esp"], "hide": ["osi", "sdn", "ctl"],
+        "change": {
+          "tun": { "at": [400, 250], "w": 400, "h": 110, "label": "", "note": "" }, "esp": { "at": [505, 140], "size": 0.85, "label": "ESP", "note": "", "side": "right" }
+        },
+        "add": [
+          { "id": "ey", "draw": "pin", "text": "Y", "wash": "blue", "at": [140, 240], "size": 1.1 },
+          { "id": "ex", "draw": "pin", "text": "X", "wash": "blue", "at": [662, 240], "size": 1.1 },
+          { "id": "outer", "draw": "packet", "text": "X to Y", "wash": "blue", "at": [285, 250], "size": 1.15 },
+          { "id": "nh", "draw": "text", "text": "new header", "at": [285, 336], "size": 1 },
+          { "id": "hdr", "draw": "packet", "text": "A to B", "secret": true, "wash": "gold", "at": [425, 250], "size": 1.15 },
+          { "id": "load", "draw": "packet", "text": "data", "secret": true, "wash": "olive", "at": [538, 250], "size": 1.15 },
+          { "id": "see", "draw": "line", "from": "eye", "to": [285, 360], "look": "dots" },
+          { "id": "eye", "draw": "eye", "at": [285, 490], "size": 0.9, "label": "anybody on the way", "side": "right", "wide": 320 }
+        ],
+        "was": { "hdr": { "secret": false } },
+        "play": [
+          { "pulse": "hdr", "ms": 300 },
+          { "now": "hdr", "ms": 400 },
+          { "in": ["outer", "nh"], "by": "left", "ms": 600 },
+          { "pulse": "outer", "ms": 400 },
+          { "in": ["eye", "see"], "ms": 400 }
+        ]
+      },
+      {
+        "id": "planes", "t": "SDN moves the deciding, NFV moves the function",
+        "x": "*SDN* takes the deciding out of the devices. One controller, the *control plane*, sets the paths. The devices only forward: the *data plane*. *NFV* takes a function, such as a firewall, off its own box and runs it as software.",
+        "alt": "On the left, in a dashed box called SDN, a controller with a signpost stands above three network devices. Arrows lead from it down to each device, and a note called path has reached each one. On the right, an arrow leads from a brick wall called its own box to a virtual machine called firewall, with the name NFV.",
+        "focus": ["sdn", "ctl"], "hide": ["osi", "esp", "tun"],
+        "change": {
+          "sdn": { "at": [215, 290], "w": 400, "h": 450 },
+          "ctl": { "at": [200, 262], "size": 1, "label": "control plane", "note": "decides the paths", "side": "right", "wide": 140 }
+        },
+        "add": [
+          { "id": "d1", "draw": "switchbox", "at": [85, 440], "size": 0.72 },
+          { "id": "d2", "draw": "switchbox", "at": [215, 440], "size": 0.72, "label": "data plane", "note": "only forwards" },
+          { "id": "d3", "draw": "switchbox", "at": [345, 440], "size": 0.72 },
+          { "id": "c1", "draw": "line", "from": "ctl.bottom", "to": "d1.top", "arrow": true },
+          { "id": "c2", "draw": "line", "from": "ctl.bottom", "to": "d2.top", "arrow": true },
+          { "id": "c3", "draw": "line", "from": "ctl.bottom", "to": "d3.top", "arrow": true },
+          { "id": "p1", "draw": "packet", "text": "path", "wash": "teal", "temp": true, "at": [85, 370], "size": 0.7 },
+          { "id": "p2", "draw": "packet", "text": "path", "wash": "teal", "temp": true, "at": [215, 370], "size": 0.7 },
+          { "id": "p3", "draw": "packet", "text": "path", "wash": "teal", "temp": true, "at": [345, 370], "size": 0.7 },
+          { "id": "fwbox", "draw": "firewall", "wash": "clay", "at": [500, 400], "size": 0.95, "label": "its own box" },
+          { "id": "nf", "draw": "line", "from": "fwbox.right", "to": "vfw.left", "arrow": true },
+          { "id": "vfw", "draw": "vm", "text": "firewall", "wash": "clay", "at": [690, 320], "size": 1.25, "label": "NFV", "note": "the same job as software" }
+        ],
+        "play": [
+          { "pulse": "ctl", "ms": 300 },
+          { "all": [{ "go": "p1", "from": "ctl", "ms": 700 }, { "go": "p2", "from": "ctl", "ms": 700 }, { "go": "p3", "from": "ctl", "ms": 700 }] },
+          { "all": [{ "out": "p1", "ms": 250 }, { "out": "p2", "ms": 250 }, { "out": "p3", "ms": 250 }] },
+          { "pulse": "fwbox", "ms": 300 },
+          { "in": "nf", "by": "draw", "ms": 400 },
+          { "in": "vfw", "by": "pop", "ms": 400 }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "clinic", "t": "Two offices and one open road",
+      "x": "Mina looks after the network of a clinic with two offices, Hill and Lake. The offices send patient data to each other over the internet. Mina wants to protect this traffic.",
+      "tag": ["The problem", "The data crosses a network that the clinic does not own."],
+      "alt": "Two clinic buildings, the Hill office on the left and the Lake office on the right, are joined by lines through a cloud called internet. A parcel called patient data travels from Lake toward the cloud. Mina stands in front with a laptop.",
+      "items": [
+        { "id": "r1", "draw": "line", "from": "hill", "to": "net" },
+        { "id": "r2", "draw": "line", "from": "net", "to": "lake" },
+        { "id": "hill", "draw": "hospital", "at": [110, 450], "size": 1.2, "label": "Hill office" },
+        { "id": "lake", "draw": "hospital", "at": [690, 450], "size": 1.2, "label": "Lake office" },
+        { "id": "net", "draw": "cloud", "text": "internet", "at": [400, 130], "size": 1.3 },
+        { "id": "mina", "draw": "person", "who": "Mina", "hold": "laptop", "at": [400, 520], "size": 1.2, "label": "Mina", "side": "right" },
+        { "id": "data", "draw": "packet", "text": "patient data", "wash": "olive", "at": [590, 222], "size": 0.9 }
+      ],
+      "play": [{ "in": ["r1", "r2"], "by": "draw" }, { "go": "data", "from": "lake" }]
+    },
+    {
+      "id": "office", "t": "Inside each office",
+      "x": "In each office the computers plug into one switch. It delivers frames inside the office by MAC address, the hardware address of a device: layer 2. One firewall stands at the internet connection. It reads IP addresses in packets: layer 3.",
+      "tag": ["OSI layers", "Each device reads the address of its own layer."],
+      "alt": "A dashed box called Hill office. Two computers, PC 2 and PC 3, are joined to a switch below them, with the note MAC addresses, layer 2. A line leads from the switch to a brick wall on the edge of the box, the firewall, with the note IP addresses, layer 3. From there an arrow leaves toward the internet.",
+      "items": [
+        { "id": "hz", "draw": "zone", "text": "Hill office", "w": 620, "h": 440, "at": [330, 285] },
+        { "id": "o3", "draw": "line", "from": "pc2", "to": "sw" },
+        { "id": "o4", "draw": "line", "from": "pc3", "to": "sw" },
+        { "id": "o5", "draw": "line", "from": "sw", "to": "fwa" },
+        { "id": "out", "draw": "line", "from": "fwa.right", "to": [790, 312], "arrow": true, "label": "internet", "side": "above" },
+        { "id": "pc2", "draw": "monitor", "text": "PC 2", "at": [140, 250], "size": 0.85 },
+        { "id": "pc3", "draw": "monitor", "text": "PC 3", "at": [370, 250], "size": 0.85 },
+        { "id": "sw", "draw": "switchbox", "wash": "blue", "at": [255, 400], "size": 1.2, "label": "switch", "note": "MAC addresses, layer 2" },
+        { "id": "fwa", "draw": "firewall", "wash": "clay", "at": [556, 410], "size": 1.2, "label": "firewall", "note": "IP addresses, layer 3", "wide": 160 }
+      ],
+      "play": [{ "in": ["o3", "o4"], "by": "draw" }, { "pulse": "sw" }, { "in": "o5", "by": "draw" }, { "pulse": "fwa" }, { "in": "out", "by": "draw" }]
+    },
+    {
+      "id": "packet", "t": "What a packet shows",
+      "x": "PC 7 in Lake sends a patient file to PC 2 in Hill. The file travels as a *packet*. The IP header in front names the sender and the receiver. The content, called the payload, follows behind.",
+      "tag": ["Packet", "The data unit of layer 3: an IP header in front, the payload behind."],
+      "alt": "A large packet in two parts. In front, a gold part with the words PC7 to PC2, called IP header, sender and receiver. Behind it, an olive part with the words patient file, called payload, the content. Below, an arrow leads from PC 7 on the right to PC 2 on the left.",
+      "items": [
+        { "id": "hdr", "draw": "packet", "text": "PC7 to PC2", "wash": "gold", "at": [222, 220], "size": 1.9, "label": "IP header", "note": "sender and receiver" },
+        { "id": "load", "draw": "packet", "text": "patient file", "wash": "olive", "at": [586, 220], "size": 1.9, "label": "payload", "note": "the content" },
+        { "id": "way", "draw": "line", "from": "pc7.left", "to": "pc2.right", "arrow": true },
+        { "id": "pc2", "draw": "monitor", "text": "PC 2", "at": [110, 520], "size": 0.6 },
+        { "id": "pc7", "draw": "monitor", "text": "PC 7", "at": [690, 520], "size": 0.6 }
+      ],
+      "play": [{ "in": "hdr", "by": "left" }, { "in": "load", "by": "left" }, { "in": "way", "by": "draw" }]
+    },
+    {
+      "id": "watch", "t": "Somebody on the path can copy it",
+      "x": "Anybody on the internet path can copy each packet and read every part that is not encrypted. Nobody outside may read the file. Nobody outside may even learn which clinic computers talk to each other.",
+      "tag": ["What must stay hidden", "The content, and also who talks to whom."],
+      "alt": "The packet with its two readable parts travels on a dashed line from the small Lake office on the right to the small Hill office on the left. A hooded stranger below, called anybody on the path, looks at both parts along dotted lines.",
+      "items": [
+        { "id": "road", "draw": "line", "from": "hill.right", "to": "lake.left", "look": "dash" },
+        { "id": "hill", "draw": "hospital", "at": [70, 250], "size": 0.6, "label": "Hill" },
+        { "id": "lake", "draw": "hospital", "at": [730, 250], "size": 0.6, "label": "Lake" },
+        { "id": "hdr", "draw": "packet", "text": "PC7 to PC2", "wash": "gold", "at": [312, 208], "size": 1.15 },
+        { "id": "load", "draw": "packet", "text": "patient file", "wash": "olive", "at": [516, 208], "size": 1.15 },
+        { "id": "see1", "draw": "line", "from": "spy", "to": "hdr", "look": "dots" },
+        { "id": "see2", "draw": "line", "from": "spy", "to": "load", "look": "dots" },
+        { "id": "spy", "draw": "person", "unknown": true, "at": [410, 540], "size": 1.15, "pose": "think", "label": "anybody on the path", "side": "right", "wide": 130 }
+      ],
+      "play": [{ "all": [{ "go": "hdr", "from": "lake" }, { "go": "load", "from": "lake" }] }, { "in": "spy", "by": "up" }, { "in": ["see1", "see2"], "by": "draw" }]
+    },
+    {
+      "id": "modes", "t": "One lock, two modes",
+      "x": "The clinic will use *IPsec* with its protocol *ESP*. ESP encrypts packets and detects changes. Transport mode locks only the payload. Tunnel mode locks the whole packet and adds a new header for the two ends of the tunnel. IPsec can run on the computers or the firewalls.",
+      "tag": ["IPsec with ESP", "The mode decides how much of the packet is locked."],
+      "alt": "A violet lock called ESP on the left. A line forks from it to two rows. Above, transport mode: the header PC7 to PC2 is readable and the content is scrambled. Below, tunnel mode: a blue new header with the words X to Y stands in front of two scrambled parts.",
+      "items": [
+        { "id": "f1", "draw": "line", "from": "esp.right", "to": "hdr.left" },
+        { "id": "f2", "draw": "line", "from": "esp.right", "to": "outer.left" },
+        { "id": "esp", "draw": "lock", "wash": "violet", "at": [90, 280], "size": 1.3, "label": "ESP" },
+        { "id": "hdr", "draw": "packet", "text": "PC7 to PC2", "wash": "gold", "at": [318, 170], "size": 0.95 },
+        {
+          "id": "load", "draw": "packet", "text": "patient file", "wash": "olive", "secret": true, "at": [455, 170], "size": 0.95, "label": "transport mode",
+          "side": "right"
+        },
+        { "id": "outer", "draw": "packet", "text": "X to Y", "wash": "blue", "at": [338, 390], "size": 0.95 },
+        { "id": "ih", "draw": "packet", "text": "A to B", "secret": true, "wash": "gold", "at": [440, 390], "size": 0.95 },
+        { "id": "ip", "draw": "packet", "text": "data", "secret": true, "wash": "olive", "at": [536, 390], "size": 0.95, "label": "tunnel mode", "side": "right" }
+      ],
+      "was": { "load": { "secret": false } },
+      "play": [
+        { "in": "esp", "by": "pop" },
+        { "in": "f1", "by": "draw" },
+        { "now": "load" },
+        { "in": "f2", "by": "draw" },
+        { "in": ["ih", "ip"] },
+        { "in": "outer", "by": "left" }
+      ]
+    },
+    {
+      "id": "q1", "ask": "prediction",
+      "alt": "PC 2 and the Hill firewall stand in a dashed box called Hill office, the Lake firewall and PC 7 in a dashed box called Lake office. The firewalls stand on the inner edges. The hooded stranger stands between the offices and looks up. A question mark hangs above.",
+      "items": [
+        { "id": "hz", "draw": "zone", "text": "Hill office", "w": 186, "h": 196, "at": [99, 284] },
+        { "id": "lz", "draw": "zone", "text": "Lake office", "w": 186, "h": 196, "at": [701, 284] },
+        { "id": "l1", "draw": "line", "from": "pc2.right", "to": "fwa.left" },
+        { "id": "l3", "draw": "line", "from": "fwb.right", "to": "pc7.left" },
+        { "id": "pc2", "draw": "monitor", "text": "PC 2", "at": [52, 352], "size": 0.55 },
+        { "id": "fwa", "draw": "firewall", "wash": "clay", "at": [192, 380], "label": "Hill firewall" },
+        { "id": "fwb", "draw": "firewall", "wash": "clay", "at": [608, 380], "label": "Lake firewall" },
+        { "id": "pc7", "draw": "monitor", "text": "PC 7", "at": [748, 352], "size": 0.55 },
+        { "id": "see1", "draw": "line", "from": "spy", "to": [400, 300], "look": "dots" },
+        { "id": "spy", "draw": "person", "unknown": true, "at": [400, 550], "size": 0.95, "pose": "think" },
+        { "id": "q", "draw": "ask", "at": [400, 110], "size": 1.5 }
+      ],
+      "play": [{ "in": "q" }],
+      "answered": {
+        "alt": "A violet tunnel now runs between the Hill firewall and the Lake firewall. Inside it, the old header and the content are scrambled. In front of them, on the side of Hill, stands a blue new header: Lake to Hill. The stranger says: Lake talks to Hill. Who inside?",
+        "keep": ["hz", "lz", "l1", "l3", "pc2", "fwa", "fwb", "pc7", "see1", "spy"],
+        "items": [
+          { "id": "tun", "draw": "tunnel", "wash": "violet", "w": 296, "h": 88, "at": [400, 300] },
+          { "id": "outer", "draw": "packet", "text": "Lake to Hill", "wash": "blue", "on": "tun", "at": [-76, 0], "size": 0.7 },
+          { "id": "hdr", "draw": "packet", "text": "PC7 to PC2", "wash": "gold", "secret": true, "on": "tun", "at": [30, 0], "size": 0.7 },
+          { "id": "load", "draw": "packet", "text": "patient file", "wash": "olive", "secret": true, "on": "tun", "at": [102, 0], "size": 0.7 },
+          { "id": "say", "draw": "bubble", "text": "Lake talks to Hill. Who inside?", "tail": "left", "width": 190, "on": "spy", "at": [190, 34] }
+        ],
+        "was": { "hdr": { "secret": false }, "load": { "secret": false } },
+        "play": [
+          { "in": "tun" },
+          { "all": [{ "go": "hdr", "from": "pc7", "to": [560, 150], "ms": 500 }, { "go": "load", "from": "pc7", "to": [690, 150], "ms": 500 }] },
+          { "now": ["hdr", "load"] },
+          { "in": "outer", "by": "pop" },
+          { "all": [{ "go": "hdr", "ms": 700 }, { "go": "load", "ms": 700 }] },
+          { "in": "say" }
+        ]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake: transport mode",
+      "x": "Suppose the clinic had followed Omar, who works with Mina: transport mode on every computer. The file is locked. But the original header stays in front, so the stranger reads on each packet that PC 7 talks to PC 2.",
+      "tag": ["Transport mode", "Only the payload is encrypted. The original IP header stays readable."],
+      "alt": "Omar points and says: transport mode on every PC. The content of the packet is scrambled under a violet lock, but its header, PC7 to PC2, is readable. The stranger looks at the header and says: PC 7 talks to PC 2.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "pose": "point", "at": [100, 500], "size": 1.15, "label": "Omar" },
+        { "id": "idea", "draw": "bubble", "text": "Transport mode on every PC!", "tail": "down", "width": 200, "on": "omar", "at": [30, -190] },
+        { "id": "hdr", "draw": "packet", "text": "PC7 to PC2", "wash": "gold", "at": [420, 250], "size": 1.15 },
+        { "id": "load", "draw": "packet", "text": "patient file", "wash": "olive", "secret": true, "at": [592, 250], "size": 1.15 },
+        { "id": "esp", "draw": "lock", "wash": "violet", "on": "load", "at": [0, -78], "size": 0.8 },
+        { "id": "see1", "draw": "line", "from": "spy", "to": "hdr", "look": "dots" },
+        { "id": "spy", "draw": "person", "unknown": true, "at": [690, 545], "size": 0.95, "flip": true },
+        { "id": "say", "draw": "bubble", "text": "PC 7 talks to PC 2.", "tail": "right", "width": 170, "on": "spy", "at": [-200, -20] }
+      ],
+      "was": { "load": { "secret": false } },
+      "play": [
+        { "in": ["omar", "idea"] },
+        { "in": "esp", "by": "down" },
+        { "now": "load" },
+        { "in": "spy", "by": "right" },
+        { "in": "see1", "by": "draw" },
+        { "in": "say" }
+      ]
+    },
+    {
+      "id": "ends", "t": "A tunnel shows its two ends",
+      "x": "Suppose each pair of computers builds a tunnel of its own. Now the original header is locked too. But the new header names the two ends of the tunnel, and these are PC 7 and PC 2 again. The stranger learns the same.",
+      "tag": ["Tunnel mode", "The whole packet is encrypted. A new header names the two ends of the tunnel."],
+      "alt": "A tunnel runs straight between PC 2 on the left and PC 7 on the right. Inside, the old header and the content are scrambled. The blue new header in front says PC7 to PC2. The stranger below looks at it and says: PC 7 talks to PC 2.",
+      "items": [
+        { "id": "pc2", "draw": "monitor", "text": "PC 2", "at": [74, 330], "size": 0.8 },
+        { "id": "pc7", "draw": "monitor", "text": "PC 7", "at": [722, 330], "size": 0.8 },
+        { "id": "tun", "draw": "tunnel", "wash": "violet", "w": 430, "h": 100, "at": [398, 262] },
+        { "id": "outer", "draw": "packet", "text": "PC7 to PC2", "wash": "blue", "on": "tun", "at": [-108, 0], "size": 0.95 },
+        { "id": "hdr", "draw": "packet", "text": "PC7 to PC2", "wash": "gold", "secret": true, "on": "tun", "at": [40, 0], "size": 0.95 },
+        { "id": "load", "draw": "packet", "text": "patient file", "wash": "olive", "secret": true, "on": "tun", "at": [140, 0], "size": 0.95 },
+        { "id": "see1", "draw": "line", "from": "spy", "to": "outer", "look": "dots" },
+        { "id": "spy", "draw": "person", "unknown": true, "at": [300, 550], "size": 0.95 },
+        { "id": "say", "draw": "bubble", "text": "PC 7 talks to PC 2.", "tail": "left", "width": 170, "on": "spy", "at": [200, 0] }
+      ],
+      "was": { "hdr": { "secret": false } },
+      "play": [{ "in": "tun" }, { "now": "hdr" }, { "in": "outer", "by": "left" }, { "pulse": "outer" }, { "in": "see1", "by": "draw" }, { "in": "say" }]
+    },
+    {
+      "id": "right", "t": "The firewalls are the ends",
+      "x": "Mina builds one tunnel between the two firewalls. PC 7 sends its packet as before. The Lake firewall locks all of it, and the Hill firewall unlocks it for PC 2. Inside each office the packet stays readable. The tunnel protects only the road between the firewalls.",
+      "tag": ["Tunnel mode between two firewalls", "It protects the path between its ends, and nothing behind them."],
+      "alt": "PC 2 and the Hill firewall in the dashed box Hill office, a tunnel with the word locked between the firewalls, and the Lake firewall and PC 7 in the dashed box Lake office. The packet has arrived above PC 2 in the Hill office with both parts readable and a tick. The stranger below shrugs under a question mark.",
+      "items": [
+        { "id": "hz", "draw": "zone", "text": "Hill office", "w": 186, "h": 196, "at": [99, 284] },
+        { "id": "lz", "draw": "zone", "text": "Lake office", "w": 186, "h": 196, "at": [701, 284] },
+        { "id": "l1", "draw": "line", "from": "pc2.right", "to": "fwa.left" },
+        { "id": "l3", "draw": "line", "from": "fwb.right", "to": "pc7.left" },
+        { "id": "pc2", "draw": "monitor", "text": "PC 2", "at": [52, 352], "size": 0.55 },
+        { "id": "fwa", "draw": "firewall", "wash": "clay", "at": [192, 380], "label": "Hill firewall" },
+        { "id": "fwb", "draw": "firewall", "wash": "clay", "at": [608, 380], "label": "Lake firewall" },
+        { "id": "pc7", "draw": "monitor", "text": "PC 7", "at": [748, 352], "size": 0.55 },
+        { "id": "tun", "draw": "tunnel", "wash": "violet", "w": 296, "h": 88, "at": [400, 300], "text": "locked" },
+        { "id": "hdr", "draw": "packet", "text": "PC7 to PC2", "wash": "gold", "on": "pc2", "at": [22, -160], "size": 0.7 },
+        { "id": "load", "draw": "packet", "text": "patient file", "wash": "olive", "on": "pc2", "at": [154, -160], "size": 0.7 },
+        { "id": "outer", "draw": "packet", "text": "Lake to Hill", "wash": "blue", "temp": true, "at": [324, 300], "size": 0.7 },
+        { "id": "ok", "draw": "yes", "at": [140, 86], "size": 1 },
+        { "id": "spy", "draw": "person", "unknown": true, "at": [400, 550], "size": 0.95, "pose": "shrug" },
+        { "id": "q", "draw": "ask", "at": [476, 440], "size": 1 }
+      ],
+      "was": { "hdr": { "secret": false }, "load": { "secret": false } },
+      "play": [
+        { "all": [{ "go": "hdr", "from": "pc7", "to": [560, 150], "ms": 500 }, { "go": "load", "from": "pc7", "to": [690, 150], "ms": 500 }] },
+        { "all": [{ "now": "hdr", "props": { "secret": true }, "ms": 250 }, { "now": "load", "props": { "secret": true }, "ms": 250 }] },
+        { "all": [{ "go": "hdr", "to": [432, 300], "ms": 600 }, { "go": "load", "to": [506, 300], "ms": 600 }, { "in": "outer", "ms": 600 }] },
+        { "all": [{ "go": "hdr", "ms": 600 }, { "go": "load", "ms": 600 }, { "out": "outer", "ms": 300 }] },
+        { "all": [{ "now": "hdr", "ms": 250 }, { "now": "load", "ms": 250 }] },
+        { "in": "ok" },
+        { "in": "q" }
+      ]
+    },
+    {
+      "id": "inside", "t": "A new case: a laptop lies",
+      "x": "The tunnel is running. Inside the Hill office, a false address record points to the laptop instead of the records server. ARP is how devices match a local IP address to a MAC address. This switch has no check for those records.",
+      "tag": ["Placing an attack", "Ask which part of delivery the false record changes."],
+      "alt": "The Hill office from inside. The records server, a laptop with a skull on its screen and PC 2 all plug into one switch in the middle. A line leads from the switch to the firewall on the edge, where the tunnel begins. A clay message, called false ARP message, has come from the laptop through the switch to PC 2. It says: I am records.",
+      "items": [
+        { "id": "hz", "draw": "zone", "text": "Hill office", "w": 620, "h": 440, "at": [330, 285] },
+        { "id": "o1", "draw": "line", "from": "rec", "to": "sw" },
+        { "id": "o2", "draw": "line", "from": "bad", "to": "sw" },
+        { "id": "o3", "draw": "line", "from": "pc2", "to": "sw" },
+        { "id": "o5", "draw": "line", "from": "sw", "to": "fwa" },
+        { "id": "rec", "draw": "server", "text": "records", "wash": "olive", "at": [125, 300], "size": 0.9, "label": "records server", "side": "above" },
+        { "id": "bad", "draw": "laptop", "shows": "skull", "wash": "clay", "at": [430, 215], "size": 0.75, "label": "a laptop", "side": "above" },
+        { "id": "sw", "draw": "switchbox", "wash": "blue", "at": [300, 340], "size": 1.1, "label": "switch", "side": "left" },
+        { "id": "pc2", "draw": "monitor", "text": "PC 2", "at": [130, 496], "size": 0.65 },
+        { "id": "fwa", "draw": "firewall", "wash": "clay", "at": [566, 410], "size": 1.2, "label": "firewall" },
+        { "id": "tun", "draw": "tunnel", "wash": "violet", "w": 100, "h": 60, "at": [710, 322], "label": "tunnel", "side": "below" },
+        {
+          "id": "lie", "draw": "packet", "text": "I am records", "wash": "clay", "at": [335, 474], "size": 0.8, "label": "false ARP message", "wide": 240, "side": "above",
+          "note": "from the laptop"
+        }
+      ],
+      "play": [{ "pulse": "bad" }, { "go": "lie", "from": "bad", "to": [300, 262], "ms": 700 }, { "go": "lie", "ms": 800 }, { "pulse": "pc2" }]
+    },
+    {
+      "id": "redirect", "t": "The traffic goes to the laptop first",
+      "x": "PC 2 believes the message, and so do the other computers. They now send the traffic for the records server to the laptop. The laptop and the server plug into the same switch. The firewall stands at the internet connection, where the tunnel begins.",
+      "tag": ["Find the place of the problem", "Follow the traffic and see which device it passes."],
+      "alt": "The same office. A gold request from PC 2, called for records, has gone through the switch and ended at the laptop with the skull, not at the records server.",
+      "keep": ["hz", "o1", "o2", "o3", "o5", "rec", "bad", "sw", "pc2", "fwa", "tun"],
+      "items": [{ "id": "req", "draw": "packet", "text": "for records", "wash": "gold", "at": [400, 258], "size": 0.8 }],
+      "play": [{ "go": "req", "from": "pc2", "to": [300, 400], "ms": 800 }, { "go": "req", "ms": 800 }, { "shake": "rec" }]
+    },
+    {
+      "id": "q2", "ask": "transfer",
+      "alt": "The same office with the misled request beside the laptop. A question mark stands at the switch, one at the firewall and one at the records server.",
+      "keep": true,
+      "items": [
+        { "id": "qs", "draw": "ask", "on": "sw", "at": [46, 50], "size": 0.9 },
+        { "id": "qf", "draw": "ask", "on": "fwa", "at": [0, -126], "size": 0.9 },
+        { "id": "qr", "draw": "ask", "on": "rec", "at": [72, -30], "size": 0.9 }
+      ],
+      "play": [{ "in": ["qs", "qf", "qr"] }],
+      "answered": {
+        "alt": "A teal list called known addresses now hangs below the switch. The false message, I am records, has a cross and stays at the laptop. The request from PC 2 has reached the records server and has a tick.",
+        "keep": ["hz", "o1", "o2", "o3", "o5", "rec", "bad", "sw", "pc2", "fwa", "tun"],
+        "items": [
+          {
+            "id": "list", "draw": "records", "title": "known", "wash": "teal", "on": "sw", "at": [10, 98], "size": 0.7, "label": "known addresses", "side": "right",
+            "wide": 130
+          },
+          { "id": "lie", "draw": "packet", "text": "I am records", "wash": "clay", "on": "bad", "at": [0, 80], "size": 0.65 },
+          { "id": "stop", "draw": "no", "on": "lie", "at": [-78, 0], "size": 0.9 },
+          { "id": "req", "draw": "packet", "text": "for records", "wash": "gold", "on": "rec", "at": [108, 8], "size": 0.7 },
+          { "id": "ok", "draw": "yes", "on": "req", "at": [0, -42], "size": 0.9 }
+        ],
+        "play": [
+          { "in": "list", "by": "pop" },
+          { "go": "lie", "from": "bad", "to": [400, 300], "ms": 500 },
+          { "shake": "lie" },
+          { "all": [{ "go": "lie", "ms": 400 }, { "in": "stop" }] },
+          { "go": "req", "from": "pc2", "to": [236, 372], "ms": 600 },
+          { "go": "req", "ms": 600 },
+          { "in": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "ending", "t": "The file reaches the right desk",
+      "x": "Dana, a doctor in the Lake office, opens the file of her next patient. It came from the records server in Hill, through the tunnel. Mina carries the lying laptop out of the Hill office.",
+      "tag": ["Protection in the right place", "Each problem was stopped where it lived."],
+      "alt": "Mina walks away to the left and carries a laptop with a cross on its screen. On the right, Dana in a white coat holds a laptop with a tick. A folder called patient with a tick stands above her.",
+      "items": [
+        { "id": "mina", "draw": "person", "who": "Mina", "hold": "laptop", "screen": "no", "flip": true, "pose": "walk", "at": [190, 500], "size": 1.35, "label": "Mina" },
+        {
+          "id": "dana", "draw": "person", "who": "Dana", "hold": "laptop", "screen": "ok", "wear": "coat", "mood": "happy", "at": [570, 500], "size": 1.35,
+          "label": "Dana"
+        },
+        { "id": "file", "draw": "folder", "text": "patient", "wash": "olive", "at": [600, 120], "size": 1.1 },
+        { "id": "ok", "draw": "yes", "at": [700, 90], "size": 1 }
+      ],
+      "play": [{ "in": "dana" }, { "go": "file", "from": [400, 60] }, { "in": "ok" }, { "go": "mina", "from": [330, 500] }]
+    }
+  ],
+  "end": {
+    "x": "Place a thing by the address it reads. Transport mode hides the content, tunnel mode the whole packet. SDN moves the decisions, NFV replaces the box. In any shape, look for the part that everybody needs.",
+    "ask": [
+      "Which does it read or fake: a port, an IP address or a MAC address?", "Who may see the original IP header on the way?",
+      "Which single part would stop everybody if it failed?"
+    ]
+  }
+}

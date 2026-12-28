@@ -1,0 +1,408 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d4-o02-admission-roles-firewall-types",
+  "domainId": 4,
+  "objectiveIds": [
+    "4.2"
+  ],
+  "title": "Admit devices with 802.1X and choose firewall types",
+  "summary": "A network needs two different checks. Admission asks who may connect. With IEEE 802.1X the device (supplicant) asks at a switch port or access point (authenticator). An authentication server such as RADIUS checks the proof that EAP carries. A firewall judges the traffic that wants to pass. Its type says how deep it reads: the packet header, the connection, or the content. WPA2 and WPA3 are a third thing. They protect the Wi-Fi link and nothing else.",
+  "outcome": "Name the supplicant, the authenticator and the authentication server in a described network. Tell port admission with 802.1X and EAP apart from Wi-Fi protection with WPA2 or WPA3. Choose the firewall type that reads as deep as the attack hides.",
+  "conceptIds": [
+    "network-access-control",
+    "ieee-802-1x",
+    "supplicant",
+    "authenticator-802-1x",
+    "authentication-server",
+    "radius",
+    "eap",
+    "wpa2",
+    "wpa3",
+    "packet-filtering",
+    "stateful-inspection",
+    "circuit-level-gateway",
+    "application-level-proxy",
+    "web-application-firewall"
+  ],
+  "prerequisites": [
+    "d4-o01-architecture-and-segmentation"
+  ],
+  "estimatedMinutes": 16,
+  "managerMindset": "Ask two separate questions before you approve a purchase: who is allowed to connect, and which traffic is allowed to pass. A strong answer to one does not answer the other. Then pay only for the depth of inspection that the risk needs, because a deeper look costs speed and money.",
+  "sections": [
+    {
+      "id": "admission-roles",
+      "title": "Three roles decide who may join",
+      "body": "Network Access Control (NAC) means that a device is checked before it may use the network. The standard way to do this at the point of connection is IEEE 802.1X, called port-based network access control. A port is the place where one device connects: a socket on a switch, or the link to a Wi-Fi access point. Until the device has proved who it is, the port passes nothing but login messages. Three roles work together. The supplicant is the device that wants in, such as a laptop. The authenticator is the switch or access point where it connects. It keeps the port closed, passes the login messages on, and opens the port when it is told to. The authentication server stands in the background and checks the proof. It is often a RADIUS server. It answers accept or reject, or it asks for more. The Extensible Authentication Protocol (EAP) carries the login between the supplicant and the authentication server. EAP is a frame for many login methods: a shared key or password, a token card, or a digital certificate (the method EAP-TLS). The authenticator passes EAP through and does not need to know the method. Protected EAP (PEAP) first builds an encrypted tunnel to the server and sends the login inside it.",
+      "keyPoints": [
+        "The supplicant asks, the authenticator is the door, and the authentication server is the judge.",
+        "802.1X guards the port. EAP carries the proof, by the method that device and server agree on.",
+        "The switch or access point enforces the answer. It does not check the proof itself."
+      ],
+      "sourceRefIds": [
+        "d4-o02-adm-outline",
+        "d4-o02-adm-8021x",
+        "d4-o02-adm-8021x-eapol",
+        "d4-o02-adm-eap",
+        "d4-o02-adm-radius",
+        "d4-o02-adm-radius-eap",
+        "d4-o02-adm-8021x-radius",
+        "d4-o02-adm-eap-tls",
+        "d4-o02-adm-eap-methods",
+        "d4-o02-adm-wlan"
+      ]
+    },
+    {
+      "id": "admission-or-wifi-protection",
+      "title": "Port admission is not Wi-Fi protection",
+      "body": "IEEE 802.11 is the family of Wi-Fi standards. The name looks like 802.1X and means something else. WPA2 and WPA3 are the protection of a Wi-Fi link. They encrypt what travels through the air between a device and its access point, so that people nearby cannot read it. WPA2 uses AES-CCMP, an encryption protocol built on the AES cipher. WPA3 is its successor and keeps AES. WEP and the first WPA, which used TKIP, are weak and outdated and should be refused. WPA2 and WPA3 each come in two modes. In Personal mode everybody shares one password. Here WPA3 replaces the old password handshake of WPA2 with SAE (Simultaneous Authentication of Equals). With SAE an attacker cannot record a login and then try passwords offline. In Enterprise mode every user or device logs in through 802.1X with EAP, so the access point is the authenticator and an authentication server checks the proof. The two things answer different questions. WPA2 or WPA3 protects the radio link and has no say over a cable. 802.1X decides who may join, at a wired switch port as well as on Wi-Fi. A network whose Wi-Fi uses WPA3 can still have wall sockets that let anybody in.",
+      "keyPoints": [
+        "802.11 is Wi-Fi. 802.1X is admission. WPA2 and WPA3 encrypt the radio link.",
+        "WPA2 uses AES-CCMP. WPA3 keeps AES and adds SAE, which resists offline password guessing. Refuse WEP and the first WPA.",
+        "Enterprise mode of WPA2 or WPA3 uses 802.1X for the login. Personal mode uses one shared password."
+      ],
+      "sourceRefIds": [
+        "d4-o02-adm-wlan",
+        "d4-o02-adm-wpa3",
+        "d4-o02-adm-wpa3-guessing",
+        "d4-o02-adm-8021x",
+        "d4-o02-adm-eap-methods"
+      ]
+    },
+    {
+      "id": "firewall-depth",
+      "title": "Firewall types differ in how deep they read",
+      "body": "A firewall stands between two networks and judges the traffic that wants to pass. The types differ in how deep they look, and a deeper look costs speed and money. Packet filtering reads only the header of each packet, its outside label: source and destination address, port and direction. A list of rules, often called an access control list (ACL), says what may pass. The filter judges every packet alone. It is fast and cheap, but it does not read content, and it cannot tell that a sender address is forged. Stateful inspection also keeps a state table, a list of the connections that are open. A packet passes only if it belongs to a known connection or starts one that the rules allow. A packet that poses as a reply to a connection nobody opened is dropped. Books also call this dynamic packet filtering: a rule is made for one session and deleted when the session ends. A circuit-level gateway checks how a connection is set up and then relays it without reading the data inside. An application-level proxy, also called application-level gateway, stands between the two sides so that they never talk directly. It takes in the traffic of one application, reads the content, and builds a second connection to pass it on. That is thorough and slow, and every application needs its own proxy. A web application firewall (WAF) stands in front of a web server and reads HTTP, the language of web requests. It can block web requests associated with attacks such as cross-site scripting and SQL injection. Its scope is web traffic. The OSI model numbers the layers of network communication from 1, the cable, to 7, the application. Packet filtering and stateful inspection work at layers 3 and 4, a circuit-level gateway at layer 5, and a proxy or WAF at layer 7. To choose a type, ask where the harm hides: in the address or port, in the connection, or in the content.",
+      "keyPoints": [
+        "A packet filter reads the header of each packet. Stateful inspection also knows the connection. A proxy or WAF reads the content.",
+        "Choose the type that reads as deep as the attack hides, and no deeper than the risk needs.",
+        "A WAF reads HTTP in front of a web server. An application-level proxy serves one application and keeps the two sides apart."
+      ],
+      "sourceRefIds": [
+        "d4-o02-adm-fw",
+        "d4-o02-adm-fw-layers",
+        "d4-o02-adm-waf",
+        "d4-o02-adm-socks",
+        "d4-o02-adm-circuit-term"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A school with an open socket and a shallow firewall",
+      "situation": "A school protects its Wi-Fi with WPA3. Yet anybody who plugs a laptop into a classroom wall socket is inside the school network at once. The school’s firewall is a packet filter that reads only addresses and ports, and script attacks reach the homework website through it. Ines looks after the network and may add two things.",
+      "reasoning": "The two problems are of different kinds. The socket is about who may join. WPA3 does not help there, because it protects only the radio link and the visitor uses a cable. Ines turns on 802.1X at the classroom switch ports. Every laptop is now a supplicant. The switch is the authenticator: it keeps the port closed and passes the login to the school’s RADIUS server, which is the authentication server. Only an accept opens the port. The website is about which traffic may pass. The script attacks hide in the content of web requests, and these requests use the address and port that the packet filter has to allow. Stateful inspection would not stop them either, because they arrive in connections that were opened properly. So Ines puts a web application firewall in front of the homework website. It reads HTTP and stops the scripts.",
+      "takeaway": "First ask who wants in, then ask what wants to pass. Each question has its own check, and Wi-Fi protection answers neither for a cable."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "IEEE 802.1X",
+      "b": "IEEE 802.11",
+      "difference": "802.1X is port-based network access control: a device proves who it is before the port opens. 802.11 is the Wi-Fi standard. WPA2 and WPA3 protect the 802.11 radio link, and their Enterprise mode uses 802.1X for the login."
+    },
+    {
+      "a": "Authenticator",
+      "b": "Authentication server",
+      "difference": "The authenticator is the switch or access point at the port. It passes the login on and enforces the answer. The authentication server, often RADIUS, checks the proof and gives the answer."
+    },
+    {
+      "a": "Packet filtering",
+      "b": "Stateful inspection",
+      "difference": "A packet filter judges every packet alone by its header. Stateful inspection also keeps a table of open connections and drops a packet that fits none of them."
+    },
+    {
+      "a": "Application-level proxy",
+      "b": "Web application firewall",
+      "difference": "Both read content. The proxy speaks for one side so that the two never connect directly, and it is built for one application. The WAF stands in front of a web server and reads HTTP only."
+    },
+    {
+      "a": "WPA2 or WPA3 Personal",
+      "b": "WPA2 or WPA3 Enterprise",
+      "difference": "Personal mode uses one password that everybody shares. Enterprise mode gives every user or device an own login through 802.1X, EAP and an authentication server."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "A network with WPA3 on its Wi-Fi checks every device that connects to it.",
+      "correction": "WPA3 protects the radio link only. A device on a cable is not touched by it. Admission at a wall socket needs 802.1X at the switch port."
+    },
+    {
+      "claim": "The switch or access point decides whether a login is good.",
+      "correction": "It is the authenticator, the door. It passes the login to the authentication server and opens the port only when the server answers accept."
+    },
+    {
+      "claim": "The firewall that reads deepest is the right choice for every problem.",
+      "correction": "A deeper look is slower and costs more, and each deep type covers little: a WAF reads HTTP only, a proxy one application. Choose by where the harm hides."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Which three roles does 802.1X name, and which device plays each one?",
+      "answer": "The supplicant is the device that wants in. The authenticator is the switch or access point where it connects. The authentication server, often a RADIUS server, checks the proof that EAP carries."
+    },
+    {
+      "prompt": "What does each firewall type read?",
+      "answer": "Packet filtering reads the header of each packet. Stateful inspection also reads the state of the connection. An application-level proxy reads the content of one application, and a web application firewall reads HTTP requests."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "A clinic encrypts its Wi-Fi with WPA2 and believes that this controls who gets into its network. A cleaner’s private laptop is plugged into a free socket in the waiting room and receives a network address. Which control is missing?",
+      "decisiveDetail": "The laptop joined by cable. WPA2 protects only the radio link, so nothing asked the laptop who it is. 802.1X at the switch port, with an authentication server behind it, is the missing check.",
+      "testedConceptIds": [
+        "ieee-802-1x",
+        "wpa2",
+        "authenticator-802-1x",
+        "authentication-server"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "Draw the path of one login: supplicant, authenticator, authentication server, with EAP carrying the proof. Then list the four firewall types by what each one reads.",
+    "connect": "Connect this to segmentation in D4, to RADIUS and other central login services in D5, and to firewall operation in D7.",
+    "apply": "Walk through one office you know. Where could a stranger plug in, and which firewall type would see an attack on its website?",
+    "revisit": "In three days, explain without notes why WPA3 on the Wi-Fi does not protect a wall socket."
+  },
+  "visualIds": [
+    "d4-o02-admission-roles-firewall-types-concept-comparison-1",
+    "d4-o02-admission-roles-firewall-types-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d4-o02-adm-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objective 4.2: Secure network components, with Network Access Control (NAC) systems (e.g., physical, and virtual solutions). Firewall types are also named under 7.7 and Wi-Fi under 4.1."
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-8021x",
+      "sourceId": "ieee-802-1x-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://standards.ieee.org/ieee/802.1X/7345/",
+        "heading": "Title and abstract of IEEE Std 802.1X-2020"
+      },
+      "supports": [
+        "port-based-network-access-control",
+        "only-authenticated-devices-use-a-port"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-8021x-eapol",
+      "sourceId": "ieee-802-1-wg-802-1x-page",
+      "locator": {
+        "type": "web-section",
+        "url": "https://1.ieee802.org/security/802-1x/",
+        "heading": "802.1X: Port-Based Network Access Control"
+      },
+      "supports": [
+        "802-1x-uses-eap-over-lan",
+        "controlled-and-uncontrolled-port"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-eap",
+      "sourceId": "rfc-3748-2004",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3748.html",
+        "heading": "Abstract; 1.2 Terminology; 2.3 Pass-Through Behavior; 5 Initial EAP Request/Response Types"
+      },
+      "supports": [
+        "eap-framework-many-methods",
+        "authenticator-peer-backend-server",
+        "pass-through-authenticator"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-radius",
+      "sourceId": "rfc-2865-2000",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc2865.html",
+        "heading": "1 Introduction; 4 Packet Types"
+      },
+      "supports": [
+        "radius-central-authentication",
+        "accept-reject-challenge"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-radius-eap",
+      "sourceId": "rfc-3579-2003",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3579.html",
+        "heading": "Abstract; 2.1 Protocol Overview"
+      },
+      "supports": [
+        "authenticator-forwards-eap-to-radius",
+        "no-method-code-on-the-authenticator"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-8021x-radius",
+      "sourceId": "rfc-3580-2003",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/info/rfc3580/",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "802-1x-authenticators-as-radius-clients"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-eap-tls",
+      "sourceId": "rfc-5216-2008",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/info/rfc5216/",
+        "heading": "Abstract"
+      },
+      "supports": [
+        "eap-tls-certificate-based-login"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-eap-methods",
+      "sourceId": "nist-sp-800-120-2009",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-120.pdf",
+        "heading": "EAP overview and tunnel-based EAP methods"
+      },
+      "supports": [
+        "peap-is-a-tunnel-based-method",
+        "shared-key-and-password-methods"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-wlan",
+      "sourceId": "nist-sp-800-97-2007",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-97.pdf",
+        "heading": "IEEE 802.11i overview: IEEE 802.1X roles, CCMP, TKIP, WEP, WPA and WPA2"
+      },
+      "supports": [
+        "supplicant-authenticator-authentication-server",
+        "wpa2-aes-ccmp",
+        "wep-is-flawed",
+        "pre-shared-key-or-802-1x"
+      ],
+      "sourceNotes": "NIST withdrew this guide at the end of 2025 and points to IEEE 802.11. It is used here for terms and history only."
+    },
+    {
+      "id": "d4-o02-adm-wpa3",
+      "sourceId": "wifi-alliance-wpa3-deployment-guide-2025",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.wi-fi.org/system/files/WPA3%20and%20Wi-Fi%20Enhanced%20Open%20Deployment%20Guide%20v1.1.pdf",
+        "heading": "Abbreviations; WPA3-Personal and WPA3-Enterprise modes"
+      },
+      "supports": [
+        "wpa3-personal-uses-sae",
+        "wep-and-tkip-disallowed",
+        "wpa3-enterprise-uses-802-1x-and-eap"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-wpa3-guessing",
+      "sourceId": "wifi-alliance-beacon-wifi-security",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.wi-fi.org/beacon/the-beacon/whats-new-in-wi-fi-security",
+        "heading": "What's new in Wi-Fi security?"
+      },
+      "supports": [
+        "wpa3-resists-offline-dictionary-attack"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-fw",
+      "sourceId": "nist-sp-800-41r1-2009",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-41r1.pdf",
+        "heading": "2.1 Firewall Technologies: 2.1.1 Packet Filtering, 2.1.2 Stateful Inspection, 2.1.4 Application-Proxy Gateways, 2.1.9 Web Application Firewalls"
+      },
+      "supports": [
+        "packet-filtering",
+        "stateful-inspection-state-table",
+        "application-proxy-gateway",
+        "web-application-firewall"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-fw-layers",
+      "sourceId": "nist-sp-800-41-2002",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41.pdf",
+        "heading": "Firewall platforms: packet filter, stateful inspection and application-proxy gateway firewalls"
+      },
+      "supports": [
+        "osi-layers-of-firewall-types",
+        "proxies-are-slower"
+      ],
+      "sourceNotes": "First edition, withdrawn and replaced by Revision 1. Used only for the OSI layer of each type."
+    },
+    {
+      "id": "d4-o02-adm-waf",
+      "sourceId": "owasp-web-application-firewall",
+      "locator": {
+        "type": "web-section",
+        "url": "https://owasp.org/www-community/Web_Application_Firewall",
+        "heading": "Description"
+      },
+      "supports": [
+        "waf-is-an-application-firewall-for-http",
+        "xss-and-sql-injection-rules",
+        "wafs-protect-servers"
+      ]
+    },
+    {
+      "id": "d4-o02-adm-socks",
+      "sourceId": "rfc-1928-1996",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/info/rfc1928/",
+        "heading": "1 Introduction"
+      },
+      "supports": [
+        "circuit-level-relay-between-application-and-transport-layer"
+      ],
+      "sourceNotes": "Supports only where a circuit-level relay sits. That a circuit-level gateway reads no content is standard textbook knowledge, not checked at a primary source."
+    },
+    {
+      "id": "d4-o02-adm-circuit-term",
+      "sourceId": "nist-glossary-socks-protocol",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/socks_protocol",
+        "heading": "SOCKS Protocol"
+      },
+      "supports": [
+        "circuit-level-gateway-term"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [
+      {
+        "role": "AI author",
+        "name": "Claude"
+      }
+    ],
+    "lastReviewedAt": "2026-12-27",
+    "notes": "AI-written from the exam outline and public primary sources, then AI-checked. No human expert review and no exam-readiness claim."
+  }
+}

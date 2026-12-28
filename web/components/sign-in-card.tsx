@@ -86,14 +86,14 @@ export function SignInCard({
   // Somebody who scrolls has started. The invitation folds away for this visit.
   useEffect(() => {
     if (!invited) return;
-    // Allow the browser to scroll the retry control into view before folding the invitation.
-    const foldAfter = configured ? 24 : Math.max(24, card.current?.getBoundingClientRect().bottom ?? 0);
+    // Keep the invitation open while the browser scrolls a control in the card into view.
+    const foldAfter = Math.max(24, card.current?.getBoundingClientRect().bottom ?? 0);
     const fold = () => {
       if (window.scrollY > foldAfter && !document.activeElement?.closest('.sign-in')) setChosen(false);
     };
     window.addEventListener('scroll', fold, { passive: true });
     return () => window.removeEventListener('scroll', fold);
-  }, [configured, invited]);
+  }, [invited]);
   const where = kept
     ? 'Your answers are saved in this browser only.'
     : 'This browser does not keep your answers.';

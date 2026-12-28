@@ -1,0 +1,477 @@
+{
+  "id": "d4-o02-admission-roles-firewall-types", "name": "Network admission and firewall types",
+  "idea": "A network needs two checks. One asks who may connect, before the device gets in. The other, the firewall, judges the traffic that wants to pass. Firewall types differ in how deep they read.",
+  "why": "At a travel agency, a visitor plugs a laptop into a free wall socket and is inside at once. Meanwhile, an attack on the booking page passes a firewall that reads only addresses and ports. Nobody checked the socket or the content.",
+  "page": {
+    "ideas": [
+      {
+        "t": "IEEE 802.1X", "on": ["gate"], "terms": ["ieee-802-1x"],
+        "x": "*Port-based network access control*: a device must prove who it is at the port, the switch socket where it plugs in. Who may join at a switch port? Think of 802.1X."
+      },
+      {
+        "t": "Supplicant and authenticator", "on": ["sup", "auth", "cable", "c2"], "sign": ["sup"],
+        "x": "The *supplicant* is the device that wants in, such as a laptop. The *authenticator* is the switch or access point where it connects. It is the door, not the judge."
+      },
+      {
+        "t": "Authentication server", "on": ["judge", "asks"], "sign": ["judge"], "terms": ["authentication-server"],
+        "x": "The judge in the background: it checks the proof. A *RADIUS* server can do this job. It answers accept or reject, or it asks for more."
+      },
+      {
+        "t": "EAP", "on": ["eap"],
+        "x": "The *Extensible Authentication Protocol* carries the login, by many methods: a shared key, a token card or a digital certificate. 802.1X guards the port, and EAP brings the proof."
+      },
+      {
+        "t": "WPA2 and WPA3", "on": ["wlock", "phone", "air", "ap"], "sign": ["wlock"], "terms": ["wpa3"],
+        "x": "They protect Wi-Fi with encryption. *WPA2* uses *AES-CCMP*. *WPA3-Personal* uses *SAE*, a password handshake that resists offline guessing. Refuse WEP and the first WPA: both are weak."
+      },
+      {
+        "t": "Packet filtering", "on": ["fw", "head"], "terms": ["packet-filtering"],
+        "x": "Reads only the *header* of each packet, its outside label: addresses, port numbers, direction. A list of rules decides, the *access control list* (ACL). Fast and cheap, but it misses bad content and forged addresses."
+      },
+      {
+        "t": "Stateful inspection", "on": ["state"], "terms": ["stateful-inspection"],
+        "x": "Keeps a *state* table of open connections and checks every packet against it. It does not read the content. Choose it when the connection matters, not only the label."
+      },
+      {
+        "t": "Application-level proxy", "on": ["proxy"],
+        "x": "Stands between two sides, so they never talk directly. It opens the content, looks for attacks and passes on a copy. This slows the network. Also called *application-level gateway*."
+      },
+      {
+        "t": "Web application firewall (WAF)", "on": ["waf", "site"],
+        "x": "Stands in front of a web server and reads *HTTP* requests. It can block requests linked to cross-site scripting (XSS) and SQL injection."
+      }
+    ],
+    "mix": [
+      {
+        "t": "802.1X or 802.11?",
+        "x": "802.11 is the Wi-Fi standard. 802.1X is authentication at the port. WPA2 and WPA3 protect Wi-Fi links. In Personal mode everybody shares one password. In Enterprise mode each user logs in through 802.1X."
+      },
+      {
+        "t": "Packet filter or stateful?",
+        "x": "The packet filter judges each packet alone, by its label. Stateful inspection also asks whether the packet belongs to an open connection."
+      },
+      {
+        "t": "Proxy or WAF?",
+        "x": "Both read content. The proxy speaks for one side, so the two never meet, and it is set up for a specific application. The WAF protects web servers."
+      }
+    ],
+    "also": [
+      { "t": "Circuit-level gateway", "x": "Checks how a connection is set up, then passes its packets on unread." },
+      { "t": "Dynamic packet filtering", "x": "Another name for stateful inspection in many books. A rule is made for one session, then deleted." },
+      { "t": "OSI layers", "x": "Packet filter: layers 3 and 4. Circuit-level gateway: layer 5. Application-level proxy and WAF: layer 7." },
+      { "t": "PEAP", "x": "*Protected EAP* sends the login information inside a protected tunnel. WPA2 supports it in Enterprise mode." },
+      { "t": "CCMP", "x": "The AES-based protection in WPA2. It replaced the weaker TKIP and WEP." }
+    ]
+  },
+  "map": {
+    "alt": "Three rows. Top row: a laptop called supplicant, an envelope called EAP, a lowered barrier called IEEE 802.1X, a switch called authenticator and a server called authentication server, joined by a cable and a dotted line. Middle row: a phone and a Wi-Fi sign, joined by a dashed radio link with a padlock called WPA2 and WPA3. Bottom row, under an arrow that says reads deeper: an address tag beside a brick wall called packet filtering, a clipboard called stateful inspection, a clerk at a counter called application-level proxy, and a shield called WAF before a web page.",
+    "items": [
+      { "id": "cable", "draw": "line", "from": "sup.right", "to": "gate.left" },
+      { "id": "c2", "draw": "line", "from": "gate.right", "to": "auth.left" },
+      { "id": "asks", "draw": "line", "from": "auth.right", "to": "judge.left", "look": "dots" },
+      { "id": "air", "draw": "line", "from": "phone.right", "to": "ap.left", "look": "dash" },
+      { "id": "sup", "draw": "laptop", "wash": "plum", "at": [84, 150], "size": 0.78, "label": "Supplicant", "note": "the device that asks", "number": [-74, -50] },
+      { "id": "gate", "draw": "gate", "at": [300, 150], "size": 0.85, "label": "IEEE 802.1X", "note": "closed until an accept", "number": [38, -44] },
+      { "id": "auth", "draw": "switchbox", "at": [484, 150], "size": 0.9, "label": "Authenticator", "note": "passes the login on" },
+      {
+        "id": "judge", "draw": "server", "text": "RADIUS", "wash": "teal", "at": [688, 150], "size": 0.82, "label": "Authentication server", "note": "checks the proof",
+        "wide": 160, "number": [-54, -56]
+      },
+      { "id": "phone", "draw": "phone", "at": [84, 242], "size": 0.6 },
+      { "id": "ap", "draw": "wifi", "at": [484, 242], "size": 0.95 },
+      {
+        "id": "wlock", "draw": "lock", "wash": "violet", "at": [300, 236], "size": 0.75, "label": "WPA2 and WPA3", "note": "encrypts the radio link", "wide": 260,
+        "number": [-40, -26]
+      },
+      { "id": "fw", "draw": "firewall", "at": [164, 486], "size": 0.75, "label": "Packet filtering", "note": "each packet alone", "wide": 110, "number": [-2, -72] },
+      {
+        "id": "state", "draw": "records", "title": "state", "at": [292, 434], "size": 0.7, "label": "Stateful inspection", "note": "a table of open connections",
+        "wide": 120, "number": [-52, -48]
+      },
+      {
+        "id": "proxy", "draw": "counter", "who": "Kai", "text": "proxy", "at": [478, 486], "size": 0.68, "label": "Application-level proxy",
+        "note": "opens, reads, sends a copy", "wide": 130, "number": [-62, -30]
+      }
+    ],
+    "steps": [
+      {
+        "id": "all", "t": "Who may join, and what may pass",
+        "x": "Top row: a device asks at the port, and a server decides. Middle row: Wi-Fi protection encrypts what travels through the air. Bottom row: firewall types, from reading only the label to reading the content.",
+        "add": [
+          { "id": "eap", "draw": "envelope", "wash": "violet", "at": [200, 88], "size": 0.62, "label": "EAP", "side": "above", "number": [-44, -8] },
+          { "id": "head", "draw": "tag", "text": "address", "lines": ["port"], "wash": "olive", "at": [66, 416], "size": 0.7 },
+          { "id": "waf", "draw": "shield", "wash": "teal", "at": [636, 442], "size": 0.85, "label": "WAF", "number": [-46, -36] },
+          { "id": "site", "draw": "website", "address": "web", "wash": "blue", "at": [738, 442], "size": 0.6 },
+          { "id": "deep", "draw": "line", "from": [30, 322], "to": [780, 322], "arrow": true, "label": "reads deeper" }
+        ],
+        "play": [
+          { "all": [{ "in": "gate", "ms": 340 }] },
+          { "all": [{ "in": "sup", "ms": 340 }, { "in": "cable", "ms": 340 }, { "in": "c2", "ms": 340 }, { "in": "auth", "ms": 340 }] },
+          { "all": [{ "in": "asks", "ms": 340 }, { "in": "judge", "ms": 340 }] },
+          { "in": "eap", "ms": 340 },
+          { "all": [{ "in": "phone", "ms": 340 }, { "in": "air", "ms": 340 }, { "in": "wlock", "ms": 340 }, { "in": "ap", "ms": 340 }] },
+          { "all": [{ "in": "deep", "ms": 340 }, { "in": "fw", "ms": 340 }, { "in": "head", "ms": 340 }] },
+          { "in": "state", "ms": 340 },
+          { "in": "proxy", "ms": 340 },
+          { "all": [{ "in": "waf", "ms": 340 }, { "in": "site", "ms": 340 }] }
+        ]
+      },
+      {
+        "id": "roles", "t": "The door asks, the judge decides",
+        "x": "With *IEEE 802.1X* the port stays closed. The laptop hands in its login. The switch only passes it on. The *authentication server* checks the proof and answers accept. Only then does the switch open the port.",
+        "alt": "A laptop called supplicant is joined by a cable to an open barrier called IEEE 802.1X and to a switch called authenticator. Above the switch stands a server called authentication server. An envelope called EAP lies beside the server, and a check mark stands above the barrier.",
+        "terms": ["ieee-802-1x", "authentication-server"], "focus": ["sup", "gate", "auth", "judge", "cable", "c2", "asks"],
+        "hide": ["air", "phone", "ap", "wlock", "fw", "state", "proxy"],
+        "change": {
+          "sup": { "at": [110, 440], "size": 1 }, "gate": { "at": [320, 440], "size": 1, "open": true }, "auth": { "at": [530, 440], "size": 1.15 },
+          "judge": { "at": [530, 262], "size": 1.05, "side": "right", "wide": 170 }, "asks": { "from": "auth.top", "to": "judge.bottom" }
+        },
+        "add": [
+          { "id": "eap", "draw": "envelope", "wash": "violet", "at": [350, 200], "size": 0.9, "label": "EAP", "note": "carries the login", "side": "above" },
+          { "id": "ok", "draw": "yes", "at": [320, 268], "size": 1.3 }
+        ],
+        "was": { "gate": { "open": false } },
+        "play": [
+          { "go": "eap", "from": "sup", "to": [530, 350], "ms": 1100 },
+          { "go": "eap", "ms": 700 },
+          { "pulse": "judge" },
+          { "go": "ok", "from": "judge", "ms": 800 },
+          { "now": "gate" }
+        ]
+      },
+      {
+        "id": "air", "t": "Wi-Fi protection encrypts the radio link",
+        "x": "WPA2 and *WPA3* encrypt the radio link between a device and its access point. A listener nearby catches only scrambled signs. In Enterprise mode each Wi-Fi user also logs in through 802.1X. All of this covers the radio link only.",
+        "alt": "A phone and a Wi-Fi sign are joined by a dashed radio link. On the link travels a message in scrambled signs, under a padlock called WPA2 and WPA3. Below stands a hooded listener with a question mark.",
+        "terms": ["wpa3"], "focus": ["phone", "ap", "wlock", "air"], "hide": ["cable", "c2", "asks", "sup", "gate", "auth", "judge", "fw", "state", "proxy"],
+        "change": {
+          "phone": { "at": [110, 230], "size": 1.2 }, "ap": { "at": [680, 230], "size": 1.5, "label": "access point", "side": "below" },
+          "wlock": { "at": [400, 110], "size": 1, "side": "right" }
+        },
+        "add": [
+          { "id": "msg", "draw": "packet", "text": "hello", "secret": true, "wash": "violet", "at": [400, 230], "size": 1.3 },
+          { "id": "spy", "draw": "person", "unknown": true, "at": [400, 540], "size": 0.95, "label": "a listener nearby", "side": "left" },
+          { "id": "what", "draw": "ask", "at": [480, 370], "size": 1.1 }
+        ],
+        "was": { "msg": { "secret": false } },
+        "play": [
+          { "go": "msg", "from": "phone", "to": [230, 230], "ms": 600 },
+          { "pulse": "wlock" },
+          { "now": "msg" },
+          { "go": "msg", "ms": 800 },
+          { "in": "spy", "by": "up" },
+          { "in": "what" }
+        ]
+      },
+      {
+        "id": "state", "t": "The firewall that remembers",
+        "x": "*Packet filtering* judges each packet alone, by its header. *Stateful inspection* also keeps a table of open connections. A computer inside asks a website. The firewall notes it, so the answer fits and may come in.",
+        "alt": "A cloud called internet on the left, a brick wall with an opening in the middle, and a computer on the right. Above the wall hangs a clipboard called stateful inspection with the note PC to web: open. A parcel called answer has come through the opening to the computer and has a check mark.",
+        "terms": ["packet-filtering", "stateful-inspection"], "focus": ["fw", "state"],
+        "hide": ["cable", "c2", "asks", "air", "sup", "gate", "auth", "judge", "phone", "ap", "wlock", "proxy"],
+        "change": {
+          "fw": { "at": [370, 480], "size": 1.6, "gap": true, "label": "", "note": "" }, "state": { "at": [370, 118], "size": 0.9, "side": "left", "wide": 190 }
+        },
+        "add": [
+          { "id": "web", "draw": "cloud", "text": "internet", "at": [104, 356], "size": 1 },
+          { "id": "pc", "draw": "monitor", "at": [680, 440], "size": 0.95, "label": "computer inside" },
+          { "id": "note", "draw": "packet", "text": "PC to web: open", "wash": "olive", "at": [540, 118], "size": 1 },
+          { "id": "q", "draw": "packet", "text": "request", "temp": true, "at": [240, 360], "size": 1.1 },
+          { "id": "ans", "draw": "packet", "text": "answer", "at": [540, 246], "size": 1.15 },
+          { "id": "ok", "draw": "yes", "at": [632, 240], "size": 1.1 }
+        ],
+        "play": [
+          { "go": "q", "from": "pc", "to": [370, 360], "ms": 500 },
+          { "in": "note", "by": "pop" },
+          { "go": "q", "to": "web", "ms": 500 },
+          { "out": "q" },
+          { "go": "ans", "from": "web", "to": [250, 360], "ms": 600 },
+          { "pulse": "note" },
+          { "go": "ans", "via": [[370, 360]], "ms": 700 },
+          { "in": "ok" }
+        ]
+      },
+      {
+        "id": "proxy", "t": "The clerk who opens every request",
+        "x": "An *application-level proxy* stands between two sides, so they never talk directly. It takes a request, opens it and reads the content. A clean one goes on as a copy, in a new connection. That is thorough and slow.",
+        "alt": "A cloud called internet, a clerk at a counter called application-level proxy, and a server called mail. One line runs from the cloud to the counter and a second line from the counter to the server. A parcel called request lies at the counter under a magnifier with a check mark. A parcel called copy has gone on to the server.",
+        "focus": ["proxy"], "hide": ["cable", "c2", "asks", "air", "sup", "gate", "auth", "judge", "phone", "ap", "wlock", "fw", "state"],
+        "change": { "proxy": { "at": [400, 440], "size": 1.2, "wide": 260 } },
+        "add": [
+          { "id": "web", "draw": "cloud", "text": "internet", "at": [100, 330], "size": 0.95 },
+          { "id": "l1", "draw": "line", "from": "web.right", "to": "proxy.left" },
+          { "id": "l2", "draw": "line", "from": "proxy.right", "to": "mail.left" },
+          { "id": "mail", "draw": "server", "text": "mail", "at": [700, 440], "size": 1.1, "label": "mail server" },
+          { "id": "req", "draw": "packet", "text": "request", "at": [230, 210], "size": 1.1 },
+          { "id": "look", "draw": "magnifier", "mark": "yes", "at": [240, 110], "size": 0.9 },
+          { "id": "copy", "draw": "packet", "text": "copy", "wash": "green", "at": [585, 210], "size": 1.1 }
+        ],
+        "play": [
+          { "in": ["l1", "l2"], "by": "draw" },
+          { "go": "req", "from": "web", "ms": 800 },
+          { "in": "look", "by": "pop" },
+          { "pulse": "proxy" },
+          { "go": "copy", "from": "proxy", "to": "mail", "ms": 800 },
+          { "go": "copy", "ms": 400 }
+        ]
+      },
+      {
+        "id": "depth", "t": "Choose by where the harm hides",
+        "x": "Harm in an address or port number: a packet filter. In the connection: stateful inspection. In the content: a proxy, or a WAF for a website. A circuit-level gateway checks only the connection setup. A deeper look costs speed.",
+        "alt": "Above, a small brick wall, a clipboard, a clerk at a counter and a shield. Below, a table with four rows. Packet filter reads the header, at OSI layers 3 and 4. Stateful also reads the connection, at layers 3 and 4. Circuit-level reads the connection setup only, at layer 5. Proxy and WAF read the content, at layer 7.",
+        "focus": ["fw", "state", "proxy"], "hide": ["cable", "c2", "asks", "air", "sup", "gate", "auth", "judge", "phone", "ap", "wlock"],
+        "change": {
+          "fw": { "at": [180, 150], "size": 0.75, "label": "", "note": "" }, "state": { "at": [325, 98], "size": 0.7, "label": "", "note": "" },
+          "proxy": { "at": [480, 150], "size": 0.62, "label": "", "note": "" }
+        },
+        "add": [
+          { "id": "waf", "draw": "shield", "wash": "teal", "at": [630, 100], "size": 0.85 },
+          {
+            "id": "grid", "draw": "table", "head": ["what it reads", "OSI layer"],
+            "rows": [
+              ["Packet filter", "header", "3 and 4"],
+              ["Stateful", "+ connection", "3 and 4"],
+              ["Circuit-level", "setup only", "5"],
+              ["Proxy, WAF", "content", "7"]
+            ],
+            "at": [400, 360], "size": 1.3
+          }
+        ],
+        "play": [{ "in": "grid", "by": "fade" }, { "pulse": "fw" }, { "pulse": "state" }, { "pulse": "proxy" }, { "pulse": "waf" }]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "school", "t": "A school with protected Wi-Fi",
+      "x": "Ines looks after the network of a school. Its Wi-Fi uses WPA3. That encrypts the radio link between a device and the access point, the box that sends out the Wi-Fi. Nobody nearby can read what travels through the air.",
+      "tag": ["WPA2 and WPA3", "Protection for Wi-Fi. They encrypt the radio link."],
+      "alt": "Ines stands with a laptop next to a building called School. Above the school is a Wi-Fi sign with a closed padlock called WPA3.",
+      "items": [
+        { "id": "ines", "draw": "person", "who": "Dana", "hold": "laptop", "at": [150, 480], "size": 1.4, "label": "Ines" },
+        { "id": "school", "draw": "office", "text": "School", "at": [600, 480], "size": 1.45 },
+        { "id": "ap", "draw": "wifi", "at": [600, 140], "size": 1.3 },
+        { "id": "wlock", "draw": "lock", "wash": "violet", "at": [440, 140], "size": 0.95, "label": "WPA3", "side": "left" }
+      ],
+      "play": [{ "in": ["ines", "school"] }, { "in": "ap", "by": "pop" }, { "in": "wlock", "by": "pop" }]
+    },
+    {
+      "id": "leak", "t": "The firewall reads only the label",
+      "x": "Toward the internet stands a packet filter. This firewall reads only the label of each packet, a small piece of traffic: addresses and ports. Attackers hide harmful scripts, which are small programs, inside web requests to an allowed address and port. They pass and reach the homework website.",
+      "tag": ["Packet filtering", "Reads only the header of each packet, its outside label."],
+      "alt": "A dashed line runs from a cloud called internet through the opening of a brick wall to a web page called homework. An address tag above the wall has a check mark. A parcel called web request with a bug on it lies above the web page, and the page shows a warning.",
+      "items": [
+        { "id": "web", "draw": "cloud", "text": "internet", "at": [110, 340], "size": 1 },
+        { "id": "fw", "draw": "firewall", "gap": true, "at": [350, 470], "size": 1.7, "label": "packet filter" },
+        { "id": "path", "draw": "line", "from": "web.right", "to": [560, 342], "look": "dash" },
+        { "id": "head", "draw": "tag", "text": "address", "lines": ["port"], "wash": "olive", "at": [330, 150], "size": 0.95 },
+        { "id": "ok1", "draw": "yes", "at": [430, 150], "size": 1 },
+        { "id": "site", "draw": "website", "address": "homework", "shows": "warn", "wash": "blue", "at": [660, 380], "size": 1.1, "label": "homework website" },
+        { "id": "req", "draw": "packet", "text": "web request", "at": [640, 230], "size": 1.1 },
+        { "id": "script", "draw": "bug", "on": "req", "at": "top-right", "size": 0.5 }
+      ],
+      "was": { "site": { "shows": "ok" } },
+      "play": [
+        { "in": "path", "by": "draw" },
+        { "go": "req", "from": "web", "to": [220, 342], "ms": 700 },
+        { "pulse": "head" },
+        { "in": "ok1" },
+        { "go": "req", "via": [[350, 342], [520, 342]], "ms": 1000 },
+        { "in": "script", "by": "pop" },
+        { "now": "site" }
+      ]
+    },
+    {
+      "id": "socket", "t": "A wall socket lets anybody in",
+      "x": "Every classroom has wall sockets, wired to a switch. Omar, a teacher, plugs in his school laptop and reaches the school’s servers. A visitor plugs in a private laptop. The switch asks nothing, so both are inside at once.",
+      "tag": ["Network access control", "A device should be checked before it may use the network."],
+      "alt": "Omar on the left and a hooded visitor on the right each hold a laptop. A cable runs from each to a switch in the middle, and each cable has a check mark. Below the switch stands a cabinet of servers.",
+      "items": [
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "laptop", "at": [120, 480], "size": 1.3, "label": "Omar, a teacher" },
+        { "id": "visitor", "draw": "person", "unknown": true, "hold": "laptop", "flip": true, "at": [680, 480], "size": 1.3, "label": "a visitor" },
+        { "id": "auth", "draw": "switchbox", "at": [400, 190], "size": 1.5, "label": "classroom switch", "side": "above" },
+        { "id": "servers", "draw": "rack", "at": [400, 480], "size": 0.95, "label": "school servers" },
+        { "id": "c_o", "draw": "line", "from": [172, 345], "to": [300, 190] },
+        { "id": "c_v", "draw": "line", "from": [628, 345], "to": [500, 190] },
+        { "id": "up", "draw": "line", "from": "auth.bottom", "to": "servers.top" },
+        { "id": "ok_o", "draw": "yes", "at": [196, 236], "size": 1 },
+        { "id": "ok_v", "draw": "yes", "at": [604, 236], "size": 1 }
+      ],
+      "play": [
+        { "in": ["auth", "servers", "up"] },
+        { "in": "omar", "by": "left" },
+        { "in": "c_o", "by": "draw" },
+        { "in": "ok_o" },
+        { "in": "visitor", "by": "right" },
+        { "in": "c_v", "by": "draw" },
+        { "in": "ok_v" }
+      ]
+    },
+    {
+      "id": "q1", "ask": "prediction", "lead": "Omar is one of the teachers.",
+      "alt": "Omar and the visitor are both joined to the classroom switch by a cable, and the switch is joined to the school servers. A question mark stands in the upper left corner.",
+      "keep": ["omar", "visitor", "auth", "servers", "c_o", "c_v", "up"], "items": [{ "id": "a1", "draw": "ask", "at": [120, 110], "size": 1.4 }],
+      "play": [{ "in": "a1" }],
+      "answered": {
+        "alt": "A server called RADIUS, the authentication server, now stands below the classroom switch, joined to it by a dotted line. Omar’s cable has a check mark. A striped bar lies across the visitor’s cable, with a cross beside it.",
+        "keep": ["omar", "visitor", "auth", "c_o", "c_v"],
+        "items": [
+          {
+            "id": "judge", "draw": "server", "text": "RADIUS", "wash": "teal", "at": [400, 468], "size": 1.05, "label": "authentication server", "side": "below",
+            "wide": 260
+          },
+          { "id": "asks", "draw": "line", "from": "auth.bottom", "to": "judge.top", "look": "dots" },
+          { "id": "e1", "draw": "envelope", "wash": "violet", "temp": true, "at": [300, 300], "size": 0.8 },
+          { "id": "e2", "draw": "envelope", "temp": true, "at": [500, 300], "size": 0.8 },
+          { "id": "ok_o", "draw": "yes", "at": [196, 236], "size": 1.1 },
+          { "id": "shut", "draw": "bar", "w": 100, "turn": 40, "at": [566, 266], "size": 1 },
+          { "id": "no_v", "draw": "no", "at": [640, 220], "size": 1.1 }
+        ],
+        "play": [
+          { "in": ["judge", "asks"] },
+          { "go": "e1", "from": "omar", "to": "auth", "ms": 400 },
+          { "go": "e1", "to": "judge", "ms": 400 },
+          { "out": "e1" },
+          { "in": "ok_o" },
+          { "go": "e2", "from": "visitor", "to": "auth", "ms": 400 },
+          { "go": "e2", "to": "judge", "ms": 400 },
+          { "out": "e2" },
+          { "in": "shut", "by": "pop" },
+          { "shake": "visitor" },
+          { "in": "no_v" }
+        ]
+      }
+    },
+    {
+      "id": "mistake", "t": "The tempting mistake",
+      "x": "Suppose Ines sets the Wi-Fi to WPA3-Enterprise. Now every device on the Wi-Fi must log in. But the visitor’s laptop hangs on a cable. It never touches the radio link, so nothing asks it anything.",
+      "tag": ["WPA2 and WPA3", "They protect the radio link. A cable is not one."],
+      "alt": "On the left a Wi-Fi sign with a closed padlock called Wi-Fi asks for a login. On the right the visitor is joined to the switch by a cable that still has a check mark.",
+      "items": [
+        { "id": "ap", "draw": "wifi", "at": [150, 170], "size": 1.4 },
+        { "id": "wlock", "draw": "lock", "wash": "violet", "at": [150, 320], "size": 1.1, "label": "Wi-Fi asks for a login", "wide": 200 },
+        { "id": "visitor", "draw": "person", "unknown": true, "hold": "laptop", "at": [430, 480], "size": 1.3, "label": "the visitor" },
+        { "id": "auth", "draw": "switchbox", "at": [660, 200], "size": 1.4, "label": "classroom switch", "side": "above" },
+        { "id": "c_v", "draw": "line", "from": [482, 345], "to": [610, 206] },
+        { "id": "ok_v", "draw": "yes", "at": [600, 300], "size": 1.1 }
+      ],
+      "play": [{ "in": ["ap", "wlock"], "by": "pop" }, { "pulse": "wlock" }, { "in": "c_v", "by": "draw" }, { "in": "ok_v" }]
+    },
+    {
+      "id": "roles", "t": "Three roles close the socket",
+      "x": "Ines turns on 802.1X at the classroom switch. Omar’s laptop is now the *supplicant* and presents its login. The switch is the *authenticator*: it keeps the port closed and passes the login on. The RADIUS server, the *authentication server*, checks it. Its accept opens the port.",
+      "tag": ["IEEE 802.1X", "A port stays closed until the device there has proved who it is."],
+      "alt": "A laptop called supplicant is joined by a cable to a barrier that is now open and to a switch called authenticator. Above the switch stands a server called RADIUS, the authentication server, with an envelope called login beside it. A check mark stands above the open barrier.",
+      "items": [
+        { "id": "cable", "draw": "line", "from": "sup.right", "to": "gate.left" },
+        { "id": "c2", "draw": "line", "from": "gate.right", "to": "auth.left" },
+        { "id": "asks", "draw": "line", "from": "auth.top", "to": "judge.bottom", "look": "dots" },
+        { "id": "sup", "draw": "laptop", "wash": "plum", "at": [100, 450], "size": 0.95, "label": "Omar’s laptop: supplicant", "wide": 200 },
+        { "id": "gate", "draw": "gate", "open": true, "at": [330, 450], "size": 1 },
+        { "id": "auth", "draw": "switchbox", "at": [570, 450], "size": 1.2, "label": "switch: authenticator", "wide": 200 },
+        {
+          "id": "judge", "draw": "server", "text": "RADIUS", "wash": "teal", "at": [570, 250], "size": 1.1, "label": "authentication server", "side": "left", "wide": 190
+        },
+        { "id": "eap", "draw": "envelope", "wash": "violet", "at": [700, 190], "size": 0.95, "label": "login", "side": "above" },
+        { "id": "ok", "draw": "yes", "at": [410, 290], "size": 1.4 }
+      ],
+      "was": { "gate": { "open": false } },
+      "play": [
+        { "go": "eap", "from": "sup", "to": [570, 360], "ms": 1000 },
+        { "go": "eap", "ms": 700 },
+        { "pulse": "judge" },
+        { "go": "ok", "from": "judge", "ms": 800 },
+        { "now": "gate" }
+      ]
+    },
+    {
+      "id": "guard", "t": "A guard that reads the request",
+      "x": "The second gap is the website. The scripts hide in the content, behind a label that the packet filter must allow. So Ines puts a *web application firewall* in front of the homework website. It reads every web request, which is written in HTTP, and stops the scripts.",
+      "tag": ["Web application firewall (WAF)", "Stands in front of a web server and reads HTTP requests."],
+      "alt": "A parcel called web request with a bug on it has come through the opening of the brick wall and is stopped by a large shield with a cross. Behind the shield, the homework web page shows a check mark.",
+      "items": [
+        { "id": "fw", "draw": "firewall", "gap": true, "at": [120, 470], "size": 1.4, "label": "packet filter" },
+        { "id": "req", "draw": "packet", "text": "web request", "at": [300, 365], "size": 1 },
+        { "id": "script", "draw": "bug", "on": "req", "at": "top-right", "size": 0.5 },
+        { "id": "waf", "draw": "shield", "wash": "teal", "at": [500, 360], "size": 1.7, "label": "web application firewall", "wide": 200 },
+        { "id": "stop", "draw": "no", "at": [420, 262], "size": 1.2 },
+        { "id": "site", "draw": "website", "address": "homework", "shows": "ok", "wash": "blue", "at": [700, 360], "size": 0.9, "label": "homework website" }
+      ],
+      "play": [{ "in": "waf", "by": "pop" }, { "go": "req", "from": [30, 365], "ms": 1100 }, { "in": "script", "by": "pop" }, { "shake": "req" }, { "in": "stop" }]
+    },
+    {
+      "id": "forged", "t": "A new case: answers nobody asked for",
+      "x": "The script attacks have stopped. Now forged packets reach the outer firewall, which is still a packet filter. Forged means faked: they pose as answers from websites, and their sender addresses keep changing. Each one matches the rules. But no school computer asked for them.",
+      "tag": ["Packet filtering", "Reads the header of each packet: addresses, port numbers, direction."],
+      "alt": "Two parcels called answer, each with a mask on it, come from the cloud called internet. One is on its way to the brick wall. The other has passed through the opening and lies beside a school computer. The wall has a check mark on top.",
+      "items": [
+        { "id": "web", "draw": "cloud", "text": "internet", "at": [110, 200], "size": 1 },
+        { "id": "fw", "draw": "firewall", "gap": true, "at": [390, 480], "size": 1.6, "label": "packet filter" },
+        { "id": "ok1", "draw": "yes", "at": [390, 190], "size": 1.1 },
+        { "id": "pc", "draw": "monitor", "at": [670, 480], "size": 1, "label": "school computer" },
+        { "id": "f1", "draw": "packet", "text": "answer", "at": [640, 270], "size": 1.1 },
+        { "id": "m1", "draw": "mask", "on": "f1", "at": "top-right", "size": 0.7 },
+        { "id": "f2", "draw": "packet", "text": "answer", "at": [220, 360], "size": 1.1 },
+        { "id": "m2", "draw": "mask", "on": "f2", "at": "top-right", "size": 0.7 }
+      ],
+      "play": [
+        { "all": [{ "go": "f1", "from": "web", "via": [[390, 360]], "ms": 1300 }, { "go": "m1", "from": "web", "via": [[420, 340]], "ms": 1300 }] },
+        { "in": "ok1" },
+        { "all": [{ "go": "f2", "from": "web", "ms": 700 }, { "go": "m2", "from": "web", "ms": 700 }] }
+      ]
+    },
+    {
+      "id": "q2", "ask": "transfer",
+      "alt": "The cloud, the brick wall with its check mark, the school computer and the two masked parcels called answer, with a question mark.", "keep": true,
+      "items": [{ "id": "a2", "draw": "ask", "at": [560, 120], "size": 1.3 }], "play": [{ "in": "a2" }],
+      "answered": {
+        "alt": "A clipboard called state now hangs above the brick wall, which is called stateful inspection. A masked parcel called answer is stopped before the wall with a cross. A green parcel called answer has passed to the school computer and has a check mark.",
+        "keep": ["web", "fw", "pc", "f2", "m2"],
+        "items": [
+          { "id": "state", "draw": "records", "title": "state", "at": [390, 130], "size": 0.95, "label": "open connections", "side": "right", "wide": 150 },
+          { "id": "q", "draw": "packet", "text": "request", "temp": true, "at": [560, 360], "size": 1 },
+          { "id": "real", "draw": "packet", "text": "answer", "wash": "green", "at": [640, 270], "size": 1.1 },
+          { "id": "ok2", "draw": "yes", "at": [730, 262], "size": 1.1 },
+          { "id": "hit", "draw": "bump", "at": [300, 360], "size": 1 },
+          { "id": "no2", "draw": "no", "at": [250, 290], "size": 1.2 }
+        ],
+        "play": [
+          { "in": "state", "by": "pop" },
+          { "go": "q", "from": "pc", "to": "web", "via": [[390, 360]], "ms": 900 },
+          { "out": "q" },
+          { "go": "real", "from": "web", "via": [[390, 360]], "ms": 1000 },
+          { "in": "ok2" },
+          { "shake": "f2" },
+          { "in": ["hit", "no2"] }
+        ],
+        "change": { "fw": { "label": "stateful inspection" } }
+      }
+    },
+    {
+      "id": "class", "t": "The lesson starts on time",
+      "x": "On Monday at eight, Omar plugs in, and his port opens. His class looks up volcanoes, and the pages come in. Outside the firewall, the forged packets go nowhere. Nobody in the classroom notices a thing.",
+      "tag": ["Network admission and firewalls", "One check asks who may join. The other judges what may pass."],
+      "alt": "Omar stands happy on the right with a laptop that shows a check mark. A parcel called volcano page has come through the opening of the brick wall. On the left, two masked parcels lie before the wall under a cross.",
+      "items": [
+        { "id": "fw", "draw": "firewall", "gap": true, "at": [350, 480], "size": 1.6 },
+        { "id": "state", "draw": "records", "title": "state", "at": [350, 130], "size": 0.9 },
+        { "id": "f2", "draw": "packet", "text": "answer", "at": [150, 400], "size": 1 },
+        { "id": "m2", "draw": "mask", "on": "f2", "at": "top-right", "size": 0.7 },
+        { "id": "f3", "draw": "packet", "text": "answer", "at": [170, 300], "size": 1 },
+        { "id": "m3", "draw": "mask", "on": "f3", "at": "top-right", "size": 0.7 },
+        { "id": "no2", "draw": "no", "at": [150, 210], "size": 1.2 },
+        { "id": "omar", "draw": "person", "who": "Omar", "hold": "laptop", "screen": "ok", "mood": "happy", "at": [650, 480], "size": 1.35, "label": "Omar" },
+        { "id": "page", "draw": "packet", "text": "volcano page", "wash": "green", "at": [560, 130], "size": 1.1 }
+      ],
+      "was": { "omar": { "screen": "", "mood": "calm" } },
+      "play": [{ "in": "omar", "by": "right" }, { "go": "page", "from": [40, 360], "via": [[350, 360]], "ms": 1200 }, { "now": "omar" }]
+    }
+  ],
+  "end": {
+    "x": "First ask who wants in: the supplicant asks, the authenticator is the door, the authentication server checks. Then ask what wants to pass, and choose the firewall that reads as deep as the attack hides.",
+    "ask": [
+      "Is the problem who may join, or which traffic may pass?", "Which part is the device, which is the door, and which one checks the proof?",
+      "Where does the harm hide: in the address, in the connection or in the content?"
+    ]
+  }
+}

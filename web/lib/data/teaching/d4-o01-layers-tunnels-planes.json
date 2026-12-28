@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d4-o01-layers-tunnels-planes",
+  "treatmentIds": [],
+  "title": "clinic tunnel and layer map",
+  "question": "Which IPsec setup keeps outsiders from learning which clinic computers talk to each other?",
+  "scenario": "A clinic links its two offices over the internet. Outsiders on the internet path must not learn which clinic computers talk to each other.",
+  "focalRelation": "A control works only at the place of the problem: the header that must stay hidden decides the IPsec mode, and the address an attack uses decides the layer",
+  "representation": "decision",
+  "nodes": [
+    {
+      "id": "computers",
+      "label": "Clinic computers",
+      "detail": "A computer in one office sends a packet to a computer in the other, and the IP header of the packet names both of them.",
+      "conceptIds": [
+        "protocol-data-unit"
+      ]
+    },
+    {
+      "id": "switch",
+      "label": "Office switch",
+      "detail": "Inside each office all computers plug into one switch, a star, and the switch delivers frames by MAC address at layer 2.",
+      "conceptIds": [
+        "star-topology",
+        "osi-model",
+        "protocol-data-unit"
+      ]
+    },
+    {
+      "id": "firewall",
+      "label": "Office firewalls",
+      "detail": "One firewall stands where each office meets the internet, and it reads IP addresses in packets at layer 3.",
+      "conceptIds": [
+        "osi-model"
+      ]
+    },
+    {
+      "id": "esp",
+      "label": "IPsec with ESP",
+      "detail": "IPsec protects packets at layer 3, and its protocol ESP encrypts them and detects changes.",
+      "conceptIds": [
+        "ipsec",
+        "encapsulating-security-payload"
+      ]
+    },
+    {
+      "id": "transport",
+      "label": "Transport mode",
+      "detail": "ESP encrypts only the content, and the original IP header stays readable and guides the packet.",
+      "conceptIds": [
+        "ipsec-transport-mode"
+      ]
+    },
+    {
+      "id": "tunnel",
+      "label": "Tunnel mode",
+      "detail": "ESP encrypts the whole original packet and adds a new header that names only the two ends of the tunnel.",
+      "conceptIds": [
+        "ipsec-tunnel-mode"
+      ]
+    },
+    {
+      "id": "outsider",
+      "label": "Outsider on the path",
+      "detail": "Somebody on the internet path can copy each packet and read each part of it that is not encrypted.",
+      "conceptIds": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "computers",
+      "to": "switch",
+      "label": "plug into the",
+      "kind": "flow"
+    },
+    {
+      "from": "switch",
+      "to": "firewall",
+      "label": "passes outgoing packets to",
+      "kind": "flow"
+    },
+    {
+      "from": "firewall",
+      "to": "outsider",
+      "label": "send packets past the",
+      "kind": "flow"
+    },
+    {
+      "from": "computers",
+      "to": "esp",
+      "label": "need their packets protected by",
+      "kind": "flow"
+    },
+    {
+      "from": "esp",
+      "to": "transport",
+      "label": "can run in",
+      "kind": "flow"
+    },
+    {
+      "from": "esp",
+      "to": "tunnel",
+      "label": "can also run in",
+      "kind": "flow"
+    },
+    {
+      "from": "transport",
+      "to": "outsider",
+      "label": "shows the computers’ addresses to",
+      "kind": "evidence"
+    },
+    {
+      "from": "tunnel",
+      "to": "outsider",
+      "label": "shows only its two ends to",
+      "kind": "evidence"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "Two offices and an open path",
+      "caption": "In each office the clinic computers plug into one switch, and each office reaches the internet through one firewall. An outsider on the path can copy each packet that passes.",
+      "activeNodeIds": [
+        "computers",
+        "switch",
+        "firewall",
+        "outsider"
+      ],
+      "activeEdgeIndexes": [
+        0,
+        1,
+        2
+      ],
+      "statuses": {
+        "computers": "each packet names sender and receiver",
+        "switch": "delivers frames by MAC address, layer 2",
+        "firewall": "read IP addresses in packets, layer 3",
+        "outsider": "copies each packet that passes"
+      }
+    },
+    {
+      "id": "decision",
+      "title": "Two modes hide different amounts",
+      "caption": "IPsec with ESP encrypts the packets of the clinic computers. In transport mode it encrypts only the content. In tunnel mode it encrypts the whole original packet and adds a new header that names the two ends of the tunnel.",
+      "activeNodeIds": [
+        "computers",
+        "esp",
+        "transport",
+        "tunnel"
+      ],
+      "activeEdgeIndexes": [
+        3,
+        4,
+        5
+      ],
+      "statuses": {
+        "esp": "encrypts and detects changes",
+        "transport": "content encrypted, header readable",
+        "tunnel": "whole packet encrypted, new header"
+      }
+    },
+    {
+      "id": "consequence",
+      "title": "What the outsider can read",
+      "caption": "With transport mode the outsider on the path reads the addresses of the two computers on each packet. With tunnel mode between the office firewalls the outsider reads only the addresses of the firewalls.",
+      "activeNodeIds": [
+        "transport",
+        "tunnel",
+        "outsider",
+        "firewall"
+      ],
+      "activeEdgeIndexes": [
+        6,
+        7,
+        2
+      ],
+      "statuses": {
+        "transport": "shows which computers talk",
+        "tunnel": "ends at the two firewalls",
+        "outsider": "sees only the firewalls’ addresses",
+        "firewall": "the two ends of the tunnel"
+      }
+    },
+    {
+      "id": "changed-case",
+      "title": "The attack moves inside",
+      "caption": "The tunnel is running. A laptop inside one office now sends false ARP messages, and traffic for the records server goes to the laptop first. The attack works with MAC addresses on the office switch, so the control belongs at layer 2. The firewalls and the tunnel do not see this traffic.",
+      "activeNodeIds": [
+        "computers",
+        "switch",
+        "firewall"
+      ],
+      "activeEdgeIndexes": [
+        0
+      ],
+      "statuses": {
+        "computers": "a laptop sends false ARP messages",
+        "switch": "layer 2: the control belongs here",
+        "firewall": "layer 3: this traffic does not pass"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "reviewed-transfer-variant",
+      "label": "The attack comes from inside",
+      "changedFact": "The tunnel is running. A laptop inside one office now sends false ARP messages, which tie the IP address of the records server to the MAC address of the laptop.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "A laptop lies about an address",
+          "caption": "The laptop and the records server plug into the same office switch. The false ARP messages of the laptop tie the IP address of the server to the MAC address of the laptop. So the other clinic computers send the traffic for the server to the laptop.",
+          "activeNodeIds": [
+            "computers",
+            "switch",
+            "firewall"
+          ],
+          "activeEdgeIndexes": [],
+          "statuses": {
+            "computers": "a laptop sends false ARP messages",
+            "switch": "delivers frames by MAC address",
+            "firewall": "stand at the internet connection"
+          }
+        },
+        {
+          "id": "variant-result",
+          "title": "The control belongs at layer 2",
+          "caption": "The attack works with MAC addresses in frames, and the office switch is the device that reads those, at layer 2. The switch can refuse false ARP messages. A rule on the office firewalls works at layer 3, and only on traffic that crosses them.",
+          "activeNodeIds": [
+            "computers",
+            "switch"
+          ],
+          "activeEdgeIndexes": [
+            0
+          ],
+          "statuses": {
+            "computers": "false messages are refused",
+            "switch": "checks ARP messages, layer 2"
+          }
+        }
+      ]
+    }
+  ],
+  "prediction": {
+    "id": "d4-o01-layers-tunnels-planes-prediction",
+    "prompt": "A clinic links its two offices over the internet. Each office has one firewall at its internet connection. Outsiders on the internet path must not learn which clinic computers talk to each other. Which IPsec setup should the clinic choose?",
+    "options": [
+      {
+        "id": "transport-computers",
+        "label": "ESP in transport mode between each pair of computers",
+        "correct": false,
+        "feedback": "Transport mode encrypts only the content. The original IP header stays in front and names the two computers, so anyone on the internet path can read who talks to whom.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "tunnel-computers",
+        "label": "ESP in tunnel mode between each pair of computers",
+        "correct": false,
+        "feedback": "Tunnel mode encrypts the original header, but the new header names the two ends of the tunnel. Here the ends are the two computers, so an outsider still reads who talks to whom.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "tunnel-firewalls",
+        "label": "ESP in tunnel mode between the two office firewalls",
+        "correct": true,
+        "feedback": "Right. The whole original packet, header included, is encrypted. The new header names only the two firewalls, so an outsider learns that the offices exchange data and nothing about the computers inside.",
+        "repairStateId": "consequence"
+      }
+    ],
+    "conceptIds": [
+      "ipsec",
+      "encapsulating-security-payload",
+      "ipsec-transport-mode",
+      "ipsec-tunnel-mode"
+    ],
+    "hint": "For each setup, ask which addresses stand in the header that stays readable on the internet path."
+  },
+  "transfer": {
+    "id": "d4-o01-layers-tunnels-planes-transfer",
+    "prompt": "The tunnel between the two firewalls is running. Now a laptop inside one office sends false ARP messages, which tie the IP address of the records server to the MAC address of the laptop. The laptop and the server plug into the same switch. Where does the control against this attack belong?",
+    "options": [
+      {
+        "id": "switch-check",
+        "label": "At layer 2, with a check on the office switch",
+        "correct": true,
+        "feedback": "Right. The false messages work with MAC addresses in frames, and the switch is the device that reads those. A check there can refuse the false messages before they redirect any traffic.",
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "firewall-rule",
+        "label": "At layer 3, with a rule on the office firewall",
+        "correct": false,
+        "feedback": "The firewall reads IP addresses in packets that cross it on the way to the internet. The laptop and the server share one switch, so their traffic does not pass the firewall at all.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "port-filter",
+        "label": "At layer 4, with a port filter on the records server",
+        "correct": false,
+        "feedback": "A port filter decides which programs on the server can be reached. The false messages carry no port numbers, and the redirected traffic reaches the laptop before the server can filter anything.",
+        "repairStateId": "variant-facts"
+      }
+    ],
+    "conceptIds": [
+      "osi-model",
+      "protocol-data-unit"
+    ],
+    "hint": "Follow the traffic from the other computers to the laptop. Which device does it pass, and which address does that device read?"
+  },
+  "retry": {
+    "id": "d4-o01-layers-tunnels-planes-retry",
+    "prompt": "A printing firm has 40 branch routers. Each router works out its own paths, and a change means signing in to each box. The firm will keep its routers and lines, but wants one central program to set the paths for all of them. Which design meets this need?",
+    "options": [
+      {
+        "id": "nfv-servers",
+        "label": "NFV, with each router’s work moved onto a standard server",
+        "correct": false,
+        "feedback": "NFV moves a function off its own box and onto a standard server. The firm keeps its routers, and a router that runs as software would still work out its own paths.",
+        "repairStateId": "case"
+      },
+      {
+        "id": "sdn-controller",
+        "label": "SDN, with a controller that directs the routers’ forwarding",
+        "correct": true,
+        "feedback": "Right. SDN separates deciding from forwarding. One controller, the control plane, sets the paths for all 40 routers, and the routers go on forwarding as the data plane.",
+        "repairStateId": "case"
+      },
+      {
+        "id": "full-mesh",
+        "label": "A full mesh, with a direct line between each pair of branches",
+        "correct": false,
+        "feedback": "A mesh adds spare paths between the branches, at the price of many new lines. The firm keeps its lines, and each router would still decide its paths alone.",
+        "repairStateId": "case"
+      }
+    ],
+    "conceptIds": [
+      "software-defined-networking",
+      "control-plane",
+      "data-plane",
+      "network-functions-virtualization"
+    ],
+    "hint": "The firm changes neither its boxes nor its lines. What is left to change?"
+  },
+  "takeaway": "Find the place of the problem first, then choose the control. Tunnel mode between two firewalls hides which computers talk, and an attack with MAC addresses is stopped at layer 2, on the switch.",
+  "assumptions": [
+    "Only entities and claims anchored in the canonical unit or explicitly labeled hypothetical scenario are used.",
+    "A highlighted path means the learner is inspecting that path; it does not assert the event occurred.",
+    "The current source is authoritative for facts; this treatment reorganizes presentation without changing canonical content.",
+    "The lesson teaches one bounded decision and does not claim to exhaust every jurisdiction, vendor implementation, architecture, attack, or exception."
+  ],
+  "sourceRefIds": [
+    "d4-o01-ltp-outline",
+    "d4-o01-ltp-rfc4301",
+    "d4-o01-ltp-rfc4303",
+    "d4-o01-ltp-rfc826",
+    "d4-o01-ltp-attack-arp",
+    "d4-o01-ltp-rfc7426",
+    "d4-o01-ltp-etsi-nfv",
+    "d4-o01-ltp-nbs-500-96"
+  ],
+  "treatmentDispositions": [],
+  "learningJob": {
+    "plainExplanation": "ESP in transport mode leaves the original IP header readable, and tunnel mode hides it behind a new header that names the two ends of the tunnel. Between two firewalls, an outsider sees only the firewalls. An attack with false ARP messages inside an office works at layer 2 and needs a control on the switch.",
+    "visualReasoningGain": "The picture puts the computers, the switch, the firewalls and the outsider on one path. The eye can follow which device reads which address, and which header the outsider still sees in each mode."
+  }
+}

@@ -31,6 +31,7 @@ import type { Asked, Part, Touch } from './pages.ts';
 import { readingStatus } from './progress.ts';
 import type { Read, Reading } from './progress.ts';
 import { Mark, Marked } from './parts.tsx';
+import { OptionButtons, optionText, OptionVerdicts, Situation, Verdict } from './question-parts.tsx';
 
 /** From short to long: everything on one page, the ideas one by one, a case. Then the review. */
 export type BoardView = 'map' | 'ideas' | 'story' | 'review';
@@ -355,8 +356,6 @@ type Question = {
   /** Shows the right answer, or hides it again so that they can answer. */
   onShow?: (shown: boolean) => void;
 };
-/** Only some published options end with a full stop, which hinted at the answer. */
-const optionText = (label: string) => label.replace(/\.$/, '');
 /** One published question as the parts of a page. One press answers it, and the reason follows at once. */
 export function questionPage({ check, kind, guide, lead, position, onOption, onDraft, onShow }: Question) {
   const draft = position.checks[check.id] || emptyDraft(),
@@ -372,16 +371,7 @@ export function questionPage({ check, kind, guide, lead, position, onOption, onD
   const reason = (option?: TeachingCheck['options'][number]) =>
     ((option && guide?.why?.[kind]?.[option.id]) || option?.feedback || '').replace(/^(?:Right|Correct)\.\s+/, '');
   const situation = `situation-${check.id}`;
-  const facts = (
-    <div className="board-facts" id={situation}>
-      {lead && (
-        <p className="board-lead">
-          <Marked text={lead} />
-        </p>
-      )}
-      {asked.situation && <p>{asked.situation}</p>}
-    </div>
-  );
+  const facts = <Situation id={situation} lead={lead} text={asked.situation} />;
   if (!chosen && !shown)
     return {
       children: (
@@ -406,18 +396,7 @@ export function questionPage({ check, kind, guide, lead, position, onOption, onD
               </button>
             </p>
           )}
-          <ol className="board-options">
-            {check.options.map((option, i) => (
-              <li key={option.id}>
-                <button type="button" className="board-option" onClick={() => onOption(i)}>
-                  <span className="board-number" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <span>{optionText(option.label)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          <OptionButtons options={check.options} onOption={onOption} />
           <div className="board-help">
             <button
               type="button"
@@ -462,12 +441,7 @@ export function questionPage({ check, kind, guide, lead, position, onOption, onD
         <output className={`board-feedback ${chosen?.correct ? 'is-right' : ''}`} tabIndex={-1}>
           {chosen && (
             <>
-              <h2>
-                <span className="board-verdict" aria-hidden="true">
-                  <Mark name={chosen.correct ? 'yes' : 'no'} />
-                </span>
-                {chosen.correct ? 'Yes, that’s right.' : 'Not this one.'}
-              </h2>
+              <Verdict right={chosen.correct} />
               <p>{reason(chosen)}</p>
             </>
           )}
@@ -499,27 +473,7 @@ export function questionPage({ check, kind, guide, lead, position, onOption, onD
         <h3>The question</h3>
         {facts}
         <p>{asked.question}</p>
-        <ol className="board-options">
-          {check.options.map((option, i) => {
-            const mine = option === chosen;
-            const verdict = option.correct
-              ? mine
-                ? 'Your answer, and the right one'
-                : 'The right answer'
-              : mine && 'Your answer, not the right one';
-            return (
-              <li key={option.id} className={`board-option ${option.correct ? 'is-best' : mine ? 'is-wrong' : ''}`}>
-                <span className="board-number" aria-hidden="true">
-                  {option.correct ? <Mark name="yes" size={16} /> : mine ? <Mark name="no" size={16} /> : i + 1}
-                </span>
-                <span>
-                  {optionText(option.label)}{' '}
-                  {verdict && <strong className="board-verdict-text">{verdict}</strong>}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        <OptionVerdicts options={check.options} chosen={chosen?.id} />
       </div>
     ),
   };
@@ -546,6 +500,8 @@ export type BoardLessonProps = {
   onShow: (kind: Asked, shown: boolean) => void;
   /** The lesson after this one. */
   next?: { href: string; number?: string; title: string };
+  /** The extra practice questions of this lesson, if it has any. */
+  practice?: { href: string; count: number };
 };
 /** A lesson on the whiteboard: one page with everything, its ideas one by one, and a case that asks the two published questions. */
 export function BoardLesson(props: BoardLessonProps) {
@@ -560,6 +516,7 @@ export function BoardLesson(props: BoardLessonProps) {
         reviewed={props.reviewed}
         onRead={props.onRead}
         next={props.next}
+        practice={props.practice}
         onOpen={props.onOpen}
       />
     );

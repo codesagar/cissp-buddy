@@ -1,4 +1,5 @@
 /** Somebody who has not signed in: every lesson is open, and signing in is an offer. */
+import { visitorKey } from '../../lib/learner/visitor.ts';
 import { createLearner, expect, savedRecords, signIn, signOut, test } from '../support/fixtures.ts';
 import { expectSaved, goTo, Lesson, press, Whiteboard } from '../support/course.ts';
 
@@ -88,6 +89,20 @@ test('bringing the retry button into view keeps the invitation open', async ({ p
   await expect(invitation, 'The invitation still folds away farther down the page').toBeHidden();
 });
 
+test('bringing the Google sign-in button into view keeps the invitation open', async ({ page }) => {
+  await page.goto('./');
+  const invitation = page.getByRole('region', { name: card });
+  const signInButton = invitation.getByRole('button', { name: 'Sign in with Google' });
+  await expect(signInButton).toBeVisible();
+  await page.evaluate(async () => {
+    window.scrollTo({ top: 80, behavior: 'instant' });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  await expect(signInButton).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+  await expect(invitation).toBeHidden();
+});
+
 test('a learner who is signed in is not asked to sign in while the account opens', async ({
   page,
   learner,
@@ -132,9 +147,20 @@ test('answers given before signing in move to a new account', async ({ page, lea
   const lesson = new Whiteboard(page, id);
   await lesson.toQuestion('prediction');
   const option = await lesson.answer('prediction', true);
+  await page.evaluate((key) => {
+    const observe = new MutationObserver(() => {
+      const status = document.querySelector('.account-toolbar .account-save-status');
+      if (status?.textContent === 'Saved to your account' && localStorage.getItem(key) !== null) {
+        document.documentElement.dataset.prematureAccountSave = 'true';
+        observe.disconnect();
+      }
+    });
+    observe.observe(document.documentElement, { childList: true, characterData: true, subtree: true });
+  }, visitorKey('course'));
   await signIn(page, learner);
   await expectSaved(page);
   await lesson.expectAnswered('prediction', option.id, true);
+  await expect(page.locator('html')).not.toHaveAttribute('data-premature-account-save', 'true');
   expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(1);
   expect(
     await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('visitor'))),

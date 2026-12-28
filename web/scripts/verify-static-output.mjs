@@ -121,7 +121,7 @@ export async function verifyStaticOutput({
         ),
       ),
     );
-  assert.equal(checks.length, 303);
+  assert.equal(checks.length, 321);
   assert.equal(
     new Set(checks.map((check) => check.id)).size,
     checks.length,
@@ -135,7 +135,7 @@ export async function verifyStaticOutput({
   const directlyAssessed = new Set(checks.flatMap((check) => check.conceptIds));
   assert.equal(
     directlyAssessed.size,
-    430,
+    476,
     'Direct scope stays separate from all explained concepts',
   );
   for (const summary of manifest.units) {

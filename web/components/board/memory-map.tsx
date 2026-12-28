@@ -21,6 +21,8 @@ type MemoryMapProps = {
   reviewed: boolean;
   /** The lesson after this one, for somebody who goes from page to page. */
   next?: { href: string; number?: string; title: string };
+  /** The extra practice questions of this lesson, if it has any. */
+  practice?: { href: string; count: number };
   onOpen: (view: 'ideas' | 'story' | 'review') => void;
   onRead: (reading: 'map', read: Read) => void;
 };
@@ -48,6 +50,7 @@ function WholePage({
   started,
   reviewed,
   next,
+  practice,
   onOpen,
   onRead,
 }: MemoryMapProps & ReturnType<typeof drawn>) {
@@ -223,6 +226,11 @@ function WholePage({
           </a>
         )}
       </nav>
+      {practice && (
+        <p className="memory-practice">
+          <a href={practice.href}>{count(practice.count, 'extra practice question')} for this lesson</a>
+        </p>
+      )}
     </section>
   );
 }

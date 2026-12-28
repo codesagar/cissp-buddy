@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d4-o01-protocol-choices",
+  "treatmentIds": [],
+  "title": "replacing pptp at a shoe company",
+  "question": "Which protocol fits each connection, and what does an old protocol need around it?",
+  "scenario": "A shoe company must join the networks of its two factories, and its traveling sellers need only the order page. Both connections still run on PPTP.",
+  "focalRelation": "Choose the protocol by what must be reached, replace the ones that can be read or broken, and remember that a tunnel protects only the path between its two ends.",
+  "representation": "decision",
+  "nodes": [
+    {
+      "id": "pptp",
+      "label": "Old PPTP connections",
+      "detail": "The link between the factories and the sellers' access both run on PPTP, which is old and can be broken.",
+      "conceptIds": [
+        "pptp"
+      ]
+    },
+    {
+      "id": "l2tp",
+      "label": "L2TP on its own",
+      "detail": "L2TP builds a tunnel but encrypts nothing itself, so it is used together with IPsec.",
+      "conceptIds": [
+        "l2tp"
+      ]
+    },
+    {
+      "id": "ipsec",
+      "label": "IPsec site tunnel",
+      "detail": "An IPsec tunnel between the two factory gateways protects whole packets, so every kind of program can use it.",
+      "conceptIds": [
+        "ipsec"
+      ]
+    },
+    {
+      "id": "portal",
+      "label": "TLS VPN portal",
+      "detail": "A TLS VPN lets a seller open the order page from a browser and nothing else. It runs on TLS, the successor of the insecure SSL.",
+      "conceptIds": [
+        "tls-vpn",
+        "tls",
+        "ssl"
+      ]
+    },
+    {
+      "id": "ssh",
+      "label": "SSH-2 command line",
+      "detail": "The people who manage the gateways type their commands over SSH-2, which encrypts the session. Telnet would show their password to a listener.",
+      "conceptIds": [
+        "ssh",
+        "telnet"
+      ]
+    },
+    {
+      "id": "office",
+      "label": "Factory office networks",
+      "detail": "In each factory, office PCs, visitors' laptops and the pump controllers share one network.",
+      "conceptIds": [
+        "converged-protocols"
+      ]
+    },
+    {
+      "id": "pumps",
+      "label": "Modbus pump controllers",
+      "detail": "The pump controllers obey Modbus, an old control protocol that now travels inside TCP/IP and does not ask who is sending.",
+      "conceptIds": [
+        "multilayer-protocols"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pptp",
+      "to": "ipsec",
+      "label": "give way between factories to",
+      "kind": "flow"
+    },
+    {
+      "from": "pptp",
+      "to": "portal",
+      "label": "give way for sellers to",
+      "kind": "flow"
+    },
+    {
+      "from": "pptp",
+      "to": "l2tp",
+      "label": "are not fixed by",
+      "kind": "evidence"
+    },
+    {
+      "from": "ipsec",
+      "to": "ssh",
+      "label": "is managed through an",
+      "kind": "flow"
+    },
+    {
+      "from": "ipsec",
+      "to": "office",
+      "label": "joins the two",
+      "kind": "flow"
+    },
+    {
+      "from": "office",
+      "to": "pumps",
+      "label": "pass any command to",
+      "kind": "evidence"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "What runs today",
+      "caption": "A shoe company must join the networks of its two factories, and its traveling sellers need only the order page. Both connections still run on PPTP.",
+      "activeNodeIds": [
+        "pptp",
+        "office"
+      ],
+      "activeEdgeIndexes": [],
+      "statuses": {
+        "pptp": "joins the factories, serves the sellers",
+        "office": "one network per factory, pumps included"
+      }
+    },
+    {
+      "id": "decision",
+      "title": "Choose by what must be reached",
+      "caption": "PPTP goes. Two whole networks point to an IPsec tunnel between the gateways, and one page for the sellers points to a TLS VPN. L2TP on its own would not encrypt.",
+      "activeNodeIds": [
+        "pptp",
+        "l2tp",
+        "ipsec",
+        "portal"
+      ],
+      "activeEdgeIndexes": [
+        0,
+        1,
+        2
+      ],
+      "statuses": {
+        "pptp": "old, its password check can be broken",
+        "l2tp": "a tunnel with no encryption of its own",
+        "ipsec": "whole packets, for every kind of program",
+        "portal": "the order page in a browser, nothing else"
+      }
+    },
+    {
+      "id": "consequence",
+      "title": "What the new design gives",
+      "caption": "The two office networks now work as one across the internet. The sellers reach the order page and nothing else. The gateways are managed over SSH-2, never over Telnet.",
+      "activeNodeIds": [
+        "ipsec",
+        "portal",
+        "ssh",
+        "office"
+      ],
+      "activeEdgeIndexes": [
+        3,
+        4
+      ],
+      "statuses": {
+        "ipsec": "protects the path between the gateways",
+        "portal": "sellers see one application",
+        "ssh": "commands and passwords travel encrypted",
+        "office": "each can now reach all of the other"
+      }
+    },
+    {
+      "id": "changed-case",
+      "title": "Changed fact: the pumps obey anyone",
+      "caption": "An audit finds that the pump controllers obey any Modbus command from the office network they share, and the controllers cannot be changed. The tunnel does not help inside a factory. The pumps and their control station move into a segment of their own behind a firewall.",
+      "activeNodeIds": [
+        "ipsec",
+        "office",
+        "pumps"
+      ],
+      "activeEdgeIndexes": [
+        4,
+        5
+      ],
+      "statuses": {
+        "ipsec": "ends at the two gateways",
+        "office": "no longer reaches the pumps",
+        "pumps": "own segment, only the control station in"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "reviewed-transfer-variant",
+      "label": "The pumps on the office network",
+      "changedFact": "An audit finds that the pump controllers obey any Modbus command from the office network they share, and the controllers cannot be changed.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "The audit finding",
+          "caption": "An audit finds that the pump controllers obey any Modbus command from the office network they share, and the controllers cannot be changed.",
+          "activeNodeIds": [
+            "office",
+            "pumps"
+          ],
+          "activeEdgeIndexes": [
+            5
+          ],
+          "statuses": {
+            "office": "office PCs and visitors' laptops are here",
+            "pumps": "obey any Modbus command that arrives"
+          }
+        },
+        {
+          "id": "variant-result",
+          "title": "Guard what cannot guard itself",
+          "caption": "Modbus cannot ask who is sending, so the network must. The pumps and their control station move into a segment of their own, and a firewall lets only that station in.",
+          "activeNodeIds": [
+            "ipsec",
+            "office",
+            "pumps"
+          ],
+          "activeEdgeIndexes": [
+            4,
+            5
+          ],
+          "statuses": {
+            "ipsec": "protects only gateway to gateway",
+            "office": "no longer reaches the pumps",
+            "pumps": "own segment behind a firewall"
+          }
+        }
+      ]
+    }
+  ],
+  "prediction": {
+    "id": "d4-o01-protocol-choices-prediction",
+    "prompt": "The two factories of a shoe company exchange orders, designs and machine data all day across the internet. Many kinds of programs take part, most of them outside any browser. The factory gateways still join the two networks with PPTP. What should carry the traffic between the factories instead?",
+    "options": [
+      {
+        "id": "tls-portal",
+        "label": "A TLS VPN, opened from a browser in each factory",
+        "correct": false,
+        "feedback": "A TLS VPN serves a person who opens chosen applications in a browser. Here two whole networks must talk, mostly through programs outside any browser, so much of the traffic could not use it.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "l2tp-only",
+        "label": "L2TP on its own, set up on both gateways",
+        "correct": false,
+        "feedback": "L2TP builds a tunnel but encrypts nothing itself. Orders and designs would cross the internet readable. L2TP is only safe with IPsec beside it.",
+        "repairStateId": "decision"
+      },
+      {
+        "id": "ipsec-gateways",
+        "label": "IPsec on its own, set up on both gateways",
+        "correct": true,
+        "feedback": "Right. IPsec works at the network layer and protects whole packets, so every kind of program can use the tunnel between the two gateways. That is the usual way to join two sites.",
+        "repairStateId": "decision"
+      }
+    ],
+    "conceptIds": [
+      "ipsec",
+      "l2tp",
+      "tls-vpn",
+      "pptp"
+    ],
+    "hint": "Ask what has to travel: one application that a person opens, or everything two networks send each other. Then ask which choice encrypts by itself."
+  },
+  "transfer": {
+    "id": "d4-o01-protocol-choices-transfer",
+    "prompt": "The IPsec tunnel now joins the two factories. An audit finds that the pump controllers obey any Modbus command from any machine on the office network, not just from their control station. The controllers cannot be changed, and commands arrive on time. Which step protects the pumps?",
+    "options": [
+      {
+        "id": "own-segment",
+        "label": "Move the pumps and their control station into a firewalled segment of their own",
+        "correct": true,
+        "feedback": "Right. Modbus cannot ask who is sending, so the network around it has to. In a segment of their own, a firewall lets only the control station reach the pumps. Office PCs and visitors' laptops stay outside.",
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "tunnel-cover",
+        "label": "Send the pump commands through the IPsec tunnel that now joins the two factories",
+        "correct": false,
+        "feedback": "The tunnel protects traffic only on the way between the two gateways. A laptop on the office network sits on the same side as the pumps, so its commands reach them and never meet the tunnel.",
+        "repairStateId": "variant-facts"
+      },
+      {
+        "id": "qos-priority",
+        "label": "Give the pump commands first place on the office network with quality of service",
+        "correct": false,
+        "feedback": "Quality of service decides whose traffic goes first when the network is busy. The commands already arrive on time. What is missing is a check of who may send them, and priority does not add one.",
+        "repairStateId": "variant-facts"
+      }
+    ],
+    "conceptIds": [
+      "multilayer-protocols",
+      "converged-protocols",
+      "ipsec"
+    ],
+    "hint": "For each option, ask whether a visitor's laptop on the office network could still send a command to a pump."
+  },
+  "retry": {
+    "id": "d4-o01-protocol-choices-retry",
+    "prompt": "At a ferry line, technicians type commands on the ticket gates over Telnet. A test on the harbor network captured one technician's password in readable form. The gates can also run SSH-2 and SFTP. Which change lets the technicians do the same work safely?",
+    "options": [
+      {
+        "id": "sftp-sessions",
+        "label": "Move the technicians' sessions from Telnet to SFTP",
+        "correct": false,
+        "feedback": "SFTP is encrypted, but it moves files. The technicians type commands, and SFTP gives them no command line for that work.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "ssh2-sessions",
+        "label": "Move the technicians' sessions from Telnet to SSH-2",
+        "correct": true,
+        "feedback": "Right. SSH-2 gives the same command line, encrypted, so a listener on the harbor network sees neither the password nor the commands. Telnet can then be switched off.",
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "new-passwords",
+        "label": "Keep Telnet, with a new password after each shift",
+        "correct": false,
+        "feedback": "Telnet would send the new password in cleartext too. Whoever captured the first one can capture the next one in the same way.",
+        "repairStateId": "consequence"
+      }
+    ],
+    "conceptIds": [
+      "ssh",
+      "telnet"
+    ],
+    "hint": "Two things must hold at once: the work stays a command line, and nothing readable crosses the network."
+  },
+  "takeaway": "Choose a protocol by what must be reached and by what it protects. A tunnel protects only the path between its two ends, so an open protocol inside a network still needs a guard of its own.",
+  "assumptions": [
+    "Only entities and claims anchored in the canonical unit or explicitly labeled hypothetical scenario are used.",
+    "A highlighted path means the learner is inspecting that path; it does not assert the event occurred.",
+    "The current source is authoritative for facts; this treatment reorganizes presentation without changing canonical content.",
+    "The lesson teaches one bounded decision and does not claim to exhaust every jurisdiction, vendor implementation, architecture, attack, or exception."
+  ],
+  "sourceRefIds": [
+    "d4-o01-pc-outline",
+    "d4-o01-pc-rfc-4301",
+    "d4-o01-pc-sp-800-77r1",
+    "d4-o01-pc-sp-800-113",
+    "d4-o01-pc-rfc-3193",
+    "d4-o01-pc-ms-2743314",
+    "d4-o01-pc-ir-7966",
+    "d4-o01-pc-sp-800-123",
+    "d4-o01-pc-sp-800-82r3",
+    "d4-o01-pc-dhs-ics-2011",
+    "d4-o01-pc-rfc-2475"
+  ],
+  "treatmentDispositions": [],
+  "learningJob": {
+    "plainExplanation": "PPTP is replaced. IPsec joins the two factory networks, a TLS VPN gives the sellers one page, and L2TP on its own would not encrypt. The tunnel ends at the gateways, so pumps that obey any Modbus command need a guarded segment of their own.",
+    "visualReasoningGain": "The boxes show which protocol takes over which job of PPTP, and where the tunnel ends: the pumps sit behind it on the office network, out of its reach."
+  }
+}

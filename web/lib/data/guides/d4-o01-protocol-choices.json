@@ -1,0 +1,165 @@
+{
+  "id": "d4-o01-protocol-choices",
+  "idea": "Machines talk over a network by protocols, which are sets of rules. Some protocols encrypt what they carry, and some let anyone on the way read it. So every connection needs a choice: which protocol fits the job, which old one must go, and what protection is still missing.",
+  "picture": {
+    "form": "compare",
+    "caption": "Four ways to build a VPN, a protected tunnel across the internet, side by side."
+  },
+  "terms": [
+    {
+      "concept": "pptp",
+      "name": "PPTP",
+      "means": "Point-to-Point Tunneling Protocol. An old way to build a VPN, a protected tunnel across the internet. Its password check can be broken, so it should be replaced."
+    },
+    {
+      "concept": "l2tp",
+      "name": "L2TP",
+      "means": "Layer 2 Tunneling Protocol. It builds a tunnel but encrypts nothing itself. It is safe only together with IPsec, which does the encrypting."
+    },
+    {
+      "concept": "ipsec",
+      "name": "IPsec",
+      "means": "A set of protocols that encrypts whole packets at the network layer, below the programs. Every kind of program can use an IPsec tunnel."
+    },
+    {
+      "concept": "tls-vpn",
+      "name": "TLS VPN (SSL VPN)",
+      "means": "A VPN that runs over TLS, the encryption of secure websites. A person opens chosen applications from a browser, not the whole network."
+    }
+  ],
+  "case": {
+    "situation": "A shoe company has two factories. Programs of many kinds send orders, designs and machine data between the two networks all day, across the internet. The traveling sellers need only the order page, often from borrowed computers with nothing but a browser. Both connections still run on PPTP. In each factory the pumps are steered over the office network.",
+    "facts": [
+      {
+        "label": "Between the factories",
+        "value": "Many kinds of programs, most of them outside any browser, all day, across the internet"
+      },
+      {
+        "label": "Sellers",
+        "value": "Need only the order page, from any browser"
+      },
+      {
+        "label": "Today",
+        "value": "Both connections run on PPTP, set up on the factory gateways"
+      },
+      {
+        "label": "Gateway",
+        "value": "The device where a factory network meets the internet"
+      },
+      {
+        "label": "Pumps",
+        "value": "Steered with Modbus, an old control protocol, over each factory's office network"
+      }
+    ],
+    "task": "PPTP has to go. What should carry the traffic between the two factories instead?"
+  },
+  "steps": {
+    "case": {
+      "title": "What runs today",
+      "text": "The old PPTP connections do two jobs: they join the factories, and they let the sellers in. PPTP is old, and its password check can be broken. The factory office networks hold everything in one place: office PCs, visitors' laptops and the pump controllers."
+    },
+    "decision": {
+      "title": "Each job gets the protocol that fits",
+      "text": "The old PPTP connections give way to two things. An IPsec site tunnel joins the factories, because it protects whole packets for every kind of program. A TLS VPN portal gives the sellers the order page in a browser and nothing more. L2TP on its own would fix nothing: it builds a tunnel and leaves the traffic readable."
+    },
+    "consequence": {
+      "title": "What the company has now",
+      "text": "The IPsec site tunnel protects the path from one gateway to the other, so the factory office networks now work as one. The TLS VPN portal shows the sellers a single application. The staff who manage the gateways use an SSH-2 command line, and its partner SFTP to move files. Telnet would also give a command line, but anyone listening could read the password."
+    },
+    "changed-case": {
+      "title": "The tunnel stops at the gateway",
+      "text": "The IPsec site tunnel ends at the two gateways. Inside a factory, the office network still passes any command to the Modbus pump controllers. So the pumps and their control station get a segment of their own, a separate part of the network. A firewall at its edge lets only the control station in."
+    },
+    "variant-facts": {
+      "title": "What the audit found",
+      "text": "The factory office networks carry more than office work. The Modbus pump controllers sit on them too. Modbus is an old protocol for steering machines. It has no sign-in and no encryption, so a controller obeys any command that arrives, whoever sent it. The controllers are too old to change."
+    },
+    "variant-result": {
+      "title": "Guard what cannot guard itself",
+      "text": "Modbus cannot check who is sending, so the network has to do it. The Modbus pump controllers and their control station move out of the factory office networks into a segment of their own. A firewall lets only the control station through. The IPsec site tunnel stays useful, but only for the path between the factories."
+    }
+  },
+  "why": {
+    "prediction": {
+      "tls-portal": "A TLS VPN serves a person who opens chosen applications in a browser. Here two whole networks must talk, mostly through programs outside any browser, so much of the traffic could not use it.",
+      "l2tp-only": "L2TP builds a tunnel but encrypts nothing itself. Orders and designs would cross the internet readable. L2TP is only safe with IPsec beside it.",
+      "ipsec-gateways": "Right. IPsec works at the network layer and protects whole packets, so every kind of program can use the tunnel between the two gateways. That is the usual way to join two sites."
+    },
+    "transfer": {
+      "own-segment": "Right. Modbus cannot ask who is sending, so the network around it has to. In a segment of their own, a firewall lets only the control station reach the pumps. Office PCs and visitors' laptops stay outside.",
+      "tunnel-cover": "The tunnel protects traffic only on the way between the two gateways. A laptop on the office network sits on the same side as the pumps, so its commands reach them and never meet the tunnel.",
+      "qos-priority": "Quality of service decides whose traffic goes first when the network is busy. The commands already arrive on time. What is missing is a check of who may send them, and priority does not add one."
+    },
+    "retry": {
+      "sftp-sessions": "SFTP is encrypted, but it moves files. The technicians type commands, and SFTP gives them no command line for that work.",
+      "ssh2-sessions": "Right. SSH-2 gives the same command line, encrypted, so a listener on the harbor network sees neither the password nor the commands. Telnet can then be switched off.",
+      "new-passwords": "Telnet would send the new password in cleartext too. Whoever captured the first one can capture the next one in the same way."
+    }
+  },
+  "show": {
+    "prediction": {
+      "tls-portal": "decision",
+      "l2tp-only": "decision",
+      "ipsec-gateways": "decision"
+    },
+    "transfer": {
+      "own-segment": "variant-result",
+      "tunnel-cover": "variant-result",
+      "qos-priority": "variant-facts"
+    },
+    "retry": {
+      "sftp-sessions": null,
+      "ssh2-sessions": "consequence",
+      "new-passwords": "consequence"
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "gateways",
+        "means": "The devices where each factory network meets the internet."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "Modbus",
+        "means": "An old protocol for steering machines such as pumps. It has no sign-in and no encryption."
+      },
+      {
+        "word": "segment",
+        "means": "A part of a network that is separated from the rest."
+      },
+      {
+        "word": "firewalled",
+        "means": "Behind a firewall, a device that passes only the traffic its rules allow."
+      },
+      {
+        "word": "quality of service",
+        "means": "A network setting, QoS for short, that lets chosen traffic go first when the network is busy."
+      }
+    ]
+  },
+  "concepts": {
+    "ssh": "Secure Shell. An encrypted command line on a distant machine. Version 2 is the one to use. Its partner SFTP moves files with the same protection.",
+    "telnet": "An old way to type commands on a distant machine. Everything it sends, the password too, can be read by anyone listening on the network.",
+    "tls": "Transport Layer Security. It encrypts a connection, for example between a browser and a website. Versions 1.2 and 1.3 are the ones to run.",
+    "ssl": "Secure Sockets Layer, the forerunner of TLS. It is insecure and deprecated, which means officially no longer to be used.",
+    "multilayer-protocols": "Protocols built in layers, each wrapped inside the next. TCP/IP is one. Old control protocols such as Modbus and DNP3 now travel wrapped inside it.",
+    "converged-protocols": "Special protocols, for storage or phone calls for example, that share the ordinary IP network with all other traffic.",
+    "iscsi": "A protocol that carries storage commands between servers and storage systems over an ordinary IP network.",
+    "voip": "Voice over IP. Phone calls sent as data packets over the same kind of network that carries everything else.",
+    "tcp": "Transmission Control Protocol. It opens a connection with a three-way handshake, confirms what arrives and sends lost pieces again.",
+    "udp": "User Datagram Protocol. It sends without a handshake and promises no delivery, which makes it fast."
+  },
+  "arrows": {
+    "base": {
+      "1": "give way between the factories to an",
+      "2": "give way for the sellers to a",
+      "3": "are not fixed by",
+      "4": "is managed through an",
+      "5": "joins the two",
+      "6": "pass any command to the"
+    }
+  },
+  "takeaway": "A tunnel protects only the road between its two ends. Whatever sits behind an end, such as Telnet or Modbus, still needs its own protection or a guarded place of its own."
+}
