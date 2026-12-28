@@ -558,7 +558,7 @@ function SideNav({
       <SidebarFooter>
         {/* oxlint-disable-next-line next/no-html-link-for-pages -- Intentional full-document transition avoids Vinext beta's broken RSC prefetch shim. */}
         <a href={appUrl('#/today')} className="sidebar-map-link">
-          <BookOpen size={15} /> Open the complete 101-unit course{' '}
+          <BookOpen size={15} /> Open the complete 106-unit course{' '}
           <ArrowUpRight size={14} />
         </a>
         <button className="local-note" onClick={() => navigate('backup')}>

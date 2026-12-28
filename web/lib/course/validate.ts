@@ -382,7 +382,7 @@ export function validateCourseRelease(
     units.map((unit) => unit.id),
     'unit payload',
   );
-  if (manifest.units.length !== units.length || units.length !== 101)
+  if (manifest.units.length !== units.length || units.length !== 106)
     fail('manifest/unit payload count mismatch');
   const unitById = new Map(units.map((unit) => [unit.id, unit]));
   for (const unit of units) validateCourseUnit(unit, enforceSemanticInvariants);
@@ -429,9 +429,9 @@ export function validateCourseRelease(
   );
   const teachingModels = units.filter((unit) => unit.teaching).length;
   const expected = {
-    units: 101,
-    concepts: 795,
-    conceptOccurrences: 1026,
+    units: 106,
+    concepts: 832,
+    conceptOccurrences: 1079,
     teachingModels,
     assessments: teachingModels * 3,
   };
@@ -442,7 +442,7 @@ export function validateCourseRelease(
     )
   )
     fail('manifest coverage counts are incorrect');
-  if (distinctConcepts.size !== 795 || occurrences !== 1026)
+  if (distinctConcepts.size !== 832 || occurrences !== 1079)
     fail('canonical concept coverage is incomplete');
   return manifest;
 }

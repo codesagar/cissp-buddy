@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d4-o01-following-a-message",
+  "title": "Follow a message across a network",
+  "representation": "sequence",
+  "learningJob": {
+    "plainExplanation": "A message crosses a network inside several layers of addressing and control information. Each layer has its own job, so a failure at one layer can show up in another.",
+    "visualReasoningGain": "A sales desk sends parcels through a router to the stockroom. The two cable segments meet at the router."
+  },
+  "openingFacts": [
+    {
+      "label": "Desk and stockroom",
+      "value": "A router sits between Rina’s desk and the stockroom. Only the stockroom holds the count."
+    },
+    {
+      "label": "Router record",
+      "value": "The packet carried data to address 34. Later acknowledgments cover earlier bytes only."
+    }
+  ],
+  "scenario": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 34 for lack of a route. Later acknowledgments cover earlier bytes only.",
+  "question": "Which diagnosis best fits the evidence now?",
+  "focalRelation": "Follow the message in its direction of travel. Identify the next link, the final destination and the bytes the receiver has acknowledged.",
+  "assumptions": [
+    "The organizations, measurements, dates and terms in the examples are fictional."
+  ],
+  "sourceRefIds": [
+    "d4-o01-following-a-message-itu-x200-1994",
+    "d4-o01-following-a-message-rfc-1122-1989",
+    "d4-o01-following-a-message-rfc-9293-2022",
+    "d4-o01-following-a-message-rfc-791-1981",
+    "d4-o01-following-a-message-rfc-894-1984",
+    "d4-o01-following-a-message-ieee-802-3-frame-format",
+    "d4-o01-following-a-message-rfc-1812-1995",
+    "d4-o01-following-a-message-rfc-3031-2001",
+    "d4-o01-following-a-message-rfc-3032-2001"
+  ],
+  "treatmentIds": [],
+  "treatmentDispositions": [],
+  "nodes": [
+    {
+      "id": "osi-model",
+      "label": "OSI model",
+      "detail": "The OSI model names seven jobs in network communication, from the application down to sending bits on a link.",
+      "conceptIds": [
+        "osi-model"
+      ]
+    },
+    {
+      "id": "tcp",
+      "label": "TCP segment",
+      "detail": "TCP carries bytes in order between programs. A segment includes ports for the programs and a sequence number for the bytes.",
+      "conceptIds": [
+        "tcp"
+      ]
+    },
+    {
+      "id": "ipv4",
+      "label": "IPv4 packet",
+      "detail": "An IPv4 packet carries an upper layer unit and identifies the source and destination using IP addresses.",
+      "conceptIds": [
+        "ipv4"
+      ]
+    },
+    {
+      "id": "ethernet-frame",
+      "label": "Ethernet frame",
+      "detail": "An Ethernet frame wraps data for a local link using MAC addresses and a trailing error check.",
+      "conceptIds": [
+        "ethernet-frame"
+      ]
+    },
+    {
+      "id": "routing-forwarding",
+      "label": "Forwarding",
+      "detail": "An IPv4 router selects a next hop using the destination IP address and sends the packet on the outgoing link.",
+      "conceptIds": [
+        "routing-forwarding"
+      ]
+    },
+    {
+      "id": "ip-time-to-live",
+      "label": "Time to live",
+      "detail": "IPv4 time to live limits a packet’s travel and decreases when a router forwards the packet.",
+      "conceptIds": [
+        "ip-time-to-live"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "tcp",
+      "to": "ipv4",
+      "label": "travels inside a packet",
+      "kind": "flow"
+    },
+    {
+      "from": "ipv4",
+      "to": "ethernet-frame",
+      "label": "rides in a frame",
+      "kind": "flow"
+    },
+    {
+      "from": "ethernet-frame",
+      "to": "routing-forwarding",
+      "label": "reaches a router",
+      "kind": "flow"
+    },
+    {
+      "from": "routing-forwarding",
+      "to": "ip-time-to-live",
+      "label": "decreases the travel limit",
+      "kind": "flow"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "At the sales desk",
+      "caption": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 34 for lack of a route. Later acknowledgments cover earlier bytes only.",
+      "activeNodeIds": [
+        "tcp",
+        "ipv4",
+        "routing-forwarding"
+      ],
+      "activeEdgeIndexes": [],
+      "statuses": {}
+    },
+    {
+      "id": "consequence",
+      "title": "The blank screen misleads",
+      "caption": "A blank count can follow a missing request or a missing reply. Looking at the desk alone leaves those two possibilities open.",
+      "activeNodeIds": [
+        "tcp",
+        "ipv4",
+        "routing-forwarding"
+      ],
+      "activeEdgeIndexes": [
+        0
+      ],
+      "statuses": {}
+    },
+    {
+      "id": "decision",
+      "title": "Read the destination",
+      "caption": "Mateo follows the destination in the router record. The stockroom missed part of the request. The later acknowledgments leave those bytes unconfirmed.",
+      "activeNodeIds": [
+        "tcp",
+        "ipv4",
+        "routing-forwarding"
+      ],
+      "activeEdgeIndexes": [
+        0
+      ],
+      "statuses": {}
+    }
+  ],
+  "variants": [
+    {
+      "id": "changed-fact",
+      "label": "Change one address",
+      "changedFact": "Rewind to the same blank screen and the same drop. This time the destination address in the router record ends in 21.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "Change one address",
+          "caption": "Rewind to the same blank screen and the same drop. This time the destination address in the router record ends in 21. The packet was carrying data again. The later acknowledgments cover only earlier bytes in this direction. Rina’s count is still blank.",
+          "activeNodeIds": [
+            "tcp",
+            "ipv4",
+            "routing-forwarding"
+          ],
+          "activeEdgeIndexes": [],
+          "statuses": {}
+        },
+        {
+          "id": "variant-result",
+          "title": "Tell the stockroom what happened",
+          "caption": "Mateo records that the reply lost data on its way to Rina. The two desks can now investigate that direction of the route.",
+          "activeNodeIds": [
+            "tcp",
+            "ipv4",
+            "routing-forwarding"
+          ],
+          "activeEdgeIndexes": [
+            0
+          ],
+          "statuses": {}
+        }
+      ]
+    }
+  ],
+  "takeaway": "Follow the message in its direction of travel. Identify the next link, the final destination and the bytes the receiver has acknowledged.",
+  "prediction": {
+    "id": "d4-o01-following-a-message-prediction",
+    "prompt": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 34 for lack of a route. Later acknowledgments cover earlier bytes only. Which diagnosis best fits the evidence now?",
+    "conceptIds": [
+      "tcp",
+      "ipv4",
+      "routing-forwarding"
+    ],
+    "hint": "Match the destination address to its computer, then check what the later acknowledgments cover.",
+    "options": [
+      {
+        "id": "request-gap",
+        "label": "Part of the request went missing before reaching the stockroom",
+        "feedback": "Address 34 is the stockroom. The router discarded request data, and the later acknowledgments do not cover it.",
+        "correct": true,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "reply-gap",
+        "label": "Part of the reply went missing before reaching the desk",
+        "feedback": "A reply headed to the desk would have destination 21. This packet had destination 34.",
+        "correct": false,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "closed-gap",
+        "label": "A later transmission filled the gap at the receiving computer",
+        "feedback": "The later acknowledgments cover only earlier bytes. They give no evidence that the gap was filled.",
+        "correct": false,
+        "repairStateId": "decision"
+      }
+    ]
+  },
+  "transfer": {
+    "id": "d4-o01-following-a-message-transfer",
+    "prompt": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 21 for lack of a route. Later acknowledgments cover earlier bytes only. What should Mateo write in the incident record?",
+    "conceptIds": [
+      "tcp",
+      "ipv4",
+      "routing-forwarding"
+    ],
+    "hint": "Check which program receives data sent to 21. The blank display can occur in either direction.",
+    "options": [
+      {
+        "id": "outward-loss",
+        "label": "The stockroom was missing some data from the desk",
+        "feedback": "This packet was headed to the desk, so the log describes loss in the other direction.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "inward-loss",
+        "label": "The desk was missing some data from the stockroom",
+        "feedback": "The destination is Rina’s desk. The dropped data was part of the reply and the later acknowledgments stop before it.",
+        "correct": true,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "receipt-loss",
+        "label": "The desk missed a receipt for data already delivered",
+        "feedback": "The packet carried message bytes. Losing those bytes differs from losing a receipt that carries no message data.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      }
+    ]
+  },
+  "retry": {
+    "id": "d4-o01-following-a-message-retry",
+    "prompt": "Uma’s computer sends an IPv4 print request over Ethernet through one router to a printer. She observes that request again on the printer’s cable. Which destination MAC address and time to live belong in that observation?",
+    "conceptIds": [
+      "ethernet-frame",
+      "ip-time-to-live"
+    ],
+    "hint": "Separate the packet’s travel limit from the Ethernet address on the last link.",
+    "options": [
+      {
+        "id": "printer-unchanged",
+        "label": "The printer’s MAC address and the first time to live",
+        "feedback": "The frame is addressed to the printer, but routing reduces the packet’s time to live.",
+        "correct": false,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "router-reduced",
+        "label": "The router’s MAC address and a lower time to live",
+        "feedback": "The router reduces the time to live. On the last link the frame is addressed to the printer.",
+        "correct": false,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "printer-reduced",
+        "label": "The printer’s MAC address and a lower time to live",
+        "feedback": "The last frame names the printer as receiver. The router has reduced the packet’s travel limit.",
+        "correct": true,
+        "repairStateId": "consequence"
+      }
+    ]
+  }
+}

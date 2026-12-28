@@ -71,10 +71,10 @@ const relationshipCatalog = readJson(
   path.join(KNOWLEDGE_ROOT, 'catalog/cross-domain-connections.json'),
 );
 
-if (units.length !== 101)
-  throw new Error(`Expected 101 canonical units; found ${units.length}.`);
-if (visuals.length !== 201)
-  throw new Error(`Expected 201 canonical visuals; found ${visuals.length}.`);
+if (units.length !== 106)
+  throw new Error(`Expected 106 canonical units; found ${units.length}.`);
+if (visuals.length !== 211)
+  throw new Error(`Expected 211 canonical visuals; found ${visuals.length}.`);
 
 const conceptsById = new Map(
   catalog.concepts.map((concept) => [concept.id, concept]),
@@ -328,7 +328,7 @@ const conceptOccurrences = draftUnits.reduce(
   (count, unit) => count + unit.conceptIds.length,
   0,
 );
-if (distinctConcepts.size !== 795 || conceptOccurrences !== 1026)
+if (distinctConcepts.size !== 832 || conceptOccurrences !== 1079)
   throw new Error(
     `Canonical coverage changed: ${distinctConcepts.size} concepts / ${conceptOccurrences} occurrences.`,
   );

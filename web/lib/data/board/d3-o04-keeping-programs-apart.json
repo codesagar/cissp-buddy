@@ -1,0 +1,996 @@
+{
+  "id": "d3-o04-keeping-programs-apart",
+  "name": "Keeping programs apart",
+  "idea": "The operating system gives each running program a view of memory. The processor checks what that program may read or write, so one program cannot freely change another’s work.",
+  "why": "June’s scoreboard reads the official lap time. A faulty display must never be able to replace the result that the timer records.",
+  "page": {
+    "ideas": [
+      {
+        "t": "Protection rings",
+        "x": "In the common two-privilege use of x86, applications run in user mode at ring 3. The kernel, the core of the operating system, runs in ring 0.",
+        "on": "part-1",
+        "terms": []
+      },
+      {
+        "t": "System call",
+        "x": "A system call lets a running program ask the kernel for a service. The kernel runs with higher privilege and returns the program to its ordinary limits.",
+        "on": "part-2",
+        "terms": [
+          "system-call"
+        ]
+      },
+      {
+        "t": "Page table",
+        "x": "A page table maps a program’s virtual addresses to blocks of physical memory. Two programs can use the same address value and reach different blocks.",
+        "on": "part-3",
+        "terms": [
+          "page-table"
+        ]
+      },
+      {
+        "t": "Memory management unit",
+        "x": "The memory management unit checks a process’s access to the mapped page in hardware. A write to a read-only view can trigger a page fault.",
+        "on": "part-4",
+        "terms": [
+          "mmu"
+        ]
+      },
+      {
+        "t": "Process isolation",
+        "x": "Process isolation separates what running programs can reach. The timer may write the page that the display can only read. Permissions apply to the mapped page.",
+        "on": "part-5",
+        "terms": [
+          "process-isolation"
+        ]
+      },
+      {
+        "t": "Trusted parts and hardware keys",
+        "x": "The trusted computing base includes everything relied on for security. A Trusted Platform Module can protect a key. A self-encrypting drive can encrypt stored data inside the drive.",
+        "on": "part-6",
+        "terms": []
+      }
+    ],
+    "mix": [
+      {
+        "t": "Address or permission?",
+        "x": "The address decides which page the mapping reaches. The permission decides what the active process can do there."
+      },
+      {
+        "t": "Unlock key or data key?",
+        "x": "A key may authorize use of a protected data key. Check which key actually encrypts the drive’s data."
+      }
+    ],
+    "also": [
+      {
+        "t": "Reference monitor",
+        "x": "The idea of a complete, protected and verifiable access check."
+      },
+      {
+        "t": "Security kernel",
+        "x": "The hardware, firmware and software that implement the reference monitor."
+      },
+      {
+        "t": "Memory protection",
+        "x": "Enforces limits on which memory and operations a process can use."
+      },
+      {
+        "t": "Measured boot",
+        "x": "Measurements record what loaded during startup and can support a later attestation, or signed report."
+      }
+    ]
+  },
+  "map": {
+    "alt": "A timer and scoreboard sit beside a kernel door. Below them, the page table and permission gate lead to shared memory. A key chip stands apart.",
+    "items": [
+      {
+        "id": "path-0",
+        "draw": "line",
+        "from": "part-7.left",
+        "to": "part-2.right",
+        "wash": "blue",
+        "arrow": true
+      },
+      {
+        "id": "path-1",
+        "draw": "line",
+        "from": "part-3.right",
+        "to": "part-4.left",
+        "wash": "blue",
+        "arrow": true
+      },
+      {
+        "id": "path-2",
+        "draw": "line",
+        "from": "part-4.right",
+        "to": "part-5.left",
+        "wash": "blue",
+        "arrow": true
+      },
+      {
+        "id": "part-1",
+        "draw": "monitor",
+        "at": [
+          111,
+          160
+        ],
+        "label": "Timer",
+        "note": "writes the official time",
+        "wash": "blue",
+        "size": 0.8,
+        "wide": 169,
+        "shows": "form"
+      },
+      {
+        "id": "part-2",
+        "draw": "door",
+        "at": [
+          395,
+          172
+        ],
+        "label": "System call",
+        "note": "request to the kernel",
+        "wash": "teal",
+        "size": 0.8,
+        "wide": 169,
+        "sign": "Kernel"
+      },
+      {
+        "id": "part-3",
+        "draw": "records",
+        "at": [
+          113,
+          360
+        ],
+        "label": "Page table",
+        "note": "maps addresses and rights",
+        "wash": "olive",
+        "size": 0.8,
+        "wide": 169
+      },
+      {
+        "id": "part-4",
+        "draw": "gate",
+        "at": [
+          315,
+          393
+        ],
+        "label": "MMU",
+        "note": "checks page permissions",
+        "wash": "clay",
+        "size": 0.8,
+        "wide": 169
+      },
+      {
+        "id": "part-5",
+        "draw": "folder",
+        "at": [
+          513,
+          355
+        ],
+        "label": "Shared memory",
+        "note": "same lap time",
+        "wash": "blue",
+        "size": 0.8,
+        "wide": 169,
+        "text": "Times"
+      },
+      {
+        "id": "part-6",
+        "draw": "chip",
+        "at": [
+          686,
+          359
+        ],
+        "label": "Hardware keys",
+        "note": "inspect the key boundary",
+        "wash": "violet",
+        "size": 0.8,
+        "wide": 169,
+        "shows": "lock"
+      },
+      {
+        "id": "part-7",
+        "draw": "monitor",
+        "at": [
+          675,
+          160
+        ],
+        "label": "Scoreboard",
+        "note": "reads the official time",
+        "wash": "blue",
+        "size": 0.8,
+        "wide": 169,
+        "shows": "chart"
+      }
+    ],
+    "steps": [
+      {
+        "id": "all",
+        "t": "Read the whole map",
+        "x": "Start with the timer and scoreboard. The kernel gives them different views of the same drawer. The gate checks those permissions. The TPM holds its own key."
+      },
+      {
+        "id": "idea-1",
+        "t": "Send a service request",
+        "x": "The scoreboard asks the kernel for read access. Kernel code handles the request with higher privilege. The scoreboard then continues in user mode.",
+        "alt": "The display faces a kernel door.",
+        "focus": [
+          "part-7",
+          "part-2"
+        ],
+        "add": [
+          {
+            "id": "map-move-0",
+            "draw": "packet",
+            "at": [
+              482,
+              120
+            ],
+            "size": 0.65,
+            "text": "Request",
+            "wash": "gold"
+          }
+        ],
+        "play": [
+          {
+            "go": "map-move-0",
+            "from": [
+              555,
+              120
+            ],
+            "ms": 1500
+          },
+          {
+            "wait": 300
+          }
+        ]
+      },
+      {
+        "id": "idea-2",
+        "t": "Read each address map",
+        "x": "Each process has its own virtual view. Two entries can point to the same block of RAM with different access permissions.",
+        "alt": "A page table sits above the shared memory folder.",
+        "focus": [
+          "part-3",
+          "part-4",
+          "part-5"
+        ],
+        "add": [
+          {
+            "id": "map-move-1",
+            "draw": "packet",
+            "at": [
+              266,
+              264
+            ],
+            "size": 0.65,
+            "text": "Address",
+            "wash": "gold"
+          }
+        ],
+        "play": [
+          {
+            "go": "map-move-1",
+            "from": [
+              197,
+              264
+            ],
+            "ms": 1500
+          },
+          {
+            "wait": 300
+          }
+        ]
+      },
+      {
+        "id": "idea-3",
+        "t": "Check a requested write",
+        "x": "The timer’s mapping permits a write. The display’s mapping permits a read. A write from the display fails the hardware permission check.",
+        "alt": "A permission gate stands before the memory folder.",
+        "focus": [
+          "part-4",
+          "part-5"
+        ],
+        "add": [
+          {
+            "id": "map-move-2",
+            "draw": "packet",
+            "at": [
+              425,
+              277
+            ],
+            "size": 0.65,
+            "text": "Write",
+            "wash": "gold"
+          }
+        ],
+        "play": [
+          {
+            "go": "map-move-2",
+            "from": [
+              336,
+              277
+            ],
+            "ms": 1500
+          },
+          {
+            "wait": 300
+          }
+        ]
+      },
+      {
+        "id": "idea-4",
+        "t": "Follow the storage key",
+        "x": "A TPM can guard an unlock key while the drive keeps a separate data key. With host encryption, the host does the encryption work.",
+        "alt": "The key chip sits away from the memory folder.",
+        "focus": [
+          "part-6",
+          "part-5"
+        ],
+        "add": [
+          {
+            "id": "map-move-3",
+            "draw": "packet",
+            "at": [
+              644,
+              285
+            ],
+            "size": 0.65,
+            "text": "Key",
+            "wash": "gold"
+          }
+        ],
+        "play": [
+          {
+            "go": "map-move-3",
+            "from": [
+              535,
+              285
+            ],
+            "ms": 1500
+          },
+          {
+            "wait": 300
+          }
+        ]
+      }
+    ]
+  },
+  "story": [
+    {
+      "id": "scene-1",
+      "t": "Two shipping programs",
+      "x": "Rosa’s order program stores the town and package weight. A separate shipping program records the postage. They run in user mode and read two shared pages.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "The shipping display and a shared memory folder stand apart.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            235,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-5",
+          "draw": "folder",
+          "at": [
+            565,
+            225
+          ],
+          "label": "Shared memory",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "text": "Times"
+        }
+      ]
+    },
+    {
+      "id": "scene-2",
+      "t": "Permissions are separate",
+      "x": "Only the order program can write page one, which contains Salem. Only shipping can write page two, which contains the postage.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "A gate and memory folder show the permission boundary.",
+      "items": [
+        {
+          "id": "part-4",
+          "draw": "gate",
+          "at": [
+            235,
+            300
+          ],
+          "label": "MMU",
+          "wash": "clay",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-5",
+          "draw": "folder",
+          "at": [
+            565,
+            225
+          ],
+          "label": "Shared memory",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "text": "Times"
+        }
+      ]
+    },
+    {
+      "id": "scene-3",
+      "t": "Read each mapping",
+      "x": "In the order process, address A maps to Salem on page one. In the shipping process, A maps to the postage on page two.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "An address table stands above the shared memory folder.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            130,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-3",
+          "draw": "records",
+          "at": [
+            400,
+            225
+          ],
+          "label": "Page table",
+          "wash": "olive",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-5",
+          "draw": "folder",
+          "at": [
+            665,
+            225
+          ],
+          "label": "Shared memory",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "text": "Times"
+        }
+      ]
+    },
+    {
+      "id": "prediction",
+      "ask": "prediction",
+      "alt": "An address table stands above the shared memory folder.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            130,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-3",
+          "draw": "records",
+          "at": [
+            400,
+            225
+          ],
+          "label": "Page table",
+          "wash": "olive",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-5",
+          "draw": "folder",
+          "at": [
+            665,
+            225
+          ],
+          "label": "Shared memory",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "text": "Times"
+        }
+      ],
+      "answered": {
+        "alt": "The display reaches shared memory through the permission gate.",
+        "items": [
+          {
+            "id": "shipping-display",
+            "draw": "monitor",
+            "at": [
+              130,
+              300
+            ],
+            "label": "Shipping program",
+            "wash": "blue",
+            "size": 1.04,
+            "wide": 169,
+            "shows": "form"
+          },
+          {
+            "id": "part-4",
+            "draw": "gate",
+            "at": [
+              400,
+              300
+            ],
+            "label": "MMU",
+            "wash": "clay",
+            "size": 1.04,
+            "wide": 169
+          },
+          {
+            "id": "part-5",
+            "draw": "folder",
+            "at": [
+              665,
+              225
+            ],
+            "label": "Shared memory",
+            "wash": "blue",
+            "size": 1.04,
+            "wide": 169,
+            "text": "Times"
+          },
+          {
+            "id": "story-marker-4",
+            "draw": "packet",
+            "at": [
+              485,
+              405
+            ],
+            "text": "Postage",
+            "wash": "gold"
+          }
+        ],
+        "play": [
+          {
+            "go": "story-marker-4",
+            "from": [
+              215,
+              405
+            ],
+            "ms": 1500
+          },
+          {
+            "wait": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "scene-4",
+      "t": "The letter is shared",
+      "x": "Rosa sees the letter A in both tables. Page tables belong to the active process. The same letter can refer to different locations.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "A display and address table show the items under comparison.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            235,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-3",
+          "draw": "records",
+          "at": [
+            565,
+            225
+          ],
+          "label": "Page table",
+          "wash": "olive",
+          "size": 1.04,
+          "wide": 169
+        }
+      ]
+    },
+    {
+      "id": "scene-5",
+      "t": "The postage is recorded",
+      "x": "The shipping program stores eight dollars through its own mapping. The hardware allows that write to page two. The town on page one remains Salem.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "The display reaches shared memory through the permission gate.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            130,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-4",
+          "draw": "gate",
+          "at": [
+            400,
+            300
+          ],
+          "label": "MMU",
+          "wash": "clay",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-5",
+          "draw": "folder",
+          "at": [
+            665,
+            225
+          ],
+          "label": "Shared memory",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "text": "Times"
+        },
+        {
+          "id": "story-marker-4",
+          "draw": "packet",
+          "at": [
+            485,
+            405
+          ],
+          "text": "Postage",
+          "wash": "gold"
+        }
+      ],
+      "play": [
+        {
+          "go": "story-marker-4",
+          "from": [
+            215,
+            405
+          ],
+          "ms": 1500
+        },
+        {
+          "wait": 300
+        }
+      ]
+    },
+    {
+      "id": "scene-6",
+      "t": "Change one mapping",
+      "x": "Rewind to the same two programs. This time shipping’s A maps to Salem on page one. The order program’s mapping and both permission sets stay the same.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "The address table changes while the permission gate stays where it was.",
+      "items": [
+        {
+          "id": "part-3",
+          "draw": "records",
+          "at": [
+            130,
+            225
+          ],
+          "label": "Page table",
+          "wash": "olive",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-4",
+          "draw": "gate",
+          "at": [
+            400,
+            300
+          ],
+          "label": "MMU",
+          "wash": "clay",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-5",
+          "draw": "folder",
+          "at": [
+            665,
+            225
+          ],
+          "label": "Shared memory",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "text": "Times"
+        }
+      ]
+    },
+    {
+      "id": "scene-7",
+      "t": "Review the same write",
+      "x": "Rosa checks what happens if shipping tries the same postage write through A. The shipping program still runs in user mode.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "The shipping display, address table and permission gate stand in view.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            130,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-3",
+          "draw": "records",
+          "at": [
+            400,
+            225
+          ],
+          "label": "Page table",
+          "wash": "olive",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-4",
+          "draw": "gate",
+          "at": [
+            665,
+            300
+          ],
+          "label": "MMU",
+          "wash": "clay",
+          "size": 1.04,
+          "wide": 169
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "ask": "transfer",
+      "alt": "The shipping display, address table and permission gate stand in view.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            130,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-3",
+          "draw": "records",
+          "at": [
+            400,
+            225
+          ],
+          "label": "Page table",
+          "wash": "olive",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-4",
+          "draw": "gate",
+          "at": [
+            665,
+            300
+          ],
+          "label": "MMU",
+          "wash": "clay",
+          "size": 1.04,
+          "wide": 169
+        }
+      ],
+      "answered": {
+        "alt": "A permission gate stands between the display and protected memory.",
+        "items": [
+          {
+            "id": "shipping-display",
+            "draw": "monitor",
+            "at": [
+              130,
+              300
+            ],
+            "label": "Shipping program",
+            "wash": "blue",
+            "size": 1.04,
+            "wide": 169,
+            "shows": "form"
+          },
+          {
+            "id": "part-4",
+            "draw": "gate",
+            "at": [
+              400,
+              300
+            ],
+            "label": "MMU",
+            "wash": "clay",
+            "size": 1.04,
+            "wide": 169
+          },
+          {
+            "id": "part-5",
+            "draw": "folder",
+            "at": [
+              665,
+              225
+            ],
+            "label": "Shared memory",
+            "wash": "blue",
+            "size": 1.04,
+            "wide": 169,
+            "text": "Times"
+          },
+          {
+            "id": "story-marker-7",
+            "draw": "packet",
+            "at": [
+              310,
+              405
+            ],
+            "text": "Postage",
+            "wash": "gold"
+          }
+        ],
+        "play": [
+          {
+            "go": "story-marker-7",
+            "from": [
+              555,
+              405
+            ],
+            "ms": 1500
+          },
+          {
+            "wait": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "scene-8",
+      "t": "Keep the label intact",
+      "x": "The attempt stops at the hardware check and the kernel handles the fault. The protected town remains on the label.",
+      "tag": [
+        "Per-process rights",
+        "Check the active mapping and the requested operation."
+      ],
+      "alt": "A permission gate stands between the display and protected memory.",
+      "items": [
+        {
+          "id": "shipping-display",
+          "draw": "monitor",
+          "at": [
+            130,
+            300
+          ],
+          "label": "Shipping program",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "shows": "form"
+        },
+        {
+          "id": "part-4",
+          "draw": "gate",
+          "at": [
+            400,
+            300
+          ],
+          "label": "MMU",
+          "wash": "clay",
+          "size": 1.04,
+          "wide": 169
+        },
+        {
+          "id": "part-5",
+          "draw": "folder",
+          "at": [
+            665,
+            225
+          ],
+          "label": "Shared memory",
+          "wash": "blue",
+          "size": 1.04,
+          "wide": 169,
+          "text": "Times"
+        },
+        {
+          "id": "story-marker-7",
+          "draw": "packet",
+          "at": [
+            310,
+            405
+          ],
+          "text": "Postage",
+          "wash": "gold"
+        }
+      ],
+      "play": [
+        {
+          "go": "story-marker-7",
+          "from": [
+            555,
+            405
+          ],
+          "ms": 1500
+        },
+        {
+          "wait": 300
+        }
+      ]
+    }
+  ],
+  "end": {
+    "x": "Trace the active process’s mapping and permission. For stored data, identify which component holds the key and which one performs encryption.",
+    "ask": [
+      "Whose address map is active now?",
+      "Which operation does the mapping permit?",
+      "Which component actually encrypts the stored data?"
+    ]
+  }
+}

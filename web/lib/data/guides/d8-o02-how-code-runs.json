@@ -1,0 +1,128 @@
+{
+  "id": "d8-o02-how-code-runs",
+  "idea": "A computer runs machine instructions. A compiler can prepare them ahead of time, or a runtime can interpret other instructions. Each path still needs checks on what code may read.",
+  "picture": {
+    "form": "parts",
+    "caption": "Compare native code and bytecode and distinguish type checks, bounds checks and sandbox permissions."
+  },
+  "terms": [
+    {
+      "concept": "data-type-checking",
+      "name": "Type checking",
+      "means": "A type check asks whether the kind of value supplied is permitted for an operation."
+    },
+    {
+      "concept": "bounds-checking",
+      "name": "Bounds checking",
+      "means": "A bounds check verifies that a requested position belongs to the array, a numbered collection of values."
+    },
+    {
+      "concept": "sandbox",
+      "name": "Sandbox",
+      "means": "A sandbox limits what guest code can reach and which services the host exposes to it."
+    },
+    {
+      "concept": "host-access-policy",
+      "name": "Host access policy",
+      "means": "A host access policy limits which operations a guest may request and which data those operations may use."
+    }
+  ],
+  "case": {
+    "situation": "Jo’s C price lookup checks only that the position is a whole number. Guest scripts cannot open files directly, but a host service can read private and public files for them.",
+    "facts": [
+      {
+        "label": "Price lookup",
+        "value": "The C lookup checks that a position is a whole number."
+      },
+      {
+        "label": "File access",
+        "value": "The sandbox blocks direct file access. The separate host service can read public and private material for guests."
+      }
+    ],
+    "task": "Which two changes address the review findings?"
+  },
+  "steps": {
+    "case": {
+      "title": "At the ticket booth",
+      "text": "Jo’s C price lookup checks only that the position is a whole number. Guest scripts cannot open files directly, but a host service can read private and public files for them."
+    },
+    "consequence": {
+      "title": "A check with the wrong scope",
+      "text": "Jo had checked the format of both requests. Ben points out that a valid format says nothing about which position or file the service may use."
+    },
+    "decision": {
+      "title": "Give the services separate limits",
+      "text": "Ben proposes checking price positions against the list and giving the file service access only to approved public material. Jo records both findings."
+    },
+    "variant-facts": {
+      "title": "Change the price lookup",
+      "text": "Revisit the original booth. The price service now uses a Java array. Its host file service and the sandbox settings stay the same. Ben checks what the runtime guarantees for a price index. He then checks what rights the separate host service still has when it reads files."
+    },
+    "variant-result": {
+      "title": "Keep the file finding open",
+      "text": "Jo marks the built-in range check in the new lookup. The sales records still need a narrower service policy before the guest workflow is approved."
+    }
+  },
+  "ask": {
+    "transfer": "Which review action remains necessary?",
+    "retry": "What happens when a clerk enters 4?"
+  },
+  "hints": {
+    "prediction": "Check what the type test establishes and what permissions apply to the service that runs for the guest.",
+    "transfer": "Consider which behavior the language guarantees and which access belongs to a separate service.",
+    "retry": "Count positions from zero and distinguish text conversion from array access."
+  },
+  "why": {
+    "prediction": {
+      "range-conversion": "The price range check helps, but a correctly formatted file name can still refer to a private file.",
+      "range-access": "Bounds checks keep the lookup inside the array. A host policy confines the file service to the material guests are allowed to read.",
+      "type-access": "The file policy helps. A whole number can still be outside the array, so repeating the type check leaves a gap."
+    },
+    "transfer": {
+      "explicit-range": "A manual check can improve the error message. Java already provides array bounds safety for this lookup.",
+      "direct-access": "The sandbox already blocks that path. The issue is the service that the guest can still ask to read a file.",
+      "host-limit": "The language change protects the array. It leaves the separate host file service’s resource access as before."
+    },
+    "retry": {
+      "bounds-error": "Four entries occupy positions zero through three. Java rejects position four even when the JVM has compiled the lookup.",
+      "text-error": "The text converts to the integer four. The problem happens later when code asks for that array position.",
+      "final-rate": "The fourth rate is at position three. Counting positions from one would make four look valid."
+    }
+  },
+  "show": {
+    "prediction": {
+      "range-conversion": null,
+      "range-access": "decision",
+      "type-access": null
+    },
+    "transfer": {
+      "explicit-range": null,
+      "direct-access": null,
+      "host-limit": "variant-result"
+    },
+    "retry": {
+      "bounds-error": null,
+      "text-error": null,
+      "final-rate": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "host service",
+        "means": "An operation the main program makes available to guest code."
+      }
+    ],
+    "retry": [
+      {
+        "word": "JVM",
+        "means": "The Java virtual machine that executes Java bytecode."
+      },
+      {
+        "word": "native instructions",
+        "means": "Instructions the computer’s processor runs directly."
+      }
+    ]
+  },
+  "takeaway": "Ask what the processor runs, when the program checks a position, and what the host is allowed to do for less trusted code."
+}
