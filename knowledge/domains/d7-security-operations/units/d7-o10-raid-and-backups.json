@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d7-o10-raid-and-backups",
+  "domainId": 7,
+  "objectiveIds": [
+    "7.10"
+  ],
+  "title": "RAID and backups",
+  "summary": "RAID combines drives into one array. A redundant layout can keep today’s files available through a drive failure. A separate backup lets you recover data from an earlier time.",
+  "outcome": "which drive failures RAID can handle and when you need a backup to get files back.",
+  "conceptIds": [
+    "raid-0",
+    "raid-1",
+    "raid-5",
+    "raid-6",
+    "raid-10",
+    "array-rebuild",
+    "backup-recovery",
+    "storage-snapshot",
+    "full-backup",
+    "incremental-backup",
+    "differential-backup"
+  ],
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "managerMindset": "Use enough redundant capacity for the drives you may lose. Protect earlier data with a separate backup and show that you can restore it.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "Where each piece goes",
+      "body": "RAID stands for Redundant Array of Independent Disks. The array combines physical drives into one usable storage device. Striping, the basis of RAID 0, splits data into chunks and distributes those chunks across drives. A stripe is one row of distributed chunks. With no extra information, a failed drive leaves incomplete stripes and makes RAID 0 unusable. RAID 1 mirrors the data. When one drive fails, another drive can supply the same current data. Parity stores extra check information calculated from pieces of data. A parity block is not a file copy. The array can combine surviving pieces and parity to work out missing pieces.",
+      "keyPoints": [
+        "Striping distributes pieces, while mirroring duplicates current data.",
+        "Parity plus the remaining data can reconstruct a missing piece."
+      ],
+      "sourceRefIds": [
+        "d7-o10-raid-and-backups-ibm-cloud-raid-levels-2025",
+        "d7-o10-raid-and-backups-oracle-linux-raid-levels",
+        "d7-o10-raid-and-backups-snia-raid-6",
+        "d7-o10-raid-and-backups-snia-storage-basics-2016"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Compare capacity and surviving drives",
+      "body": "With equal drives and no spare or format overhead, four drives in RAID 0 provide four drives’ worth of usable space. RAID 5 uses one drive’s worth of distributed parity, leaving three drives’ worth of data capacity. It covers any one failed drive. RAID 6 uses two drives’ worth for parity and can cover any two failed drives. RAID 10 stripes across mirrored pairs and uses half the raw capacity in a conventional layout. It can survive multiple failures if each pair still has a copy. In a two-set RAID 0+1 array, the first failure takes its stripe set out of service. Another failure in the remaining set then stops the array.",
+      "keyPoints": [
+        "Compare usable space before comparing tolerable failures.",
+        "Which drives fail matters in a nested mirror layout."
+      ],
+      "sourceRefIds": [
+        "d7-o10-raid-and-backups-ibm-cloud-raid-levels-2025",
+        "d7-o10-raid-and-backups-oracle-linux-raid-levels",
+        "d7-o10-raid-and-backups-snia-raid-6",
+        "d7-o10-raid-and-backups-snia-storage-basics-2016",
+        "d7-o10-raid-and-backups-oracle-storedge-raid"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Keep serving while rebuilding",
+      "body": "Redundancy can keep an array available through the loss of a drive. It is then degraded: some protection against a further fault has been used. The array rebuilds missing information on a replacement or an available spare according to its design. Verify that the rebuild completes and that the array is healthy. Older layouts are worth recognizing when reviewing existing storage. RAID 2 used additional error-correction information. RAID 3 stripes bytes and RAID 4 stripes blocks; both use a dedicated parity drive. This dedicated role can become a write bottleneck. RAID 51 mirrors whole RAID 5 sets.",
+      "keyPoints": [
+        "A degraded array can serve files with less protection.",
+        "Use vendor documentation to confirm how a nested or legacy layout is implemented."
+      ],
+      "sourceRefIds": [
+        "d7-o10-raid-and-backups-snia-storage-basics-2016",
+        "d7-o10-raid-and-backups-ibm-server-raid-layouts",
+        "d7-o10-raid-and-backups-seagate-raid-manager-health"
+      ]
+    },
+    {
+      "id": "topic-4",
+      "title": "Restore data from a point in time",
+      "body": "A backup keeps data for later recovery. A mirror keeps the current contents, so a deletion or corruption can affect all its live copies. A snapshot gives a view at one moment and can depend on the same storage. Confirm that a protected copy is recoverable outside the active array. A full backup contains everything in scope. A differential holds changes since the full backup; apply the needed differential after that full copy. Incrementals hold changes since the preceding backup in the chain. Restore the full backup, then each required incremental in order. Test that the restore works in a separate environment.",
+      "keyPoints": [
+        "A current mirror does not supply a version from before the damage.",
+        "A valid restore needs the full copy and the correct changes for that backup method."
+      ],
+      "sourceRefIds": [
+        "d7-o10-raid-and-backups-nist-sp-800-34r1-2010",
+        "d7-o10-raid-and-backups-nist-sp-800-209-2020"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "The radio show needs its files",
+      "situation": "Nia has four equal drives for recordings at a radio station. The full collection would fill two and a half drives. The operating array must withstand any one drive failure. If several layouts fit, she wants the one that guarantees survival of the greatest number of drive failures.",
+      "reasoning": "Plain striping gives Nia room. But it leaves each piece on only one drive. If that drive fails, the array cannot reconstruct the whole recording. With one drive’s worth of parity and three of data, the collection fits and one failed drive can be covered. Dev can play the files.",
+      "takeaway": "Use enough redundant capacity for the drives you may lose. Protect earlier data with a separate backup and show that you can restore it."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "A live mirror",
+      "b": "backup",
+      "difference": "A mirror carries the current file, including later damage. A backup provides an independently recoverable earlier version."
+    },
+    {
+      "a": "Incremental",
+      "b": "differential",
+      "difference": "Add every required incremental in order after the full copy. With differentials, use the full copy followed by the latest needed differential."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "Striping alone leaves a gap",
+      "correction": "Plain striping gives Nia room. But it leaves each piece on only one drive. If that drive fails, the array cannot reconstruct the whole recording."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Which arrangement meets both requirements?",
+      "answer": "One drive-equivalent goes to parity, leaving space equal to three drives. The array can survive any one drive failure."
+    },
+    {
+      "prompt": "Which layout best fits the smaller collection and the protection goal?",
+      "answer": "The data need less than the two drives of usable capacity. Two parity-equivalents let this array withstand any two failed drives."
+    },
+    {
+      "prompt": "What restores the folder to Tuesday evening?",
+      "answer": "Start with the complete Sunday copy. Apply Monday’s changes and then Tuesday’s changes to reach the requested time."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "Nia has the same four equal drives, but the recordings now need only one and a half drives. She wants the most guaranteed drive failures covered among the layouts that fit. Which layout best fits the smaller collection and the protection goal?",
+      "decisiveDetail": "The smaller collection leaves room for dual parity. Nia can now pick the layout that tolerates any two failed drives while keeping the files available.",
+      "testedConceptIds": [
+        "raid-0",
+        "raid-5",
+        "raid-6"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "How many equal drives’ worth of usable space remains?",
+    "connect": "Which drive failures can this arrangement survive?",
+    "apply": "Which copies restore the version you need?",
+    "revisit": "Use enough redundant capacity for the drives you may lose. Protect earlier data with a separate backup and show that you can restore it."
+  },
+  "visualIds": [
+    "d7-o10-raid-and-backups-concept-comparison-1",
+    "d7-o10-raid-and-backups-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d7-o10-raid-and-backups-ibm-cloud-raid-levels-2025",
+      "sourceId": "ibm-cloud-raid-levels-2025",
+      "locator": {
+        "type": "web-section",
+        "url": "https://cloud.ibm.com/docs/bare-metal?topic=bare-metal-bm-raid-levels",
+        "heading": "RAID levels and key concepts"
+      },
+      "supports": [
+        "striping, mirroring, equal-drive RAID capacity, RAID and backup purposes"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-oracle-linux-raid-levels",
+      "sourceId": "oracle-linux-raid-levels",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/en/operating-systems/oracle-linux/10/stordev/stordev-SoftwareRAIDLevels.html",
+        "heading": "Software RAID Levels"
+      },
+      "supports": [
+        "RAID 0, 1, 5 and 6 and nested RAID tradeoffs"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-snia-raid-6",
+      "sourceId": "snia-raid-6",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.snia.org/education/online-dictionary/term/raid-6",
+        "heading": "SNIA Dictionary entry"
+      },
+      "supports": [
+        "RAID 6 tolerates any two drive failures"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-snia-storage-basics-2016",
+      "sourceId": "snia-storage-basics-2016",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.snia.org/blog/2016/storage-basics-qa-and-no-ones-pride-was-hurt",
+        "heading": "Parity and nested RAID levels"
+      },
+      "supports": [
+        "parity reconstruction; RAID 10 and RAID 51 nesting"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-ibm-server-raid-layouts",
+      "sourceId": "ibm-server-raid-layouts",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.ibm.com/support/pages/raid-level-descriptions-servers",
+        "heading": "RAID levels 2, 3 and 4"
+      },
+      "supports": [
+        "legacy error correction and dedicated parity layouts"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-oracle-storedge-raid",
+      "sourceId": "oracle-storedge-raid",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/cd/E19199-01/816-6697-10/816-6697-10.pdf",
+        "heading": "Chapter 6: RAID Levels"
+      },
+      "supports": [
+        "distinct fault patterns in stripes of mirrors and mirrors of stripes"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-seagate-raid-manager-health",
+      "sourceId": "seagate-raid-manager-health",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.seagate.com/manuals/software/raid-manager/frequently-asked-questions/",
+        "heading": "Array status and drive health; Spare drives and rebuilds"
+      },
+      "supports": [
+        "degraded protection, rebuild and spare drive"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-nist-sp-800-34r1-2010",
+      "sourceId": "nist-sp-800-34r1-2010",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+        "heading": "5.1.3, System Recovery"
+      },
+      "supports": [
+        "full, incremental and differential backup content and restore order"
+      ]
+    },
+    {
+      "id": "d7-o10-raid-and-backups-nist-sp-800-209-2020",
+      "sourceId": "nist-sp-800-209-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/pubs/sp/800/209/final",
+        "heading": "2.3.2 and 4.8"
+      },
+      "supports": [
+        "point-in-time snapshots, data isolation, restore testing"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the identified primary sources. Human subject-expert review remains outstanding."
+  }
+}

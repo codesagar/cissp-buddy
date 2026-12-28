@@ -121,7 +121,7 @@ export async function verifyStaticOutput({
         ),
       ),
     );
-  assert.equal(checks.length, 321);
+  assert.equal(checks.length, 336);
   assert.equal(
     new Set(checks.map((check) => check.id)).size,
     checks.length,
@@ -135,7 +135,7 @@ export async function verifyStaticOutput({
   const directlyAssessed = new Set(checks.flatMap((check) => check.conceptIds));
   assert.equal(
     directlyAssessed.size,
-    476,
+    503,
     'Direct scope stays separate from all explained concepts',
   );
   for (const summary of manifest.units) {
@@ -200,10 +200,6 @@ export async function verifyStaticOutput({
       !/\.(?:pdf|pem|key|sqlite3?|db|sql|map|ts|tsx)$/i.test(file),
       `No source, database, reference or credential artifacts: ${relative}`,
     );
-    assert.ok(
-      !/backup/i.test(path.basename(file)),
-      `No learner backups in output: ${relative}`,
-    );
   }
   const instance = await startStaticServer(directory, { base, port });
   let fetched = 0;
@@ -260,6 +256,27 @@ export async function verifyStaticOutput({
         /(?:\bimport\s*(?:[^;]*?\bfrom\s*)?|\bexport\s+[^;]*?\bfrom\s*)["']([^"']+\.js)["']/g,
       ))
         pendingScripts.push(new URL(match[1], url).href);
+    }
+    const exactContentPaths = new Set(copies.map(([published]) => published));
+    const lazyAssets = new Set(Array.from(
+      initialJs.matchAll(/\bimport\(["'`]\.\/([^/"'`]+\.js)["'`]\)/g),
+      (match) => match[1],
+    ));
+    for (const file of outputFiles) {
+      const name = path.basename(file);
+      if (!/backup/i.test(name)) continue;
+      const relative = path.relative(directory, file);
+      // A lesson can be about backups. Accept its verified JSON and its bundled lazy imports.
+      const chunk = /^(.+)-[a-z0-9_-]{8}\.js$/i.exec(name);
+      const lessonAsset =
+        relative === `assets/${name}` &&
+        lazyAssets.has(name) &&
+        chunk &&
+        manifest.units.some(({ id }) => id === chunk[1]);
+      assert.ok(
+        exactContentPaths.has(relative) || lessonAsset,
+        `No learner backups in output: ${relative}`,
+      );
     }
     for (const check of checks)
       assert.ok(

@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d4-o01-topology-and-service-quality",
+  "title": "Layout, failures, and service quality",
+  "representation": "decision",
+  "learningJob": {
+    "plainExplanation": "Network topology tells you which links and devices traffic depends on. Where traffic shares a link, capacity, travel time and gaps between arrivals tell you different things about service quality.",
+    "visualReasoningGain": "The cable layout, frame check and outbound queue answer three separate diagnostic questions."
+  },
+  "openingFacts": [
+    {
+      "label": "Local leads",
+      "value": "Order desk and red press both attach to the failed hall switch."
+    },
+    {
+      "label": "Office link",
+      "value": "The hall uplink reaches the office switch with the blue press and outside line."
+    },
+    {
+      "label": "Spare",
+      "value": "The spare takes three existing hall leads."
+    }
+  ],
+  "scenario": "Mira runs the print shop. Her order desk and red press attach to the hall switch. An uplink, a cable between switches, reaches the working office switch. The blue press and outside line stay attached to the office switch. The hall switch fails. Omar can move any three hall leads to a spare.",
+  "question": "Which three leads restore the order desk’s paths to both presses and outside calls?",
+  "focalRelation": "Trace the links that still reach the destination. Then find where traffic competes and measure the delay, variation or loss that the service actually experiences.",
+  "assumptions": [
+    "The examples describe fictional organizations and their stated conditions."
+  ],
+  "sourceRefIds": [
+    "d4-o01-topology-and-service-quality-nist-ams-300-4-2018",
+    "d4-o01-topology-and-service-quality-rfc-1983-1996",
+    "d4-o01-topology-and-service-quality-cisco-nexus-crc-2021",
+    "d4-o01-topology-and-service-quality-rfc-3393-2002",
+    "d4-o01-topology-and-service-quality-rfc-7680-2016",
+    "d4-o01-topology-and-service-quality-nist-sp-800-58-2005",
+    "d4-o01-topology-and-service-quality-rfc-2475-1998"
+  ],
+  "treatmentIds": [],
+  "treatmentDispositions": [],
+  "nodes": [
+    {
+      "id": "topology",
+      "label": "Topology",
+      "detail": "Topology describes the arrangement of links and the paths traffic can take through those links.",
+      "conceptIds": [
+        "topology"
+      ]
+    },
+    {
+      "id": "star-topology",
+      "label": "Star topology",
+      "detail": "A star connects each endpoint to a common central device such as an Ethernet switch.",
+      "conceptIds": [
+        "star-topology"
+      ]
+    },
+    {
+      "id": "mesh-topology",
+      "label": "Mesh topology",
+      "detail": "A mesh adds links between nodes. A partial mesh connects only some pairs directly.",
+      "conceptIds": [
+        "mesh-topology"
+      ]
+    },
+    {
+      "id": "packet-switching",
+      "label": "Packet switching",
+      "detail": "Packet switching carries data as small units that share the same links with other traffic.",
+      "conceptIds": [
+        "packet-switching"
+      ]
+    },
+    {
+      "id": "store-and-forward",
+      "label": "Store-and-forward",
+      "detail": "The switch receives the whole Ethernet frame and checks for errors before it starts transmitting the frame.",
+      "conceptIds": [
+        "store-and-forward"
+      ]
+    },
+    {
+      "id": "network-service-measures",
+      "label": "Service measures",
+      "detail": "Capacity is what could fit, throughput is the achieved rate, and latency is the time to arrive.",
+      "conceptIds": [
+        "network-service-measures"
+      ]
+    },
+    {
+      "id": "qos",
+      "label": "QoS",
+      "detail": "Quality of service gives selected traffic different handling, such as earlier access to a busy outbound link.",
+      "conceptIds": [
+        "qos"
+      ]
+    },
+    {
+      "id": "cut-through-switching",
+      "label": "Cut-through switching",
+      "detail": "A switch starts transmitting once it has enough header information to choose the outgoing link.",
+      "conceptIds": [
+        "cut-through-switching"
+      ]
+    },
+    {
+      "id": "jitter",
+      "label": "Jitter",
+      "detail": "Jitter is variation in packet delay. Evenly sent packets may arrive in bursts with gaps.",
+      "conceptIds": [
+        "jitter"
+      ]
+    },
+    {
+      "id": "buffer-playout",
+      "label": "Jitter buffer",
+      "detail": "A receiver can hold arriving voice packets briefly to smooth delivery to the listener.",
+      "conceptIds": [
+        "buffer-playout"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "topology",
+      "to": "star-topology",
+      "label": "can use a star",
+      "kind": "flow"
+    },
+    {
+      "from": "topology",
+      "to": "mesh-topology",
+      "label": "can add alternate paths",
+      "kind": "flow"
+    },
+    {
+      "from": "packet-switching",
+      "to": "store-and-forward",
+      "label": "waits for a full frame at",
+      "kind": "flow"
+    },
+    {
+      "from": "packet-switching",
+      "to": "qos",
+      "label": "shares an outbound queue",
+      "kind": "flow"
+    },
+    {
+      "from": "qos",
+      "to": "network-service-measures",
+      "label": "can change delay and loss",
+      "kind": "flow"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "Mira takes the night orders",
+      "caption": "Mira runs the print shop. Her order desk and red press attach to the hall switch. An uplink, a cable between switches, reaches the working office switch. The blue press and outside line stay attached to the office switch. The hall switch fails. Omar can move any three hall leads to a spare.",
+      "activeNodeIds": [
+        "topology",
+        "star-topology"
+      ],
+      "activeEdgeIndexes": [],
+      "statuses": {}
+    },
+    {
+      "id": "consequence",
+      "title": "The tempting plan ends at a press",
+      "caption": "A direct lead for the blue press sounds useful. It would bypass the office switch, which is where the outside line remains connected.",
+      "activeNodeIds": [
+        "topology",
+        "star-topology"
+      ],
+      "activeEdgeIndexes": [
+        0
+      ],
+      "statuses": {}
+    },
+    {
+      "id": "decision",
+      "title": "The spare restores the branch",
+      "caption": "Omar connects the order desk, the red press and the existing uplink. The uplink reaches the office switch, so both remote services are reachable again.",
+      "activeNodeIds": [
+        "topology",
+        "star-topology"
+      ],
+      "activeEdgeIndexes": [
+        0
+      ],
+      "statuses": {}
+    }
+  ],
+  "variants": [
+    {
+      "id": "changed-fact",
+      "label": "Calls and backups now meet",
+      "changedFact": "The hall works again. Backups enter at the office switch and use the same outgoing line as Mira’s calls. They fill spare capacity on that line.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "Calls and backups now meet",
+          "caption": "The hall works again. Backups enter at the office switch and use the same outgoing line as Mira’s calls. They fill spare capacity on that line.",
+          "activeNodeIds": [
+            "qos",
+            "jitter",
+            "buffer-playout"
+          ],
+          "activeEdgeIndexes": [],
+          "statuses": {}
+        },
+        {
+          "id": "variant-result",
+          "title": "Voice goes first at the queue",
+          "caption": "The office switch serves the voice queue ahead of backup packets at the shared output. Backups still use the available capacity.",
+          "activeNodeIds": [
+            "qos",
+            "jitter",
+            "buffer-playout"
+          ],
+          "activeEdgeIndexes": [],
+          "statuses": {}
+        }
+      ]
+    }
+  ],
+  "takeaway": "Trace the links that still reach the destination. Then find where traffic competes and measure the delay, variation or loss that the service actually experiences.",
+  "prediction": {
+    "id": "d4-o01-topology-and-service-quality-prediction",
+    "prompt": "The hall switch serves the order desk and red press. Its uplink reaches the working office switch, which still serves the blue press and outside line. Omar must move three hall leads to the spare without rewiring the office. Which three leads restore the order desk’s paths to both presses and outside calls?",
+    "conceptIds": [
+      "topology",
+      "star-topology"
+    ],
+    "hint": "Trace which surviving device already reaches both the blue press and the outside line.",
+    "options": [
+      {
+        "id": "office-route",
+        "label": "The order desk, red press and working office uplink",
+        "feedback": "The red press and desk regain their local path. The uplink reconnects the office services through their working switch.",
+        "correct": true,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "outside-route",
+        "label": "The order desk, red press and outside line lead",
+        "feedback": "That outside line stays on the office switch. Reaching it and the blue press both depend on the uplink.",
+        "correct": false,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "blue-route",
+        "label": "The order desk, red press and blue press lead",
+        "feedback": "The blue press stays wired to the office and the outside line would still need a path to that switch.",
+        "correct": false,
+        "repairStateId": "decision"
+      }
+    ]
+  },
+  "transfer": {
+    "id": "d4-o01-topology-and-service-quality-transfer",
+    "prompt": "Voice leaves the hall switch and crosses the office switch. Backup traffic joins at the office switch and fills the shared outbound link. Calls have uneven gaps, and callers cannot accept extra playback delay. Which change should Mira try to reduce outgoing voice jitter?",
+    "conceptIds": [
+      "qos",
+      "jitter",
+      "buffer-playout"
+    ],
+    "hint": "Find the first queue that both traffic streams use and consider the limit on playback delay.",
+    "options": [
+      {
+        "id": "hall-voice",
+        "label": "Give voice earlier service at the hall output queue",
+        "feedback": "The backups join later at the office switch, so the hall output is not where the streams compete.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "receiver-wait",
+        "label": "Give the receiver more time to buffer voice packets",
+        "feedback": "That can smooth playback, but making the buffer larger conflicts with the stated limit on extra playback delay.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "office-voice",
+        "label": "Give voice earlier service at the office output queue",
+        "feedback": "The office output is where voice waits behind the competing backups. Priority there changes the order of service.",
+        "correct": true,
+        "repairStateId": "variant-result"
+      }
+    ]
+  },
+  "retry": {
+    "id": "d4-o01-topology-and-service-quality-retry",
+    "prompt": "A warehouse uses two Ethernet switches in series. Frames arrive damaged at the dock. They must be checked before crossing to sorting, where the second switch should start forwarding as early as it can. Both switches support both modes. Which pair of modes meets those timing and error-checking requirements?",
+    "conceptIds": [
+      "store-and-forward",
+      "cut-through-switching"
+    ],
+    "hint": "First locate the link the frame should not cross before its error check. Then pick the later forwarding behavior.",
+    "options": [
+      {
+        "id": "late-check",
+        "label": "Cut-through at the dock and store-and-forward at sorting",
+        "feedback": "The first switch could begin sending the damaged frame onto the protected link before the second switch checks it.",
+        "correct": false,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "early-check",
+        "label": "Store-and-forward at the dock and cut-through at sorting",
+        "feedback": "The dock verifies the whole frame before it crosses. Sorting can then begin forwarding after reading enough header information.",
+        "correct": true,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "same-check",
+        "label": "Store-and-forward at the dock and store-and-forward at sorting",
+        "feedback": "This checks in time at the dock, but sorting waits for each full frame rather than starting to forward earlier.",
+        "correct": false,
+        "repairStateId": "consequence"
+      }
+    ]
+  }
+}

@@ -32,25 +32,25 @@ test('coverage generator binds every production denominator to one release', () 
 
   assert.equal(report.releaseId, manifest.releaseId);
   assert.deepEqual(report.counts, {
-    units: 96,
-    distinctConcepts: 755,
-    conceptOccurrences: 976,
-    authoredTeachingModels: 107,
-    productionChecks: 321,
+    units: 101,
+    distinctConcepts: 795,
+    conceptOccurrences: 1026,
+    authoredTeachingModels: 112,
+    productionChecks: 336,
     adjudicatedTreatmentDecisions: 79,
     connectionCases: 11,
     taughtRelationships: 18,
     referenceOnlyRelationships: 21,
     nativeLabs: 5,
   });
-  assert.equal(report.unitCoverage.length, 96);
-  assert.equal(report.conceptCoverage.distinct.length, 755);
-  assert.equal(report.conceptCoverage.occurrences.length, 976);
-  assert.equal(report.assessmentCoverage.unit.rows.length, 288);
+  assert.equal(report.unitCoverage.length, 101);
+  assert.equal(report.conceptCoverage.distinct.length, 795);
+  assert.equal(report.conceptCoverage.occurrences.length, 1026);
+  assert.equal(report.assessmentCoverage.unit.rows.length, 303);
   assert.equal(report.assessmentCoverage.connection.rows.length, 33);
   assert.equal(report.treatmentCoverage.adjudicatedDecisions.length, 79);
   assert.equal(report.crossDomainCoverage.cases.length, 11);
-  assert.equal(report.authoredTeachingCoverage.models, 107);
+  assert.equal(report.authoredTeachingCoverage.models, 112);
   const labSource = fs.readFileSync(
     path.join(webRoot, 'components/course-labs.tsx'),
     'utf8',
