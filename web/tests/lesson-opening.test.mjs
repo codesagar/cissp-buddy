@@ -38,7 +38,7 @@ const plain = (html) =>
 const policy = lessons.find((l) => l.id === 'd1-o06-policy-framework');
 
 test('every lesson has a guide that teaches before it asks', () => {
-  assert.equal(lessons.length, 117);
+  assert.equal(lessons.length, 123);
   const failing = lessons.flatMap((lesson) =>
     guideProblems(guideOf(lesson.id), lesson).map((p) => `${lesson.id}: ${p}`),
   );

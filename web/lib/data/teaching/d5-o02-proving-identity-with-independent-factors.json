@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d5-o02-proving-identity-with-independent-factors",
+  "title": "What a security key proves",
+  "representation": "sequence",
+  "learningJob": {
+    "plainExplanation": "A security key can prove possession. Whether a sign-in uses multiple factors depends on what the device verified and what the site required for that attempt.",
+    "visualReasoningGain": "At a ticket window a challenge reaches a security key. Below it a local PIN, a signed user check and a separate phone code show different kinds of proof."
+  },
+  "openingFacts": [
+    {
+      "label": "Hardware key",
+      "value": "The website requires a signature and presence. A local PIN is possible but not required."
+    },
+    {
+      "label": "Phone code",
+      "value": "The app makes the code without an unlock and the website asks for a site PIN."
+    }
+  ],
+  "scenario": "The approved key can sign with a touch or after a local PIN. The site checks the signature and presence mark. The other path asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN.",
+  "question": "Which sign-in path should Jo admit under this rule?",
+  "focalRelation": "Read which evidence the site requires. Count distinct factors, distinguish presence from verification and reject a code already accepted for the same authenticator.",
+  "assumptions": [
+    "The organizations, measurements, dates and terms in the examples are fictional."
+  ],
+  "sourceRefIds": [
+    "d5-o02-proving-identity-with-independent-factors-rfc-6733-2012",
+    "d5-o02-proving-identity-with-independent-factors-fido-alliance-specifications",
+    "d5-o02-proving-identity-with-independent-factors-w3c-webauthn-level-2-2021",
+    "d5-o02-proving-identity-with-independent-factors-nist-sp-800-63b-4-2025",
+    "d5-o02-proving-identity-with-independent-factors-rfc-6238-2011"
+  ],
+  "treatmentIds": [],
+  "treatmentDispositions": [],
+  "nodes": [
+    {
+      "id": "fido2",
+      "label": "FIDO2",
+      "detail": "FIDO2 includes WebAuthn, through which websites request proof, and CTAP, through which the client can use a separate authenticator.",
+      "conceptIds": [
+        "fido2"
+      ]
+    },
+    {
+      "id": "webauthn-challenge",
+      "label": "WebAuthn challenge",
+      "detail": "A challenge is a fresh value from the site for an authentication attempt. The site checks that this value and its site context match the signed response.",
+      "conceptIds": [
+        "webauthn-challenge"
+      ]
+    },
+    {
+      "id": "digital-signature",
+      "label": "Digital signature",
+      "detail": "The authenticator’s private key signs authentication data. The site uses the enrolled public key to verify the signed result.",
+      "conceptIds": [
+        "digital-signature"
+      ]
+    },
+    {
+      "id": "user-presence",
+      "label": "User presence",
+      "detail": "User presence records an interaction such as touching a key. It shows that someone took part.",
+      "conceptIds": [
+        "user-presence"
+      ]
+    },
+    {
+      "id": "user-verification",
+      "label": "User verification",
+      "detail": "User verification is a local check such as a PIN or fingerprint match. The signed flag indicates success without reporting the specific method.",
+      "conceptIds": [
+        "user-verification"
+      ]
+    },
+    {
+      "id": "multi-factor-authentication",
+      "label": "Multifactor authentication",
+      "detail": "MFA uses evidence from different kinds of factors, such as a device plus knowledge of its PIN.",
+      "conceptIds": [
+        "multi-factor-authentication"
+      ]
+    },
+    {
+      "id": "passwordless-authentication",
+      "label": "Passwordless authentication",
+      "detail": "Passwordless sign-in does not require a site password. A PIN can still activate a key locally.",
+      "conceptIds": [
+        "passwordless-authentication"
+      ]
+    },
+    {
+      "id": "time-based-one-time-password",
+      "label": "Time-based one-time password",
+      "detail": "A TOTP app produces a code for the current time interval. A verifier accepts a valid code at most once for that authenticator.",
+      "conceptIds": [
+        "time-based-one-time-password"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "fido2",
+      "to": "webauthn-challenge",
+      "label": "requests a fresh value",
+      "kind": "flow"
+    },
+    {
+      "from": "webauthn-challenge",
+      "to": "digital-signature",
+      "label": "is covered by the proof",
+      "kind": "flow"
+    },
+    {
+      "from": "digital-signature",
+      "to": "user-verification",
+      "label": "can report a successful holder check",
+      "kind": "flow"
+    },
+    {
+      "from": "user-verification",
+      "to": "multi-factor-authentication",
+      "label": "can establish a second factor",
+      "kind": "flow"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "Jo checks the rules",
+      "caption": "The approved key can sign with a touch or after a local PIN. The site checks the signature and presence mark. The other path asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN.",
+      "activeNodeIds": [
+        "user-presence",
+        "user-verification",
+        "multi-factor-authentication",
+        "passwordless-authentication"
+      ],
+      "activeEdgeIndexes": [],
+      "statuses": {}
+    },
+    {
+      "id": "consequence",
+      "title": "Read the evidence, not the label",
+      "caption": "A possibility is different from a required check. Jo checks what the policy would accept on the actual sign-in.",
+      "activeNodeIds": [
+        "user-presence",
+        "user-verification",
+        "multi-factor-authentication",
+        "passwordless-authentication"
+      ],
+      "activeEdgeIndexes": [
+        3
+      ],
+      "statuses": {}
+    },
+    {
+      "id": "decision",
+      "title": "Find the unmet requirement",
+      "caption": "The touch path lets the key sign without checking the holder. The phone path still sends a memorized secret to the site.",
+      "activeNodeIds": [
+        "user-presence",
+        "user-verification",
+        "multi-factor-authentication",
+        "passwordless-authentication"
+      ],
+      "activeEdgeIndexes": [
+        3
+      ],
+      "statuses": {}
+    }
+  ],
+  "variants": [
+    {
+      "id": "changed-fact",
+      "label": "Change the website’s rule",
+      "changedFact": "The key and the phone path stay the same. The site now requires successful local verification in the signed response from the hardware key.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "Change the website’s rule",
+          "caption": "The key and the phone path stay the same. The site now requires successful local verification in the signed response from the hardware key. The website rejects a signed response from that key without the verified mark. The phone path still asks the site for its own PIN and a code.",
+          "activeNodeIds": [
+            "user-presence",
+            "user-verification",
+            "multi-factor-authentication",
+            "passwordless-authentication"
+          ],
+          "activeEdgeIndexes": [],
+          "statuses": {}
+        },
+        {
+          "id": "variant-result",
+          "title": "Approve the matching path",
+          "caption": "Jo approves the verified hardware key alone for this policy. The key can use a local PIN without handing a memorized secret to the website.",
+          "activeNodeIds": [
+            "user-presence",
+            "user-verification",
+            "multi-factor-authentication",
+            "passwordless-authentication"
+          ],
+          "activeEdgeIndexes": [
+            3
+          ],
+          "statuses": {}
+        }
+      ]
+    }
+  ],
+  "takeaway": "Read which evidence the site requires. Count distinct factors, distinguish presence from verification and reject a code already accepted for the same authenticator.",
+  "prediction": {
+    "id": "key-presence-policy",
+    "prompt": "The approved key can sign with a touch or after a local PIN. The site checks the signature and presence mark. The other path asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN. Which sign-in path should Jo admit under this rule?",
+    "conceptIds": [
+      "user-presence",
+      "user-verification",
+      "multi-factor-authentication",
+      "passwordless-authentication"
+    ],
+    "hint": "Check which sign-in requires a distinct second factor without sending a memorized secret to the site.",
+    "options": [
+      {
+        "id": "key",
+        "label": "Admit the current key path only.",
+        "feedback": "The site accepts presence alone. Some accepted attempts skip the holder check.",
+        "correct": false,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "phone",
+        "label": "Admit the current phone path only.",
+        "feedback": "The site still asks for its own memorized PIN with the code.",
+        "correct": false,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "neither",
+        "label": "Admit neither current path.",
+        "feedback": "A touch alone is one factor. The other path still depends on a site PIN.",
+        "correct": true,
+        "repairStateId": "decision"
+      }
+    ]
+  },
+  "transfer": {
+    "id": "key-verified-policy",
+    "prompt": "The approved key can sign with a touch or after a local PIN. The site now checks the signature and requires the verified mark. The phone path still asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN. Which sign-in path should Jo admit under this rule?",
+    "conceptIds": [
+      "user-presence",
+      "user-verification",
+      "multi-factor-authentication",
+      "passwordless-authentication"
+    ],
+    "hint": "Which path now enforces the local holder check?",
+    "options": [
+      {
+        "id": "key",
+        "label": "Admit the verified key path only.",
+        "feedback": "The approved key’s possession and enforced local check meet the two-factor rule with no site PIN.",
+        "correct": true,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "phone",
+        "label": "Approve the code-and-site-PIN combination alone.",
+        "feedback": "The phone path still sends a site PIN. The changed rule applies to the hardware key instead.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "neither",
+        "label": "Keep both choices out of the allowed sign-in list.",
+        "feedback": "The hardware-key sign-in now requires the verified mark and can satisfy the policy.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      }
+    ]
+  },
+  "retry": {
+    "id": "key-used-code",
+    "prompt": "Nia signs in with a time-based code and signs out. Within the same interval the app still shows the accepted digits. What should the verifier do when she submits them again?",
+    "conceptIds": [
+      "time-based-one-time-password"
+    ],
+    "hint": "Separate the app’s time interval from the site’s record of accepted use.",
+    "options": [
+      {
+        "id": "again",
+        "label": "Accept the same digits until the interval ends.",
+        "feedback": "The interval limits validity. It does not permit a separate acceptance of a code already used.",
+        "correct": false,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "reject",
+        "label": "Reject the reused digits even while the app displays them.",
+        "feedback": "The code can stay the same on the phone while the verifier remembers its successful use.",
+        "correct": true,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "logout",
+        "label": "Accept after sign-out if the new session is unused.",
+        "feedback": "The sign-out ends a session. It does not clear the verifier’s record of the one-time code.",
+        "correct": false,
+        "repairStateId": "consequence"
+      }
+    ]
+  }
+}

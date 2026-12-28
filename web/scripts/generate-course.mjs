@@ -71,10 +71,10 @@ const relationshipCatalog = readJson(
   path.join(KNOWLEDGE_ROOT, 'catalog/cross-domain-connections.json'),
 );
 
-if (units.length !== 106)
-  throw new Error(`Expected 106 canonical units; found ${units.length}.`);
-if (visuals.length !== 211)
-  throw new Error(`Expected 211 canonical visuals; found ${visuals.length}.`);
+if (units.length !== 112)
+  throw new Error(`Expected 112 canonical units; found ${units.length}.`);
+if (visuals.length !== 223)
+  throw new Error(`Expected 223 canonical visuals; found ${visuals.length}.`);
 
 const conceptsById = new Map(
   catalog.concepts.map((concept) => [concept.id, concept]),
@@ -138,11 +138,18 @@ const chooseConceptRow = (unitId, conceptId) => {
       .map((node) => ({ visual, node })),
   );
   const shared = allRowsByConcept.get(conceptId) || [];
+  // Preserve the published source of a shared definition when a new example sorts first.
+  const sharedVisualId = conceptsById.get(conceptId)?.sharedVisualId;
+  const sharedRows = sharedVisualId
+    ? shared.filter(({ visual }) => visual.value.id === sharedVisualId)
+    : shared;
+  if (sharedVisualId && !sharedRows.length)
+    throw new Error(`${conceptId} has no row in shared visual ${sharedVisualId}.`);
   const selected =
     local.find(hasTriple) ||
     local.find(hasDetail) ||
-    shared.find(hasTriple) ||
-    shared.find(hasDetail);
+    sharedRows.find(hasTriple) ||
+    sharedRows.find(hasDetail);
   if (!selected)
     throw new Error(`${unitId}/${conceptId} has no canonical visual row.`);
   return {
@@ -328,7 +335,7 @@ const conceptOccurrences = draftUnits.reduce(
   (count, unit) => count + unit.conceptIds.length,
   0,
 );
-if (distinctConcepts.size !== 832 || conceptOccurrences !== 1079)
+if (distinctConcepts.size !== 866 || conceptOccurrences !== 1129)
   throw new Error(
     `Canonical coverage changed: ${distinctConcepts.size} concepts / ${conceptOccurrences} occurrences.`,
   );

@@ -4,7 +4,7 @@
 **Pilot:** https://codesagar.github.io/cissp-buddy/pilot/#/practice  
 **Public source:** https://github.com/codesagar/cissp-buddy
 
-A single-learner visual CISSP course built with React, TypeScript, and plain Vite. The main course covers eight domains and 106 canonical units, with 11 connection cases and five native input-driven labs. The original ten-lesson course remains at `/pilot/`, including its saved practice.
+A single-learner visual CISSP course built with React, TypeScript, and plain Vite. The main course covers eight domains and 112 canonical units, with 11 connection cases and five native input-driven labs. The original ten-lesson course remains at `/pilot/`, including its saved practice.
 
 The [generated course manifest](lib/data/course/manifest.json) identifies the content release. The static migration preserves the curriculum, teaching design, semantic question IDs, and saved answer snapshots.
 
@@ -62,7 +62,7 @@ Today links to an optional learning summary after answers are saved. Practice le
 
 Seventy lessons have **extra practice questions**. A link on the memory map opens them, and Practice lists them by domain. They are AI-written and AI-checked, their answers stay in this browser under a key of their own, and they change no review and no number of the course. See [docs/question-bank.md](docs/question-bank.md).
 
-The course explains 832 concepts across 1079 unit/concept occurrences. Its 351 checks directly assess 526 distinct concepts. Visits, assisted answers, correct unassisted responses, repeated exposure, review needs, unanswered assessed material, and concepts without directly scoped checks remain distinct. No mastery or exam-readiness score is inferred.
+The course explains 866 concepts across 1129 unit/concept occurrences. Its 369 checks directly assess 547 distinct concepts. Visits, assisted answers, correct unassisted responses, repeated exposure, review needs, unanswered assessed material, and concepts without directly scoped checks remain distinct. No mastery or exam-readiness score is inferred.
 
 Authoring inputs and maintenance instructions are in [the content system](docs/content-system.md). Generated content is validated and packaged as a manifest plus release-specific unit/case JSON. Lessons load individually; the pilot payload loads only on its page. Do not import `lib/data/course/release.ts` in browser code: it aggregates every lesson. Changed questions must not be silently substituted under old identities.
 

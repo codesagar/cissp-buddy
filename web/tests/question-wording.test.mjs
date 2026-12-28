@@ -16,7 +16,7 @@ const lessons = ['teaching', 'connections'].flatMap((folder) =>
 );
 
 test('no question can be answered from its wording alone', () => {
-  assert.equal(lessons.length, 117);
+  assert.equal(lessons.length, 123);
   for (const { id, checks } of lessons)
     for (const [kind, check] of Object.entries(checks))
       assert.deepEqual(questionProblems(check), [], `${id}/${kind}`);

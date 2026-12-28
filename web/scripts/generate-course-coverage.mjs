@@ -88,7 +88,7 @@ const requireCount = (actual, expected, label) => {
   if (actual !== expected)
     throw new Error(`Expected ${expected} ${label}; found ${actual}.`);
 };
-requireCount(units.length, 106, 'units');
+requireCount(units.length, 112, 'units');
 requireCount(connections.length, 11, 'connection cases');
 requireCount(
   connectionsIndex.referenceRelationships.length,
@@ -97,12 +97,12 @@ requireCount(
 );
 requireCount(
   sourceBindingDocument.occurrences.length,
-  1079,
+  1129,
   'concept occurrence bindings',
 );
 requireCount(
   sourceBindingDocument.assessments.length,
-  351,
+  369,
   'assessment bindings',
 );
 
@@ -154,7 +154,7 @@ const conceptOccurrences = units.flatMap((unit) =>
     };
   }),
 );
-requireCount(conceptOccurrences.length, 1079, 'resolved concept occurrences');
+requireCount(conceptOccurrences.length, 1129, 'resolved concept occurrences');
 
 const conceptsById = new Map();
 for (const occurrence of conceptOccurrences) {
@@ -169,7 +169,7 @@ for (const occurrence of conceptOccurrences) {
   });
   conceptsById.set(occurrence.conceptId, current);
 }
-requireCount(conceptsById.size, 832, 'distinct concepts');
+requireCount(conceptsById.size, 866, 'distinct concepts');
 
 const models = [
   ...units.map((unit) => ({
@@ -189,7 +189,7 @@ if (models.some((entry) => !entry.model))
   throw new Error(
     'Every production unit and connection must have a teaching model.',
   );
-requireCount(models.length, 117, 'authored teaching models');
+requireCount(models.length, 123, 'authored teaching models');
 
 const assessmentBindingByProductionId = new Map(
   sourceBindingDocument.assessments.map((binding) => [
@@ -224,7 +224,7 @@ const assessmentRows = models.flatMap((entry) =>
     };
   }),
 );
-requireCount(assessmentRows.length, 351, 'production assessments');
+requireCount(assessmentRows.length, 369, 'production assessments');
 
 const assessmentScope = (contentKind) => {
   const rows = assessmentRows.filter((row) => row.contentKind === contentKind);
@@ -259,7 +259,7 @@ const assessmentScope = (contentKind) => {
 };
 const unitAssessments = assessmentScope('unit');
 const connectionAssessments = assessmentScope('connection');
-requireCount(unitAssessments.checks, 318, 'unit assessments');
+requireCount(unitAssessments.checks, 336, 'unit assessments');
 requireCount(connectionAssessments.checks, 33, 'connection assessments');
 
 const increment = (record, key, count = 1) => {
@@ -604,7 +604,7 @@ const report = {
     occurrences: conceptOccurrences,
   },
   assessmentCoverage: {
-    note: 'Concept scopes count the concepts each check directly assesses. They are separate from the 1079 course concept occurrences.',
+    note: 'Concept scopes count the concepts each check directly assesses. They are separate from the 1129 course concept occurrences.',
     unit: unitAssessments,
     connection: connectionAssessments,
   },
@@ -628,7 +628,7 @@ const report = {
   nativeLabs: {
     count: nativeLabs.length,
     implementations: nativeLabs,
-    note: 'These are five native Explore-mode implementations embedded beside authored teaching models. They do not increase the 117-model or 79-treatment denominators.',
+    note: 'These are five native Explore-mode implementations embedded beside authored teaching models. They do not increase the 123-model or 79-treatment denominators.',
   },
   treatmentCoverage: {
     adjudicatedDecisions: treatmentDecisions,
