@@ -88,6 +88,20 @@ test('bringing the retry button into view keeps the invitation open', async ({ p
   await expect(invitation, 'The invitation still folds away farther down the page').toBeHidden();
 });
 
+test('bringing the Google sign-in button into view keeps the invitation open', async ({ page }) => {
+  await page.goto('./');
+  const invitation = page.getByRole('region', { name: card });
+  const signInButton = invitation.getByRole('button', { name: 'Sign in with Google' });
+  await expect(signInButton).toBeVisible();
+  await page.evaluate(async () => {
+    window.scrollTo({ top: 80, behavior: 'instant' });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  await expect(signInButton).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+  await expect(invitation).toBeHidden();
+});
+
 test('a learner who is signed in is not asked to sign in while the account opens', async ({
   page,
   learner,
