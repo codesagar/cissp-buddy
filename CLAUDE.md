@@ -20,7 +20,7 @@ When somebody reports a problem, first add a test that fails because of it, then
 
 ## What you may do without asking
 
-The owner gave this standing permission on 23 December 2026. Open a pull request into `codex/static-pages`, merge it and so publish the site, once all of this is true:
+The owner gave this standing permission on 23 December 2026. Open a pull request into `main`, merge it and so publish the site, once all of this is true:
 
 - `npm run check:pr` passed on the final code, and every GitHub check on the pull request is green.
 - You walked through the changed lessons or screens yourself, as described above.

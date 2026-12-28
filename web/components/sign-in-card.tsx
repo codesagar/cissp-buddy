@@ -59,6 +59,7 @@ export function SignInCard({
   const [chosen, setChosen] = useState<boolean | null>(null);
   const [closed] = useState(() => closedBefore(phase));
   const button = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLElement>(null);
   const guest = phase === 'guest';
   // Something went wrong, or the account cannot save: say so wherever the learner is.
   const news = signingIn || !!issue || (!guest && !closed);
@@ -85,12 +86,14 @@ export function SignInCard({
   // Somebody who scrolls has started. The invitation folds away for this visit.
   useEffect(() => {
     if (!invited) return;
+    // Allow the browser to scroll the retry control into view before folding the invitation.
+    const foldAfter = configured ? 24 : Math.max(24, card.current?.getBoundingClientRect().bottom ?? 0);
     const fold = () => {
-      if (window.scrollY > 24 && !document.activeElement?.closest('.sign-in')) setChosen(false);
+      if (window.scrollY > foldAfter && !document.activeElement?.closest('.sign-in')) setChosen(false);
     };
     window.addEventListener('scroll', fold, { passive: true });
     return () => window.removeEventListener('scroll', fold);
-  }, [invited]);
+  }, [configured, invited]);
   const where = kept
     ? 'Your answers are saved in this browser only.'
     : 'This browser does not keep your answers.';
@@ -109,7 +112,7 @@ export function SignInCard({
         <span>{guest ? 'Sign in' : 'Account'}</span>
       </button>
       {open && (
-        <section id={`${id}-card`} className="account-card" aria-labelledby={`${id}-title`}>
+        <section ref={card} id={`${id}-card`} className="account-card" aria-labelledby={`${id}-title`}>
           <h2 id={`${id}-title`}>
             {guest ? 'Keep your progress' : 'This account cannot save here yet'}
           </h2>
