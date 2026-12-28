@@ -94,6 +94,8 @@ test('bringing the Google sign-in button into view keeps the invitation open', a
   const invitation = page.getByRole('region', { name: card });
   const signInButton = invitation.getByRole('button', { name: 'Sign in with Google' });
   await expect(signInButton).toBeVisible();
+  // The invitation can appear before the course loads and the page can scroll.
+  await expect(page.getByRole('link', { name: 'Start learning' })).toBeVisible();
   await page.evaluate(async () => {
     window.scrollTo({ top: 80, behavior: 'instant' });
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));

@@ -1,6 +1,6 @@
 # Lesson guides
 
-A lesson guide is the plain-language teaching around the questions of a lesson. There is one per lesson in `lib/data/guides/<lesson-id>.json`: 106 units and 11 cross-domain cases. The owner opened objective 1.6 in December 2026 and found one box, no facts and a question about ideas nobody had explained. Guides exist so that cannot happen again.
+A lesson guide is the plain-language teaching around the questions of a lesson. There is one per lesson in `lib/data/guides/<lesson-id>.json`: 112 units and 11 cross-domain cases. The owner opened objective 1.6 in December 2026 and found one box, no facts and a question about ideas nobody had explained. Guides exist so that cannot happen again.
 
 A guide never changes a question, its options, its ID or what counts as evidence. It adds the explanation, the case, readable step texts and real reasons around them.
 

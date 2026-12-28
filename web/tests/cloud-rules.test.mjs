@@ -496,14 +496,14 @@ run(
           });
       }
     }
-    assert.equal(checks.length, 351);
+    assert.equal(checks.length, 369);
     const answers = checks.flatMap((entry) =>
       entry.check.options.map((chosen) => ({ ...entry, chosen })),
     );
-    assert.equal(answers.length, 1053);
+    assert.equal(answers.length, 1107);
     const importing = {
       ...marker(),
-      counts: { courseUnits: 0, courseAttempts: 1053 },
+      counts: { courseUnits: 0, courseAttempts: 1107 },
     };
     await assertSucceeds(setDoc(own(ownerDb, 'state/import-main'), importing));
     for (let start = 0; start < answers.length; start += 149) {
@@ -552,7 +552,7 @@ run(
     assert.equal(
       (await getDocs(collection(ownerDb, 'users/owner-test/courseAttempts')))
         .size,
-      1053,
+      1107,
     );
     const finish = writeBatch(ownerDb);
     finish.set(own(ownerDb, 'state/main'), mainState());

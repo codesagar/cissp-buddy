@@ -50,7 +50,7 @@ export function validateManifest(value: unknown): CourseManifest {
     !Array.isArray(value.domains) ||
     value.domains.length !== 8 ||
     !Array.isArray(value.units) ||
-    value.units.length !== 106 ||
+    value.units.length !== 112 ||
     !object(value.counts)
   )
     throw Error('The course outline is invalid.');
@@ -143,8 +143,8 @@ export function validateManifest(value: unknown): CourseManifest {
     assessments,
   };
   if (
-    concepts.size !== 832 ||
-    occurrences !== 1079 ||
+    concepts.size !== 866 ||
+    occurrences !== 1129 ||
     Object.entries(expected).some(
       ([key, count]) =>
         (value.counts as Record<string, unknown>)[key] !== count,

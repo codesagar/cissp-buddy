@@ -45,19 +45,19 @@ test('generated course has complete canonical coverage and substantive mappings'
   );
   assert.deepEqual(manifest.counts, {
     assessments: manifest.counts.teachingModels * 3,
-    conceptOccurrences: 1079,
-    concepts: 832,
+    conceptOccurrences: 1129,
+    concepts: 866,
     teachingModels: manifest.counts.teachingModels,
-    units: 106,
+    units: 112,
   });
-  assert.equal(generatedCourseSourceBindings.occurrences.length, 1079);
+  assert.equal(generatedCourseSourceBindings.occurrences.length, 1129);
   const bindings = new Map(
     generatedCourseSourceBindings.occurrences.map((binding) => [
       `${binding.unitId}::${binding.conceptId}`,
       binding,
     ]),
   );
-  assert.equal(bindings.size, 1079);
+  assert.equal(bindings.size, 1129);
   for (const unit of generatedCourseUnits) {
     assert.equal(unit.releaseId, manifest.releaseId);
     assert.equal(unit.concepts.length, unit.conceptIds.length);
@@ -113,7 +113,20 @@ test('source bindings resolve to unchanged canonical visual rows', () => {
       ),
     ).size,
   );
-  assert.ok(checkedFiles.size >= 106);
+  assert.ok(checkedFiles.size >= 112);
+  const authenticationBinding = (unitId) =>
+    generatedCourseSourceBindings.occurrences.find(
+      (binding) =>
+        binding.unitId === unitId && binding.conceptId === 'authentication',
+    )?.sourceVisualId;
+  assert.equal(
+    authenticationBinding('d5-o02-identification-authentication-strategy'),
+    'd8-o05-secure-coding-decision-comparison-1',
+  );
+  assert.equal(
+    authenticationBinding('d5-o02-linking-device-to-account'),
+    'd5-o02-linking-device-to-account-concept-comparison-2',
+  );
 });
 
 test('assessment identities bind the complete authored check semantics', () => {
@@ -175,8 +188,8 @@ test('visual explanation review repairs are complete and versioned', () => {
   ].filter(Boolean);
   assert.equal(
     models.filter((model) => model.learningJob).length,
-    94,
-    'the original review repairs and five foundation lessons have authored teaching jobs',
+    100,
+    'the original review repairs and eleven foundation lessons have authored teaching jobs',
   );
   for (const model of models.filter((item) => item.learningJob))
     for (const option of model.transfer.options)
@@ -385,7 +398,7 @@ test('release identity changes when content changes and carries the hash prefix'
   );
   assert.equal(
     new Set(generatedCourseUnits.map((unit) => unit.sourceHash)).size,
-    106,
+    112,
   );
 });
 

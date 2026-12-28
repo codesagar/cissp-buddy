@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "unitId": "d5-o02-linking-device-to-account",
+  "title": "Link a device to an account",
+  "representation": "sequence",
+  "learningJob": {
+    "plainExplanation": "Enrollment ties a checked service and device to an account. Later, a verifier looks up the account and tests fresh proof against the credential saved for it.",
+    "visualReasoningGain": "An issue sheet and tablet sit by a cabinet for Cart Sync. Below them a key, sealed reply and dispatch gate distinguish the saved proof, the current reply and permission."
+  },
+  "openingFacts": [
+    {
+      "label": "Account and signature",
+      "value": "The account is enabled. The signature matches the current challenge and enrolled key."
+    },
+    {
+      "label": "Sign-in",
+      "value": "The sign-in was rejected and no count appeared."
+    }
+  ],
+  "scenario": "Cart Sync is enabled and its signature matches the current challenge and enrolled key. The sign-in result is rejected. The tablet still shows no count.",
+  "question": "Which check should Tess make next?",
+  "focalRelation": "Check the link at enrollment. Later, read the account and credential records, verify the current reply, then check the requested action separately.",
+  "assumptions": [
+    "The organizations, measurements, dates and terms in the examples are fictional."
+  ],
+  "sourceRefIds": [
+    "d5-o02-linking-device-to-account-google-cloud-service-account-overview",
+    "d5-o02-linking-device-to-account-nist-sp-800-63-4-2025",
+    "d5-o02-linking-device-to-account-nist-sp-800-63-3-2017",
+    "d5-o02-linking-device-to-account-nist-sp-800-53r5-2020",
+    "d5-o02-linking-device-to-account-nist-sp-800-63b-4-2025",
+    "d5-o02-linking-device-to-account-rfc-4512-2006",
+    "d5-o02-linking-device-to-account-rfc-4252-2006"
+  ],
+  "treatmentIds": [],
+  "treatmentDispositions": [],
+  "nodes": [
+    {
+      "id": "registration",
+      "label": "Registration and enrollment",
+      "detail": "The warehouse checks an installation, sets up a service account and records its credential during enrollment.",
+      "conceptIds": [
+        "registration"
+      ]
+    },
+    {
+      "id": "directory-service",
+      "label": "Directory service",
+      "detail": "A directory organizes named entries for lookup. The warehouse entry records whether the account is enabled.",
+      "conceptIds": [
+        "directory-service"
+      ]
+    },
+    {
+      "id": "credential-binding",
+      "label": "Credential binding",
+      "detail": "A binding associates the approved authenticator with its account. Here the credential record holds the public key and separate active or suspended status.",
+      "conceptIds": [
+        "credential-binding"
+      ]
+    },
+    {
+      "id": "digital-signature",
+      "label": "Digital signature",
+      "detail": "A private key creates a signature over a message. The matching public key checks the signature for that message.",
+      "conceptIds": [
+        "digital-signature"
+      ]
+    },
+    {
+      "id": "authentication",
+      "label": "Authentication",
+      "detail": "Authentication checks the current claim of identity. The warehouse requires an enabled account, an active enrolled key and a valid response.",
+      "conceptIds": [
+        "authentication"
+      ]
+    },
+    {
+      "id": "authorization",
+      "label": "Authorization",
+      "detail": "Authorization decides whether an authenticated identity can perform the requested operation.",
+      "conceptIds": [
+        "authorization"
+      ]
+    },
+    {
+      "id": "service-account",
+      "label": "Service account",
+      "detail": "A service account is an identity used by software to do a job. Its permissions can be limited to that job.",
+      "conceptIds": [
+        "service-account"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "registration",
+      "to": "credential-binding",
+      "label": "records the credential",
+      "kind": "flow"
+    },
+    {
+      "from": "directory-service",
+      "to": "authentication",
+      "label": "provides account status",
+      "kind": "flow"
+    },
+    {
+      "from": "credential-binding",
+      "to": "authentication",
+      "label": "provides the enrolled key",
+      "kind": "flow"
+    },
+    {
+      "from": "digital-signature",
+      "to": "authentication",
+      "label": "provides proof for this reply",
+      "kind": "flow"
+    },
+    {
+      "from": "authentication",
+      "to": "authorization",
+      "label": "precedes the action check",
+      "kind": "flow"
+    }
+  ],
+  "states": [
+    {
+      "id": "case",
+      "title": "Set up Cart Sync",
+      "caption": "Cart Sync is enabled and its signature matches the current challenge and enrolled key. The sign-in result is rejected. The tablet still shows no count.",
+      "activeNodeIds": [
+        "credential-binding",
+        "authentication",
+        "authorization"
+      ],
+      "activeEdgeIndexes": [],
+      "statuses": {}
+    },
+    {
+      "id": "consequence",
+      "title": "Trace the missing count",
+      "caption": "A signature result covers only part of sign-in. Tess reads the binding’s state before opening the application’s permissions record.",
+      "activeNodeIds": [
+        "credential-binding",
+        "authentication",
+        "authorization"
+      ],
+      "activeEdgeIndexes": [
+        2,
+        4
+      ],
+      "statuses": {}
+    },
+    {
+      "id": "decision",
+      "title": "Find the suspended key",
+      "caption": "The warehouse had suspended the enrolled credential for maintenance. Tess follows the warehouse’s approved credential process before the program tries again.",
+      "activeNodeIds": [
+        "credential-binding",
+        "authentication",
+        "authorization"
+      ],
+      "activeEdgeIndexes": [
+        2,
+        4
+      ],
+      "statuses": {}
+    }
+  ],
+  "variants": [
+    {
+      "id": "changed-fact",
+      "label": "Change the sign-in result",
+      "changedFact": "In the changed case the device, account and reply stay the same. This time the staff record shows successful sign-in.",
+      "states": [
+        {
+          "id": "variant-facts",
+          "title": "Change the sign-in result",
+          "caption": "In the changed case the device, account and reply stay the same. This time the staff record shows successful sign-in. The program identifies itself successfully. The count has still not appeared in Dispatch. Tess needs to locate the next failed check.",
+          "activeNodeIds": [
+            "credential-binding",
+            "authentication",
+            "authorization"
+          ],
+          "activeEdgeIndexes": [],
+          "statuses": {}
+        },
+        {
+          "id": "variant-result",
+          "title": "Read the action permission",
+          "caption": "Dispatch shows that Cart Sync lacks permission to submit counts for this shift. Tess gives the finding to the account owner.",
+          "activeNodeIds": [
+            "credential-binding",
+            "authentication",
+            "authorization"
+          ],
+          "activeEdgeIndexes": [
+            2,
+            4
+          ],
+          "statuses": {}
+        }
+      ]
+    }
+  ],
+  "takeaway": "Check the link at enrollment. Later, read the account and credential records, verify the current reply, then check the requested action separately.",
+  "prediction": {
+    "id": "device-eligibility",
+    "prompt": "Cart Sync is enabled and its signature matches the current challenge and enrolled key. The sign-in result is rejected. The tablet still shows no count. Which check should Tess make next?",
+    "conceptIds": [
+      "credential-binding",
+      "authentication",
+      "authorization"
+    ],
+    "hint": "Separate a successful signature from the final sign-in result.",
+    "options": [
+      {
+        "id": "permission",
+        "label": "Read Dispatch’s permission for submitting counts.",
+        "feedback": "Dispatch checks that permission after sign-in. Authentication has already rejected this request.",
+        "correct": false,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "credential",
+        "label": "Review whether the saved key is eligible for this sign-in.",
+        "feedback": "This check is still unresolved. An enabled account and a matching signature do not override a suspended enrollment.",
+        "correct": true,
+        "repairStateId": "decision"
+      },
+      {
+        "id": "directory",
+        "label": "Recheck whether the directory marks the account enabled.",
+        "feedback": "The directory status is already known. It is the other status record that could explain the rejection.",
+        "correct": false,
+        "repairStateId": "decision"
+      }
+    ]
+  },
+  "transfer": {
+    "id": "device-permission",
+    "prompt": "Cart Sync is enabled and its signature matches the current challenge and enrolled key. The sign-in result is accepted. The tablet still shows no count. Which check should Tess make next?",
+    "conceptIds": [
+      "credential-binding",
+      "authentication",
+      "authorization"
+    ],
+    "hint": "Only the final sign-in result changed. Which decision comes after it?",
+    "options": [
+      {
+        "id": "permission",
+        "label": "Inspect the rule Dispatch applied to the count submission.",
+        "feedback": "Authentication succeeded. The missing count can now reflect a separate denial of the requested action.",
+        "correct": true,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "credential",
+        "label": "Audit the credential record for a suspension.",
+        "feedback": "The verifier accepted this sign-in, so credential status is not the remaining application check.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      },
+      {
+        "id": "directory",
+        "label": "Check the directory again for an account lockout.",
+        "feedback": "The account status is already established and sign-in was accepted.",
+        "correct": false,
+        "repairStateId": "variant-result"
+      }
+    ]
+  },
+  "retry": {
+    "id": "device-enrolled-key",
+    "prompt": "Sam must confirm which new printer controls Lab Print’s enrolled key. Both printers send a signed reply to a fresh challenge. What should Sam compare?",
+    "conceptIds": [
+      "credential-binding",
+      "digital-signature"
+    ],
+    "hint": "Use the trusted binding saved at enrollment and the reply from this attempt.",
+    "options": [
+      {
+        "id": "name",
+        "label": "Compare the printers’ account labels with the saved name.",
+        "feedback": "A label identifies a claimed account. It does not demonstrate control of the enrolled key.",
+        "correct": false,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "sent",
+        "label": "Check each reply using the public key sent with it.",
+        "feedback": "That tests a key supplied by the sender, not the binding the lab previously established.",
+        "correct": false,
+        "repairStateId": "consequence"
+      },
+      {
+        "id": "enrolled",
+        "label": "Check each fresh reply using Lab Print’s saved public key.",
+        "feedback": "A valid signature for the current challenge under the enrolled key shows control of the key tied to Lab Print.",
+        "correct": true,
+        "repairStateId": "consequence"
+      }
+    ]
+  }
+}

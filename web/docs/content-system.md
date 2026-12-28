@@ -1,6 +1,6 @@
 # CISSP Buddy content system
 
-The main course has eight domains, 106 canonical units, 11 connection cases, and five native labs. It explains 832 distinct concepts across 1079 unit/concept occurrences. Its 351 checks directly assess 526 distinct concepts; explanation coverage and assessment coverage are different. The preserved pilot has ten lessons, 97 concepts, 30 practice scenarios, 20 supplemental diagrams, and 30 embedded unscored checks. Content is AI source-checked, not human-expert certified or official ISC2 training.
+The main course has eight domains, 112 canonical units, 11 connection cases, and five native labs. It explains 866 distinct concepts across 1129 unit/concept occurrences. Its 369 checks directly assess 547 distinct concepts; explanation coverage and assessment coverage are different. The preserved pilot has ten lessons, 97 concepts, 30 practice scenarios, 20 supplemental diagrams, and 30 embedded unscored checks. Content is AI source-checked, not human-expert certified or official ISC2 training.
 
 ## Authoring and delivery
 

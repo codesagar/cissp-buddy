@@ -1,0 +1,140 @@
+{
+  "id": "d5-o02-proving-identity-with-independent-factors",
+  "idea": "A security key can prove possession. Whether a sign-in uses multiple factors depends on what the device verified and what the site required for that attempt.",
+  "picture": {
+    "form": "chain",
+    "caption": "Read evidence from a security-key or one-time-code sign-in and distinguish what the service actually required."
+  },
+  "terms": [
+    {
+      "concept": "user-presence",
+      "name": "User presence",
+      "means": "User presence records an interaction such as touching a key. It shows that someone took part."
+    },
+    {
+      "concept": "user-verification",
+      "name": "User verification",
+      "means": "User verification is a local check such as a PIN or fingerprint match. The signed flag indicates success without reporting the specific method."
+    },
+    {
+      "concept": "multi-factor-authentication",
+      "name": "Multifactor authentication",
+      "means": "MFA uses evidence from different kinds of factors, such as a device plus knowledge of its PIN."
+    },
+    {
+      "concept": "passwordless-authentication",
+      "name": "Passwordless authentication",
+      "means": "Passwordless sign-in does not require a site password. A PIN can still activate a key locally."
+    },
+    {
+      "concept": "time-based-one-time-password",
+      "name": "Time-based one-time password",
+      "means": "A TOTP app produces a code for the current time interval. A verifier accepts a valid code at most once for that authenticator."
+    }
+  ],
+  "case": {
+    "situation": "The approved key can sign with a touch or after a local PIN. The site checks the signature and presence mark. The other path asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN.",
+    "facts": [
+      {
+        "label": "Hardware key",
+        "value": "The website requires a signature and presence. A local PIN is possible but not required."
+      },
+      {
+        "label": "Phone code",
+        "value": "The app makes the code without an unlock and the website asks for a site PIN."
+      }
+    ],
+    "task": "Which sign-in path should Jo admit under this rule?"
+  },
+  "steps": {
+    "case": {
+      "title": "Jo checks the rules",
+      "text": "The approved key can sign with a touch or after a local PIN. The site checks the signature and presence mark. The other path asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN."
+    },
+    "consequence": {
+      "title": "Read the evidence, not the label",
+      "text": "A possibility is different from a required check. Jo checks what the policy would accept on the actual sign-in."
+    },
+    "decision": {
+      "title": "Find the unmet requirement",
+      "text": "The touch path lets the key sign without checking the holder. The phone path still sends a memorized secret to the site."
+    },
+    "variant-facts": {
+      "title": "Change the website’s rule",
+      "text": "The key and the phone path stay the same. The site now requires successful local verification in the signed response from the hardware key. The website rejects a signed response from that key without the verified mark. The phone path still asks the site for its own PIN and a code."
+    },
+    "variant-result": {
+      "title": "Approve the matching path",
+      "text": "Jo approves the verified hardware key alone for this policy. The key can use a local PIN without handing a memorized secret to the website."
+    }
+  },
+  "hints": {
+    "prediction": "Check which sign-in requires a distinct second factor without sending a memorized secret to the site.",
+    "transfer": "Which path now enforces the local holder check?",
+    "retry": "Separate the app’s time interval from the site’s record of accepted use."
+  },
+  "why": {
+    "prediction": {
+      "key": "The site accepts presence alone. Some accepted attempts skip the holder check.",
+      "phone": "The site still asks for its own memorized PIN with the code.",
+      "neither": "A touch alone is one factor. The other path still depends on a site PIN."
+    },
+    "transfer": {
+      "key": "The approved key’s possession and enforced local check meet the two-factor rule with no site PIN.",
+      "phone": "The phone path still sends a site PIN. The changed rule applies to the hardware key instead.",
+      "neither": "The hardware-key sign-in now requires the verified mark and can satisfy the policy."
+    },
+    "retry": {
+      "again": "The interval limits validity. It does not permit a separate acceptance of a code already used.",
+      "reject": "The code can stay the same on the phone while the verifier remembers its successful use.",
+      "logout": "The sign-out ends a session. It does not clear the verifier’s record of the one-time code."
+    }
+  },
+  "show": {
+    "prediction": {
+      "key": null,
+      "phone": null,
+      "neither": "decision"
+    },
+    "transfer": {
+      "key": "variant-result",
+      "phone": null,
+      "neither": null
+    },
+    "retry": {
+      "again": null,
+      "reject": null,
+      "logout": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "Presence mark",
+        "means": "Signed indication that the key detected an interaction."
+      },
+      {
+        "word": "MFA",
+        "means": "Verification with two or more kinds of factors."
+      }
+    ],
+    "transfer": [
+      {
+        "word": "Verified mark",
+        "means": "Signed indication that the key completed a local holder check."
+      },
+      {
+        "word": "Site PIN",
+        "means": "A memorized secret verified by the website itself."
+      }
+    ]
+  },
+  "concepts": {
+    "authentication": "Authentication checks whether someone controls the proof registered for their account.",
+    "aaa": "AAA stands for authentication, authorization and accounting. They check identity, decide permitted actions and record activity.",
+    "fido2": "FIDO2 includes WebAuthn, through which websites request proof, and CTAP, through which the client can use a separate authenticator.",
+    "webauthn-challenge": "A challenge is a fresh value from the site for an authentication attempt. The site checks that this value and its site context match the signed response.",
+    "digital-signature": "The authenticator’s private key signs authentication data. The site uses the enrolled public key to verify the signed result."
+  },
+  "takeaway": "Read which evidence the site requires. Count distinct factors, distinguish presence from verification and reject a code already accepted for the same authenticator."
+}

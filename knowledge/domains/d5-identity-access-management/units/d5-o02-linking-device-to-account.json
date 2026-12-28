@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d5-o02-linking-device-to-account",
+  "domainId": 5,
+  "objectiveIds": [
+    "5.2"
+  ],
+  "title": "Link a device to an account",
+  "summary": "Enrollment ties a checked device and its credential to a service account.",
+  "outcome": "Trace the credential check, sign-in result and action permission.",
+  "conceptIds": [
+    "identity-proofing",
+    "registration",
+    "credential-service-provider",
+    "directory-service",
+    "credential-binding",
+    "digital-signature",
+    "authentication",
+    "authorization",
+    "service-account"
+  ],
+  "prerequisites": [
+    "d5-o02-identification-authentication-strategy"
+  ],
+  "estimatedMinutes": 15,
+  "managerMindset": "Check the link at enrollment. Later, read the account and credential records, verify the current reply, then check the requested action separately.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "Build a trustworthy link",
+      "body": "Cart Sync is the warehouse counting program’s service account. Tess compares the issued tablet with inventory and the installed program with the approved list. In the fictional warehouse this establishes which installation can be enrolled. NIST’s digital identity guidance describes proofing and enrollment for people. The warehouse borrows the roles as a teaching analogy and has its own device checks. The older NIST revision grouped registration with enrollment. Here enrollment includes setting up the service account and recording its credential. The account grants the counting program an identity distinct from Tess’s.",
+      "keyPoints": [
+        "Proofing checks identity. Tess borrows the idea for equipment, matches trusted inventory and approval records, and enrolls the approved installation under Cart Sync.",
+        "A service account names software doing a job. The program on the approved tablet uses Cart Sync. The private key stays on this tablet."
+      ],
+      "sourceRefIds": [
+        "d5-o02-linking-device-to-account-google-cloud-service-account-overview",
+        "d5-o02-linking-device-to-account-nist-sp-800-63-4-2025",
+        "d5-o02-linking-device-to-account-nist-sp-800-63-3-2017",
+        "d5-o02-linking-device-to-account-nist-sp-800-53r5-2020"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Bind the key and check the reply",
+      "body": "The tablet retains its private key in this example. A signature can be checked using the matching public key. Tess saves the public key as an enrolled credential for Cart Sync and tracks its status separately from the directory’s account status. The provider maintains the credential binding. The verifier reads the claimed account’s record, checks that the account and credential can be used, and tests the signature on the current challenge. The signature demonstrates control of the key for this reply. The confidence in the link still comes from enrollment.",
+      "keyPoints": [
+        "The directory supplies the entry for the claimed account. This warehouse refuses disabled accounts even when their signatures check out.",
+        "The provider makes and maintains the account’s credential link. Tess records the enrolled public key and whether that credential is active or suspended."
+      ],
+      "sourceRefIds": [
+        "d5-o02-linking-device-to-account-nist-sp-800-63-4-2025",
+        "d5-o02-linking-device-to-account-nist-sp-800-63b-4-2025",
+        "d5-o02-linking-device-to-account-rfc-4512-2006",
+        "d5-o02-linking-device-to-account-rfc-4252-2006",
+        "d5-o02-linking-device-to-account-nist-sp-800-53r5-2020"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Read the sign-in and permission results",
+      "body": "The warehouse keeps an enabled flag for the account and an active flag for its enrolled credential. A signature can check out while a suspended credential prevents sign-in. A reply recorded for another challenge fails the freshness check. These are features of the fictional verifier. Its staff records distinguish a signature result from the completed authentication result. With authentication accepted, Dispatch separately checks whether the service may submit counts. Those two results help Tess narrow down why a count is missing.",
+      "keyPoints": [
+        "The verifier checks a signature against the current challenge and the enrolled public key. This sign-in also requires an enabled account and active credential.",
+        "After sign-in succeeds, Dispatch checks whether Cart Sync is allowed to submit counts. A successful sign-in and permission to act are separate results."
+      ],
+      "sourceRefIds": [
+        "d5-o02-linking-device-to-account-nist-sp-800-63b-4-2025",
+        "d5-o02-linking-device-to-account-rfc-4252-2006",
+        "d5-o02-linking-device-to-account-nist-sp-800-53r5-2020",
+        "d5-o02-linking-device-to-account-google-cloud-service-account-overview"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Set up Cart Sync",
+      "situation": "Cart Sync is enabled and its signature matches the current challenge and enrolled key. The sign-in result is rejected. The tablet still shows no count.",
+      "reasoning": "This check is still unresolved. An enabled account and a matching signature do not override a suspended enrollment.",
+      "takeaway": "Check the link at enrollment. Later, read the account and credential records, verify the current reply, then check the requested action separately."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "Provider",
+      "b": "verifier",
+      "difference": "The provider maintains the credential link. The verifier checks a current sign-in using that link. One service can implement both roles."
+    },
+    {
+      "a": "Proof",
+      "b": "permission",
+      "difference": "Authentication checks the identity claim. Authorization decides what the identified service can do."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "Trace the missing count",
+      "correction": "A signature result covers only part of sign-in. Tess reads the binding’s state before opening the application’s permissions record."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "How did this service get its credential?",
+      "answer": "Check the installation against trusted issue and software approval records before binding a public key."
+    },
+    {
+      "prompt": "Which record says the account or key can be used?",
+      "answer": "Read both the directory’s account state and the enrollment’s credential state."
+    },
+    {
+      "prompt": "Which permission does Dispatch check after sign-in?",
+      "answer": "Check the permission for the action, such as submitting the count."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "Cart Sync is enabled and its signature matches the current challenge and enrolled key. The sign-in result is accepted. The tablet still shows no count. Which check should Tess make next?",
+      "decisiveDetail": "Authentication succeeded. The missing count can now reflect a separate denial of the requested action.",
+      "testedConceptIds": [
+        "credential-binding",
+        "authentication",
+        "authorization"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "How did this service get its credential?",
+    "connect": "Which record says the account or key can be used?",
+    "apply": "Which permission does Dispatch check after sign-in?",
+    "revisit": "Check the link at enrollment. Later, read the account and credential records, verify the current reply, then check the requested action separately."
+  },
+  "visualIds": [
+    "d5-o02-linking-device-to-account-concept-comparison-1",
+    "d5-o02-linking-device-to-account-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d5-o02-linking-device-to-account-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objectives 5.2"
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d5-o02-linking-device-to-account-google-cloud-service-account-overview",
+      "sourceId": "google-cloud-service-account-overview",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+        "heading": "Introduction and service account roles"
+      },
+      "supports": [
+        "Software identities and separate permissions"
+      ]
+    },
+    {
+      "id": "d5-o02-linking-device-to-account-nist-sp-800-63-4-2025",
+      "sourceId": "nist-sp-800-63-4-2025",
+      "locator": {
+        "type": "web-section",
+        "url": "https://pages.nist.gov/800-63-4/sp800-63.html",
+        "heading": "Sections 1 and 4"
+      },
+      "supports": [
+        "Human digital identity scope and roles for proofing, enrollment, binding and authentication"
+      ]
+    },
+    {
+      "id": "d5-o02-linking-device-to-account-nist-sp-800-63-3-2017",
+      "sourceId": "nist-sp-800-63-3-2017",
+      "locator": {
+        "type": "web-section",
+        "url": "https://pages.nist.gov/800-63-3/sp800-63-3.html#registration",
+        "heading": "Section 4.1, Enrollment and Identity Proofing"
+      },
+      "supports": [
+        "Historical registration and enrollment terminology for people"
+      ]
+    },
+    {
+      "id": "d5-o02-linking-device-to-account-nist-sp-800-53r5-2020",
+      "sourceId": "nist-sp-800-53r5-2020",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf",
+        "heading": "Controls AC-2, AC-3, AC-6, IA-3 and IA-5"
+      },
+      "supports": [
+        "Account management, device authentication, credential management, access enforcement and least privilege"
+      ]
+    },
+    {
+      "id": "d5-o02-linking-device-to-account-nist-sp-800-63b-4-2025",
+      "sourceId": "nist-sp-800-63b-4-2025",
+      "locator": {
+        "type": "web-section",
+        "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+        "heading": "Sections 3.1.4 through 3.1.7, 3.2.7 and 4"
+      },
+      "supports": [
+        "Authenticator binding, proof for a current request and invalidation"
+      ]
+    },
+    {
+      "id": "d5-o02-linking-device-to-account-rfc-4512-2006",
+      "sourceId": "rfc-4512-2006",
+      "locator": {
+        "type": "web-section",
+        "url": "https://datatracker.ietf.org/doc/html/rfc4512#section-2.2",
+        "heading": "Sections 2.1 and 2.2"
+      },
+      "supports": [
+        "Directory entries and named identifying information"
+      ]
+    },
+    {
+      "id": "d5-o02-linking-device-to-account-rfc-4252-2006",
+      "sourceId": "rfc-4252-2006",
+      "locator": {
+        "type": "web-section",
+        "url": "https://datatracker.ietf.org/doc/html/rfc4252#section-7",
+        "heading": "Section 7, Public Key Authentication Method"
+      },
+      "supports": [
+        "An example that separately checks whether a public key is accepted for an account and verifies a current signature"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the listed public primary sources. Human subject-expert review remains outstanding."
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d5-o02-proving-identity-with-independent-factors",
+  "domainId": 5,
+  "objectiveIds": [
+    "5.2"
+  ],
+  "title": "What a security key proves",
+  "summary": "A security key can prove possession and report a local holder check.",
+  "outcome": "Distinguish presence, verification and a one-time code.",
+  "conceptIds": [
+    "authentication",
+    "aaa",
+    "fido2",
+    "webauthn-challenge",
+    "digital-signature",
+    "user-presence",
+    "user-verification",
+    "multi-factor-authentication",
+    "passwordless-authentication",
+    "time-based-one-time-password"
+  ],
+  "prerequisites": [
+    "d5-o02-identification-authentication-strategy"
+  ],
+  "estimatedMinutes": 15,
+  "managerMindset": "Read which evidence the site requires. Count distinct factors, distinguish presence from verification and reject a code already accepted for the same authenticator.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "Follow a fresh request",
+      "body": "The ticket website has three separate jobs. It checks who is signing in, decides who may open the seat plan and records the activity. These jobs are authentication, authorization and accounting, or AAA. For a separate FIDO2 security key, WebAuthn connects the website to the browser and CTAP connects the client to the authenticator. The verifier checks the signed data using the enrolled public key. That check covers data tied to the fresh challenge and the expected site context.",
+      "keyPoints": [
+        "Authentication checks identity. Authorization decides access. Accounting records activity. The ticket office can record both successful and denied events.",
+        "WebAuthn lets a website ask the browser for proof. CTAP lets a client talk to a separate key. The challenge ties proof to a current request."
+      ],
+      "sourceRefIds": [
+        "d5-o02-proving-identity-with-independent-factors-rfc-6733-2012",
+        "d5-o02-proving-identity-with-independent-factors-fido-alliance-specifications",
+        "d5-o02-proving-identity-with-independent-factors-w3c-webauthn-level-2-2021"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Read what the key verified",
+      "body": "The key in this story can sign after a plain touch or after checking a PIN locally. A site can request and check user verification, with a signed indication of the result. The flag does not name the verification method. A plain presence check does not verify the holder. If this approved key requires a PIN before signing and the site requires verification, the sign-in uses possession and knowledge. A local biometric check can supply a different factor when supported. A site password is a different thing from a local activation PIN. Passwordless and multifactor describe separate properties of a sign-in.",
+      "keyPoints": [
+        "The key uses its private key to sign data tied to the site and sign-in. The site checks the result using the enrolled public key.",
+        "A tap can show presence. A local PIN or fingerprint can verify the holder. The signed result reports verification without naming the method."
+      ],
+      "sourceRefIds": [
+        "d5-o02-proving-identity-with-independent-factors-w3c-webauthn-level-2-2021",
+        "d5-o02-proving-identity-with-independent-factors-nist-sp-800-63b-4-2025"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Compare the phone path",
+      "body": "In the site’s other path, the code app can generate a TOTP without unlocking. The site separately asks for a PIN enrolled as a site secret. That path asks for a memorized secret at the site and proof from the generator, so it does not meet this story’s passwordless rule. A local PIN that genuinely gates the generator is a different design. The fact that an app is open on a phone tells you little about how the service enforces factors. The time-based value can stay the same until the current interval ends. The verifier accepts it once and rejects reuse even if the value is still displayed.",
+      "keyPoints": [
+        "Passwordless means no site password. With an approved hardware key, possession plus a required local PIN or fingerprint can supply two kinds of proof.",
+        "The phone app displays a time-based one-time password, or TOTP. During the same time interval the value can stay visible after successful use. The verifier rejects a second use."
+      ],
+      "sourceRefIds": [
+        "d5-o02-proving-identity-with-independent-factors-nist-sp-800-63b-4-2025",
+        "d5-o02-proving-identity-with-independent-factors-rfc-6238-2011"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Jo checks the rules",
+      "situation": "The approved key can sign with a touch or after a local PIN. The site checks the signature and presence mark. The other path asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN.",
+      "reasoning": "A touch alone is one factor. The other path still depends on a site PIN.",
+      "takeaway": "Read which evidence the site requires. Count distinct factors, distinguish presence from verification and reject a code already accepted for the same authenticator."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "Presence",
+      "b": "verification",
+      "difference": "A button can show somebody responded. A successful local holder check supplies the signed verification mark."
+    },
+    {
+      "a": "PIN",
+      "b": "one-time code",
+      "difference": "A PIN can stay on the device as the local knowledge factor. A time-based code is sent to the verifier as evidence of the generator."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "Read the evidence, not the label",
+      "correction": "A possibility is different from a required check. Jo checks what the policy would accept on the actual sign-in."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "What did the device check in this sign-in?",
+      "answer": "Check whether the signed response merely shows presence or confirms local holder verification."
+    },
+    {
+      "prompt": "Which factor choices does the site actually enforce?",
+      "answer": "Compare the actual accepted path with the required number of factors and any site password or PIN."
+    },
+    {
+      "prompt": "Has the verifier accepted this code already?",
+      "answer": "Reject an already accepted time-based code even if the app continues to show it."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "The approved key can sign with a touch or after a local PIN. The site now checks the signature and requires the verified mark. The phone path still asks the site for its own PIN and a phone code. Every admitted sign-in must use MFA without a site password or PIN. Which sign-in path should Jo admit under this rule?",
+      "decisiveDetail": "The approved key’s possession and enforced local check meet the two-factor rule with no site PIN.",
+      "testedConceptIds": [
+        "user-presence",
+        "user-verification",
+        "multi-factor-authentication",
+        "passwordless-authentication"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "What did the device check in this sign-in?",
+    "connect": "Which factor choices does the site actually enforce?",
+    "apply": "Has the verifier accepted this code already?",
+    "revisit": "Read which evidence the site requires. Count distinct factors, distinguish presence from verification and reject a code already accepted for the same authenticator."
+  },
+  "visualIds": [
+    "d5-o02-proving-identity-with-independent-factors-concept-comparison-1",
+    "d5-o02-proving-identity-with-independent-factors-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d5-o02-proving-identity-with-independent-factors-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objectives 5.2"
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d5-o02-proving-identity-with-independent-factors-rfc-6733-2012",
+      "sourceId": "rfc-6733-2012",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc6733.html#section-1.1",
+        "heading": "Section 1.4, Terminology"
+      },
+      "supports": [
+        "Authentication, authorization and accounting roles"
+      ]
+    },
+    {
+      "id": "d5-o02-proving-identity-with-independent-factors-fido-alliance-specifications",
+      "sourceId": "fido-alliance-specifications",
+      "locator": {
+        "type": "web-section",
+        "url": "https://fidoalliance.org/specifications/",
+        "heading": "FIDO2"
+      },
+      "supports": [
+        "WebAuthn plus the Client to Authenticator Protocol"
+      ]
+    },
+    {
+      "id": "d5-o02-proving-identity-with-independent-factors-w3c-webauthn-level-2-2021",
+      "sourceId": "w3c-webauthn-level-2-2021",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.w3.org/TR/webauthn-2/",
+        "heading": "Sections 5.8, 6.1 and 7.2"
+      },
+      "supports": [
+        "Signed authentication data, freshness, site scope, presence, user verification and verifier checks"
+      ]
+    },
+    {
+      "id": "d5-o02-proving-identity-with-independent-factors-nist-sp-800-63b-4-2025",
+      "sourceId": "nist-sp-800-63b-4-2025",
+      "locator": {
+        "type": "web-section",
+        "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+        "heading": "Sections 3.1.4 through 3.1.7, 3.2.7 and 4"
+      },
+      "supports": [
+        "Factor independence, local activation, one-use OTP verification, challenge freshness and authenticator management"
+      ]
+    },
+    {
+      "id": "d5-o02-proving-identity-with-independent-factors-rfc-6238-2011",
+      "sourceId": "rfc-6238-2011",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc6238.html#section-5.2",
+        "heading": "Sections 4 and 5.2"
+      },
+      "supports": [
+        "Time-step based codes and rejection after successful use"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the listed public primary sources. Human subject-expert review remains outstanding."
+  }
+}
