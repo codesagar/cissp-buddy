@@ -215,7 +215,8 @@ export function useLearningDataset<T extends { attempts: { id: string }[] }>({
           recovery: false,
           offered: adopt ? 0 : fresh,
         });
-        setStatus(loaded ? 'saved' : 'loading');
+        // The account exists, but fresh visitor answers are still waiting to be written.
+        setStatus(adopt && fresh > 0 ? 'saving' : loaded ? 'saved' : 'loading');
       } catch (error) {
         if (!active()) return;
         if (attemptedEmptyInitialization) {

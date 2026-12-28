@@ -1,4 +1,5 @@
 /** Somebody who has not signed in: every lesson is open, and signing in is an offer. */
+import { visitorKey } from '../../lib/learner/visitor.ts';
 import { createLearner, expect, savedRecords, signIn, signOut, test } from '../support/fixtures.ts';
 import { expectSaved, goTo, Lesson, press, Whiteboard } from '../support/course.ts';
 
@@ -146,9 +147,20 @@ test('answers given before signing in move to a new account', async ({ page, lea
   const lesson = new Whiteboard(page, id);
   await lesson.toQuestion('prediction');
   const option = await lesson.answer('prediction', true);
+  await page.evaluate((key) => {
+    const observe = new MutationObserver(() => {
+      const status = document.querySelector('.account-toolbar .account-save-status');
+      if (status?.textContent === 'Saved to your account' && localStorage.getItem(key) !== null) {
+        document.documentElement.dataset.prematureAccountSave = 'true';
+        observe.disconnect();
+      }
+    });
+    observe.observe(document.documentElement, { childList: true, characterData: true, subtree: true });
+  }, visitorKey('course'));
   await signIn(page, learner);
   await expectSaved(page);
   await lesson.expectAnswered('prediction', option.id, true);
+  await expect(page.locator('html')).not.toHaveAttribute('data-premature-account-save', 'true');
   expect(await savedRecords(learner, 'courseAttempts')).toHaveLength(1);
   expect(
     await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('visitor'))),
