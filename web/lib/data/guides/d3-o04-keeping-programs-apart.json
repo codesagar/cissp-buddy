@@ -1,0 +1,128 @@
+{
+  "id": "d3-o04-keeping-programs-apart",
+  "idea": "The operating system gives each running program a view of memory. The processor checks what that program may read or write, so one program cannot freely change another’s work.",
+  "picture": {
+    "form": "parts",
+    "caption": "Trace process permissions and locate the boundary that protects hardware-held keys."
+  },
+  "terms": [
+    {
+      "concept": "process-isolation",
+      "name": "Process isolation",
+      "means": "Process isolation separates the resources and permissions of running programs so one cannot freely change the other’s data."
+    },
+    {
+      "concept": "system-call",
+      "name": "System call",
+      "means": "A system call asks the operating system kernel to perform an operation on a program’s behalf."
+    },
+    {
+      "concept": "page-table",
+      "name": "Page table",
+      "means": "A page table maps virtual addresses used by a process to physical memory and records permissions for the mapping."
+    },
+    {
+      "concept": "mmu",
+      "name": "Memory management unit",
+      "means": "The memory management unit is processor hardware that translates addresses and checks access permissions for a mapping."
+    }
+  ],
+  "case": {
+    "situation": "Order and shipping share two pages in user mode. Only order can write page one and only shipping can write page two. Shipping’s address A maps to page two while order’s maps to page one.",
+    "facts": [
+      {
+        "label": "Page one",
+        "value": "Order alone can write the page containing Salem. Order’s A maps here."
+      },
+      {
+        "label": "Page two",
+        "value": "Shipping alone can write the postage page. Shipping’s A maps here in the first case."
+      }
+    ],
+    "task": "What happens when shipping stores postage at A?"
+  },
+  "steps": {
+    "case": {
+      "title": "Two shipping programs",
+      "text": "Order and shipping share two pages in user mode. Only order can write page one and only shipping can write page two. Shipping’s address A maps to page two while order’s maps to page one."
+    },
+    "consequence": {
+      "title": "The letter is shared",
+      "text": "Rosa sees the letter A in both tables. Page tables belong to the active process. The same letter can refer to different locations."
+    },
+    "decision": {
+      "title": "The postage is recorded",
+      "text": "The shipping program stores eight dollars through its own mapping. The hardware allows that write to page two. The town on page one remains Salem."
+    },
+    "variant-facts": {
+      "title": "Change one mapping",
+      "text": "Rewind to the same two programs. This time shipping’s A maps to Salem on page one. The order program’s mapping and both permission sets stay the same. Rosa checks what happens if shipping tries the same postage write through A. The shipping program still runs in user mode."
+    },
+    "variant-result": {
+      "title": "Keep the label intact",
+      "text": "The attempt stops at the hardware check and the kernel handles the fault. The protected town remains on the label."
+    }
+  },
+  "ask": {
+    "transfer": "What happens when shipping stores postage at A?",
+    "retry": "Which catalog entry identifies the key used for the first encryption of recording data?"
+  },
+  "hints": {
+    "prediction": "Look up A in the active process and then check that process’s permission.",
+    "transfer": "The destination mapping changed. Check whether the permission changed too.",
+    "retry": "Follow the recording from the host to the drive and distinguish startup from encryption of file contents."
+  },
+  "why": {
+    "prediction": {
+      "order-mapping": "Shipping is running, so its own mapping determines the destination. The order process’s mapping does not decide this write.",
+      "kernel-approval": "The permissions are already set. An ordinary allowed store is handled by processor memory checks without a system call.",
+      "shipping-mapping": "Shipping’s mapping leads to page two, and shipping has permission to write there."
+    },
+    "transfer": {
+      "write-fault": "Shipping’s mapping now reaches page one. Shipping has read access there, so the write triggers a protection fault.",
+      "borrowed-rights": "Permission belongs to the active mapping. Order’s write access does not carry over to the shipping process.",
+      "denied-service": "The processor encounters a disallowed memory operation. A page fault enters the kernel after that check, without a system call."
+    },
+    "retry": {
+      "startup-key": "The startup key has a stated job at startup. Its location does not identify the key that encrypts recording data first.",
+      "host-key": "Host encryption takes place before the write reaches the drive. The drive then applies its separate key internally.",
+      "drive-key": "The drive protects the write after the host has processed it, so its encryption happens second."
+    }
+  },
+  "show": {
+    "prediction": {
+      "order-mapping": null,
+      "kernel-approval": null,
+      "shipping-mapping": "decision"
+    },
+    "transfer": {
+      "write-fault": "variant-result",
+      "borrowed-rights": null,
+      "denied-service": null
+    },
+    "retry": {
+      "startup-key": null,
+      "host-key": null,
+      "drive-key": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "page",
+        "means": "A block of memory with mapping and access permissions."
+      }
+    ],
+    "retry": [
+      {
+        "word": "startup key",
+        "means": "A key used during startup rather than for the stated recording operation."
+      },
+      {
+        "word": "data key",
+        "means": "The key a component uses to encrypt the data itself."
+      }
+    ]
+  },
+  "takeaway": "Trace the active process’s mapping and permission. For stored data, identify which component holds the key and which one performs encryption."
+}

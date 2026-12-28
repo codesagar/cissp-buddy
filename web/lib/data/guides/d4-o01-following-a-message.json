@@ -1,0 +1,129 @@
+{
+  "id": "d4-o01-following-a-message",
+  "idea": "A message crosses a network inside several layers of addressing and control information. Each layer has its own job, so a failure at one layer can show up in another.",
+  "picture": {
+    "form": "chain",
+    "caption": "Trace a message through Ethernet, IPv4 and TCP and read evidence of where delivery failed."
+  },
+  "terms": [
+    {
+      "concept": "osi-model",
+      "name": "OSI model",
+      "means": "The OSI model names seven jobs in network communication, from the application down to sending bits on a link."
+    },
+    {
+      "concept": "tcp",
+      "name": "TCP segment",
+      "means": "TCP carries bytes in order between programs. A segment includes ports for the programs and a sequence number for the bytes."
+    },
+    {
+      "concept": "ipv4",
+      "name": "IPv4 packet",
+      "means": "An IPv4 packet carries an upper layer unit and identifies the source and destination using IP addresses."
+    },
+    {
+      "concept": "ethernet-frame",
+      "name": "Ethernet frame",
+      "means": "An Ethernet frame wraps data for a local link using MAC addresses and a trailing error check."
+    },
+    {
+      "concept": "routing-forwarding",
+      "name": "Forwarding",
+      "means": "An IPv4 router selects a next hop using the destination IP address and sends the packet on the outgoing link."
+    }
+  ],
+  "case": {
+    "situation": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 34 for lack of a route. Later acknowledgments cover earlier bytes only.",
+    "facts": [
+      {
+        "label": "Desk and stockroom",
+        "value": "A router sits between Rina’s desk and the stockroom. Only the stockroom holds the count."
+      },
+      {
+        "label": "Router record",
+        "value": "The packet carried data to address 34. Later acknowledgments cover earlier bytes only."
+      }
+    ],
+    "task": "Which diagnosis best fits the evidence now?"
+  },
+  "steps": {
+    "case": {
+      "title": "At the sales desk",
+      "text": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 34 for lack of a route. Later acknowledgments cover earlier bytes only."
+    },
+    "consequence": {
+      "title": "The blank screen misleads",
+      "text": "A blank count can follow a missing request or a missing reply. Looking at the desk alone leaves those two possibilities open."
+    },
+    "decision": {
+      "title": "Read the destination",
+      "text": "Mateo follows the destination in the router record. The stockroom missed part of the request. The later acknowledgments leave those bytes unconfirmed."
+    },
+    "variant-facts": {
+      "title": "Change one address",
+      "text": "Rewind to the same blank screen and the same drop. This time the destination address in the router record ends in 21. The packet was carrying data again. The later acknowledgments cover only earlier bytes in this direction. Rina’s count is still blank."
+    },
+    "variant-result": {
+      "title": "Tell the stockroom what happened",
+      "text": "Mateo records that the reply lost data on its way to Rina. The two desks can now investigate that direction of the route."
+    }
+  },
+  "ask": {
+    "transfer": "What should Mateo write in the incident record?",
+    "retry": "Which destination MAC address and time to live belong in that observation?"
+  },
+  "hints": {
+    "prediction": "Match the destination address to its computer, then check what the later acknowledgments cover.",
+    "transfer": "Check which program receives data sent to 21. The blank display can occur in either direction.",
+    "retry": "Separate the packet’s travel limit from the Ethernet address on the last link."
+  },
+  "why": {
+    "prediction": {
+      "request-gap": "Address 34 is the stockroom. The router discarded request data, and the later acknowledgments do not cover it.",
+      "reply-gap": "A reply headed to the desk would have destination 21. This packet had destination 34.",
+      "closed-gap": "The later acknowledgments cover only earlier bytes. They give no evidence that the gap was filled."
+    },
+    "transfer": {
+      "outward-loss": "This packet was headed to the desk, so the log describes loss in the other direction.",
+      "inward-loss": "The destination is Rina’s desk. The dropped data was part of the reply and the later acknowledgments stop before it.",
+      "receipt-loss": "The packet carried message bytes. Losing those bytes differs from losing a receipt that carries no message data."
+    },
+    "retry": {
+      "printer-unchanged": "The frame is addressed to the printer, but routing reduces the packet’s time to live.",
+      "router-reduced": "The router reduces the time to live. On the last link the frame is addressed to the printer.",
+      "printer-reduced": "The last frame names the printer as receiver. The router has reduced the packet’s travel limit."
+    }
+  },
+  "show": {
+    "prediction": {
+      "request-gap": "decision",
+      "reply-gap": null,
+      "closed-gap": null
+    },
+    "transfer": {
+      "outward-loss": null,
+      "inward-loss": "variant-result",
+      "receipt-loss": null
+    },
+    "retry": {
+      "printer-unchanged": null,
+      "router-reduced": null,
+      "printer-reduced": null
+    }
+  },
+  "words": {
+    "prediction": [
+      {
+        "word": "acknowledgment",
+        "means": "A TCP receipt reporting which bytes arrived."
+      }
+    ],
+    "retry": [
+      {
+        "word": "time to live",
+        "means": "An IPv4 field that limits how far a packet can travel."
+      }
+    ]
+  },
+  "takeaway": "Follow the message in its direction of travel. Identify the next link, the final destination and the bytes the receiver has acknowledged."
+}

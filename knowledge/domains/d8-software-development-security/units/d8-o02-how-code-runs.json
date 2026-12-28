@@ -1,0 +1,246 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d8-o02-how-code-runs",
+  "domainId": 8,
+  "objectiveIds": [
+    "8.2"
+  ],
+  "title": "How source code becomes a running program",
+  "summary": "A computer runs machine instructions. A compiler can prepare them ahead of time, or a runtime can interpret other instructions. Each path still needs checks on what code may read.",
+  "outcome": "Compare native code and bytecode and distinguish type checks, bounds checks and sandbox permissions.",
+  "conceptIds": [
+    "source-code",
+    "compiler",
+    "assembler",
+    "bytecode",
+    "interpreter",
+    "language-runtime",
+    "data-type-checking",
+    "bounds-checking",
+    "sandbox",
+    "host-access-policy"
+  ],
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "managerMindset": "Ask what the processor runs, when the program checks a position, and what the host is allowed to do for less trusted code.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "Trace the C build",
+      "body": "Jo writes a ticket price lookup in source code. A C toolchain can translate the source to assembly, assemble the encoded instructions into an object file and link object files into an executable. The processor runs the executable’s native instructions. The environment still needs to provide its required libraries and execution services. A compatible build target matters when moving a native executable to another machine. An assembler starts from names for processor operations; a compiler starts from instructions expressed in a language such as C.",
+      "keyPoints": [
+        "Source code is the program text people write. Its language, such as C or Java, defines the allowed instructions and what they mean.",
+        "A compiler translates code into a target form. An assembler encodes processor operations, and a linker can join the resulting object files into an executable."
+      ],
+      "sourceRefIds": [
+        "d8-o02-how-code-runs-llvm-clang-command-guide"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Trace the Java build and run",
+      "body": "A Java compiler produces bytecode for the Java virtual machine. An interpreter can read the bytecode during execution while its own native code runs on the processor. A JVM can also compile frequently used code during a run. It must preserve Java semantics either way. Jo uses a library to convert text from the keypad to a number. The type check asks whether the value is of the needed kind. The array bounds check asks whether that number names an existing position. Java checks bounds and reports an error for an invalid index. A C program must keep its own array accesses in range.",
+      "keyPoints": [
+        "Java bytecode contains instructions for the Java virtual machine. An interpreter carries out those instructions while the processor runs the interpreter’s own machine code.",
+        "A runtime provides services a program uses while running. Java’s virtual machine can also compile bytecode while it runs. Its libraries supply functions such as converting keypad text to a number."
+      ],
+      "sourceRefIds": [
+        "d8-o02-how-code-runs-oracle-java-platform-intro",
+        "d8-o02-how-code-runs-oracle-jvm-se21-2023",
+        "d8-o02-how-code-runs-oracle-java-arrays-se21-2023",
+        "d8-o02-how-code-runs-oracle-java-expressions-se21-2023",
+        "d8-o02-how-code-runs-wg14-c11-n1570",
+        "d8-o02-how-code-runs-oracle-java-integer-se21-2023"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Keep the file boundary separate",
+      "body": "Jo’s host program uses a sandbox to restrict what a guest script can do. Jo denies direct access to private files and reviews every host service she makes available to guests. That service runs on the host’s side of the boundary. Its access should be limited to the files the guest’s task needs. Changing languages can add guaranteed array bounds checks in the price lookup, while the host service’s file permissions still need their own review. Test those controls independently using approved data and ordinary error cases.",
+      "keyPoints": [
+        "Type checking asks whether the value has the right kind. Bounds checking asks whether that position exists. Java checks array bounds at runtime. C requires the program to stay in range.",
+        "A sandbox limits guest code. A host access policy must also limit what host services can do for guests. Check both paths to the sales file."
+      ],
+      "sourceRefIds": [
+        "d8-o02-how-code-runs-oracle-graalvm-sandbox",
+        "d8-o02-how-code-runs-oracle-java-arrays-se21-2023"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "At the ticket booth",
+      "situation": "Jo’s C price lookup checks only that the position is a whole number. Guest scripts cannot open files directly, but a host service can read private and public files for them.",
+      "reasoning": "Bounds checks keep the lookup inside the array. A host policy confines the file service to the material guests are allowed to read.",
+      "takeaway": "Ask what the processor runs, when the program checks a position, and what the host is allowed to do for less trusted code."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "Type",
+      "b": "bounds",
+      "difference": "A number is the right kind of value for an array position. The list still has a last position."
+    },
+    {
+      "a": "Sandbox",
+      "b": "host permission",
+      "difference": "The guest can have fewer rights than its host. Each host service still needs an appropriate access limit."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "A check with the wrong scope",
+      "correction": "Jo had checked the format of both requests. Ben points out that a valid format says nothing about which position or file the service may use."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "What instructions reach the processor?",
+      "answer": "The processor runs native machine instructions. Those can belong to the application, a runtime or an interpreter."
+    },
+    {
+      "prompt": "Which positions does the lookup allow?",
+      "answer": "An array lookup must use a position inside the array’s bounds."
+    },
+    {
+      "prompt": "Which resources can a host service reach for its guest?",
+      "answer": "The host service must check access to the resources it can reach on the guest’s behalf."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "Jo moves her price lookup to a Java array. The runtime enforces array bounds, while the sandbox and host service keep their previous settings. The host service can still read private files for guests. Which review action remains necessary?",
+      "decisiveDetail": "The language change protects the array. It leaves the separate host file service’s resource access as before.",
+      "testedConceptIds": [
+        "bounds-checking",
+        "sandbox",
+        "host-access-policy"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "What instructions reach the processor?",
+    "connect": "Which positions does the lookup allow?",
+    "apply": "Which resources can a host service reach for its guest?",
+    "revisit": "Ask what the processor runs, when the program checks a position, and what the host is allowed to do for less trusted code."
+  },
+  "visualIds": [
+    "d8-o02-how-code-runs-concept-comparison-1",
+    "d8-o02-how-code-runs-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d8-o02-how-code-runs-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objectives 8.2"
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-llvm-clang-command-guide",
+      "sourceId": "llvm-clang-command-guide",
+      "locator": {
+        "type": "web-section",
+        "url": "https://clang.llvm.org/docs/CommandGuide/clang.html",
+        "heading": "Stage Selection Options"
+      },
+      "supports": [
+        "Compiler, assembler and linker stages and target outputs"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-oracle-java-platform-intro",
+      "sourceId": "oracle-java-platform-intro",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html",
+        "heading": "The Java Programming Language and The Java Platform"
+      },
+      "supports": [
+        "Java bytecode, virtual machine, portability and libraries"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-oracle-jvm-se21-2023",
+      "sourceId": "oracle-jvm-se21-2023",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html",
+        "heading": "Sections 2.11 and 2.13"
+      },
+      "supports": [
+        "Virtual instructions and implementation choices including execution and compilation"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-oracle-java-arrays-se21-2023",
+      "sourceId": "oracle-java-arrays-se21-2023",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html",
+        "heading": "Section 10.4"
+      },
+      "supports": [
+        "Zero-based array positions and required runtime bounds checks"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-oracle-java-expressions-se21-2023",
+      "sourceId": "oracle-java-expressions-se21-2023",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+        "heading": "Sections 15.10.3 and 15.10.4"
+      },
+      "supports": [
+        "Type requirements and runtime evaluation of array access"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-wg14-c11-n1570",
+      "sourceId": "wg14-c11-n1570",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+        "heading": "Sections 6.5.2.1 and 6.5.6, Annex J.2"
+      },
+      "supports": [
+        "C arrays and responsibility for valid indices"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-oracle-java-integer-se21-2023",
+      "sourceId": "oracle-java-integer-se21-2023",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html",
+        "heading": "parseInt"
+      },
+      "supports": [
+        "Library conversion from decimal text to a whole number"
+      ]
+    },
+    {
+      "id": "d8-o02-how-code-runs-oracle-graalvm-sandbox",
+      "sourceId": "oracle-graalvm-sandbox",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.oracle.com/en/graalvm/jdk/23/docs/security-guide/sandboxing/",
+        "heading": "Host Access and Resource Restrictions"
+      },
+      "supports": [
+        "Separately restricting sandbox I/O and exposed host access"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the listed public primary sources. Human subject-expert review remains outstanding."
+  }
+}

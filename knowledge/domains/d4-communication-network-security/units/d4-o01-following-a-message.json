@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d4-o01-following-a-message",
+  "domainId": 4,
+  "objectiveIds": [
+    "4.1"
+  ],
+  "title": "Follow a message across a network",
+  "summary": "A message crosses a network inside several layers of addressing and control information. Each layer has its own job, so a failure at one layer can show up in another.",
+  "outcome": "Trace a message through Ethernet, IPv4 and TCP and read evidence of where delivery failed.",
+  "conceptIds": [
+    "osi-model",
+    "tcp",
+    "ipv4",
+    "ethernet-frame",
+    "encapsulation",
+    "routing-forwarding",
+    "physical-layer",
+    "tcp-ip-model",
+    "mpls",
+    "ip-time-to-live"
+  ],
+  "prerequisites": [
+    "d4-o01-layers-tunnels-planes"
+  ],
+  "estimatedMinutes": 15,
+  "managerMindset": "Follow the message in its direction of travel. Identify the next link, the final destination and the bytes the receiver has acknowledged.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "From a message to bits",
+      "body": "Rina’s desk sends a shelf count request. The shop’s two programs agree on the message format and ordering of request and reply. Those jobs illustrate application, presentation and session in the OSI model. The TCP/IP model handles those functions within its application layer here. TCP carries the request as bytes in an ordered stream. Port numbers identify its connections and sequence numbers track the bytes. A message may occupy parts of several segments. IPv4 wraps each segment with source and destination IP addresses. Ethernet adds local MAC addresses and a frame check. Copper carries the frame as signals.",
+      "keyPoints": [
+        "The OSI model separates the message, its format and its conversation. In TCP/IP the application can do all three jobs.",
+        "TCP keeps an ordered stream between programs. A TCP segment holds ports, a place in the stream and any data for that piece."
+      ],
+      "sourceRefIds": [
+        "d4-o01-following-a-message-itu-x200-1994",
+        "d4-o01-following-a-message-rfc-1122-1989",
+        "d4-o01-following-a-message-rfc-9293-2022",
+        "d4-o01-following-a-message-rfc-791-1981",
+        "d4-o01-following-a-message-rfc-894-1984",
+        "d4-o01-following-a-message-ieee-802-3-frame-format"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Replace the local frame",
+      "body": "On receiving an IPv4 packet in an Ethernet frame, the router removes the Ethernet wrapping. It looks up the destination IP address to pick a next hop. On the outgoing Ethernet link it uses a new frame with the next receiver’s MAC address and a new frame check. It reduces the IPv4 time to live and updates the header checksum. This example has no address translation. In a network using MPLS over Ethernet, the label between the Ethernet and network headers guides label forwarding instead.",
+      "keyPoints": [
+        "An IPv4 packet holds the segment and the two computers’ IP addresses. A router reads the destination address to choose a route.",
+        "An Ethernet frame names the next receiver by its MAC address on the current link. It carries an error check at the end."
+      ],
+      "sourceRefIds": [
+        "d4-o01-following-a-message-rfc-1812-1995",
+        "d4-o01-following-a-message-rfc-791-1981",
+        "d4-o01-following-a-message-rfc-894-1984",
+        "d4-o01-following-a-message-ieee-802-3-frame-format",
+        "d4-o01-following-a-message-rfc-3031-2001",
+        "d4-o01-following-a-message-rfc-3032-2001"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Connect the drop to the symptom",
+      "body": "At the stockroom the layers unwrap the arriving data. IPv4 passes the enclosed segment to TCP. TCP delivers the byte stream to the program in order. If a router has no usable route, it can discard that copy. The sender can retransmit data that remains unacknowledged. A connection that reaches its user timeout can report an error to the application. A dropped acknowledgment alone does not establish that the request or reply was lost. Read the destination and the range of bytes the receiver actually acknowledged.",
+      "keyPoints": [
+        "The physical layer carries bits as signals. On a copper link, the receiver recovers those bits from the changing signal.",
+        "Forwarding takes a packet to its next hop. Without a route this copy stops. TCP can resend data and ultimately report a connection error."
+      ],
+      "sourceRefIds": [
+        "d4-o01-following-a-message-rfc-1122-1989",
+        "d4-o01-following-a-message-rfc-1812-1995",
+        "d4-o01-following-a-message-rfc-9293-2022"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "At the sales desk",
+      "situation": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 34 for lack of a route. Later acknowledgments cover earlier bytes only.",
+      "reasoning": "Address 34 is the stockroom. The router discarded request data, and the later acknowledgments do not cover it.",
+      "takeaway": "Follow the message in its direction of travel. Identify the next link, the final destination and the bytes the receiver has acknowledged."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "Segment",
+      "b": "packet",
+      "difference": "The TCP segment carries stream information. An IPv4 packet carries that segment across networks."
+    },
+    {
+      "a": "A drop",
+      "b": "a failed exchange",
+      "difference": "A drop affects one transmission. Later acknowledgments can show whether the missing bytes arrived after another attempt."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "The blank screen misleads",
+      "correction": "A blank count can follow a missing request or a missing reply. Looking at the desk alone leaves those two possibilities open."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Which device is the final destination?",
+      "answer": "Read the destination IP address and identify the computer that owns it."
+    },
+    {
+      "prompt": "Which address identifies the next receiver on this link?",
+      "answer": "The Ethernet destination MAC address identifies the receiver on the local link."
+    },
+    {
+      "prompt": "Which bytes did the receiving program’s TCP acknowledge?",
+      "answer": "Read the TCP acknowledgment value to see how far the receiver has confirmed the stream."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "Rina’s desk ends in IP address 21 and the stockroom in 34. A router dropped a TCP data packet headed to 21 for lack of a route. Later acknowledgments cover earlier bytes only. What should Mateo write in the incident record?",
+      "decisiveDetail": "The destination is Rina’s desk. The dropped data was part of the reply and the later acknowledgments stop before it.",
+      "testedConceptIds": [
+        "tcp",
+        "ipv4",
+        "routing-forwarding"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "Which device is the final destination?",
+    "connect": "Which address identifies the next receiver on this link?",
+    "apply": "Which bytes did the receiving program’s TCP acknowledge?",
+    "revisit": "Follow the message in its direction of travel. Identify the next link, the final destination and the bytes the receiver has acknowledged."
+  },
+  "visualIds": [
+    "d4-o01-following-a-message-concept-comparison-1",
+    "d4-o01-following-a-message-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d4-o01-following-a-message-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objectives 4.1"
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-itu-x200-1994",
+      "sourceId": "itu-x200-1994",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-X.200-199407-I%21%21PDF-E&lang=e&type=items",
+        "heading": "Sections 5.6 and 7.1 through 7.7"
+      },
+      "supports": [
+        "Protocol units, layer responsibilities and signaling"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-rfc-1122-1989",
+      "sourceId": "rfc-1122-1989",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc1122.html",
+        "heading": "Sections 1.1.3 and 3.2.1"
+      },
+      "supports": [
+        "Internet layers and delivery from IP to transport"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-rfc-9293-2022",
+      "sourceId": "rfc-9293-2022",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+        "heading": "Sections 2.2, 3.1, 3.3 and 3.10.8"
+      },
+      "supports": [
+        "TCP stream, ports, sequence numbers, acknowledgments, retransmission and user timeout"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-rfc-791-1981",
+      "sourceId": "rfc-791-1981",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc791.html",
+        "heading": "Sections 2.2 and 3.1"
+      },
+      "supports": [
+        "IPv4 addresses, datagram contents, TTL and header checksum"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-rfc-894-1984",
+      "sourceId": "rfc-894-1984",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc894.html",
+        "heading": "Frame Format"
+      },
+      "supports": [
+        "Placement of the IP packet within the Ethernet frame"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-ieee-802-3-frame-format",
+      "sourceId": "ieee-802-3-frame-format",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.ieee802.org/3/as/public/0503/3d0_1_CMP.pdf",
+        "heading": "Sections 3.1 and 3.2"
+      },
+      "supports": [
+        "Ethernet frame address fields and frame check sequence"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-rfc-1812-1995",
+      "sourceId": "rfc-1812-1995",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc1812.html",
+        "heading": "Sections 5.2.1, 5.2.2 and 5.2.4"
+      },
+      "supports": [
+        "Forwarding, outgoing link framing, TTL and discarding packets without a route"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-rfc-3031-2001",
+      "sourceId": "rfc-3031-2001",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3031.html",
+        "heading": "Sections 2.1 and 3.1"
+      },
+      "supports": [
+        "Label-based forwarding"
+      ]
+    },
+    {
+      "id": "d4-o01-following-a-message-rfc-3032-2001",
+      "sourceId": "rfc-3032-2001",
+      "locator": {
+        "type": "web-section",
+        "url": "https://www.rfc-editor.org/rfc/rfc3032.html",
+        "heading": "Section 2.1"
+      },
+      "supports": [
+        "Placement of the label stack after the link header"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the listed public primary sources. Human subject-expert review remains outstanding."
+  }
+}

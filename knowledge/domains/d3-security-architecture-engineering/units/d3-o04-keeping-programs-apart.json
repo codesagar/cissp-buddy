@@ -1,0 +1,289 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "d3-o04-keeping-programs-apart",
+  "domainId": 3,
+  "objectiveIds": [
+    "3.4"
+  ],
+  "title": "Keeping programs apart",
+  "summary": "The operating system gives each running program a view of memory. The processor checks what that program may read or write, so one program cannot freely change another’s work.",
+  "outcome": "Trace process permissions and locate the boundary that protects hardware-held keys.",
+  "conceptIds": [
+    "process-isolation",
+    "processor-protection-rings",
+    "system-call",
+    "page-table",
+    "memory-protection",
+    "mmu",
+    "reference-monitor",
+    "security-kernel",
+    "trusted-computing-base",
+    "trusted-platform-module",
+    "self-encrypting-drive"
+  ],
+  "prerequisites": [
+    "d8-o02-how-code-runs"
+  ],
+  "estimatedMinutes": 15,
+  "managerMindset": "Trace the active process’s mapping and permission. For stored data, identify which component holds the key and which one performs encryption.",
+  "sections": [
+    {
+      "id": "topic-1",
+      "title": "Trace who can set permissions",
+      "body": "At the swim meet, one process records official times and another displays them. The operating system manages their resources. Its core is the kernel. On an x86 system using rings 0 and 3 for these jobs, the kernel has the higher hardware privilege and the two processes run in user mode. A system call lets an application ask the kernel for a service. The program returns to its previous privilege when the call finishes. The kernel can grant the display a read-only mapping of the time while leaving the timer’s mapping writable.",
+      "keyPoints": [
+        "In the common two-privilege use of x86, applications run in user mode at ring 3. The kernel, the core of the operating system, runs in ring 0.",
+        "A system call lets a running program ask the kernel for a service. The kernel runs with higher privilege and returns the program to its ordinary limits."
+      ],
+      "sourceRefIds": [
+        "d3-o04-keeping-programs-apart-intel-x86-protection",
+        "d3-o04-keeping-programs-apart-linux-kernel-entry",
+        "d3-o04-keeping-programs-apart-microsoft-user-kernel-mode",
+        "d3-o04-keeping-programs-apart-microsoft-file-mapping-access"
+      ]
+    },
+    {
+      "id": "topic-2",
+      "title": "Translate and check the running process",
+      "body": "A page is a block of memory. A page table maps a process’s virtual addresses to physical pages. The processor’s memory management unit checks the mapping and the operation’s permission. A normal read of mapped memory does not require a new system call. A write through a read-only mapping can cause a page fault. The kernel handles that fault and may stop the program. Some faults have other causes, such as a page that needs to be brought into memory. Set separate mappings or pages when records need different permissions. An identical numeric address can refer to different pages in different processes.",
+      "keyPoints": [
+        "A page table maps a program’s virtual addresses to blocks of physical memory. Two programs can use the same address value and reach different blocks.",
+        "The memory management unit checks a process’s access to the mapped page in hardware. A write to a read-only view can trigger a page fault."
+      ],
+      "sourceRefIds": [
+        "d3-o04-keeping-programs-apart-linux-kernel-page-tables",
+        "d3-o04-keeping-programs-apart-microsoft-file-mapping-access"
+      ]
+    },
+    {
+      "id": "topic-3",
+      "title": "Identify what must work and where keys live",
+      "body": "The reference monitor is the concept of complete access checking by a protected, verifiable mechanism. The security kernel implements that concept. The trusted computing base includes all components relied on to enforce the security policy. In the pool example, hardware checks and the kernel that sets permissions both matter. A Trusted Platform Module can guard a key and hold startup measurements that can support attestation. A self-encrypting drive can keep its data encryption key inside and encrypt data on the drive. Check the actual storage configuration. It may instead use host software to encrypt writes.",
+      "keyPoints": [
+        "Process isolation separates what running programs can reach. The timer may write the page that the display can only read. Permissions apply to the mapped page.",
+        "The trusted computing base includes everything relied on for security. A Trusted Platform Module can protect a key. A self-encrypting drive can encrypt stored data inside the drive."
+      ],
+      "sourceRefIds": [
+        "d3-o04-keeping-programs-apart-nist-glossary-reference-monitor",
+        "d3-o04-keeping-programs-apart-nist-glossary-security-kernel",
+        "d3-o04-keeping-programs-apart-nist-glossary-trusted-computing-base",
+        "d3-o04-keeping-programs-apart-microsoft-tpm-fundamentals",
+        "d3-o04-keeping-programs-apart-microsoft-encrypted-hard-drive",
+        "d3-o04-keeping-programs-apart-nist-sp-800-111-2007"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Two shipping programs",
+      "situation": "Order and shipping share two pages in user mode. Only order can write page one and only shipping can write page two. Shipping’s address A maps to page two while order’s maps to page one.",
+      "reasoning": "Shipping’s mapping leads to page two, and shipping has permission to write there.",
+      "takeaway": "Trace the active process’s mapping and permission. For stored data, identify which component holds the key and which one performs encryption."
+    }
+  ],
+  "distinctions": [
+    {
+      "a": "Address",
+      "b": "permission",
+      "difference": "The address decides which page the mapping reaches. The permission decides what the active process can do there."
+    },
+    {
+      "a": "Unlock key",
+      "b": "data key",
+      "difference": "A key may authorize use of a protected data key. Check which key actually encrypts the drive’s data."
+    }
+  ],
+  "misconceptions": [
+    {
+      "claim": "The letter is shared",
+      "correction": "Rosa sees the letter A in both tables. Page tables belong to the active process. The same letter can refer to different locations."
+    }
+  ],
+  "recallChecks": [
+    {
+      "prompt": "Whose address map is active now?",
+      "answer": "Use the page table for the process that issues the memory operation."
+    },
+    {
+      "prompt": "Which operation does the mapping permit?",
+      "answer": "Use the permissions on that process’s mapping for the requested read or write."
+    },
+    {
+      "prompt": "Which component actually encrypts the stored data?",
+      "answer": "Check the storage configuration to see whether the host or the drive encrypts the writes."
+    }
+  ],
+  "scenarioSeeds": [
+    {
+      "prompt": "Order and shipping share two pages in user mode. Only order can write page one and only shipping can write page two. Shipping’s address A now also maps to page one. What happens when shipping stores postage at A?",
+      "decisiveDetail": "Shipping’s mapping now reaches page one. Shipping has read access there, so the write triggers a protection fault.",
+      "testedConceptIds": [
+        "process-isolation",
+        "system-call",
+        "page-table",
+        "mmu"
+      ]
+    }
+  ],
+  "studyPlan": {
+    "learn": "Whose address map is active now?",
+    "connect": "Which operation does the mapping permit?",
+    "apply": "Which component actually encrypts the stored data?",
+    "revisit": "Trace the active process’s mapping and permission. For stored data, identify which component holds the key and which one performs encryption."
+  },
+  "visualIds": [
+    "d3-o04-keeping-programs-apart-concept-comparison-1",
+    "d3-o04-keeping-programs-apart-concept-comparison-2"
+  ],
+  "sourceRefs": [
+    {
+      "id": "d3-o04-keeping-programs-apart-outline",
+      "sourceId": "isc2-cissp-outline-2024",
+      "locator": {
+        "type": "web-objective",
+        "value": "Objectives 3.4"
+      },
+      "supports": [
+        "objective-boundary"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-intel-x86-protection",
+      "sourceId": "intel-x86-protection",
+      "locator": {
+        "type": "web-section",
+        "url": "https://cdrdv2-public.intel.com/789583/325462-sdm-vol-1-2abcd-3abcd-4.pdf#page=162",
+        "heading": "Protection rings and privilege levels"
+      },
+      "supports": [
+        "x86 privilege levels, including ring 0 for kernel access and ring 3 for applications"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-linux-kernel-entry",
+      "sourceId": "linux-kernel-entry",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.kernel.org/core-api/entry.html",
+        "heading": "Syscalls"
+      },
+      "supports": [
+        "Kernel entry and return to user mode"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-microsoft-user-kernel-mode",
+      "sourceId": "microsoft-user-kernel-mode",
+      "locator": {
+        "type": "web-section",
+        "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode",
+        "heading": "User mode and kernel mode"
+      },
+      "supports": [
+        "Privilege split and process address space separation"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-microsoft-file-mapping-access",
+      "sourceId": "microsoft-file-mapping-access",
+      "locator": {
+        "type": "web-section",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/memory/file-mapping-security-and-access-rights",
+        "heading": "Mapping view access rights"
+      },
+      "supports": [
+        "Separate read and write permissions for views"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-linux-kernel-page-tables",
+      "sourceId": "linux-kernel-page-tables",
+      "locator": {
+        "type": "web-section",
+        "url": "https://docs.kernel.org/mm/page_tables.html",
+        "heading": "MMU, TLB and page faults"
+      },
+      "supports": [
+        "Virtual mappings, hardware access checks and different kinds of page fault"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-nist-glossary-reference-monitor",
+      "sourceId": "nist-glossary-reference-monitor",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/reference_monitor",
+        "heading": "Definitions"
+      },
+      "supports": [
+        "Complete, protected and verifiable reference validation"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-nist-glossary-security-kernel",
+      "sourceId": "nist-glossary-security-kernel",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/security_kernel",
+        "heading": "Definitions"
+      },
+      "supports": [
+        "Components that implement the reference monitor concept"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-nist-glossary-trusted-computing-base",
+      "sourceId": "nist-glossary-trusted-computing-base",
+      "locator": {
+        "type": "web-section",
+        "url": "https://csrc.nist.gov/glossary/term/trusted_computing_base",
+        "heading": "Definitions"
+      },
+      "supports": [
+        "Components relied on to enforce a security policy"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-microsoft-tpm-fundamentals",
+      "sourceId": "microsoft-tpm-fundamentals",
+      "locator": {
+        "type": "web-section",
+        "url": "https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/tpm-fundamentals",
+        "heading": "Key protection and platform measurements"
+      },
+      "supports": [
+        "TPM-resident keys, measured boot and attestation"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-microsoft-encrypted-hard-drive",
+      "sourceId": "microsoft-encrypted-hard-drive",
+      "locator": {
+        "type": "web-section",
+        "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/encrypted-hard-drive",
+        "heading": "Encrypted hard drive architecture"
+      },
+      "supports": [
+        "Drive-internal encryption, data key and authorization key"
+      ]
+    },
+    {
+      "id": "d3-o04-keeping-programs-apart-nist-sp-800-111-2007",
+      "sourceId": "nist-sp-800-111-2007",
+      "locator": {
+        "type": "web-section",
+        "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-111.pdf",
+        "heading": "Sections 3 and 4"
+      },
+      "supports": [
+        "Software and hardware storage encryption"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "lastReviewedAt": "2026-12-28",
+    "notes": "Claims were checked against the listed public primary sources. Human subject-expert review remains outstanding."
+  }
+}
