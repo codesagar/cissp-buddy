@@ -135,6 +135,34 @@ test('a memory map and its review are enough to go on to the next lesson', async
   await next.expectHome();
 });
 
+test('Today and the round-two onward links agree around a skipped or submitted review', async ({ visitor: page }) => {
+  const foundation = 'd4-o01-layers-tunnels-planes';
+  const first = 'd4-o01-following-a-message';
+  const second = 'd4-o01-finding-names-and-addresses';
+  await expect(page.getByRole('link', { name: 'Start learning' })).toHaveAttribute('href', `#/unit/${foundation}`);
+  await press(page.getByRole('link', { name: 'Start learning' }));
+  await new Whiteboard(page, foundation).expectHome();
+  await goTo(page, 'Today');
+  await expect(page.getByRole('link', { name: 'Resume learning' })).toHaveAttribute('href', `#/unit/${foundation}`);
+  await press(page.getByRole('link', { name: /Next unanswered unit/ }));
+  const lesson = new Whiteboard(page, first);
+  await lesson.expectTitle();
+  await lesson.expectHome();
+  await press(page.getByRole('link', { name: 'Choose another lesson', exact: true }));
+  await expect(page.getByRole('heading', { name: 'Curriculum', level: 1 })).toBeVisible();
+  await goTo(page, 'Today');
+  await expect(page.getByRole('link', { name: 'Resume learning' })).toHaveAttribute('href', `#/unit/${first}`);
+  await lesson.open('review');
+  await expect(page.getByRole('link', { name: 'Choose another lesson', exact: true })).toHaveAttribute('href', '#/curriculum');
+  await lesson.answer('retry', false);
+  await expect(page.getByRole('link', { name: /^Next lesson:/ })).toHaveAttribute('href', `#/unit/${second}`);
+  await goTo(page, 'Today');
+  await expect(page.getByRole('link', { name: 'Start next lesson' })).toHaveAttribute('href', `#/unit/${second}`);
+  await expect(page.getByRole('link', { name: /unit ready to review/ })).toBeVisible();
+  await lesson.open('understand');
+  await expect(page.getByRole('link', { name: /^Next memory map/ })).toHaveAttribute('href', `#/unit/${second}/understand`);
+});
+
 test('a wrong answer comes back in Practice, blank, until its retry is right', async ({
   course: page,
 }) => {

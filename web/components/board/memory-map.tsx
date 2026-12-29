@@ -21,6 +21,7 @@ type MemoryMapProps = {
   reviewed: boolean;
   /** The lesson after this one, for somebody who goes from page to page. */
   next?: { href: string; number?: string; title: string };
+  chooseAnother?: boolean;
   /** The extra practice questions of this lesson, if it has any. */
   practice?: { href: string; count: number };
   onOpen: (view: 'ideas' | 'story' | 'review') => void;
@@ -50,6 +51,7 @@ function WholePage({
   started,
   reviewed,
   next,
+  chooseAnother,
   practice,
   onOpen,
   onRead,
@@ -222,6 +224,12 @@ function WholePage({
                 {next.number} {next.title}
               </small>
             </span>
+            <Mark name="next" />
+          </a>
+        )}
+        {chooseAnother && (
+          <a href="#/curriculum" onClick={() => onRead('map', { all: true })}>
+            <span>Choose another lesson</span>
             <Mark name="next" />
           </a>
         )}
