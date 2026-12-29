@@ -1,5 +1,6 @@
 import { scheduleReview } from '../study-state.ts';
 import type { ReviewCard } from '../study-state';
+import { roundTwoLessonIds } from './round-two-order.ts';
 import type {
   CourseManifest,
   TeachingCheck,
@@ -203,14 +204,40 @@ export function currentCourseEvidence(
   };
 }
 
-/** Curriculum order and declared prerequisite exposure, never an inference of mastery. */
 /** The review closes a lesson, whichever of its other parts somebody chose to read. This says nothing about mastery. */
 export const lessonFinished = (state: LearnerState, id: string) =>
   state.attempts.some((a) => a.unitId === id && a.kind === 'retry');
+
+type UnitRecommendation = { unit: UnitSummary; reason: string };
+
+/** Follow the council sequence, inserting an unopened foundation when it is first needed. */
+export function recommendRoundTwoUnit(
+  state: LearnerState,
+  manifest: CourseManifest,
+): UnitRecommendation | null {
+  const units = new Map(manifest.units.map((unit) => [unit.id, unit]));
+  const candidate = roundTwoLessonIds
+    .map((id) => units.get(id))
+    .find((unit) => unit && !lessonFinished(state, unit.id));
+  if (!candidate) return null;
+  // Earlier round-two lessons already have a submitted review. The remaining edges
+  // point to older lessons, where opening the exact lesson records prerequisite exposure.
+  for (const id of candidate.prerequisites ?? []) {
+    const unit = units.get(id);
+    if (unit && !state.units[id] && !lessonFinished(state, id)) {
+      return { unit, reason: `Study this lesson first. It prepares you for “${candidate.title}”.` };
+    }
+  }
+  return { unit: candidate, reason: 'This is the next lesson in the round-two study order.' };
+}
+
+/** Study order and declared prerequisite exposure, never an inference of mastery. */
 export function recommendCourseUnit(
   state: LearnerState,
   manifest: CourseManifest,
-): { unit: UnitSummary; reason: string } | null {
+): UnitRecommendation | null {
+  const roundTwo = recommendRoundTwoUnit(state, manifest);
+  if (roundTwo) return roundTwo;
   // Rewriting a question does not undo the lesson it belongs to.
   const answered = new Set(
     state.attempts.map((attempt) => questionStem(attempt.questionId)),

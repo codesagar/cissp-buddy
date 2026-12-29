@@ -500,6 +500,7 @@ export type BoardLessonProps = {
   onShow: (kind: Asked, shown: boolean) => void;
   /** The lesson after this one. */
   next?: { href: string; number?: string; title: string };
+  chooseAnother?: boolean;
   /** The extra practice questions of this lesson, if it has any. */
   practice?: { href: string; count: number };
 };
@@ -516,6 +517,7 @@ export function BoardLesson(props: BoardLessonProps) {
         reviewed={props.reviewed}
         onRead={props.onRead}
         next={props.next}
+        chooseAnother={props.chooseAnother}
         practice={props.practice}
         onOpen={props.onOpen}
       />

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { roundTwoLessonIds } from '../lib/course/round-two-order.ts';
 import {
   validateCourseConnections,
   validateCourseRelease,
@@ -458,6 +459,17 @@ const manifest = {
 // bytes are written. Repository reads intentionally use the validator's
 // structural-compatible default so older sealed releases remain readable.
 validateCourseRelease(manifest, courseUnits, true);
+const roundTwoPositions = new Map(roundTwoLessonIds.map((id, index) => [id, index]));
+if (roundTwoLessonIds.length !== 16 || roundTwoPositions.size !== 16)
+  throw new Error('The round-two study order must contain sixteen distinct lessons.');
+for (const [id, position] of roundTwoPositions) {
+  const lesson = manifest.units.find((unit) => unit.id === id);
+  if (!lesson?.checks.length) throw new Error(`Unknown or unassessed round-two lesson: ${id}.`);
+  for (const prerequisite of lesson.prerequisites) {
+    if (!unitsById.has(prerequisite) || (roundTwoPositions.get(prerequisite) ?? -1) >= position)
+      throw new Error(`Invalid round-two prerequisite: ${id} needs ${prerequisite} first.`);
+  }
+}
 validateCourseConnections(
   connectionsIndex,
   courseConnections,

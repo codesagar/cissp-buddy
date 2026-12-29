@@ -41,11 +41,13 @@ import {
   lessonFinished,
   pictureIsSafe,
   recordCourseAnswer,
+  recommendRoundTwoUnit,
   repairPosition,
   rewrittenSince,
   stages,
   validateLearnerState,
 } from '@/lib/course/learner-state';
+import { roundTwoLessonIds } from '@/lib/course/round-two-order';
 import type {
   AnswerDraft,
   LearnerState,
@@ -854,7 +856,11 @@ function UnitView({
   const siblings: LessonLink[] = isConnection
     ? connectionCases(manifest).map((c) => ({ ...c, objectiveIds: [] }))
     : manifest.units;
-  const nextLesson = siblings[siblings.findIndex((u) => u.id === id) + 1];
+  const guidedNext = roundTwoLessonIds.includes(id) ? recommendRoundTwoUnit(state, manifest) : null;
+  const chooseAnother = guidedNext?.unit.id === id;
+  const nextLesson = chooseAnother
+    ? undefined
+    : guidedNext?.unit ?? siblings[siblings.findIndex((u) => u.id === id) + 1];
   // The full text answers this lesson's questions, so reading it first counts as help.
   const held = [model?.prediction, model?.transfer].filter((check) => {
     const draft = check && position.checks[check.id];
@@ -983,6 +989,7 @@ function UnitView({
             preferences={state.preferences}
             onRead={onRead}
             onOpen={openView}
+            chooseAnother={chooseAnother}
             next={
               nextLesson && {
                 href: unitLink(nextLesson.id, 'understand'),
@@ -1052,6 +1059,7 @@ function UnitView({
           unit={unit}
           guide={guide}
           next={nextLesson}
+          chooseAnother={chooseAnother}
           state={state}
           setState={setState}
           now={now}
@@ -2113,6 +2121,7 @@ function UnitReview({
   unit,
   guide,
   next,
+  chooseAnother,
   state,
   setState,
   now,
@@ -2122,6 +2131,7 @@ function UnitReview({
   unit: CourseUnit;
   guide: LessonGuide | null;
   next?: LessonLink;
+  chooseAnother: boolean;
   state: LearnerState;
   setState: Setter;
   now: number;
@@ -2254,6 +2264,12 @@ function UnitReview({
         <a className="next-lesson" href={unitLink(next.id)}>
           {next.objectiveIds[0] ? `Next lesson: ${next.objectiveIds[0]}` : 'Next case:'}{' '}
           {next.title}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      )}
+      {chooseAnother && (
+        <a className="next-lesson" href="#/curriculum">
+          Choose another lesson
           <ArrowRight size={18} aria-hidden="true" />
         </a>
       )}

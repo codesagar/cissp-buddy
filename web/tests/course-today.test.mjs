@@ -33,10 +33,65 @@ test('new learner sees the recommended real unit and one primary action', () => 
   );
   assert.ok(html.includes(recommendation.reason));
   assert.equal(primaryCount(html), 1);
+  assert.match(html, /class="course-primary" href="#\/unit\/d4-o01-layers-tunnels-planes"/);
   assert.doesNotMatch(
     html,
     /journey-preview|domain-overview|Units visited|Next unanswered unit/,
   );
+});
+
+test('round two follows the delivered order and inserts each unopened foundation', () => {
+  const path = [
+    ['d4-o01-following-a-message', ['d4-o01-layers-tunnels-planes']],
+    ['d4-o01-finding-names-and-addresses', []],
+    ['d4-o01-topology-and-service-quality', []],
+    ['d4-o02-upgrading-an-office-link', ['d4-o01-finding-names-and-addresses', 'd4-o01-topology-and-service-quality']],
+    ['d3-o06-shared-key-bulk-data', ['d3-o06-cryptographic-primitives']],
+    ['d4-o01-wireless-capacity-and-admission', ['d4-o01-topology-and-service-quality', 'd3-o06-shared-key-bulk-data']],
+    ['d7-o07-flooding-a-service', []],
+    ['d7-o10-raid-and-backups', []],
+    ['d8-o02-how-code-runs', []],
+    ['d3-o04-keeping-programs-apart', ['d8-o02-how-code-runs']],
+    ['d8-o05-malware-kinds', []],
+    ['d5-o02-linking-device-to-account', ['d5-o02-identification-authentication-strategy']],
+    ['d5-o02-proving-identity-with-independent-factors', ['d5-o02-identification-authentication-strategy']],
+    ['d2-o06-hiding-identity-in-data', []],
+    ['d1-o09-access-intent-and-persistence', []],
+    ['d1-o12-pretexting-and-baiting', ['d1-o12-security-awareness']],
+  ];
+  const roundTwoIds = new Set(path.map(([id]) => id));
+  const state = emptyLearnerState();
+  for (const [id, prerequisites] of path) {
+    assert.deepEqual(manifest.units.find((unit) => unit.id === id).prerequisites, prerequisites, id);
+    for (const prerequisite of prerequisites) {
+      if (roundTwoIds.has(prerequisite) || state.units[prerequisite]) continue;
+      assert.equal(recommendCourseUnit(state, manifest).unit.id, prerequisite, id);
+      state.units[prerequisite] = newPosition(100);
+    }
+    assert.equal(recommendCourseUnit(state, manifest).unit.id, id);
+    // A past review submission completes the lesson regardless of its result or wording.
+    state.attempts.push({ unitId: id, kind: 'retry', questionId: `${id}-review-v1`, correct: false });
+  }
+  assert.equal(recommendCourseUnit(state, manifest).unit.id, 'd1-o01-professional-ethics');
+});
+
+test('a saved stage and due review stay accessible while an earlier lesson remains pending', () => {
+  const state = emptyLearnerState();
+  const foundation = 'd4-o01-layers-tunnels-planes';
+  const first = 'd4-o01-following-a-message';
+  const later = 'd4-o01-finding-names-and-addresses';
+  state.units[foundation] = newPosition(100);
+  state.units[first] = newPosition(100);
+  state.lastUnitId = later;
+  state.units[later] = { ...newPosition(100), stage: 'transfer' };
+  state.reviews[foundation] = { dueAt: 900 };
+  const html = render(state);
+  assert.ok(html.includes(`class="course-primary" href="#/unit/${later}/transfer"`));
+  assert.match(html, /Next unanswered unit<\/small><strong>Follow a message across a network/);
+  assert.match(html, /today-due" href="#\/practice"/);
+  assert.match(html, /Oldest first/);
+  state.attempts.push({ unitId: later, kind: 'retry', questionId: 'existing-review' });
+  assert.equal(recommendCourseUnit(state, manifest).unit.id, first);
 });
 
 test('saved canonical unit remains the primary resume destination', () => {
